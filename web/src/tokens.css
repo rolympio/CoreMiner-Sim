@@ -184,3 +184,13 @@ figcaption i {
   width: 0.8rem;
   height: 0.8rem;
 }
+aside fieldset {
+  min-width: 0;
+  margin: 0 0 var(--space-2);
+}
+aside input,
+aside textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
