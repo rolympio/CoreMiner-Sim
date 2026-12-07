@@ -1,0 +1,43 @@
+/* Design tokens: única fonte de cores, espaçamento e tipografia. */
+:root {
+  color-scheme: dark;
+  --color-bg: #1e2022;
+  --color-surface: #282b2e;
+  --color-text: #e6e8ea;
+  --color-accent: #4c9be0;
+  --color-danger: #ff6b6b;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --font-ui: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}
+
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+}
+
+.app header {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+}
+
+.status {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.status[data-state='error'] {
+  color: var(--color-danger);
+}
