@@ -1,0 +1,91 @@
+# Arquitetura do CoreMiner Sim
+
+## Visão geral
+
+Linhas contínuas existem hoje; tracejadas são planejadas.
+
+```mermaid
+flowchart LR
+  subgraph Navegador
+    UI[React + React Flow]
+  end
+  subgraph Local["Máquina local (127.0.0.1)"]
+    API[FastAPI]
+    SOLVER[coreminer.solver]
+    CORE[Correntes e contrato de equipamento]
+    PLUG[Plugins: moagem, beneficiamento, pelotização]
+    FILES[(Projeto .json)]
+    DATA[(CSV / Excel / OPC UA)]
+  end
+  UI -- "HTTP, tipos gerados do OpenAPI" --> API
+  API --> SOLVER
+  SOLVER -.-> CORE
+  PLUG -.-> CORE
+  API -.-> FILES
+  API -.-> DATA
+```
+
+## Regras de dependência
+
+- O núcleo (`coreminer`, exceto `api.py`) não importa FastAPI nem nada de interface.
+- `api.py` só traduz HTTP para chamadas do núcleo. Nenhum cálculo ali.
+- A interface não calcula processo; só edita o modelo e mostra resultados.
+- Um plugin depende do núcleo, nunca de outro plugin.
+
+## Ferramentas
+
+| Ferramenta | Para quê |
+|---|---|
+| uv | Ambiente e lockfile Python |
+| NumPy | Vetores de correntes e solver |
+| Pydantic | Validação de entradas e contrato da API |
+| FastAPI + Uvicorn | API local com OpenAPI automático |
+| Ruff (com regras `S`, do Bandit) | Lint, formatação e segurança estática |
+| mypy estrito | Tipagem (o type check do Pylance fica desligado para não duplicar) |
+| pytest, pytest-cov | Testes |
+| pip-audit, npm audit | Vulnerabilidades em dependências |
+| React + TypeScript estrito + Vite | Interface |
+| React Flow (`@xyflow/react`) | Editor de fluxograma |
+| openapi-typescript + openapi-fetch | Tipos e cliente gerados; evita divergência entre Python e TS |
+| lucide-react, CSS custom properties | Ícones e design tokens (`web/src/tokens.css`) |
+| ESLint (typescript-eslint, jsx-a11y, react-hooks), Prettier | Qualidade e acessibilidade |
+| Vitest, Testing Library | Testes da interface |
+| GitHub Actions, Mermaid | CI e diagramas |
+
+Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-typescript) e ESLint 9 (exigência do jsx-a11y). O ESLint 9 está sem suporte; subir quando o plugin aceitar o 10.
+
+### Deixado de fora
+
+| Item | Motivo | Quando reconsiderar |
+|---|---|---|
+| ORM e banco | Projetos são arquivos JSON | Histórico de cenários ou multiusuário |
+| Autenticação | API local, um usuário, só `127.0.0.1` | **Antes** de expor em rede |
+| Docker | Alvo é Windows offline | Implantação em servidor |
+| Zod | Pydantic valida; tipos vêm do OpenAPI | Validação de formulário no cliente |
+| Tailwind, gerenciador de estado | CSS tokens e estado do React bastam | M4, se o editor exigir |
+| SciPy, biblioteca de gráficos | Nenhum uso ainda | M2 (calibração) e M4 (PSD) |
+| Tauri | O navegador basta | Se uma janela nativa fizer falta |
+
+## Contrato de plugin (planejado, M1)
+
+- Cada pacote de equipamentos se registra no grupo de *entry points* `coreminer.equipment`.
+- Um equipamento declara: identificador e versão, portas, parâmetros como modelo Pydantic (com unidade, faixa e descrição) e `calculate(entradas) -> saídas`.
+- A interface gera o formulário a partir do JSON Schema dos parâmetros.
+- Plugin é código com acesso total à máquina: instalar apenas pacotes confiáveis.
+
+## Convenção granulométrica (proposta, a confirmar na M1)
+
+O protótipo trata os mesmos valores como diâmetro representativo (moinho, ciclone) e como abertura de peneira (P80). Proposta:
+
+- A malha guarda **aberturas de peneira** em µm, decrescentes, e o fundo é uma classe explícita (n aberturas, n+1 classes).
+- Os modelos usam como tamanho representativo a média geométrica das aberturas vizinhas; para o topo e o fundo a regra deve ser definida e testada.
+- A passante acumulada e o P80 usam as aberturas.
+
+## Padrões de código
+
+- Código e identificadores em inglês; textos para o usuário e documentação em português.
+- Unidade no nome quando houver dimensão: `solids_tph`, `d50c_um`, `pressure_kpa`.
+- Entradas inválidas levantam exceção; nunca corrigir em silêncio.
+- Dados imutáveis entre camadas.
+- Todo modelo novo traz: fonte bibliográfica, faixa de validade, teste de balanço de massa e um caso de referência independente do próprio código.
+- Mudou a API? `npm run gen:api --prefix web` e versione `openapi.json` e `schema.d.ts`.

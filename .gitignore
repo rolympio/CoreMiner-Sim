@@ -1,3 +1,17 @@
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+requirements.txt
+
+# Web
+node_modules/
+dist/
+
+# Protótipo Flutter
 build/
 .dart_tool/
 *.iml
