@@ -16,6 +16,7 @@ import { ProjectSettings, UnitInspector } from './Inspector';
 import {
   edgeBetween,
   type EquipmentType,
+  format,
   nextId,
   type Project,
   type Settings,
@@ -57,6 +58,7 @@ export function App() {
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [run, setRun] = useState<{ result: SimulationResult; key: string } | null>(null);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -189,6 +191,28 @@ export function App() {
       });
       if (data) download(data, kind);
       else setError(problem(body).message);
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
+  const calibrate = async (unit: string, water: number) => {
+    try {
+      const { data, error: body } = await api.POST('/api/calibrate/plitt', {
+        body: { project, unit, water_to_underflow: water },
+      });
+      if (!data) {
+        setError(problem(body).message);
+        return;
+      }
+      setNodes((list) =>
+        list.map((n) => (n.id === unit ? { ...n, data: { ...n.data, params: data.params } } : n)),
+      );
+      setError('');
+      setNotice(
+        `Calibrado. Desvio RMS no underflow: ${format(data.rms_before_percent)} → ${format(data.rms_after_percent)} pontos %. Simule para conferir.`,
+      );
+      setRevision((r) => r + 1);
     } catch {
       setError(OFFLINE);
     }
@@ -373,6 +397,7 @@ export function App() {
               update(selected.id, data);
             }}
             onImport={(port, file) => void importFeed(selected.id, port, file)}
+            onCalibrate={(water) => void calibrate(selected.id, water)}
           />
         ) : (
           <ProjectSettings settings={settings} onChange={setSettings} />
@@ -384,6 +409,7 @@ export function App() {
             <CircleAlert aria-hidden size={16} /> {error}
           </p>
         )}
+        {notice && <p role="status">{notice}</p>}
         {run ? (
           <Results
             result={run.result}

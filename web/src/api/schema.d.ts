@@ -143,10 +143,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/calibrate/plitt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calibrate */
+        post: operations["calibrate_api_calibrate_plitt_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CalibrationRequest */
+        CalibrationRequest: {
+            project: components["schemas"]["Project"];
+            /** Unit */
+            unit: string;
+            /** Water To Underflow */
+            water_to_underflow: number;
+        };
+        /** CalibrationResult */
+        CalibrationResult: {
+            params: components["schemas"]["PlittCycloneParams"];
+            /** Rms Before Percent */
+            rms_before_percent: number;
+            /** Rms After Percent */
+            rms_after_percent: number;
+        };
         /** ConnectionSpec */
         ConnectionSpec: {
             source: components["schemas"]["PortRef"];
@@ -197,6 +230,58 @@ export interface components {
             source: components["schemas"]["PortRef"];
             /** Passing Percent */
             passing_percent: number[];
+        };
+        /** PlittCycloneParams */
+        PlittCycloneParams: {
+            /**
+             * Cyclone Cm
+             * @description Diâmetro do ciclone (Dc)
+             */
+            cyclone_cm: number;
+            /**
+             * Inlet Cm
+             * @description Diâmetro da entrada (Di)
+             */
+            inlet_cm: number;
+            /**
+             * Vortex Cm
+             * @description Diâmetro do vortex finder (Do)
+             */
+            vortex_cm: number;
+            /**
+             * Apex Cm
+             * @description Diâmetro do ápex (Du)
+             */
+            apex_cm: number;
+            /**
+             * Free Vortex Cm
+             * @description Altura livre de vórtice (h)
+             */
+            free_vortex_cm: number;
+            /**
+             * D50 Factor
+             * @description Fator de calibração do corte (F1)
+             * @default 1
+             */
+            d50_factor: number;
+            /**
+             * Split Factor
+             * @description Fator de calibração da partição de fluxo (F2)
+             * @default 1
+             */
+            split_factor: number;
+            /**
+             * Sharpness Factor
+             * @description Fator de calibração da nitidez (F3)
+             * @default 1
+             */
+            sharpness_factor: number;
+            /**
+             * Pressure Factor
+             * @description Fator de calibração da queda de pressão (F4)
+             * @default 1
+             */
+            pressure_factor: number;
         };
         /** PortRef */
         PortRef: {
@@ -567,6 +652,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": number[][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calibrate_api_calibrate_plitt_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalibrationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
                 };
             };
             /** @description Validation Error */

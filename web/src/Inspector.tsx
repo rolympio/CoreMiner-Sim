@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { TextField } from './Fields';
 import {
   type Feed,
@@ -138,15 +139,18 @@ export function UnitInspector({
   species,
   onChange,
   onImport,
+  onCalibrate,
 }: {
   node: UnitNode;
   connectedPorts: Set<string>;
   classes: number;
   species: number;
   onImport: (port: string, file: File) => void;
+  onCalibrate: (waterToUnderflow: number) => void;
   onChange: (data: UnitData) => void;
 }) {
   const { data } = node;
+  const [water, setWater] = useState(0.3);
   const properties = (data.spec?.params_schema['properties'] ?? {}) as Record<string, ParamSchema>;
   const setFeed = (port: string, feed: Feed | null) => {
     const others = Object.entries(data.feeds).filter(([key]) => key !== port);
@@ -250,6 +254,27 @@ export function UnitInspector({
           }}
         />
       ))}
+      {data.type === 'grinding.plitt_cyclone' && (
+        <fieldset>
+          <legend>Calibrar F1–F3</legend>
+          <p>Informe antes a passante medida na saída underflow.</p>
+          <TextField
+            label="Fração da água ao underflow (medida)"
+            value={water}
+            format={(v) => String(v)}
+            parse={one}
+            onChange={setWater}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              onCalibrate(water);
+            }}
+          >
+            Calibrar
+          </button>
+        </fieldset>
+      )}
     </>
   );
 }

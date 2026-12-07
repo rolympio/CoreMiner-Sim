@@ -7,7 +7,14 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from coreminer.equipment import Equipment, load_equipment_types
 from coreminer.sizing import SizeGrid
-from coreminer.solver.circuit import Connection, Port, Residual, UnitError, solve_circuit
+from coreminer.solver.circuit import (
+    CircuitResult,
+    Connection,
+    Port,
+    Residual,
+    UnitError,
+    solve_circuit,
+)
 from coreminer.stream import Species, Stream
 
 
@@ -124,7 +131,7 @@ def _summary(grid: SizeGrid, source: PortRef, stream: Stream, is_product: bool) 
     )
 
 
-def simulate(project: Project) -> SimulationResult:
+def solve(project: Project) -> tuple[SizeGrid, dict[Port, Stream], CircuitResult]:
     grid = SizeGrid(tuple(project.apertures_um))
     species = tuple(Species(s.id, s.density_t_m3) for s in project.species)
     feeds: dict[Port, Stream] = {}
@@ -140,7 +147,11 @@ def simulate(project: Project) -> SimulationResult:
         Connection(Port(c.source.unit, c.source.port), Port(c.target.unit, c.target.port))
         for c in project.connections
     ]
-    result = solve_circuit(build_units(project), connections, feeds)
+    return grid, feeds, solve_circuit(build_units(project), connections, feeds)
+
+
+def simulate(project: Project) -> SimulationResult:
+    grid, feeds, result = solve(project)
 
     def ref(port: Port) -> PortRef:
         return PortRef(unit=port.unit, port=port.port)
