@@ -132,11 +132,13 @@ export function UnitInspector({
   classes,
   species,
   onChange,
+  onImport,
 }: {
   node: UnitNode;
   connectedPorts: Set<string>;
   classes: number;
   species: number;
+  onImport: (port: string, file: File) => void;
   onChange: (data: UnitData) => void;
 }) {
   const { data } = node;
@@ -196,6 +198,18 @@ export function UnitInspector({
                   setFeed(port, { ...feed, solids_tph });
                 }}
               />
+              <label>
+                Importar CSV ou Excel
+                <input
+                  type="file"
+                  accept=".csv,.txt,.xlsx"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) onImport(port, file);
+                    event.target.value = '';
+                  }}
+                />
+              </label>
               <TextField
                 label="Água (t/h)"
                 value={feed.water_tph}

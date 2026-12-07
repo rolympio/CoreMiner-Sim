@@ -1,9 +1,9 @@
 """API HTTP local. Camada fina: o cálculo fica no núcleo, nunca aqui."""
 
 from importlib.metadata import version
-from typing import Any
+from typing import Annotated, Any, Literal
 
-from fastapi import FastAPI, Request
+from fastapi import Body, FastAPI, Query, Request, Response
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -13,6 +13,7 @@ from coreminer.example import example_project
 from coreminer.project import Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
+from coreminer.spreadsheet import MAX_BYTES, read_feed_table, to_csv, to_xlsx
 
 app = FastAPI(title="CoreMiner Sim", version=version("coreminer"))
 # Sem autenticação: só atende a máquina local (o filtro de Host barra DNS rebinding).
@@ -88,3 +89,21 @@ def validate_project(project: Project) -> Project:
 @app.post("/api/simulate", responses={400: {"model": SimulationError}})
 def run_simulation(project: Project) -> SimulationResult:
     return simulate(project)
+
+
+@app.post("/api/export/{kind}", response_class=Response)
+def export(kind: Literal["csv", "xlsx"], project: Project) -> Response:
+    result = simulate(project)
+    if kind == "csv":
+        return Response(to_csv(project, result), media_type="text/csv")
+    media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    return Response(to_xlsx(project, result), media_type=media)
+
+
+@app.post("/api/import/feed")
+def import_feed(
+    species: Annotated[list[str], Query()],
+    n_classes: Annotated[int, Query(ge=2, le=101)],
+    data: Annotated[bytes, Body(media_type="application/octet-stream", max_length=MAX_BYTES)],
+) -> list[list[float]]:
+    return read_feed_table(data, species, n_classes)

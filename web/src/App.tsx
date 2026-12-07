@@ -117,17 +117,6 @@ export function App() {
     setBusy(false);
   };
 
-  const save = () => {
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${settings.name.replace(/[^\p{L}\p{N} _-]/gu, '') || 'projeto'}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
   const open = async (file: File) => {
     try {
       const raw = JSON.parse(await file.text()) as Project;
@@ -137,6 +126,65 @@ export function App() {
     } catch {
       setError('Não foi possível abrir: o arquivo não é um JSON válido.');
     }
+  };
+
+  const download = (blob: Blob, extension: string) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${settings.name.replace(/[^\p{L}\p{N} _-]/gu, '') || 'projeto'}.${extension}`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportAs = async (kind: 'csv' | 'xlsx') => {
+    try {
+      const { data, error: body } = await api.POST('/api/export/{kind}', {
+        params: { path: { kind } },
+        body: project,
+        parseAs: 'blob',
+      });
+      if (data) download(data, kind);
+      else setError(problem(body).message);
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
+  const importFeed = async (id: string, port: string, file: File) => {
+    try {
+      const { data, error: body } = await api.POST('/api/import/feed', {
+        params: {
+          query: {
+            species: settings.species.map((s) => s.id),
+            n_classes: settings.apertures_um.length + 1,
+          },
+        },
+        body: file as unknown as string,
+        bodySerializer: (raw) => raw as unknown as Blob,
+        headers: { 'content-type': 'application/octet-stream' },
+      });
+      if (!data) {
+        setError(problem(body).message);
+        return;
+      }
+      setNodes((list) =>
+        list.map((n) => {
+          const feed = n.data.feeds[port];
+          if (n.id !== id || !feed) return n;
+          const feeds = { ...n.data.feeds, [port]: { ...feed, solids_tph: data } };
+          return { ...n, data: { ...n.data, feeds } };
+        }),
+      );
+      setError('');
+      setRevision((r) => r + 1);
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
+  const save = () => {
+    download(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }), 'json');
   };
 
   const add = async (type: EquipmentType) => {
@@ -191,6 +239,12 @@ export function App() {
         </button>
         <button type="button" onClick={save}>
           <Save aria-hidden size={16} /> Salvar
+        </button>
+        <button type="button" onClick={() => void exportAs('xlsx')}>
+          Excel
+        </button>
+        <button type="button" onClick={() => void exportAs('csv')}>
+          CSV
         </button>
         <button type="button" onClick={() => void loadExample()}>
           <RotateCcw aria-hidden size={16} /> Carregar exemplo
@@ -259,6 +313,7 @@ export function App() {
             onChange={(data) => {
               update(selected.id, data);
             }}
+            onImport={(port, file) => void importFeed(selected.id, port, file)}
           />
         ) : (
           <ProjectSettings settings={settings} onChange={setSettings} />

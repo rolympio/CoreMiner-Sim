@@ -1,0 +1,133 @@
+"""Importação de alimentação e exportação de resultados em CSV ou Excel."""
+
+import csv
+import io
+from collections.abc import Sequence
+from zipfile import BadZipFile
+
+from openpyxl import Workbook, load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
+
+from coreminer.project import Project, SimulationResult, StreamResult
+
+MAX_BYTES = 2_000_000
+_MAX_ROWS = 200
+Cell = str | float | None
+
+STREAM_HEADER = [
+    "Corrente",
+    "Sólidos (t/h)",
+    "Água (t/h)",
+    "% sólidos",
+    "Densidade da polpa (t/m³)",
+    "P80 (µm)",
+]
+
+
+def _rows_from_bytes(data: bytes) -> list[list[object]]:
+    if len(data) > MAX_BYTES:
+        raise ValueError("Arquivo maior que 2 MB")
+    if data[:2] == b"PK":  # xlsx é um zip
+        try:
+            book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+        except (BadZipFile, InvalidFileException, KeyError) as error:
+            raise ValueError("Arquivo Excel inválido") from error
+        sheet = book.worksheets[0]
+        return [list(row) for row in sheet.iter_rows(max_row=_MAX_ROWS, values_only=True)]
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = data.decode("cp1252")  # CSV salvo pelo Excel em português
+    first = text.split("\n", 1)[0]
+    delimiter = next((d for d in (";", "\t") if d in first), ",")
+    table: list[list[object]] = [
+        list(r) for r in csv.reader(io.StringIO(text), delimiter=delimiter)
+    ]
+    return table[:_MAX_ROWS]
+
+
+def _number(value: object) -> float:
+    if isinstance(value, int | float):
+        return float(value)
+    return float(str(value).strip().replace(",", "."))
+
+
+def read_feed_table(data: bytes, species: Sequence[str], n_classes: int) -> list[list[float]]:
+    """Cabeçalho com os nomes das espécies; uma linha por classe, da grossa ao fundo (t/h).
+
+    Colunas extras (por exemplo, o nome da classe) são ignoradas.
+    """
+    rows = [r for r in _rows_from_bytes(data) if any(c not in (None, "") for c in r)]
+    if not rows:
+        raise ValueError("Planilha vazia")
+    header = [str(c).strip() if c is not None else "" for c in rows[0]]
+    missing = [s for s in species if s not in header]
+    if missing:
+        raise ValueError(f"Colunas ausentes no cabeçalho: {', '.join(missing)}")
+    body = rows[1:]
+    if len(body) != n_classes:
+        raise ValueError(f"Esperadas {n_classes} linhas de classes, encontradas {len(body)}")
+    columns = [header.index(s) for s in species]
+    try:
+        return [[_number(row[c]) for c in columns] for row in body]
+    except (ValueError, IndexError) as error:
+        raise ValueError("Há célula vazia ou não numérica na tabela") from error
+
+
+def _stream_rows(result: SimulationResult) -> list[tuple[str, StreamResult]]:
+    def name(s: StreamResult) -> str:
+        return f"{s.source.unit} · {s.source.port}"
+
+    return [(f"alimentação → {name(s)}", s) for s in result.feeds] + [
+        (name(s) + (" (produto)" if s.is_product else ""), s) for s in result.streams
+    ]
+
+
+def _tables(project: Project, result: SimulationResult) -> dict[str, list[list[Cell]]]:
+    rows = _stream_rows(result)
+    streams: list[list[Cell]] = [list(STREAM_HEADER)]
+    streams += [
+        [label, s.solids_tph, s.water_tph, s.solids_percent, s.pulp_density_t_m3, s.p80_um]
+        for label, s in rows
+    ]
+    passing: list[list[Cell]] = [["Abertura (µm)", *[label for label, _ in rows]]]
+    passing += [
+        [aperture, *[None if s.passing_percent is None else s.passing_percent[i] for _, s in rows]]
+        for i, aperture in enumerate(project.apertures_um)
+    ]
+    return {"Correntes": streams, "Passante (%)": passing}
+
+
+def to_xlsx(project: Project, result: SimulationResult) -> bytes:
+    book = Workbook()
+    book.remove(book.worksheets[0])
+    for title, table in _tables(project, result).items():
+        sheet = book.create_sheet(title)
+        for row in table:
+            sheet.append(row)
+        for cells in sheet.iter_rows():
+            for cell in cells:
+                if isinstance(cell.value, str):
+                    cell.data_type = "s"  # nomes começando com "=" não viram fórmula
+        sheet.column_dimensions["A"].width = 36
+    buffer = io.BytesIO()
+    book.save(buffer)
+    return buffer.getvalue()
+
+
+def to_csv(project: Project, result: SimulationResult) -> bytes:
+    """Padrão do Excel em português: ';', vírgula decimal e BOM."""
+
+    def text(value: Cell) -> str:
+        if value is None:
+            return ""
+        if isinstance(value, str):
+            return f"'{value}" if value.startswith(("=", "+", "-", "@")) else value
+        return repr(float(value)).replace(".", ",")
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
+    for table in _tables(project, result).values():
+        writer.writerows([[text(cell) for cell in row] for row in table])
+        writer.writerow([])
+    return buffer.getvalue().encode("utf-8-sig")
