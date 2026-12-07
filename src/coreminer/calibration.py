@@ -11,6 +11,8 @@ from numpy.typing import NDArray
 from scipy.optimize import least_squares
 
 from coreminer.equipments.cyclones import PlittCyclone, PlittCycloneParams
+from coreminer.project import Project, build_units, solve
+from coreminer.solver.circuit import Port, UnitError
 from coreminer.stream import Stream
 
 _FACTORS = ("d50_factor", "split_factor", "sharpness_factor")
@@ -52,3 +54,46 @@ def fit_plitt_factors(
     if not solution.success:
         raise RuntimeError(f"Calibração não convergiu: {solution.message}")
     return params(solution.x)
+
+
+@dataclass(frozen=True)
+class ProjectCalibration:
+    params: PlittCycloneParams
+    rms_before_percent: float  # desvio da passante do underflow, em pontos percentuais
+    rms_after_percent: float
+
+
+def calibrate_cyclone(project: Project, unit: str, water_to_underflow: float) -> ProjectCalibration:
+    """Ajusta F1-F3 usando a alimentação que o modelo atual calcula para o ciclone.
+
+    Em circuito fechado essa alimentação muda após o ajuste: simule e compare de novo.
+    """
+    cyclone = build_units(project).get(unit)
+    if not isinstance(cyclone, PlittCyclone):
+        raise UnitError(unit, "a calibração vale apenas para o hidrociclone Plitt")
+    measured = next(
+        (
+            m.passing_percent
+            for m in project.measurements
+            if m.source.unit == unit and m.source.port == "underflow"
+        ),
+        None,
+    )
+    grid, feeds, result = solve(project)
+    if measured is None or len(measured) != len(grid.apertures_um):
+        raise UnitError(unit, "informe a passante medida no underflow, um valor por abertura")
+    classes = -np.diff([100.0, *measured, 0.0])
+    if np.any(classes < 0):
+        raise UnitError(unit, "a passante medida deve diminuir junto com a abertura")
+    source = next((c.source for c in project.connections if c.target.unit == unit), None)
+    port = Port(unit, "feed")
+    feed = result.streams[Port(source.unit, source.port)] if source else feeds[port]
+    observation = CycloneObservation(feed, tuple(classes / 100), water_to_underflow)
+    fitted = fit_plitt_factors(cyclone.params, [observation])
+
+    def rms(params: PlittCycloneParams) -> float:
+        under = PlittCyclone(params).calculate({"feed": feed})["underflow"]
+        passing = 100 * grid.cumulative_passing(under.solids_by_size_tph)
+        return float(np.sqrt(np.mean((passing - measured) ** 2)))
+
+    return ProjectCalibration(fitted, rms(cyclone.params), rms(fitted))

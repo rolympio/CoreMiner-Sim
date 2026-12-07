@@ -112,6 +112,13 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - Exporta correntes e passante em `.xlsx` ou CSV (`;` e vírgula decimal).
 - Importa a alimentação de CSV/Excel: cabeçalho com os nomes das espécies, uma linha por classe, em t/h. Limite de 2 MB; `defusedxml` protege a leitura do XML.
 
+## Calibração (M8)
+
+- `POST /api/calibrate/plitt` ajusta F1 a F3 com a passante medida no underflow e a fração de água medida; a tela aplica os fatores e mostra o desvio antes e depois.
+- Os fatores só são identificáveis com o ciclone em faixa plausível. Não há bateria de ciclones: vazões de planta em um só equipamento geram pressões irreais.
+- Usa a alimentação calculada pelo modelo atual: em circuito fechado, simule de novo e compare.
+- **Validação com dados de planta ainda não foi feita**: só há recuperação de fatores em dados sintéticos.
+
 ## Contrato de plugin
 
 - Cada pacote registra suas classes no grupo de *entry points* `coreminer.equipment`.

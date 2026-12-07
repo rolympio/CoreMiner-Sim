@@ -6,9 +6,11 @@ from typing import Annotated, Any, Literal
 from fastapi import Body, FastAPI, Query, Request, Response
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from coreminer.calibration import calibrate_cyclone
 from coreminer.equipment import load_equipment_types
+from coreminer.equipments.cyclones import PlittCycloneParams
 from coreminer.example import example_project
 from coreminer.project import Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
@@ -107,3 +109,25 @@ def import_feed(
     data: Annotated[bytes, Body(media_type="application/octet-stream", max_length=MAX_BYTES)],
 ) -> list[list[float]]:
     return read_feed_table(data, species, n_classes)
+
+
+class CalibrationRequest(BaseModel):
+    project: Project
+    unit: str
+    water_to_underflow: float = Field(gt=0, lt=1)
+
+
+class CalibrationResult(BaseModel):
+    params: PlittCycloneParams
+    rms_before_percent: float
+    rms_after_percent: float
+
+
+@app.post("/api/calibrate/plitt", responses={400: {"model": SimulationError}})
+def calibrate(request: CalibrationRequest) -> CalibrationResult:
+    found = calibrate_cyclone(request.project, request.unit, request.water_to_underflow)
+    return CalibrationResult(
+        params=found.params,
+        rms_before_percent=found.rms_before_percent,
+        rms_after_percent=found.rms_after_percent,
+    )
