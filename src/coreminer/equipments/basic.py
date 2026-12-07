@@ -1,6 +1,7 @@
 """Misturador e divisor ideais."""
 
 from collections.abc import Mapping
+from typing import Any
 
 from pydantic import Field
 
@@ -40,6 +41,10 @@ class Splitter(Equipment[SplitterParams]):
     inputs = ("feed",)
     outputs = ("first", "second")
     Params = SplitterParams
+
+    @classmethod
+    def example_params(cls, n_classes: int) -> dict[str, Any]:
+        return {"fraction_to_first": 0.5}
 
     def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]:
         feed = inputs["feed"]

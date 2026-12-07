@@ -26,6 +26,11 @@ class Equipment[P: EquipmentParams](ABC):
     outputs: ClassVar[tuple[str, ...]]
     Params: ClassVar[type[EquipmentParams]]
 
+    @classmethod
+    def example_params(cls, n_classes: int) -> dict[str, Any]:
+        """Valores demonstrativos para um equipamento recém-criado. Não são calibrados."""
+        return {}
+
     def __init__(self, params: P) -> None:
         self.params = params
 

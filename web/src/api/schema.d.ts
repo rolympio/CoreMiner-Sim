@@ -21,16 +21,248 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/equipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Equipment */
+        get: operations["equipment_api_equipment_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipment/{type_id}/example": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Example Params */
+        get: operations["example_params_api_equipment__type_id__example_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/example": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Example */
+        get: operations["example_api_projects_example_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Simulation */
+        post: operations["run_simulation_api_simulate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ConnectionSpec */
+        ConnectionSpec: {
+            source: components["schemas"]["PortRef"];
+            target: components["schemas"]["PortRef"];
+        };
+        /** EquipmentType */
+        EquipmentType: {
+            /** Type */
+            type: string;
+            /** Version */
+            version: string;
+            /** Name */
+            name: string;
+            /** Inputs */
+            inputs: string[];
+            /** Outputs */
+            outputs: string[];
+            /** Params Schema */
+            params_schema: {
+                [key: string]: unknown;
+            };
+        };
+        /** FeedSpec */
+        FeedSpec: {
+            target: components["schemas"]["PortRef"];
+            /** Solids Tph */
+            solids_tph: number[][];
+            /** Water Tph */
+            water_tph: number;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** Health */
         Health: {
             /** Status */
             status: string;
             /** Version */
             version: string;
+        };
+        /** PortRef */
+        PortRef: {
+            /** Unit */
+            unit: string;
+            /** Port */
+            port: string;
+        };
+        /** Position */
+        Position: {
+            /**
+             * X
+             * @default 0
+             */
+            x: number;
+            /**
+             * Y
+             * @default 0
+             */
+            y: number;
+        };
+        /** Project */
+        Project: {
+            /**
+             * Format Version
+             * @default 1
+             * @constant
+             */
+            format_version: 1;
+            /**
+             * Name
+             * @default Projeto sem nome
+             */
+            name: string;
+            /** Apertures Um */
+            apertures_um: number[];
+            /** Species */
+            species: components["schemas"]["SpeciesSpec"][];
+            /** Units */
+            units: components["schemas"]["UnitSpec"][];
+            /** Connections */
+            connections: components["schemas"]["ConnectionSpec"][];
+            /** Feeds */
+            feeds: components["schemas"]["FeedSpec"][];
+        };
+        /** SimulationError */
+        SimulationError: {
+            /** Message */
+            message: string;
+            /** Unit */
+            unit?: string | null;
+        };
+        /** SimulationResult */
+        SimulationResult: {
+            /** Streams */
+            streams: components["schemas"]["StreamResult"][];
+            /** Feeds */
+            feeds: components["schemas"]["StreamResult"][];
+            /** Iterations */
+            iterations: number;
+            /** Residual History */
+            residual_history: number[];
+            /** Global Residual Tph */
+            global_residual_tph: number;
+            /** Unit Residual Tph */
+            unit_residual_tph: {
+                [key: string]: number;
+            };
+        };
+        /** SpeciesSpec */
+        SpeciesSpec: {
+            /** Id */
+            id: string;
+            /** Density T M3 */
+            density_t_m3: number;
+        };
+        /** StreamResult */
+        StreamResult: {
+            source: components["schemas"]["PortRef"];
+            /** Is Product */
+            is_product: boolean;
+            /** Solids Tph */
+            solids_tph: number;
+            /** Water Tph */
+            water_tph: number;
+            /** Solids Percent */
+            solids_percent: number | null;
+            /** Pulp Density T M3 */
+            pulp_density_t_m3: number | null;
+            /** P80 Um */
+            p80_um: number | null;
+            /** Passing Percent */
+            passing_percent: number[] | null;
+            /** Solids By Species Tph */
+            solids_by_species_tph: number[];
+        };
+        /** UnitSpec */
+        UnitSpec: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /**
+             * Params
+             * @default {}
+             */
+            params: {
+                [key: string]: unknown;
+            };
+            /**
+             * @default {
+             *       "x": 0,
+             *       "y": 0
+             *     }
+             */
+            position: components["schemas"]["Position"];
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -57,6 +289,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    equipment_api_equipment_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentType"][];
+                };
+            };
+        };
+    };
+    example_params_api_equipment__type_id__example_get: {
+        parameters: {
+            query: {
+                n_classes: number;
+            };
+            header?: never;
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    example_api_projects_example_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    run_simulation_api_simulate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Project"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

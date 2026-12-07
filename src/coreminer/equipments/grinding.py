@@ -1,6 +1,7 @@
 """Moinho de bolas por balanço populacional (PBM), um misturador perfeito em regime."""
 
 from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 from pydantic import Field, model_validator
@@ -49,6 +50,16 @@ class BallMill(Equipment[BallMillParams]):
     inputs = ("feed",)
     outputs = ("product",)
     Params = BallMillParams
+
+    @classmethod
+    def example_params(cls, n_classes: int) -> dict[str, Any]:
+        # 70% para a classe seguinte e 30% para o fundo, como no protótipo.
+        breakage = np.zeros((n_classes, n_classes))
+        for j in range(n_classes - 2):
+            breakage[j + 1, j], breakage[-1, j] = 0.7, 0.3
+        breakage[-1, -2] = 1
+        selection = [*np.linspace(2.0, 0.7, n_classes - 1).round(3).tolist(), 0.0]
+        return {"selection_per_h": selection, "breakage": breakage.tolist(), "residence_h": 0.45}
 
     def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]:
         feed, p = inputs["feed"], self.params
