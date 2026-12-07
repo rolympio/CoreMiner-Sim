@@ -23,7 +23,7 @@ npm run lint --prefix web && npm test --prefix web && npm run build --prefix web
 
 ## Migração
 
-O protótipo Flutter (`lib/`, `test/`, tag `flutter-prototype-v0.1.0`) fica como referência até os modelos serem portados. Hoje o núcleo Python contém apenas o solver de reciclo; a interface é um canvas vazio ligado à API.
+O protótipo Flutter (`lib/`, `test/`, tag `flutter-prototype-v0.1.0`) fica como referência até os modelos serem portados. Hoje o núcleo Python contém o solver de reciclo, a malha, as correntes, o contrato de plugin, o misturador e o divisor; a interface é um canvas vazio ligado à API.
 
 ## Estado da validação
 

@@ -12,6 +12,11 @@ dependencies = [
     "uvicorn>=0.55.0",
 ]
 
+# Os equipamentos nativos usam o mesmo caminho de descoberta dos plugins.
+[project.entry-points."coreminer.equipment"]
+mixer = "coreminer.equipments.basic:Mixer"
+splitter = "coreminer.equipments.basic:Splitter"
+
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
