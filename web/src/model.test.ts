@@ -5,6 +5,7 @@ import {
   nextId,
   parseMatrix,
   parseNumbers,
+  rmsDeviation,
   type Project,
   toFlow,
   toProject,
@@ -27,6 +28,7 @@ const project: Project = {
   ],
   connections: [{ source: { unit: 'a', port: 'product' }, target: { unit: 'b', port: 'feed' } }],
   feeds: [{ target: { unit: 'a', port: 'first' }, solids_tph: [[1], [2], [3]], water_tph: 4 }],
+  measurements: [{ source: { unit: 'b', port: 'first' }, passing_percent: [80, 40] }],
 };
 
 describe('projeto', () => {
@@ -67,4 +69,10 @@ describe('números e eixos', () => {
   test('marcas do eixo logarítmico', () => {
     expect(logTicks(63, 1000)).toEqual([100, 200, 500, 1000]);
   });
+});
+
+test('desvio RMS entre medido e simulado', () => {
+  expect(rmsDeviation([80, 40], [83, 36])).toBeCloseTo(Math.sqrt(12.5));
+  expect(rmsDeviation([], [])).toBeNull();
+  expect(rmsDeviation([1], [1, 2])).toBeNull();
 });

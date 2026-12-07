@@ -12,6 +12,7 @@ export type UnitData = {
   type: string;
   params: Record<string, unknown>;
   feeds: Record<string, Feed>;
+  measured?: Record<string, number[]>;
   spec?: EquipmentType;
   failed?: boolean;
 };
@@ -32,6 +33,11 @@ export function toFlow(project: Project, types: EquipmentType[]) {
           project.feeds
             .filter((f) => f.target.unit === unit.id)
             .map((f) => [f.target.port, { solids_tph: f.solids_tph, water_tph: f.water_tph }]),
+        ),
+        measured: Object.fromEntries(
+          project.measurements
+            .filter((m) => m.source.unit === unit.id)
+            .map((m) => [m.source.port, m.passing_percent]),
         ),
         ...(spec ? { spec } : {}),
       },
@@ -76,6 +82,12 @@ export function toProject(settings: Settings, nodes: UnitNode[], edges: Edge[]):
         .filter(([port]) => !connected.has(`${n.id}.${port}`))
         .map(([port, feed]) => ({ target: { unit: n.id, port }, ...feed })),
     ),
+    measurements: nodes.flatMap((n) =>
+      Object.entries(n.data.measured ?? {}).map(([port, passing_percent]) => ({
+        source: { unit: n.id, port },
+        passing_percent,
+      })),
+    ),
   };
 }
 
@@ -111,4 +123,11 @@ export function format(value: number | null | undefined, digits = 2): string {
         minimumFractionDigits: digits,
         maximumFractionDigits: digits,
       });
+}
+
+/** Desvio RMS, em pontos percentuais, entre a granulometria medida e a simulada. */
+export function rmsDeviation(measured: number[], simulated: number[]): number | null {
+  if (measured.length === 0 || measured.length !== simulated.length) return null;
+  const squares = measured.map((m, i) => (m - (simulated[i] ?? 0)) ** 2);
+  return Math.sqrt(squares.reduce((a, b) => a + b, 0) / squares.length);
 }

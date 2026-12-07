@@ -114,3 +114,14 @@ def test_example_pulp_densities_are_plausible_for_a_closed_circuit() -> None:
         value = percent[port]
         assert value is not None
         assert low <= value <= high, (port, value)
+
+
+def test_measurements_are_stored_but_do_not_change_results() -> None:
+    project = payload()
+    plain = client.post("/api/simulate", json=project).json()
+    project["measurements"] = [
+        {"source": {"unit": "ciclone", "port": "overflow"}, "passing_percent": [99, 98, 90, 70, 50]}
+    ]
+    assert client.post("/api/simulate", json=project).json() == plain
+    project["measurements"][0]["passing_percent"] = [101]
+    assert client.post("/api/simulate", json=project).status_code == 422

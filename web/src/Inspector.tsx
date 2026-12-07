@@ -23,6 +23,11 @@ const one = (text: string) => {
   return values?.length === 1 ? (values[0] ?? null) : null;
 };
 
+const parsePassing = (text: string, count: number) => {
+  const values = parseNumbers(text);
+  return values?.length === count && values.every((v) => v >= 0 && v <= 100) ? values : null;
+};
+
 const parseSpecies = (text: string): Settings['species'] | null => {
   const lines = text.split('\n').filter((line) => line.trim());
   const species = lines.map((line) => {
@@ -230,6 +235,21 @@ export function UnitInspector({
             </fieldset>
           );
         })}
+      {(data.spec?.outputs ?? []).map((port) => (
+        <TextField
+          key={port}
+          label={`Medido na saída ${port}: passante (%)`}
+          hint={`${String(classes - 1)} valores, um por abertura. Vazio remove.`}
+          value={data.measured?.[port] ?? []}
+          format={formatNumbers}
+          parse={(text) => (text.trim() === '' ? [] : parsePassing(text, classes - 1))}
+          onChange={(values) => {
+            const others = Object.entries(data.measured ?? {}).filter(([key]) => key !== port);
+            const next = values.length > 0 ? [...others, [port, values] as const] : others;
+            onChange({ ...data, measured: Object.fromEntries(next) });
+          }}
+        />
+      ))}
     </>
   );
 }

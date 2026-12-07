@@ -189,6 +189,15 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * Measurement
+         * @description Granulometria medida de uma saída: passante (%) em cada abertura. Não afeta o cálculo.
+         */
+        Measurement: {
+            source: components["schemas"]["PortRef"];
+            /** Passing Percent */
+            passing_percent: number[];
+        };
         /** PortRef */
         PortRef: {
             /** Unit */
@@ -232,6 +241,11 @@ export interface components {
             connections: components["schemas"]["ConnectionSpec"][];
             /** Feeds */
             feeds: components["schemas"]["FeedSpec"][];
+            /**
+             * Measurements
+             * @default []
+             */
+            measurements: components["schemas"]["Measurement"][];
         };
         /** SimulationError */
         SimulationError: {
