@@ -4,6 +4,13 @@
 
 Simulador de processos minerais em regime permanente: núcleo em Python e interface em React/TypeScript. Arquitetura e padrões em [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Usar no Windows (sem instalar nada)
+
+1. Baixe o artefato `CoreMinerSim-windows` na execução mais recente da aba *Actions* (branch `main`) e extraia a pasta.
+2. Execute `CoreMinerSim.exe`. O navegador abre em `http://127.0.0.1:8000`; feche a janela preta para encerrar.
+
+Funciona sem internet. O executável **não é assinado**: o Windows ou o antivírus podem exigir liberação.
+
 ## Desenvolvimento
 
 Requisitos: [uv](https://docs.astral.sh/uv/), Python 3.12 e Node 26.

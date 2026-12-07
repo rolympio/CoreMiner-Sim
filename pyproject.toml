@@ -36,6 +36,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+"scripts/smoke_exe.py" = ["S101"]
 
 [tool.mypy]
 strict = true
@@ -50,6 +51,7 @@ addopts = "--cov=coreminer --cov-report=term-missing"
 dev = [
     "httpx2>=2.18.1",
     "mypy>=2.4.1",
+    "pyinstaller>=6.22.3",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",

@@ -51,6 +51,7 @@ flowchart LR
 | lucide-react, CSS custom properties | Ícones e design tokens (`web/src/tokens.css`) |
 | ESLint (typescript-eslint, jsx-a11y, react-hooks), Prettier | Qualidade e acessibilidade |
 | Vitest, Testing Library | Testes da interface |
+| PyInstaller | Pacote Windows offline |
 | GitHub Actions, Mermaid | CI e diagramas |
 
 Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-typescript) e ESLint 9 (exigência do jsx-a11y). O ESLint 9 está sem suporte; subir quando o plugin aceitar o 10.
@@ -66,6 +67,7 @@ Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-types
 | Tailwind, gerenciador de estado | CSS tokens e estado do React bastam | M4, se o editor exigir |
 | Biblioteca de gráficos | Nenhum uso ainda | M4 (PSD) |
 | Tauri | O navegador basta | Se uma janela nativa fizer falta |
+| Instalador (MSI) | Pasta portátil basta e não exige administrador | Exigência de TI do cliente |
 
 ## Núcleo (M1)
 
@@ -96,6 +98,13 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - Formulários de parâmetros são gerados do JSON Schema de cada equipamento.
 - Gráfico PSD em SVG próprio, com eixo logarítmico; a tabela é a alternativa acessível.
 - Ainda não há: desfazer, comparação de cenários nem sobreposição de dados medidos.
+
+## Pacote Windows (M5)
+
+- `coreminer.desktop` serve a interface compilada e a API só em `127.0.0.1`; PyInstaller gera uma pasta (`coreminer.spec`).
+- O CI monta o pacote em Windows, roda `scripts/smoke_exe.py` e publica o artefato.
+- Plugins no executável: `uv pip install --target CoreMinerSim/plugins --no-deps <pacote>` (Python 3.12; dependências além das já embutidas precisam ir junto).
+- Pendências antes de distribuir a terceiros: assinatura de código e arquivo com as licenças das bibliotecas embutidas.
 
 ## Contrato de plugin
 
