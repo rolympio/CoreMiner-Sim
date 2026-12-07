@@ -22,6 +22,7 @@ splitter = "coreminer.equipments.basic:Splitter"
 ball_mill = "coreminer.equipments.grinding:BallMill"
 partition_cyclone = "coreminer.equipments.cyclones:PartitionCyclone"
 plitt_cyclone = "coreminer.equipments.cyclones:PlittCyclone"
+species_split = "coreminer.equipments.separation:SpeciesSplit"
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
