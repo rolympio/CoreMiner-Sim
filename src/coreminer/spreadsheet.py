@@ -85,9 +85,18 @@ def _stream_rows(result: SimulationResult) -> list[tuple[str, StreamResult]]:
 
 def _tables(project: Project, result: SimulationResult) -> dict[str, list[list[Cell]]]:
     rows = _stream_rows(result)
-    streams: list[list[Cell]] = [list(STREAM_HEADER)]
+    grades = [f"{species.id} (% nos sólidos)" for species in project.species]
+    streams: list[list[Cell]] = [[*STREAM_HEADER, *grades]]
     streams += [
-        [label, s.solids_tph, s.water_tph, s.solids_percent, s.pulp_density_t_m3, s.p80_um]
+        [
+            label,
+            s.solids_tph,
+            s.water_tph,
+            s.solids_percent,
+            s.pulp_density_t_m3,
+            s.p80_um,
+            *[100 * m / s.solids_tph if s.solids_tph else None for m in s.solids_by_species_tph],
+        ]
         for label, s in rows
     ]
     passing: list[list[Cell]] = [["Abertura (µm)", *[label for label, _ in rows]]]

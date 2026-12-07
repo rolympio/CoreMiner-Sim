@@ -414,6 +414,7 @@ export function App() {
           <Results
             result={run.result}
             apertures={settings.apertures_um}
+            species={settings.species.map((s) => s.id)}
             stale={run.key !== physics(project)}
             measured={Object.fromEntries(
               project.measurements.map((m) => [

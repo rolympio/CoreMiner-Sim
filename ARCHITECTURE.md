@@ -119,6 +119,11 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - Usa a alimentação calculada pelo modelo atual: em circuito fechado, simule de novo e compare.
 - **Validação com dados de planta ainda não foi feita**: só há recuperação de fatores em dados sintéticos.
 
+## Beneficiamento (M9)
+
+- `beneficiation.species_split`: balanço de dois produtos com recuperação declarada por espécie. Não prevê desempenho; modelos preditivos (magnético, flotação, peneira) dependem de escolha de engenharia.
+- Com duas ou mais espécies, tabela e planilha mostram o teor de cada uma nos sólidos.
+
 ## Contrato de plugin
 
 - Cada pacote registra suas classes no grupo de *entry points* `coreminer.equipment`.

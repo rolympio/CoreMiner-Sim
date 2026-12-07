@@ -8,7 +8,9 @@ import {
 } from './model';
 import { PsdChart, type Scenario } from './PsdChart';
 
-const COLUMNS: [string, (s: StreamResult) => string][] = [
+type Column = [string, (s: StreamResult) => string];
+
+const BASE_COLUMNS: Column[] = [
   ['Sólidos (t/h)', (s) => format(s.solids_tph)],
   ['Água (t/h)', (s) => format(s.water_tph)],
   ['% sólidos', (s) => format(s.solids_percent, 1)],
@@ -16,7 +18,21 @@ const COLUMNS: [string, (s: StreamResult) => string][] = [
   ['P80 (µm)', (s) => format(s.p80_um, 1)],
 ];
 
+/** Teor de cada espécie nos sólidos; só aparece quando há mais de uma. */
+const gradeColumns = (species: string[]): Column[] =>
+  species.length < 2
+    ? []
+    : species.map((name, i) => [
+        `${name} (%)`,
+        (s) =>
+          format(
+            s.solids_tph > 0 ? (100 * (s.solids_by_species_tph[i] ?? 0)) / s.solids_tph : null,
+            2,
+          ),
+      ]);
+
 export function Results({
+  species,
   result,
   apertures,
   stale,
@@ -28,12 +44,14 @@ export function Results({
   result: SimulationResult;
   apertures: number[];
   stale: boolean;
+  species: string[];
   measured: Record<string, number[]>;
   scenarios: Scenario[];
   onKeep: () => void;
   onClear: () => void;
 }) {
   const [copied, setCopied] = useState('');
+  const COLUMNS = [...BASE_COLUMNS, ...gradeColumns(species)];
   const rows = [
     ...result.feeds.map((s) => ({ s, label: `alimentação → ${streamName(s)}` })),
     ...result.streams.map((s) => ({
