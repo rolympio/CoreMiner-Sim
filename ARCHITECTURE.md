@@ -104,7 +104,8 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - `coreminer.desktop` serve a interface compilada e a API só em `127.0.0.1`; PyInstaller gera uma pasta (`coreminer.spec`).
 - O CI monta o pacote em Windows, roda `scripts/smoke_exe.py` e publica o artefato.
 - Plugins no executável: `uv pip install --target CoreMinerSim/plugins --no-deps <pacote>` (Python 3.12; dependências além das já embutidas precisam ir junto).
-- Pendências antes de distribuir a terceiros: assinatura de código e arquivo com as licenças das bibliotecas embutidas.
+- `scripts/third_party_licenses.py` grava `THIRD_PARTY_LICENSES.txt` no pacote e falha se faltar o texto de algum componente. Não substitui revisão jurídica.
+- Pendência antes de distribuir a terceiros: assinatura de código.
 
 ## Contrato de plugin
 

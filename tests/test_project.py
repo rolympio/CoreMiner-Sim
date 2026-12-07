@@ -21,7 +21,7 @@ def test_example_survives_a_json_round_trip_and_simulates() -> None:
     products = [s for s in result.streams if s.is_product]
     assert [s.source.port for s in products] == ["overflow"]
     assert products[0].solids_tph == pytest.approx(100, abs=1e-5)
-    assert products[0].water_tph == pytest.approx(40, abs=1e-5)
+    assert products[0].water_tph == pytest.approx(240, abs=1e-5)
     assert products[0].p80_um is not None
     assert result.iterations > 0
 
@@ -98,3 +98,19 @@ def test_validate_endpoint_fills_defaults_and_rejects_garbage() -> None:
     minimal = {k: v for k, v in payload().items() if k not in {"name", "format_version"}}
     assert client.post("/api/projects/validate", json=minimal).json()["format_version"] == 1
     assert client.post("/api/projects/validate", json={"units": 3}).status_code == 422
+
+
+def test_example_pulp_densities_are_plausible_for_a_closed_circuit() -> None:
+    percent = {
+        (s.source.unit, s.source.port): s.solids_percent
+        for s in simulate(example_project()).streams
+    }
+    for port, low, high in [
+        (("moinho", "product"), 65, 82),
+        (("caixa", "product"), 45, 65),
+        (("ciclone", "underflow"), 70, 82),
+        (("ciclone", "overflow"), 25, 40),
+    ]:
+        value = percent[port]
+        assert value is not None
+        assert low <= value <= high, (port, value)
