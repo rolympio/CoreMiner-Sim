@@ -97,7 +97,7 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - O estado do editor (React Flow) vira `Project` só na hora de simular ou salvar (`web/src/model.ts`).
 - Formulários de parâmetros são gerados do JSON Schema de cada equipamento.
 - Gráfico PSD em SVG próprio, com eixo logarítmico; a tabela é a alternativa acessível.
-- Ainda não há: desfazer, comparação de cenários nem sobreposição de dados medidos.
+- Desfazer/refazer (Ctrl+Z, Ctrl+Y), cenários comparados na sessão (não vão para o arquivo) e granulometria medida sobreposta, salva em `measurements`.
 
 ## Pacote Windows (M5)
 

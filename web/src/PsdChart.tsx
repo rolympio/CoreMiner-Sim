@@ -6,7 +6,19 @@ const H = 300;
 const M = { left: 48, right: 12, top: 12, bottom: 40 };
 const COLORS = ['#4c9be0', '#f0a35e', '#6fcf97', '#d58cd6', '#e5d15b', '#ff7b7b', '#8fd3d9'];
 
-export function PsdChart({ apertures, streams }: { apertures: number[]; streams: StreamResult[] }) {
+export type Scenario = { name: string; streams: StreamResult[] };
+
+export function PsdChart({
+  apertures,
+  streams,
+  measured,
+  scenarios,
+}: {
+  apertures: number[];
+  streams: StreamResult[];
+  measured: Record<string, number[]>;
+  scenarios: Scenario[];
+}) {
   const min = Math.min(...apertures);
   const max = Math.max(...apertures);
   const x = (um: number) =>
@@ -45,6 +57,42 @@ export function PsdChart({ apertures, streams }: { apertures: number[]; streams:
         <text transform={`translate(12 ${String(H / 2)}) rotate(-90)`} textAnchor="middle">
           Passante acumulado (%)
         </text>
+        {scenarios.flatMap((scenario) =>
+          curves.map((s, i) => {
+            const old = scenario.streams.find((o) => streamName(o) === streamName(s));
+            if (old?.passing_percent?.length !== apertures.length) return null;
+            return (
+              <polyline
+                key={`${scenario.name} ${streamName(s)}`}
+                points={apertures
+                  .map((a, k) => `${String(x(a))},${String(y(old.passing_percent?.[k] ?? 0))}`)
+                  .join(' ')}
+                fill="none"
+                stroke={COLORS[i % COLORS.length]}
+                strokeDasharray="6 4"
+                opacity={0.6}
+              >
+                <title>{`${scenario.name}: ${streamName(s)}`}</title>
+              </polyline>
+            );
+          }),
+        )}
+        {curves.map((s, i) =>
+          measured[streamName(s)]?.map((value, k) => (
+            <rect
+              key={`${streamName(s)} ${String(k)}`}
+              x={x(apertures[k] ?? min) - 4}
+              y={y(value) - 4}
+              width={8}
+              height={8}
+              fill="none"
+              stroke={COLORS[i % COLORS.length]}
+              strokeWidth={2}
+            >
+              <title>{`medido em ${streamName(s)}: ${format(value, 1)}%`}</title>
+            </rect>
+          )),
+        )}
         {curves.map((s, i) => {
           const points = apertures.map((a, k) => ({
             a,
@@ -75,6 +123,7 @@ export function PsdChart({ apertures, streams }: { apertures: number[]; streams:
             {streamName(s)}
           </span>
         ))}
+        <small>Quadrados: medido. Tracejado: cenários guardados.</small>
       </figcaption>
     </figure>
   );

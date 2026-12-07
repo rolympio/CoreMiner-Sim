@@ -11,6 +11,7 @@ import {
 import { CircleAlert, FolderOpen, Play, RotateCcw, Save } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api/client';
+import * as history from './history';
 import { ProjectSettings, UnitInspector } from './Inspector';
 import {
   edgeBetween,
@@ -24,6 +25,7 @@ import {
   type UnitData,
   type UnitNode,
 } from './model';
+import type { Scenario } from './PsdChart';
 import { Results } from './Results';
 import { UnitNodeView } from './UnitNode';
 
@@ -36,6 +38,7 @@ const OFFLINE = 'Núcleo indisponível. Inicie a API e recarregue a página.';
 const physics = (project: Project) =>
   JSON.stringify({
     ...project,
+    measurements: [],
     units: project.units.map(({ id, type, params }) => [id, type, params]),
   });
 
@@ -57,6 +60,8 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const past = useRef(history.start(''));
 
   const load = useCallback(
     (project: Project, known: EquipmentType[]) => {
@@ -68,7 +73,6 @@ export function App() {
       });
       setNodes(flow.nodes);
       setEdges(flow.edges);
-      setRun(null);
       setError('');
       setRevision((r) => r + 1);
     },
@@ -95,6 +99,45 @@ export function App() {
   }, [loadExample]);
 
   const project = toProject(settings, nodes, edges);
+
+  // Registra no histórico quando a edição assenta (digitação e arraste não geram passos).
+  const snapshot = settings === EMPTY ? '' : JSON.stringify(project);
+  const dragging = nodes.some((n) => n.dragging);
+  useEffect(() => {
+    if (!snapshot || dragging) return;
+    const timer = setTimeout(() => {
+      past.current = past.current.present
+        ? history.record(past.current, snapshot)
+        : history.start(snapshot);
+    }, 400);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [snapshot, dragging]);
+
+  const step = useCallback(
+    (move: (h: history.History) => history.History) => {
+      const next = move(past.current);
+      if (next === past.current) return;
+      past.current = next;
+      load(JSON.parse(next.present) as Project, types);
+    },
+    [load, types],
+  );
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const typing = event.target instanceof HTMLElement && event.target.matches('input, textarea');
+      const key = event.key.toLowerCase();
+      if (typing || !(event.ctrlKey || event.metaKey) || (key !== 'z' && key !== 'y')) return;
+      event.preventDefault();
+      step(key === 'y' || event.shiftKey ? history.redo : history.undo);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [step]);
 
   const simulate = async () => {
     setBusy(true);
@@ -234,6 +277,22 @@ export function App() {
         <button type="button" className="primary" disabled={busy} onClick={() => void simulate()}>
           <Play aria-hidden size={16} /> {busy ? 'Calculando…' : 'Simular'}
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            step(history.undo);
+          }}
+        >
+          Desfazer
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            step(history.redo);
+          }}
+        >
+          Refazer
+        </button>
         <button type="button" onClick={() => fileInput.current?.click()}>
           <FolderOpen aria-hidden size={16} /> Abrir
         </button>
@@ -330,6 +389,22 @@ export function App() {
             result={run.result}
             apertures={settings.apertures_um}
             stale={run.key !== physics(project)}
+            measured={Object.fromEntries(
+              project.measurements.map((m) => [
+                `${m.source.unit} · ${m.source.port}`,
+                m.passing_percent,
+              ]),
+            )}
+            scenarios={scenarios}
+            onKeep={() => {
+              setScenarios((list) => [
+                ...list,
+                { name: `cenário ${String(list.length + 1)}`, streams: run.result.streams },
+              ]);
+            }}
+            onClear={() => {
+              setScenarios([]);
+            }}
           />
         ) : (
           !error && <p>Clique em “Simular” para ver as correntes.</p>

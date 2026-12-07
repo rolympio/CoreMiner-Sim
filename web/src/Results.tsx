@@ -1,6 +1,12 @@
 import { useState } from 'react';
-import { format, type SimulationResult, type StreamResult, streamName } from './model';
-import { PsdChart } from './PsdChart';
+import {
+  format,
+  rmsDeviation,
+  type SimulationResult,
+  type StreamResult,
+  streamName,
+} from './model';
+import { PsdChart, type Scenario } from './PsdChart';
 
 const COLUMNS: [string, (s: StreamResult) => string][] = [
   ['Sólidos (t/h)', (s) => format(s.solids_tph)],
@@ -14,10 +20,18 @@ export function Results({
   result,
   apertures,
   stale,
+  measured,
+  scenarios,
+  onKeep,
+  onClear,
 }: {
   result: SimulationResult;
   apertures: number[];
   stale: boolean;
+  measured: Record<string, number[]>;
+  scenarios: Scenario[];
+  onKeep: () => void;
+  onClear: () => void;
 }) {
   const [copied, setCopied] = useState('');
   const rows = [
@@ -55,6 +69,14 @@ export function Results({
       <button type="button" onClick={copy}>
         Copiar tabela
       </button>{' '}
+      <button type="button" onClick={onKeep} disabled={stale}>
+        Guardar cenário
+      </button>{' '}
+      {scenarios.length > 0 && (
+        <button type="button" onClick={onClear}>
+          Limpar cenários
+        </button>
+      )}
       <span role="status">{copied}</span>
       <div className="results-body">
         <table>
@@ -81,9 +103,69 @@ export function Results({
         </table>
         <PsdChart
           apertures={apertures}
-          streams={[...result.feeds, ...result.streams.filter((s) => s.is_product)]}
+          streams={[
+            ...result.feeds,
+            ...result.streams.filter((s) => s.is_product || measured[streamName(s)]),
+          ]}
+          measured={measured}
+          scenarios={scenarios}
         />
       </div>
+      {Object.keys(measured).length > 0 && (
+        <table>
+          <caption>Medido × simulado</caption>
+          <thead>
+            <tr>
+              <th scope="col">Corrente</th>
+              <th scope="col">Desvio RMS da granulometria (pontos %)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {result.streams
+              .filter((s) => measured[streamName(s)])
+              .map((s) => (
+                <tr key={streamName(s)}>
+                  <th scope="row">{streamName(s)}</th>
+                  <td>
+                    {format(
+                      rmsDeviation(measured[streamName(s)] ?? [], s.passing_percent ?? []),
+                      2,
+                    )}
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      )}
+      {scenarios.length > 0 && (
+        <table>
+          <caption>Produtos por cenário</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cenário · corrente</th>
+              {COLUMNS.map(([title]) => (
+                <th key={title} scope="col">
+                  {title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {[...scenarios, { name: 'atual', streams: result.streams }].flatMap((scenario) =>
+              scenario.streams
+                .filter((s) => s.is_product)
+                .map((s) => (
+                  <tr key={`${scenario.name} ${streamName(s)}`}>
+                    <th scope="row">{`${scenario.name} · ${streamName(s)}`}</th>
+                    {COLUMNS.map(([title, value]) => (
+                      <td key={title}>{value(s)}</td>
+                    ))}
+                  </tr>
+                )),
+            )}
+          </tbody>
+        </table>
+      )}
     </>
   );
 }

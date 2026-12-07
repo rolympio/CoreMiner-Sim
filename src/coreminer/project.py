@@ -1,6 +1,6 @@
 """Arquivo de projeto (JSON) e a simulação a partir dele."""
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -48,6 +48,13 @@ class FeedSpec(_Model):
     water_tph: float = Field(ge=0)
 
 
+class Measurement(_Model):
+    """Granulometria medida de uma saída: passante (%) em cada abertura. Não afeta o cálculo."""
+
+    source: PortRef
+    passing_percent: list[Annotated[float, Field(ge=0, le=100)]] = Field(max_length=100)
+
+
 class Project(_Model):
     format_version: Literal[1] = 1
     name: str = "Projeto sem nome"
@@ -56,6 +63,7 @@ class Project(_Model):
     units: list[UnitSpec] = Field(max_length=500)
     connections: list[ConnectionSpec] = Field(max_length=2000)
     feeds: list[FeedSpec] = Field(max_length=500)
+    measurements: list[Measurement] = Field(default=[], max_length=500)
 
 
 class StreamResult(BaseModel):

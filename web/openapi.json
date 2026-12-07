@@ -445,6 +445,31 @@
         ],
         "title": "Health"
       },
+      "Measurement": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/PortRef"
+          },
+          "passing_percent": {
+            "items": {
+              "type": "number",
+              "maximum": 100.0,
+              "minimum": 0.0
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Passing Percent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "passing_percent"
+        ],
+        "title": "Measurement",
+        "description": "Granulometria medida de uma sa\u00edda: passante (%) em cada abertura. N\u00e3o afeta o c\u00e1lculo."
+      },
       "PortRef": {
         "properties": {
           "unit": {
@@ -534,6 +559,15 @@
             "type": "array",
             "maxItems": 500,
             "title": "Feeds"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/Measurement"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Measurements",
+            "default": []
           }
         },
         "additionalProperties": false,
