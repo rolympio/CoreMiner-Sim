@@ -107,6 +107,11 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - `scripts/third_party_licenses.py` grava `THIRD_PARTY_LICENSES.txt` no pacote e falha se faltar o texto de algum componente. Não substitui revisão jurídica.
 - Pendência antes de distribuir a terceiros: assinatura de código.
 
+## Planilhas (M6)
+
+- Exporta correntes e passante em `.xlsx` ou CSV (`;` e vírgula decimal).
+- Importa a alimentação de CSV/Excel: cabeçalho com os nomes das espécies, uma linha por classe, em t/h. Limite de 2 MB; `defusedxml` protege a leitura do XML.
+
 ## Contrato de plugin
 
 - Cada pacote registra suas classes no grupo de *entry points* `coreminer.equipment`.

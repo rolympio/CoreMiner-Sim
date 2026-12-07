@@ -6,8 +6,10 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
+    "defusedxml>=0.7.1",
     "fastapi>=0.165.2",
     "numpy>=2.5.5",
+    "openpyxl>=3.1.5",
     "pydantic>=2.14.4",
     "scipy>=1.18.1",
     "uvicorn>=0.55.0",
@@ -56,4 +58,6 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
     "scipy-stubs>=1.18.1.1",
+    "types-defusedxml>=0.7.0.20260504",
+    "types-openpyxl>=3.1.5.20261204",
 ]
