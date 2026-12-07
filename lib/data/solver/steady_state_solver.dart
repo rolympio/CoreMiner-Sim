@@ -46,9 +46,11 @@ class SteadyStateSolver {
         final denominator = x[j] - previousX[j];
         if (denominator.abs() < 1e-12) return basic;
         final slope = (f[j] - previousF[j]) / denominator;
-        if (!slope.isFinite || slope < -5 || slope > 0.95) return basic;
+        if (!slope.isFinite || slope < -5 || slope >= 1) return basic;
+        // Reciclo alto: limita a aceleração em vez de descartá-la.
+        final s = math.min(slope, 0.99);
         // Secante do resíduo g(x)=F(x)-x: x*=(F(x)-s*x)/(1-s).
-        final accelerated = (f[j] - slope * x[j]) / (1 - slope);
+        final accelerated = (f[j] - s * x[j]) / (1 - s);
         if (!accelerated.isFinite || accelerated < 0) return basic;
         // Limite de extrapolação para proteger componentes de fluxo não negativos.
         final cap = math.max(1.0, 10 * math.max(x[j], f[j]));
