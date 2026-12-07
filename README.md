@@ -28,11 +28,24 @@ uv run ruff check && uv run mypy && uv run pytest
 npm run lint --prefix web && npm test --prefix web && npm run build --prefix web
 ```
 
-## O que existe hoje
+## Como usar
 
-Núcleo: moinho de bolas (PBM), hidrociclones (curva de partição e Plitt), misturador, divisor, solver de circuito com reciclos e ajuste dos fatores de Plitt. A interface permite montar o fluxograma, editar parâmetros e alimentações, simular, ver a tabela de correntes e as curvas granulométricas, e abrir ou salvar o projeto.
+1. O programa abre com um circuito de moagem fechado demonstrativo. Clique em **Simular**.
+2. Clique em um equipamento para editar parâmetros, alimentações e dados medidos. Clique no fundo para editar malha de peneiras e espécies.
+3. **+** na lateral acrescenta equipamentos; arraste de uma porta a outra para ligar; Delete remove.
+4. Alimentação: digite, cole do Excel ou importe CSV/Excel (cabeçalho com o nome de cada espécie, uma linha por classe, em t/h).
+5. **Guardar cenário** compara simulações; **Excel** e **CSV** exportam; **Salvar** e **Abrir** usam o arquivo de projeto `.json`.
+6. Calibração do Plitt: informe a passante medida no underflow, selecione o ciclone e use **Calibrar**.
 
-O protótipo Flutter foi removido; está na tag `flutter-prototype-v0.1.0`.
+Equipamentos: misturador, divisor, moinho de bolas (PBM), hidrociclone (curva de partição ou Plitt) e separador por recuperação de espécie.
+
+### Limites conhecidos
+
+- Os valores iniciais dos equipamentos são demonstrativos, não calibrados.
+- O hidrociclone Plitt representa **um** ciclone: vazões de uma bateria inteira geram pressões irreais.
+- Não há OPC UA nem módulo de pelotização.
+
+O protótipo Flutter anterior está na tag `flutter-prototype-v0.1.0`.
 
 ## Estado da validação
 
