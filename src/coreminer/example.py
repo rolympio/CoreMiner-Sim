@@ -18,12 +18,14 @@ def example_project() -> Project:
     types = load_equipment_types()
     layout = [
         ("misturador", "core.mixer", 40, 330),
-        ("moinho", "grinding.ball_mill_pbm", 300, 0),
-        ("ciclone", "grinding.partition_cyclone", 560, 120),
+        ("moinho", "grinding.ball_mill_pbm", 260, 0),
+        ("ciclone", "grinding.partition_cyclone", 760, 120),
+        ("caixa", "core.mixer", 520, 60),
     ]
     links = [
         (("misturador", "product"), ("moinho", "feed")),
-        (("moinho", "product"), ("ciclone", "feed")),
+        (("moinho", "product"), ("caixa", "first")),
+        (("caixa", "product"), ("ciclone", "feed")),
         (("ciclone", "underflow"), ("misturador", "second")),
     ]
     return Project(
@@ -48,6 +50,12 @@ def example_project() -> Project:
                 target=PortRef(unit="misturador", port="first"),
                 solids_tph=[[20.0], [25.0], [20.0], [15.0], [12.0], [8.0]],
                 water_tph=40,
-            )
+            ),
+            # Água de diluição na caixa da bomba: leva as polpas a densidades usuais.
+            FeedSpec(
+                target=PortRef(unit="caixa", port="second"),
+                solids_tph=[[0.0]] * (len(_APERTURES) + 1),
+                water_tph=200,
+            ),
         ],
     )

@@ -24,6 +24,7 @@ def get(path: str, body: Any = None) -> bytes:
 
 def main() -> None:
     exe = Path(sys.argv[1]).resolve()
+    assert (exe.parent / "THIRD_PARTY_LICENSES.txt").is_file(), "licenças ausentes"
     process = subprocess.Popen([str(exe), "--no-browser", "--port", "8765"])  # noqa: S603
     try:
         for _ in range(60):
