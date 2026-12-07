@@ -113,6 +113,45 @@
         }
       }
     },
+    "/api/projects/validate": {
+      "post": {
+        "summary": "Validate Project",
+        "description": "Confere um arquivo aberto pelo usu\u00e1rio e preenche os valores padr\u00e3o.",
+        "operationId": "validate_project_api_projects_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Project"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/simulate": {
       "post": {
         "summary": "Run Simulation",

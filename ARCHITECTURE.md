@@ -90,6 +90,13 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - `POST /api/simulate` devolve as correntes com % sólidos, densidade, P80 e passante; erros apontam o equipamento.
 - Cada equipamento oferece `example_params` (demonstrativos, não calibrados).
 
+## Interface (M4)
+
+- O estado do editor (React Flow) vira `Project` só na hora de simular ou salvar (`web/src/model.ts`).
+- Formulários de parâmetros são gerados do JSON Schema de cada equipamento.
+- Gráfico PSD em SVG próprio, com eixo logarítmico; a tabela é a alternativa acessível.
+- Ainda não há: desfazer, comparação de cenários nem sobreposição de dados medidos.
+
 ## Contrato de plugin
 
 - Cada pacote registra suas classes no grupo de *entry points* `coreminer.equipment`.

@@ -79,6 +79,12 @@ def example() -> Project:
     return example_project()
 
 
+@app.post("/api/projects/validate")
+def validate_project(project: Project) -> Project:
+    """Confere um arquivo aberto pelo usuário e preenche os valores padrão."""
+    return project
+
+
 @app.post("/api/simulate", responses={400: {"model": SimulationError}})
 def run_simulation(project: Project) -> SimulationResult:
     return simulate(project)

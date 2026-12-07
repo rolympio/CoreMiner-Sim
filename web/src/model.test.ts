@@ -1,0 +1,70 @@
+import { describe, expect, test } from 'vitest';
+import {
+  edgeBetween,
+  format,
+  nextId,
+  parseMatrix,
+  parseNumbers,
+  type Project,
+  toFlow,
+  toProject,
+} from './model';
+import { logTicks } from './scale';
+
+const project: Project = {
+  format_version: 1,
+  name: 'p',
+  apertures_um: [200, 100],
+  species: [{ id: 'ore', density_t_m3: 3 }],
+  units: [
+    { id: 'a', type: 'core.mixer', params: {}, position: { x: 1, y: 2 } },
+    {
+      id: 'b',
+      type: 'core.splitter',
+      params: { fraction_to_first: 0.5 },
+      position: { x: 3, y: 4 },
+    },
+  ],
+  connections: [{ source: { unit: 'a', port: 'product' }, target: { unit: 'b', port: 'feed' } }],
+  feeds: [{ target: { unit: 'a', port: 'first' }, solids_tph: [[1], [2], [3]], water_tph: 4 }],
+};
+
+describe('projeto', () => {
+  test('ida e volta pelo editor preserva o arquivo', () => {
+    const { nodes, edges } = toFlow(project, []);
+    expect(toProject(project, nodes, edges)).toEqual(project);
+  });
+
+  test('porta ligada não envia a alimentação guardada', () => {
+    const { nodes, edges } = toFlow(project, []);
+    const all = [...edges, edgeBetween('b', 'first', 'a', 'first')];
+    expect(toProject(project, nodes, all).feeds).toEqual([]);
+  });
+
+  test('gera identificador livre', () => {
+    const { nodes } = toFlow(project, []);
+    expect(nextId('core.mixer', nodes)).toBe('mixer-1');
+  });
+});
+
+describe('números e eixos', () => {
+  test('aceita vírgula decimal e recusa texto', () => {
+    expect(parseNumbers('1,5; 2  3.25')).toEqual([1.5, 2, 3.25]);
+    expect(parseNumbers('1 x')).toBeNull();
+    expect(parseNumbers('')).toBeNull();
+    expect(parseMatrix('1 2\n3 4\n')).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
+    expect(parseMatrix('1\nx')).toBeNull();
+  });
+
+  test('formata em pt-BR e mostra traço quando não há valor', () => {
+    expect(format(1234.5, 1)).toBe('1.234,5');
+    expect(format(null)).toBe('—');
+  });
+
+  test('marcas do eixo logarítmico', () => {
+    expect(logTicks(63, 1000)).toEqual([100, 200, 500, 1000]);
+  });
+});

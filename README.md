@@ -23,7 +23,7 @@ npm run lint --prefix web && npm test --prefix web && npm run build --prefix web
 
 ## O que existe hoje
 
-Núcleo: moinho de bolas (PBM), hidrociclones (curva de partição e Plitt), misturador, divisor, solver de circuito com reciclos e ajuste dos fatores de Plitt. A interface ainda é um canvas vazio ligado à API.
+Núcleo: moinho de bolas (PBM), hidrociclones (curva de partição e Plitt), misturador, divisor, solver de circuito com reciclos e ajuste dos fatores de Plitt. A interface permite montar o fluxograma, editar parâmetros e alimentações, simular, ver a tabela de correntes e as curvas granulométricas, e abrir ou salvar o projeto.
 
 O protótipo Flutter foi removido; está na tag `flutter-prototype-v0.1.0`.
 

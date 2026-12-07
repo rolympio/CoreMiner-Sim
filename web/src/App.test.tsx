@@ -1,6 +1,44 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { App } from './App';
+
+const spec = {
+  type: 'core.splitter',
+  version: '1',
+  name: 'Divisor ideal',
+  inputs: ['feed'],
+  outputs: ['first', 'second'],
+  params_schema: { properties: { fraction_to_first: { type: 'number', unit: '-' } } },
+};
+const example = {
+  format_version: 1,
+  name: 'Exemplo',
+  apertures_um: [200, 100],
+  species: [{ id: 'ore', density_t_m3: 3 }],
+  units: [{ id: 'div', type: 'core.splitter', params: { fraction_to_first: 0.5 } }],
+  connections: [],
+  feeds: [{ target: { unit: 'div', port: 'feed' }, solids_tph: [[1], [1], [1]], water_tph: 1 }],
+};
+const stream = {
+  source: { unit: 'div', port: 'first' },
+  is_product: true,
+  solids_tph: 1.5,
+  water_tph: 0.5,
+  solids_percent: 75,
+  pulp_density_t_m3: 2,
+  p80_um: 150,
+  passing_percent: [66, 33],
+  solids_by_species_tph: [1.5],
+};
+
+function serve(simulation: () => Response) {
+  vi.stubGlobal('fetch', (request: Request) => {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/api/equipment') return Promise.resolve(Response.json([spec]));
+    if (pathname === '/api/projects/example') return Promise.resolve(Response.json(example));
+    return Promise.resolve(simulation());
+  });
+}
 
 beforeAll(() => {
   // jsdom não implementa ResizeObserver, exigido pelo React Flow.
@@ -15,14 +53,37 @@ beforeAll(() => {
 });
 afterEach(cleanup);
 
-test('mostra a versão do núcleo quando a API responde', async () => {
-  vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ status: 'ok', version: '9.9.9' })));
+test('carrega o exemplo, simula e mostra a tabela e o gráfico', async () => {
+  serve(() =>
+    Response.json({
+      streams: [stream],
+      feeds: [],
+      iterations: 0,
+      residual_history: [],
+      global_residual_tph: 0,
+      unit_residual_tph: {},
+    }),
+  );
   render(<App />);
-  expect(await screen.findByText('Núcleo 9.9.9 conectado')).toBeDefined();
+  await screen.findByText('+ Divisor ideal');
+  fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
+  expect(await screen.findByRole('rowheader', { name: 'div · first (produto)' })).toBeDefined();
+  expect(screen.getByRole('img', { name: 'Curvas granulométricas' })).toBeDefined();
+
+  fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Outro' } });
+  expect(screen.getByText(/desatualizados/)).toBeDefined();
+});
+
+test('mostra o erro devolvido pelo núcleo', async () => {
+  serve(() => Response.json({ message: 'div: falhou', unit: 'div' }, { status: 400 }));
+  render(<App />);
+  await screen.findByText('+ Divisor ideal');
+  fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('div: falhou');
 });
 
 test('avisa quando o núcleo está fora do ar', async () => {
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
   render(<App />);
-  expect(await screen.findByText('Núcleo indisponível')).toBeDefined();
+  expect((await screen.findByRole('alert')).textContent).toContain('Núcleo indisponível');
 });
