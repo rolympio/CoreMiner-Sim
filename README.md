@@ -21,9 +21,11 @@ uv run ruff check && uv run mypy && uv run pytest
 npm run lint --prefix web && npm test --prefix web && npm run build --prefix web
 ```
 
-## Migração
+## O que existe hoje
 
-O protótipo Flutter (`lib/`, `test/`, tag `flutter-prototype-v0.1.0`) fica como referência até os modelos serem portados. Hoje o núcleo Python contém o solver de reciclo, a malha, as correntes, o contrato de plugin, o misturador e o divisor; a interface é um canvas vazio ligado à API.
+Núcleo: moinho de bolas (PBM), hidrociclones (curva de partição e Plitt), misturador, divisor, solver de circuito com reciclos e ajuste dos fatores de Plitt. A interface ainda é um canvas vazio ligado à API.
+
+O protótipo Flutter foi removido; está na tag `flutter-prototype-v0.1.0`.
 
 ## Estado da validação
 

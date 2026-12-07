@@ -11,8 +11,3 @@ requirements.txt
 node_modules/
 dist/
 
-# Protótipo Flutter
-build/
-.dart_tool/
-*.iml
-coverage/
