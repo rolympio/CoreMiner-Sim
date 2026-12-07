@@ -17,9 +17,9 @@ _APERTURES = [1000.0, 500.0, 250.0, 125.0, 63.0]
 def example_project() -> Project:
     types = load_equipment_types()
     layout = [
-        ("misturador", "core.mixer", 40, 160),
-        ("moinho", "grinding.ball_mill_pbm", 300, 160),
-        ("ciclone", "grinding.partition_cyclone", 560, 160),
+        ("misturador", "core.mixer", 40, 330),
+        ("moinho", "grinding.ball_mill_pbm", 300, 0),
+        ("ciclone", "grinding.partition_cyclone", 560, 120),
     ]
     links = [
         (("misturador", "product"), ("moinho", "feed")),

@@ -1,43 +1,285 @@
-import { Background, Controls, ReactFlow } from '@xyflow/react';
-import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  Background,
+  type Connection,
+  Controls,
+  type Edge,
+  MarkerType,
+  ReactFlow,
+  useEdgesState,
+  useNodesState,
+} from '@xyflow/react';
+import { CircleAlert, FolderOpen, Play, RotateCcw, Save } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api/client';
+import { ProjectSettings, UnitInspector } from './Inspector';
+import {
+  edgeBetween,
+  type EquipmentType,
+  nextId,
+  type Project,
+  type Settings,
+  type SimulationResult,
+  toFlow,
+  toProject,
+  type UnitData,
+  type UnitNode,
+} from './model';
+import { Results } from './Results';
+import { UnitNodeView } from './UnitNode';
 
-type Status = { state: 'loading' } | { state: 'ok'; version: string } | { state: 'error' };
+const nodeTypes = { unit: UnitNodeView };
+const edgeOptions = { type: 'smoothstep', markerEnd: { type: MarkerType.ArrowClosed } };
+const EMPTY: Settings = { name: 'Novo projeto', apertures_um: [], species: [] };
+const OFFLINE = 'Núcleo indisponível. Inicie a API e recarregue a página.';
+
+/** Chave do que altera o resultado: posições no desenho não contam. */
+const physics = (project: Project) =>
+  JSON.stringify({
+    ...project,
+    units: project.units.map(({ id, type, params }) => [id, type, params]),
+  });
+
+function problem(body: unknown): { message: string; unit?: string } {
+  const error = body as { message?: string; unit?: string | null; detail?: unknown };
+  if (error.message) {
+    return { message: error.message, ...(error.unit ? { unit: error.unit } : {}) };
+  }
+  return { message: `Dados inválidos: ${JSON.stringify(error.detail ?? body).slice(0, 300)}` };
+}
 
 export function App() {
-  const [status, setStatus] = useState<Status>({ state: 'loading' });
+  const [types, setTypes] = useState<EquipmentType[]>([]);
+  const [settings, setSettings] = useState<Settings>(EMPTY);
+  const [nodes, setNodes, onNodesChange] = useNodesState<UnitNode>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+  const [run, setRun] = useState<{ result: SimulationResult; key: string } | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const load = useCallback(
+    (project: Project, known: EquipmentType[]) => {
+      const flow = toFlow(project, known);
+      setSettings({
+        name: project.name,
+        apertures_um: project.apertures_um,
+        species: project.species,
+      });
+      setNodes(flow.nodes);
+      setEdges(flow.edges);
+      setRun(null);
+      setError('');
+      setRevision((r) => r + 1);
+    },
+    [setNodes, setEdges],
+  );
+
+  const loadExample = useCallback(async () => {
+    try {
+      const [equipment, example] = await Promise.all([
+        api.GET('/api/equipment'),
+        api.GET('/api/projects/example'),
+      ]);
+      if (!equipment.data || !example.data) throw new Error('resposta vazia');
+      setTypes(equipment.data);
+      load(example.data, equipment.data);
+    } catch {
+      setError(OFFLINE);
+    }
+  }, [load]);
 
   useEffect(() => {
-    api
-      .GET('/api/health')
-      .then(({ data }) => {
-        setStatus(data ? { state: 'ok', version: data.version } : { state: 'error' });
-      })
-      .catch(() => {
-        setStatus({ state: 'error' });
-      });
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- só altera estado após o await
+    void loadExample();
+  }, [loadExample]);
 
-  const Icon = { loading: LoaderCircle, ok: CircleCheck, error: CircleAlert }[status.state];
+  const project = toProject(settings, nodes, edges);
+
+  const simulate = async () => {
+    setBusy(true);
+    setError('');
+    let failed: string | undefined;
+    try {
+      const { data, error: body } = await api.POST('/api/simulate', { body: project });
+      if (data) {
+        setRun({ result: data, key: physics(project) });
+      } else {
+        const found = problem(body);
+        failed = found.unit;
+        setRun(null);
+        setError(found.message);
+      }
+    } catch {
+      setError(OFFLINE);
+    }
+    setNodes((list) => list.map((n) => ({ ...n, data: { ...n.data, failed: n.id === failed } })));
+    setBusy(false);
+  };
+
+  const save = () => {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${settings.name.replace(/[^\p{L}\p{N} _-]/gu, '') || 'projeto'}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const open = async (file: File) => {
+    try {
+      const raw = JSON.parse(await file.text()) as Project;
+      const { data, error: body } = await api.POST('/api/projects/validate', { body: raw });
+      if (data) load(data, types);
+      else setError(problem(body).message);
+    } catch {
+      setError('Não foi possível abrir: o arquivo não é um JSON válido.');
+    }
+  };
+
+  const add = async (type: EquipmentType) => {
+    try {
+      const { data, error: body } = await api.GET('/api/equipment/{type_id}/example', {
+        params: {
+          path: { type_id: type.type },
+          query: { n_classes: settings.apertures_um.length + 1 },
+        },
+      });
+      if (!data) {
+        setError(problem(body).message);
+        return;
+      }
+      setNodes((list) => [
+        ...list,
+        {
+          id: nextId(type.type, list),
+          type: 'unit',
+          position: { x: 80 + 30 * list.length, y: 40 + 30 * list.length },
+          data: { type: type.type, params: data, feeds: {}, spec: type },
+        },
+      ]);
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
+  // Cada porta aceita uma única ligação.
+  const isFree = (c: Connection | Edge) =>
+    !edges.some(
+      (e) =>
+        (e.source === c.source && e.sourceHandle === c.sourceHandle) ||
+        (e.target === c.target && e.targetHandle === c.targetHandle),
+    );
+
+  const selected = nodes.find((n) => n.selected);
+  const update = (id: string, data: UnitData) => {
+    setNodes((list) => list.map((n) => (n.id === id ? { ...n, data } : n)));
+  };
 
   return (
     <div className="app">
       <header>
         <h1>CoreMiner Sim</h1>
-        <p className="status" role="status" data-state={status.state}>
-          <Icon aria-hidden size={16} />
-          {status.state === 'loading' && 'Conectando ao núcleo…'}
-          {status.state === 'ok' && `Núcleo ${status.version} conectado`}
-          {status.state === 'error' && 'Núcleo indisponível'}
-        </p>
+        <span>{settings.name}</span>
+        <button type="button" className="primary" disabled={busy} onClick={() => void simulate()}>
+          <Play aria-hidden size={16} /> {busy ? 'Calculando…' : 'Simular'}
+        </button>
+        <button type="button" onClick={() => fileInput.current?.click()}>
+          <FolderOpen aria-hidden size={16} /> Abrir
+        </button>
+        <button type="button" onClick={save}>
+          <Save aria-hidden size={16} /> Salvar
+        </button>
+        <button type="button" onClick={() => void loadExample()}>
+          <RotateCcw aria-hidden size={16} /> Carregar exemplo
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          aria-label="Arquivo de projeto"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void open(file);
+            event.target.value = '';
+          }}
+        />
       </header>
+      <nav aria-label="Equipamentos">
+        <h2>Equipamentos</h2>
+        {types.map((type) => (
+          <button key={type.type} type="button" onClick={() => void add(type)}>
+            + {type.name}
+          </button>
+        ))}
+        <p>Ligue as portas arrastando. Delete ou Backspace remove a seleção.</p>
+      </nav>
       <main aria-label="Fluxograma">
-        <ReactFlow className="dark" defaultNodes={[]} defaultEdges={[]}>
+        <ReactFlow
+          key={revision}
+          className="dark"
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          defaultEdgeOptions={edgeOptions}
+          onNodesChange={(changes) => {
+            onNodesChange(changes);
+          }}
+          onEdgesChange={(changes) => {
+            onEdgesChange(changes);
+          }}
+          isValidConnection={isFree}
+          onConnect={(c) => {
+            if (isFree(c) && c.sourceHandle && c.targetHandle) {
+              const edge = edgeBetween(c.source, c.sourceHandle, c.target, c.targetHandle);
+              setEdges((list) => [...list, edge]);
+            }
+          }}
+          deleteKeyCode={['Delete', 'Backspace']}
+          fitView
+        >
           <Background />
           <Controls />
         </ReactFlow>
       </main>
+      <aside aria-label="Propriedades" key={`${String(revision)}:${selected?.id ?? ''}`}>
+        {selected ? (
+          <UnitInspector
+            node={selected}
+            connectedPorts={
+              new Set(
+                edges.filter((e) => e.target === selected.id).map((e) => e.targetHandle ?? ''),
+              )
+            }
+            classes={settings.apertures_um.length + 1}
+            species={settings.species.length}
+            onChange={(data) => {
+              update(selected.id, data);
+            }}
+          />
+        ) : (
+          <ProjectSettings settings={settings} onChange={setSettings} />
+        )}
+      </aside>
+      <section className="results" aria-label="Resultados">
+        {error && (
+          <p role="alert" className="error">
+            <CircleAlert aria-hidden size={16} /> {error}
+          </p>
+        )}
+        {run ? (
+          <Results
+            result={run.result}
+            apertures={settings.apertures_um}
+            stale={run.key !== physics(project)}
+          />
+        ) : (
+          !error && <p>Clique em “Simular” para ver as correntes.</p>
+        )}
+      </section>
     </div>
   );
 }

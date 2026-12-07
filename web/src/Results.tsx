@@ -1,0 +1,89 @@
+import { useState } from 'react';
+import { format, type SimulationResult, type StreamResult, streamName } from './model';
+import { PsdChart } from './PsdChart';
+
+const COLUMNS: [string, (s: StreamResult) => string][] = [
+  ['Sólidos (t/h)', (s) => format(s.solids_tph)],
+  ['Água (t/h)', (s) => format(s.water_tph)],
+  ['% sólidos', (s) => format(s.solids_percent, 1)],
+  ['Densidade da polpa (t/m³)', (s) => format(s.pulp_density_t_m3, 3)],
+  ['P80 (µm)', (s) => format(s.p80_um, 1)],
+];
+
+export function Results({
+  result,
+  apertures,
+  stale,
+}: {
+  result: SimulationResult;
+  apertures: number[];
+  stale: boolean;
+}) {
+  const [copied, setCopied] = useState('');
+  const rows = [
+    ...result.feeds.map((s) => ({ s, label: `alimentação → ${streamName(s)}` })),
+    ...result.streams.map((s) => ({
+      s,
+      label: `${streamName(s)}${s.is_product ? ' (produto)' : ''}`,
+    })),
+  ];
+  const copy = () => {
+    const table = [
+      ['Corrente', ...COLUMNS.map(([title]) => title)],
+      ...rows.map(({ s, label }) => [label, ...COLUMNS.map(([, value]) => value(s))]),
+    ];
+    navigator.clipboard
+      .writeText(table.map((line) => line.join('\t')).join('\n'))
+      .then(() => {
+        setCopied('Tabela copiada.');
+      })
+      .catch(() => {
+        setCopied('O navegador não permitiu copiar.');
+      });
+  };
+
+  return (
+    <>
+      {stale && <p className="warning">Resultados desatualizados: simule novamente.</p>}
+      <p>
+        {result.iterations > 0
+          ? `Reciclo convergido em ${String(result.iterations)} iterações.`
+          : 'Circuito aberto.'}{' '}
+        Erro de balanço global: {result.global_residual_tph.toExponential(1)} t/h.{' '}
+        <strong className="warning">Modelo não calibrado nem validado em planta.</strong>
+      </p>
+      <button type="button" onClick={copy}>
+        Copiar tabela
+      </button>{' '}
+      <span role="status">{copied}</span>
+      <div className="results-body">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Corrente</th>
+              {COLUMNS.map(([title]) => (
+                <th key={title} scope="col">
+                  {title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ s, label }) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {COLUMNS.map(([title, value]) => (
+                  <td key={title}>{value(s)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <PsdChart
+          apertures={apertures}
+          streams={[...result.feeds, ...result.streams.filter((s) => s.is_product)]}
+        />
+      </div>
+    </>
+  );
+}

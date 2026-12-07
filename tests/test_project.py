@@ -92,3 +92,9 @@ def test_errors_point_to_the_offending_unit(change: Any, unit: str) -> None:
 
 def test_unknown_field_in_project_file_is_rejected() -> None:
     assert client.post("/api/simulate", json={**payload(), "extra": 1}).status_code == 422
+
+
+def test_validate_endpoint_fills_defaults_and_rejects_garbage() -> None:
+    minimal = {k: v for k, v in payload().items() if k not in {"name", "format_version"}}
+    assert client.post("/api/projects/validate", json=minimal).json()["format_version"] == 1
+    assert client.post("/api/projects/validate", json={"units": 3}).status_code == 422
