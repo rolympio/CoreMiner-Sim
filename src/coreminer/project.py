@@ -1,0 +1,153 @@
+"""Arquivo de projeto (JSON) e a simulação a partir dele."""
+
+from typing import Any, Literal
+
+import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from coreminer.equipment import Equipment, load_equipment_types
+from coreminer.sizing import SizeGrid
+from coreminer.solver.circuit import Connection, Port, Residual, UnitError, solve_circuit
+from coreminer.stream import Species, Stream
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class PortRef(_Model):
+    unit: str
+    port: str
+
+
+class SpeciesSpec(_Model):
+    id: str = Field(min_length=1)
+    density_t_m3: float = Field(gt=0)
+
+
+class Position(_Model):
+    x: float = 0
+    y: float = 0
+
+
+class UnitSpec(_Model):
+    id: str = Field(min_length=1)
+    type: str
+    params: dict[str, Any] = {}
+    position: Position = Position()
+
+
+class ConnectionSpec(_Model):
+    source: PortRef
+    target: PortRef
+
+
+class FeedSpec(_Model):
+    target: PortRef
+    solids_tph: list[list[float]]  # [classe][espécie]
+    water_tph: float = Field(ge=0)
+
+
+class Project(_Model):
+    format_version: Literal[1] = 1
+    name: str = "Projeto sem nome"
+    apertures_um: list[float] = Field(max_length=100)
+    species: list[SpeciesSpec] = Field(min_length=1, max_length=50)
+    units: list[UnitSpec] = Field(max_length=500)
+    connections: list[ConnectionSpec] = Field(max_length=2000)
+    feeds: list[FeedSpec] = Field(max_length=500)
+
+
+class StreamResult(BaseModel):
+    source: PortRef
+    is_product: bool
+    solids_tph: float
+    water_tph: float
+    solids_percent: float | None
+    pulp_density_t_m3: float | None
+    p80_um: float | None
+    passing_percent: list[float] | None  # em cada abertura
+    solids_by_species_tph: list[float]
+
+
+class SimulationResult(BaseModel):
+    streams: list[StreamResult]
+    feeds: list[StreamResult]
+    iterations: int
+    residual_history: list[float]
+    global_residual_tph: float
+    unit_residual_tph: dict[str, float]
+
+
+def build_units(project: Project) -> dict[str, Equipment[Any]]:
+    types = load_equipment_types()
+    units: dict[str, Equipment[Any]] = {}
+    for spec in project.units:
+        if spec.id in units:
+            raise UnitError(spec.id, "identificador duplicado")
+        if spec.type not in types:
+            raise UnitError(spec.id, f"tipo de equipamento não instalado: {spec.type}")
+        cls = types[spec.type]
+        try:
+            units[spec.id] = cls(cls.Params.model_validate(spec.params))
+        except ValidationError as error:
+            details = "; ".join(
+                f"{'.'.join(map(str, e['loc'])) or 'parâmetros'}: {e['msg']}"
+                for e in error.errors()
+            )
+            raise UnitError(spec.id, details) from error
+    return units
+
+
+def _summary(grid: SizeGrid, source: PortRef, stream: Stream, is_product: bool) -> StreamResult:
+    by_size = stream.solids_by_size_tph
+    has_solids = stream.solids_total_tph > 0
+    fraction = stream.solids_mass_fraction
+    return StreamResult(
+        source=source,
+        is_product=is_product,
+        solids_tph=stream.solids_total_tph,
+        water_tph=stream.water_tph,
+        solids_percent=None if fraction is None else 100 * fraction,
+        pulp_density_t_m3=stream.pulp_density_t_m3,
+        p80_um=grid.size_at_passing(by_size, 0.8) if has_solids else None,
+        passing_percent=(100 * grid.cumulative_passing(by_size)).tolist() if has_solids else None,
+        solids_by_species_tph=stream.solids_by_species_tph.tolist(),
+    )
+
+
+def simulate(project: Project) -> SimulationResult:
+    grid = SizeGrid(tuple(project.apertures_um))
+    species = tuple(Species(s.id, s.density_t_m3) for s in project.species)
+    feeds: dict[Port, Stream] = {}
+    for feed in project.feeds:
+        port = Port(feed.target.unit, feed.target.port)
+        if port in feeds:
+            raise UnitError(port.unit, f"duas alimentações na porta {port.port}")
+        try:
+            feeds[port] = Stream(grid, species, np.array(feed.solids_tph), feed.water_tph)
+        except ValueError as error:
+            raise UnitError(port.unit, f"alimentação: {error}") from error
+    connections = [
+        Connection(Port(c.source.unit, c.source.port), Port(c.target.unit, c.target.port))
+        for c in project.connections
+    ]
+    result = solve_circuit(build_units(project), connections, feeds)
+
+    def ref(port: Port) -> PortRef:
+        return PortRef(unit=port.unit, port=port.port)
+
+    def worst(residual: Residual) -> float:
+        return residual.max_abs
+
+    return SimulationResult(
+        streams=[
+            _summary(grid, ref(port), stream, port in result.products)
+            for port, stream in result.streams.items()
+        ],
+        feeds=[_summary(grid, ref(port), stream, False) for port, stream in feeds.items()],
+        iterations=result.convergence.iterations if result.convergence else 0,
+        residual_history=list(result.convergence.residual_history) if result.convergence else [],
+        global_residual_tph=worst(result.global_residual),
+        unit_residual_tph={uid: worst(r) for uid, r in result.unit_residuals.items()},
+    )

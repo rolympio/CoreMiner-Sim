@@ -22,10 +22,253 @@
           }
         }
       }
+    },
+    "/api/equipment": {
+      "get": {
+        "summary": "Equipment",
+        "operationId": "equipment_api_equipment_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EquipmentType"
+                  },
+                  "type": "array",
+                  "title": "Response Equipment Api Equipment Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/equipment/{type_id}/example": {
+      "get": {
+        "summary": "Example Params",
+        "operationId": "example_params_api_equipment__type_id__example_get",
+        "parameters": [
+          {
+            "name": "type_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Type Id"
+            }
+          },
+          {
+            "name": "n_classes",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "N Classes"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Example Params Api Equipment  Type Id  Example Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/example": {
+      "get": {
+        "summary": "Example",
+        "operationId": "example_api_projects_example_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulate": {
+      "post": {
+        "summary": "Run Simulation",
+        "operationId": "run_simulation_api_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Project"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ConnectionSpec": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/PortRef"
+          },
+          "target": {
+            "$ref": "#/components/schemas/PortRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "ConnectionSpec"
+      },
+      "EquipmentType": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "outputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Outputs"
+          },
+          "params_schema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params Schema"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "version",
+          "name",
+          "inputs",
+          "outputs",
+          "params_schema"
+        ],
+        "title": "EquipmentType"
+      },
+      "FeedSpec": {
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/PortRef"
+          },
+          "solids_tph": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Solids Tph"
+          },
+          "water_tph": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Water Tph"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target",
+          "solids_tph",
+          "water_tph"
+        ],
+        "title": "FeedSpec"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "Health": {
         "properties": {
           "status": {
@@ -43,6 +286,362 @@
           "version"
         ],
         "title": "Health"
+      },
+      "PortRef": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "port": {
+            "type": "string",
+            "title": "Port"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "port"
+        ],
+        "title": "PortRef"
+      },
+      "Position": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X",
+            "default": 0
+          },
+          "y": {
+            "type": "number",
+            "title": "Y",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Position"
+      },
+      "Project": {
+        "properties": {
+          "format_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Format Version",
+            "default": 1
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "default": "Projeto sem nome"
+          },
+          "apertures_um": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Apertures Um"
+          },
+          "species": {
+            "items": {
+              "$ref": "#/components/schemas/SpeciesSpec"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Species"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitSpec"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Units"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectionSpec"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Connections"
+          },
+          "feeds": {
+            "items": {
+              "$ref": "#/components/schemas/FeedSpec"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Feeds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "apertures_um",
+          "species",
+          "units",
+          "connections",
+          "feeds"
+        ],
+        "title": "Project"
+      },
+      "SimulationError": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "SimulationError"
+      },
+      "SimulationResult": {
+        "properties": {
+          "streams": {
+            "items": {
+              "$ref": "#/components/schemas/StreamResult"
+            },
+            "type": "array",
+            "title": "Streams"
+          },
+          "feeds": {
+            "items": {
+              "$ref": "#/components/schemas/StreamResult"
+            },
+            "type": "array",
+            "title": "Feeds"
+          },
+          "iterations": {
+            "type": "integer",
+            "title": "Iterations"
+          },
+          "residual_history": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Residual History"
+          },
+          "global_residual_tph": {
+            "type": "number",
+            "title": "Global Residual Tph"
+          },
+          "unit_residual_tph": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Unit Residual Tph"
+          }
+        },
+        "type": "object",
+        "required": [
+          "streams",
+          "feeds",
+          "iterations",
+          "residual_history",
+          "global_residual_tph",
+          "unit_residual_tph"
+        ],
+        "title": "SimulationResult"
+      },
+      "SpeciesSpec": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "density_t_m3": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Density T M3"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "density_t_m3"
+        ],
+        "title": "SpeciesSpec"
+      },
+      "StreamResult": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/PortRef"
+          },
+          "is_product": {
+            "type": "boolean",
+            "title": "Is Product"
+          },
+          "solids_tph": {
+            "type": "number",
+            "title": "Solids Tph"
+          },
+          "water_tph": {
+            "type": "number",
+            "title": "Water Tph"
+          },
+          "solids_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solids Percent"
+          },
+          "pulp_density_t_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulp Density T M3"
+          },
+          "p80_um": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P80 Um"
+          },
+          "passing_percent": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passing Percent"
+          },
+          "solids_by_species_tph": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Solids By Species Tph"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "is_product",
+          "solids_tph",
+          "water_tph",
+          "solids_percent",
+          "pulp_density_t_m3",
+          "p80_um",
+          "passing_percent",
+          "solids_by_species_tph"
+        ],
+        "title": "StreamResult"
+      },
+      "UnitSpec": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params",
+            "default": {}
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position",
+            "default": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "UnitSpec"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

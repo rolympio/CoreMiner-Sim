@@ -21,7 +21,7 @@ flowchart LR
   API --> SOLVER
   SOLVER --> CORE
   PLUG --> CORE
-  API -.-> FILES
+  UI -- abre e salva --> FILES
   API -.-> DATA
 ```
 
@@ -83,6 +83,12 @@ Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-types
 A queda de pressão é calculada a partir da vazão (descarga livre); ajuste `pressure_factor` pela razão entre a pressão medida e a prevista. Limitações do Plitt: um único ciclone, sem baterias; viscosidade da polpa não considerada.
 
 Ainda fora do modelo: classificação por densidade, liberação mineral, temperatura, gás e composição química. Beneficiamento e pelotização vão exigir essas extensões.
+
+## Projeto e API (M3)
+
+- `coreminer.project.Project`: arquivo JSON (`format_version` 1) com malha, espécies, equipamentos, conexões e alimentações. O servidor não grava arquivos; abrir e salvar é papel do navegador.
+- `POST /api/simulate` devolve as correntes com % sólidos, densidade, P80 e passante; erros apontam o equipamento.
+- Cada equipamento oferece `example_params` (demonstrativos, não calibrados).
 
 ## Contrato de plugin
 

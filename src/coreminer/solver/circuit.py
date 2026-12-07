@@ -15,6 +15,14 @@ from coreminer.stream import Stream
 Vector = NDArray[np.float64]
 
 
+class UnitError(ValueError):
+    """Falha no cálculo de um equipamento específico."""
+
+    def __init__(self, unit: str, message: str) -> None:
+        super().__init__(f"{unit}: {message}")
+        self.unit = unit
+
+
 class Port(NamedTuple):
     unit: str
     port: str
@@ -136,7 +144,11 @@ def solve_circuit(
                 p: feeds[Port(uid, p)] if Port(uid, p) in feeds else streams[upstream[Port(uid, p)]]
                 for p in unit.inputs
             }
-            for port, stream in unit.calculate(used[uid]).items():
+            try:
+                outputs = unit.calculate(used[uid])
+            except ValueError as error:
+                raise UnitError(uid, str(error)) from error
+            for port, stream in outputs.items():
                 streams[Port(uid, port)] = stream
         return streams, used
 

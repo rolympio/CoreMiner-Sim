@@ -5,6 +5,7 @@ Todas as espécies seguem a mesma curva: não há classificação por densidade.
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from pydantic import Field, model_validator
@@ -52,6 +53,10 @@ class PartitionCyclone(Equipment[PartitionCycloneParams]):
     inputs = ("feed",)
     outputs = ("overflow", "underflow")
     Params = PartitionCycloneParams
+
+    @classmethod
+    def example_params(cls, n_classes: int) -> dict[str, Any]:
+        return {"d50c_um": 125, "sharpness": 2, "water_to_underflow": 0.2}
 
     def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]:
         p = self.params
@@ -107,6 +112,16 @@ class PlittCyclone(Equipment[PlittCycloneParams]):
     inputs = ("feed",)
     outputs = ("overflow", "underflow")
     Params = PlittCycloneParams
+
+    @classmethod
+    def example_params(cls, n_classes: int) -> dict[str, Any]:
+        return {
+            "cyclone_cm": 25,
+            "inlet_cm": 6,
+            "vortex_cm": 8,
+            "apex_cm": 5,
+            "free_vortex_cm": 60,
+        }
 
     def performance(self, feed: Stream) -> PlittPerformance:
         g = self.params
