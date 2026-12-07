@@ -1,0 +1,53 @@
+"""Misturador e divisor ideais."""
+
+from collections.abc import Mapping
+
+from pydantic import Field
+
+from coreminer.equipment import Equipment, EquipmentParams
+from coreminer.stream import Stream, mix
+
+
+class MixerParams(EquipmentParams):
+    pass
+
+
+class Mixer(Equipment[MixerParams]):
+    type_id = "core.mixer"
+    version = "1"
+    name = "Misturador ideal"
+    inputs = ("first", "second")
+    outputs = ("product",)
+    Params = MixerParams
+
+    def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]:
+        return {"product": mix([inputs[port] for port in self.inputs])}
+
+
+class SplitterParams(EquipmentParams):
+    fraction_to_first: float = Field(
+        ge=0,
+        le=1,
+        description="Fração da alimentação (sólidos e água) para a primeira saída",
+        json_schema_extra={"unit": "-"},
+    )
+
+
+class Splitter(Equipment[SplitterParams]):
+    type_id = "core.splitter"
+    version = "1"
+    name = "Divisor ideal"
+    inputs = ("feed",)
+    outputs = ("first", "second")
+    Params = SplitterParams
+
+    def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]:
+        feed = inputs["feed"]
+
+        def part(fraction: float) -> Stream:
+            return Stream(
+                feed.grid, feed.species, feed.solids_tph * fraction, feed.water_tph * fraction
+            )
+
+        r = self.params.fraction_to_first
+        return {"first": part(r), "second": part(1 - r)}

@@ -1,0 +1,61 @@
+"""Contrato de equipamento e descoberta de plugins."""
+
+from abc import ABC, abstractmethod
+from collections.abc import Mapping
+from importlib.metadata import entry_points
+from typing import Any, ClassVar
+
+from pydantic import BaseModel, ConfigDict
+
+from coreminer.stream import Stream
+
+ENTRY_POINT_GROUP = "coreminer.equipment"
+
+
+class EquipmentParams(BaseModel):
+    """Base dos parâmetros. Cada campo declara description e unit."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+
+
+class Equipment[P: EquipmentParams](ABC):
+    type_id: ClassVar[str]  # "<pacote>.<equipamento>", gravado no arquivo de projeto
+    version: ClassVar[str]  # muda quando o resultado numérico muda
+    name: ClassVar[str]
+    inputs: ClassVar[tuple[str, ...]]
+    outputs: ClassVar[tuple[str, ...]]
+    Params: ClassVar[type[EquipmentParams]]
+
+    def __init__(self, params: P) -> None:
+        self.params = params
+
+    def calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]:
+        if set(inputs) != set(self.inputs):
+            raise ValueError(f"{self.type_id}: esperadas as portas {self.inputs}")
+        outputs = self._calculate(inputs)
+        if set(outputs) != set(self.outputs):
+            raise ValueError(f"{self.type_id}: deveria devolver as portas {self.outputs}")
+        bases = {(s.grid, s.species) for s in (*inputs.values(), *outputs.values())}
+        if len(bases) > 1:
+            raise ValueError(f"{self.type_id}: correntes sem base comum de malha e espécies")
+        return outputs
+
+    @abstractmethod
+    def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]: ...
+
+
+def load_equipment_types() -> dict[str, type[Equipment[Any]]]:
+    """Todos os equipamentos instalados. Plugin quebrado ou duplicado é erro, não aviso."""
+    found: dict[str, type[Equipment[Any]]] = {}
+    for entry in entry_points(group=ENTRY_POINT_GROUP):
+        cls = entry.load()
+        if not (isinstance(cls, type) and issubclass(cls, Equipment)):
+            raise TypeError(f"Plugin {entry.name!r} não é um Equipment")
+        if cls.type_id in found:
+            raise ValueError(f"type_id duplicado: {cls.type_id}")
+        for field, info in cls.Params.model_fields.items():
+            extra = info.json_schema_extra
+            if not info.description or not isinstance(extra, dict) or not extra.get("unit"):
+                raise ValueError(f"{cls.type_id}.{field}: declare description e unit")
+        found[cls.type_id] = cls
+    return found

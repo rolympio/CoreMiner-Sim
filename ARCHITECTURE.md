@@ -20,7 +20,7 @@ flowchart LR
   UI -- "HTTP, tipos gerados do OpenAPI" --> API
   API --> SOLVER
   SOLVER -.-> CORE
-  PLUG -.-> CORE
+  PLUG --> CORE
   API -.-> FILES
   API -.-> DATA
 ```
@@ -66,20 +66,26 @@ Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-types
 | SciPy, biblioteca de gráficos | Nenhum uso ainda | M2 (calibração) e M4 (PSD) |
 | Tauri | O navegador basta | Se uma janela nativa fizer falta |
 
-## Contrato de plugin (planejado, M1)
+## Núcleo (M1)
 
-- Cada pacote de equipamentos se registra no grupo de *entry points* `coreminer.equipment`.
-- Um equipamento declara: identificador e versão, portas, parâmetros como modelo Pydantic (com unidade, faixa e descrição) e `calculate(entradas) -> saídas`.
-- A interface gera o formulário a partir do JSON Schema dos parâmetros.
+- `coreminer.sizing.SizeGrid`: aberturas de peneira.
+- `coreminer.stream.Stream`: sólidos por classe **e por espécie** (cada uma com densidade) mais água; imutável.
+- `coreminer.equipment.Equipment`: contrato abaixo. Nativos em `coreminer.equipments`.
+
+Ainda fora do modelo: liberação mineral, temperatura, gás e composição química por espécie. Beneficiamento e pelotização vão exigir essas extensões.
+
+## Contrato de plugin
+
+- Cada pacote registra suas classes no grupo de *entry points* `coreminer.equipment`.
+- A classe deriva de `Equipment` e declara `type_id`, `version`, `name`, `inputs`, `outputs`, `Params` e `_calculate`.
+- `Params` deriva de `EquipmentParams`; cada campo traz `description` e `unit` (o carregador recusa o plugin sem eles) e faixa quando aplicável. A interface (M4) gera o formulário a partir do JSON Schema.
 - Plugin é código com acesso total à máquina: instalar apenas pacotes confiáveis.
 
-## Convenção granulométrica (proposta, a confirmar na M1)
+## Convenção granulométrica
 
-O protótipo trata os mesmos valores como diâmetro representativo (moinho, ciclone) e como abertura de peneira (P80). Proposta:
-
-- A malha guarda **aberturas de peneira** em µm, decrescentes, e o fundo é uma classe explícita (n aberturas, n+1 classes).
-- Os modelos usam como tamanho representativo a média geométrica das aberturas vizinhas; para o topo e o fundo a regra deve ser definida e testada.
-- A passante acumulada e o P80 usam as aberturas.
+- A malha guarda **aberturas de peneira** em µm, decrescentes; o fundo é classe explícita (n aberturas, n+1 classes).
+- Tamanho representativo: média geométrica dos limites. Topo e fundo repetem a razão da peneira vizinha (é uma convenção, não uma medição).
+- Passante acumulada e P80 usam as aberturas, com interpolação em log(d) e sem extrapolação.
 
 ## Padrões de código
 
