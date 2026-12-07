@@ -11,3 +11,6 @@ requirements.txt
 node_modules/
 dist/
 
+
+# Pacote Windows
+build/
