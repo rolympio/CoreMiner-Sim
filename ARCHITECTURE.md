@@ -19,7 +19,7 @@ flowchart LR
   end
   UI -- "HTTP, tipos gerados do OpenAPI" --> API
   API --> SOLVER
-  SOLVER -.-> CORE
+  SOLVER --> CORE
   PLUG --> CORE
   API -.-> FILES
   API -.-> DATA
@@ -38,6 +38,7 @@ flowchart LR
 |---|---|
 | uv | Ambiente e lockfile Python |
 | NumPy | Vetores de correntes e solver |
+| SciPy | Calibração por mínimos quadrados |
 | Pydantic | Validação de entradas e contrato da API |
 | FastAPI + Uvicorn | API local com OpenAPI automático |
 | Ruff (com regras `S`, do Bandit) | Lint, formatação e segurança estática |
@@ -63,7 +64,7 @@ Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-types
 | Docker | Alvo é Windows offline | Implantação em servidor |
 | Zod | Pydantic valida; tipos vêm do OpenAPI | Validação de formulário no cliente |
 | Tailwind, gerenciador de estado | CSS tokens e estado do React bastam | M4, se o editor exigir |
-| SciPy, biblioteca de gráficos | Nenhum uso ainda | M2 (calibração) e M4 (PSD) |
+| Biblioteca de gráficos | Nenhum uso ainda | M4 (PSD) |
 | Tauri | O navegador basta | Se uma janela nativa fizer falta |
 
 ## Núcleo (M1)
@@ -72,7 +73,16 @@ Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-types
 - `coreminer.stream.Stream`: sólidos por classe **e por espécie** (cada uma com densidade) mais água; imutável.
 - `coreminer.equipment.Equipment`: contrato abaixo. Nativos em `coreminer.equipments`.
 
-Ainda fora do modelo: liberação mineral, temperatura, gás e composição química por espécie. Beneficiamento e pelotização vão exigir essas extensões.
+## Modelos e solver (M2)
+
+- `grinding.ball_mill_pbm`: misturador perfeito, mesma cinética para todas as espécies; não prevê potência.
+- `grinding.partition_cyclone` e `grinding.plitt_cyclone`: uma curva de partição para todas as espécies. Plitt segue a forma publicada pelo [SysCAD](https://help.syscad.net/Cyclone); a água ao underflow é aproximada por Rv. O artigo original de 1976 não foi consultado.
+- `coreminer.solver.circuit`: sequencial modular, corte por busca em profundidade, Wegstein; recusa balanço global que não fecha.
+- `coreminer.calibration`: F1 a F3 de Plitt (o F4, da pressão, não entra no ajuste) por mínimos quadrados sem pesos.
+
+A queda de pressão é calculada a partir da vazão (descarga livre); ajuste `pressure_factor` pela razão entre a pressão medida e a prevista. Limitações do Plitt: um único ciclone, sem baterias; viscosidade da polpa não considerada.
+
+Ainda fora do modelo: classificação por densidade, liberação mineral, temperatura, gás e composição química. Beneficiamento e pelotização vão exigir essas extensões.
 
 ## Contrato de plugin
 

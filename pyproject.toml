@@ -9,6 +9,7 @@ dependencies = [
     "fastapi>=0.165.2",
     "numpy>=2.5.5",
     "pydantic>=2.14.4",
+    "scipy>=1.18.1",
     "uvicorn>=0.55.0",
 ]
 
@@ -16,6 +17,9 @@ dependencies = [
 [project.entry-points."coreminer.equipment"]
 mixer = "coreminer.equipments.basic:Mixer"
 splitter = "coreminer.equipments.basic:Splitter"
+ball_mill = "coreminer.equipments.grinding:BallMill"
+partition_cyclone = "coreminer.equipments.cyclones:PartitionCyclone"
+plitt_cyclone = "coreminer.equipments.cyclones:PlittCyclone"
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
@@ -49,4 +53,5 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
+    "scipy-stubs>=1.18.1.1",
 ]
