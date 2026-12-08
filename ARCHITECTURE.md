@@ -82,7 +82,7 @@ Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-types
 - `coreminer.solver.circuit`: sequencial modular, corte por busca em profundidade, Wegstein; recusa balanço global que não fecha.
 - `coreminer.calibration`: F1 a F3 de Plitt (o F4, da pressão, não entra no ajuste) por mínimos quadrados sem pesos.
 
-A queda de pressão é calculada a partir da vazão (descarga livre); ajuste `pressure_factor` pela razão entre a pressão medida e a prevista. Limitações do Plitt: um único ciclone, sem baterias; viscosidade da polpa não considerada.
+A queda de pressão é calculada a partir da vazão (descarga livre); ajuste `pressure_factor` pela razão entre a pressão medida e a prevista. Limitações do Plitt: o equipamento individual é um único ciclone (para vários, use a bateria); viscosidade da polpa não considerada.
 
 Ainda fora do modelo: classificação por densidade, liberação mineral, temperatura, gás e composição química. Beneficiamento e pelotização vão exigir essas extensões.
 
@@ -116,7 +116,7 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 ## Calibração (M8)
 
 - `POST /api/calibrate/plitt` ajusta F1 a F3 com a passante medida no underflow e a fração de água medida; a tela aplica os fatores e mostra o desvio antes e depois.
-- Os fatores só são identificáveis com o ciclone em faixa plausível. Não há bateria de ciclones: vazões de planta em um só equipamento geram pressões irreais.
+- Os fatores só são identificáveis com o ciclone em faixa plausível. A calibração é do ciclone individual, não da bateria: use a vazão de um ciclone, pois a vazão total da planta em um só equipamento gera pressões irreais.
 - Usa a alimentação calculada pelo modelo atual: em circuito fechado, simule de novo e compare.
 - **Validação com dados de planta ainda não foi feita**: só há recuperação de fatores em dados sintéticos.
 
@@ -134,19 +134,21 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 
 ## Minério de ferro
 
+Equações, hipóteses e a situação de cada fonte (conferida, parcial ou não consultada) estão em [docs/models](docs/models/README.md); em caso de diferença, vale aquele texto.
+
 | Equipamento | Modelo | Hipóteses e limites | Referência |
 |---|---|---|---|
-| `comminution.whiten_crusher` | Whiten, P=(I−C)(I−BC)⁻¹F, quebra de Austin | K1, K2, φ, γ, β vêm de ajuste; sem previsão de capacidade ou potência | [MetDynamics](https://wiki.metdynamics.com.au/view/Crusher_(Whiten)), [SysCAD](https://help.syscad.net/Crusher_2_Model_Theory) |
+| `comminution.whiten_crusher` | Whiten, P=(I−C)(I−BC)⁻¹F, quebra em dois termos (ver a ressalva sobre o nome em [britagem](docs/models/britagem.md)) | K1, K2, φ, γ, β vêm de ajuste; sem previsão de capacidade ou potência | [MetDynamics](https://wiki.metdynamics.com.au/view/Crusher_(Whiten)), [SysCAD](https://help.syscad.net/Crusher_2_Model_Theory) |
 | `classification.screen` | Curva de partição exponencial com desvio de água | Não calcula área nem eficiência a partir da carga | mesma forma do ciclone |
 | `concentration.gravity` | Tromp logística por densidade (Ep) | Independe do tamanho; sem partículas mistas | [Curva de Tromp](https://www.911metallurgist.com/blog/tromp-curve-example-partition-curve/) |
-| `concentration.flotation` | 1ª ordem, N misturadores perfeitos, arraste proporcional à água | Uma constante por espécie; sem classes de flotabilidade, ar ou reagentes | [Mistura em bancos (Yianatos, 2007)](https://www.scribd.com/document/428757777/Yianatos-2007) |
+| `concentration.flotation` | 1ª ordem, N misturadores perfeitos, arraste proporcional à água | Uma constante por espécie; sem classes de flotabilidade, ar ou reagentes | não confirmada ([detalhe](docs/models/concentracao.md)) |
 | `dewatering.thickener` | Balanço com recuperação e % de sólidos alvo | Não dimensiona área ou ciclo de filtro | — |
 
 | `comminution.hpgr` | Zona de compressão e bordas como britadores de Whiten; capacidade = 3600·L·s·U·ρ | A energia específica não altera a granulometria | capacidade e ṁ: [Pamparana et al., 2022](https://mdpi.com/2075-163X/12/11/1377); o uso de britadores de Whiten por zona é suposição deste projeto |
-| `grinding.vertical_mill` | Bond: P80 pela energia aplicada, produto Rosin-Rammler | Fator de energia e uniformidade são informados | equação de Bond; fatores próximos de 0,65 são citados para Vertimill ([Mines](https://repository.mines.edu/server/api/core/bitstreams/8ae45210-dce1-40a8-b776-97d206f88aa7/content)) |
+| `grinding.vertical_mill` | Bond: P80 pela energia aplicada, produto Rosin-Rammler | Fator de energia e uniformidade são informados | equação de Bond; fatores próximos de 0,65 para Vertimill não estão confirmados ([detalhe](docs/models/moagem.md)) |
 | `concentration.magnetic` | Recuperação declarada por espécie | Não prevê campo, vazão ou tamanho | — |
 
-**Blocos em paralelo** (bateria de ciclones, espirais, peneiras, magnéticos, linhas de flotação): alimentação dividida igualmente por N, o modelo individual é aplicado e as saídas multiplicadas. No Plitt, vazão por ciclone vale também para a nitidez (o SysCAD indica a vazão total nesse termo).
+**Blocos em paralelo** (bateria de ciclones, espirais, peneiras, magnéticos, linhas de flotação): alimentação dividida igualmente por N, o modelo individual é aplicado e as saídas multiplicadas. No Plitt, vazão por ciclone vale também para a nitidez (o SysCAD se contradiz sobre a vazão nesse termo).
 
 Equipamentos publicam `indicators()` (pressão, potência, capacidade, carga por unidade), mostrados nos resultados.
 

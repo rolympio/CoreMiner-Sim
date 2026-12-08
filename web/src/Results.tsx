@@ -106,6 +106,9 @@ export function Results({
         Erro de balanço global: {result.global_residual_tph.toExponential(1)} t/h.{' '}
         <strong className="warning">Modelo não calibrado nem validado em planta.</strong>
       </p>
+      {result.example_units.length > 0 && (
+        <p className="warning">Ainda com valores de exemplo: {result.example_units.join(', ')}.</p>
+      )}
       <button type="button" onClick={copy}>
         Copiar tabela
       </button>{' '}
@@ -152,21 +155,24 @@ export function Results({
           scenarios={scenarios}
         />
       </div>
-      {Object.keys(result.unit_indicators).length > 0 && (
-        <table>
-          <caption>Indicadores dos equipamentos</caption>
-          <tbody>
-            {Object.entries(result.unit_indicators).flatMap(([unit, values]) =>
-              Object.entries(values).map(([label, value]) => (
-                <tr key={`${unit} ${label}`}>
-                  <th scope="row">{`${unit} · ${label}`}</th>
-                  <td>{format(value, 1)}</td>
-                </tr>
-              )),
-            )}
-          </tbody>
-        </table>
-      )}
+      <table>
+        <caption>Equipamentos: indicadores e erro de balanço</caption>
+        <tbody>
+          {Object.entries(result.unit_residual_tph).flatMap(([unit, residual]) =>
+            [
+              ...Object.entries(result.unit_indicators[unit] ?? {}).map(
+                ([label, value]) => [label, format(value, 1)] as const,
+              ),
+              ['Erro de balanço (t/h)', residual.toExponential(1)] as const,
+            ].map(([label, value]) => (
+              <tr key={`${unit} ${label}`}>
+                <th scope="row">{`${unit} · ${label}`}</th>
+                <td>{value}</td>
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
       {Object.keys(measured).length > 0 && (
         <table>
           <caption>Medido × simulado</caption>
