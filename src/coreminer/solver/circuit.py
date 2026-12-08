@@ -183,7 +183,12 @@ def solve_circuit(
     allowed = tolerance * max(1, len(x))
     allowed += 1e-9 * sum(s.solids_total_tph + s.water_tph for s in feeds.values())
     if global_residual.max_abs > allowed:
-        raise ValueError(f"Balanço global não fecha: {global_residual.max_abs:.3g} t/h")
+        worst = max(unit_residuals, key=lambda uid: unit_residuals[uid].max_abs)
+        raise UnitError(
+            worst,
+            f"Balanço global não fecha: {global_residual.max_abs:.3g} t/h "
+            "(maior desvio neste equipamento)",
+        )
     return CircuitResult(
         streams, products, unit_residuals, global_residual, tears, convergence, used
     )

@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/user-models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** User Model Status */
+        get: operations["user_model_status_api_user_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/equipment/{type_id}/example": {
         parameters: {
             query?: never;
@@ -222,6 +239,8 @@ export interface components {
             params_schema: {
                 [key: string]: unknown;
             };
+            /** Sha256 */
+            sha256?: string | null;
         };
         /** FeedSpec */
         FeedSpec: {
@@ -377,6 +396,11 @@ export interface components {
                 [key: string]: number;
             };
             /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+            /**
              * Unit Indicators
              * @default {}
              */
@@ -456,6 +480,22 @@ export interface components {
              *     }
              */
             appearance: components["schemas"]["Appearance"];
+            /** Model Sha256 */
+            model_sha256?: string | null;
+        };
+        /** UserModelError */
+        UserModelError: {
+            /** File */
+            file: string;
+            /** Message */
+            message: string;
+        };
+        /** UserModels */
+        UserModels: {
+            /** Folder */
+            folder: string | null;
+            /** Errors */
+            errors: components["schemas"]["UserModelError"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -515,6 +555,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EquipmentType"][];
+                };
+            };
+        };
+    };
+    user_model_status_api_user_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserModels"];
                 };
             };
         };

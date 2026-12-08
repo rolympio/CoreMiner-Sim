@@ -50,6 +50,10 @@ class Equipment[P: EquipmentParams](ABC):
         """Grandezas de operação para o relatório (pressão, potência...)."""
         return {}
 
+    def warnings(self, inputs: Mapping[str, Stream]) -> list[str]:
+        """Avisos sobre a confiança no resultado (fora da faixa do modelo...)."""
+        return []
+
     @abstractmethod
     def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]: ...
 
@@ -68,4 +72,6 @@ def load_equipment_types() -> dict[str, type[Equipment[Any]]]:
             if not info.description or not isinstance(extra, dict) or not extra.get("unit"):
                 raise ValueError(f"{cls.type_id}.{field}: declare description e unit")
         found[cls.type_id] = cls
-    return found
+    from coreminer.user_models import user_models  # importa este módulo
+
+    return {**found, **user_models()}

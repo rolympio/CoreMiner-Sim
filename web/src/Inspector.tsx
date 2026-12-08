@@ -120,18 +120,21 @@ function ParamField({
   schema,
   value,
   axes,
+  own,
   onChange,
 }: {
+  own: boolean;
   name: string;
   schema: ParamSchema;
   value: unknown;
   axes: Axes;
   onChange: (value: unknown) => void;
 }) {
-  const known = HELP[name];
+  // No modelo do usuário o nome é dele: não vale a explicação (nem o cm) dos nativos.
+  const known = own ? undefined : HELP[name];
   const label = known?.label ?? schema.description ?? name;
   const hint = known?.help ?? schema.description ?? '';
-  const pellet = PELLET_SIZES.has(name);
+  const pellet = !own && PELLET_SIZES.has(name);
   const raw = schema.unit === '-' ? 'sem unidade' : (schema.unit ?? 'sem unidade');
   const unit = pellet ? 'cm' : (known?.unit ?? raw);
 
@@ -285,6 +288,7 @@ export function UnitInspector({
         <ParamField
           key={name}
           name={name}
+          own={data.type.startsWith('usuario.')}
           schema={schema}
           value={data.params[name]}
           axes={axes}

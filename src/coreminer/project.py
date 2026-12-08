@@ -54,6 +54,8 @@ class UnitSpec(_Model):
     params: dict[str, Any] = {}
     position: Position = Position()
     appearance: Appearance = Appearance()
+    # Só em modelos do usuário: identifica o arquivo com que o projeto foi simulado.
+    model_sha256: str | None = Field(default=None, max_length=64)
 
 
 class ConnectionSpec(_Model):
@@ -107,6 +109,7 @@ class SimulationResult(BaseModel):
     residual_history: list[float]
     global_residual_tph: float
     unit_residual_tph: dict[str, float]
+    warnings: list[str] = []
     unit_indicators: dict[str, dict[str, float]] = {}
     example_units: list[str] = []  # com todos os parâmetros ainda iguais aos de exemplo
 
@@ -118,7 +121,12 @@ def build_units(project: Project) -> dict[str, Equipment[Any]]:
         if spec.id in units:
             raise UnitError(spec.id, "identificador duplicado")
         if spec.type not in types:
-            raise UnitError(spec.id, f"tipo de equipamento não instalado: {spec.type}")
+            hint = (
+                " (falta o arquivo na pasta modelos, ou ele tem erro)"
+                if spec.type.startswith("usuario.")
+                else ""
+            )
+            raise UnitError(spec.id, f"tipo de equipamento não instalado: {spec.type}{hint}")
         cls = types[spec.type]
         try:
             units[spec.id] = cls(cls.Params.model_validate(spec.params))
@@ -204,7 +212,18 @@ def simulate(project: Project) -> SimulationResult:
         for uid, inputs in result.unit_inputs.items()
         if (shown := units[uid].indicators(inputs))
     }
+    warnings = [
+        f"{uid}: {message}"
+        for uid, inputs in result.unit_inputs.items()
+        for message in units[uid].warnings(inputs)
+    ]
+    warnings += [
+        f"{spec.id}: o arquivo do modelo mudou desde que este projeto foi salvo"
+        for spec in project.units
+        if spec.model_sha256 and spec.model_sha256 != getattr(units[spec.id], "sha256", "")
+    ]
     return SimulationResult(
+        warnings=warnings,
         streams=streams,
         feeds=fed,
         unit_indicators=indicators,

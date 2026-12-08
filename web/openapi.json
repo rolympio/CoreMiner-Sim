@@ -45,6 +45,24 @@
         }
       }
     },
+    "/api/user-models": {
+      "get": {
+        "summary": "User Model Status",
+        "operationId": "user_model_status_api_user_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserModels"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/equipment/{type_id}/example": {
       "get": {
         "summary": "Example Params",
@@ -517,6 +535,17 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Params Schema"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
           }
         },
         "type": "object",
@@ -870,6 +899,14 @@
             "type": "object",
             "title": "Unit Residual Tph"
           },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "default": []
+          },
           "unit_indicators": {
             "additionalProperties": {
               "additionalProperties": {
@@ -1098,6 +1135,18 @@
               "color": "",
               "flipped": false
             }
+          },
+          "model_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Sha256"
           }
         },
         "additionalProperties": false,
@@ -1107,6 +1156,52 @@
           "type"
         ],
         "title": "UnitSpec"
+      },
+      "UserModelError": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "title": "File"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "message"
+        ],
+        "title": "UserModelError"
+      },
+      "UserModels": {
+        "properties": {
+          "folder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/UserModelError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folder",
+          "errors"
+        ],
+        "title": "UserModels"
       },
       "ValidationError": {
         "properties": {

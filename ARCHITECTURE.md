@@ -92,6 +92,12 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - `POST /api/simulate` devolve as correntes com % sólidos, densidade, P80 e passante; erros apontam o equipamento.
 - Cada equipamento oferece `example_params` (demonstrativos, não calibrados).
 
+## Modelos do usuário
+
+- `coreminer.user_models` transforma cada `.py` da pasta `modelos` em um `Equipment` (`usuario.<arquivo>`); guia em [docs/modelos_proprios.md](docs/modelos_proprios.md).
+- O código só entra copiado para a pasta: a API e o arquivo de projeto não o transportam.
+- Balanço por espécie e água conferido a cada chamada, só nesses modelos.
+
 ## Interface (M4)
 
 - O estado do editor (React Flow) vira `Project` só na hora de simular ou salvar (`web/src/model.ts`).

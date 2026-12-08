@@ -106,6 +106,11 @@ export function Results({
         Erro de balanço global: {result.global_residual_tph.toExponential(1)} t/h.{' '}
         <strong className="warning">Modelo não calibrado nem validado em planta.</strong>
       </p>
+      {result.warnings.map((message) => (
+        <p key={message} className="warning">
+          {message}
+        </p>
+      ))}
       {result.example_units.length > 0 && (
         <p className="warning">Ainda com valores de exemplo: {result.example_units.join(', ')}.</p>
       )}
