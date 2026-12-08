@@ -60,7 +60,8 @@ export function App() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const [revision, setRevision] = useState(0);
+  const [revision, setRevision] = useState(0); // recria o painel de propriedades
+  const [canvas, setCanvas] = useState(0); // recria o fluxograma: só ao abrir outro projeto
   const fileInput = useRef<HTMLInputElement>(null);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const past = useRef(history.start(''));
@@ -91,6 +92,7 @@ export function App() {
         if (!equipment.data || !example.data) throw new Error('resposta vazia');
         setTypes(equipment.data);
         load(example.data, equipment.data);
+        setCanvas((c) => c + 1);
       } catch {
         setError(OFFLINE);
       }
@@ -169,8 +171,10 @@ export function App() {
     try {
       const raw = JSON.parse(await file.text()) as Project;
       const { data, error: body } = await api.POST('/api/projects/validate', { body: raw });
-      if (data) load(data, types);
-      else setError(problem(body).message);
+      if (data) {
+        load(data, types);
+        setCanvas((c) => c + 1);
+      } else setError(problem(body).message);
     } catch {
       setError('Não foi possível abrir: o arquivo não é um JSON válido.');
     }
@@ -362,7 +366,7 @@ export function App() {
       </nav>
       <main aria-label="Fluxograma">
         <ReactFlow
-          key={revision}
+          key={canvas}
           className="dark"
           nodes={nodes}
           edges={edges}
