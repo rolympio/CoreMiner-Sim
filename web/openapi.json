@@ -397,6 +397,31 @@
   },
   "components": {
     "schemas": {
+      "Appearance": {
+        "properties": {
+          "icon": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Icon",
+            "default": ""
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^(#[0-9a-fA-F]{6})?$",
+            "title": "Color",
+            "default": ""
+          },
+          "flipped": {
+            "type": "boolean",
+            "title": "Flipped",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Appearance",
+        "description": "Apar\u00eancia do bloco no desenho; n\u00e3o afeta o c\u00e1lculo."
+      },
       "CalibrationRequest": {
         "properties": {
           "project": {
@@ -1056,6 +1081,14 @@
             "default": {
               "x": 0.0,
               "y": 0.0
+            }
+          },
+          "appearance": {
+            "$ref": "#/components/schemas/Appearance",
+            "default": {
+              "icon": "",
+              "color": "",
+              "flipped": false
             }
           }
         },

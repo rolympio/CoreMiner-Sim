@@ -120,10 +120,10 @@ button.primary {
   padding: 0 var(--space-2);
   font-size: 0.8rem;
 }
-.port-target {
+.port-left {
   text-align: left;
 }
-.port-source {
+.port-right {
   text-align: right;
 }
 .error {
@@ -243,4 +243,18 @@ nav button {
 }
 nav button:hover {
   border-color: var(--color-accent);
+}
+
+.template {
+  display: flex;
+  gap: 0.25rem;
+}
+.template button:first-child {
+  flex: 1;
+}
+aside input[type='checkbox'] {
+  width: auto;
+}
+aside select {
+  width: 100%;
 }

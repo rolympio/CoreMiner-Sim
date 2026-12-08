@@ -35,7 +35,8 @@ npm run lint --prefix web && npm test --prefix web && npm run build --prefix web
 3. **+** na lateral acrescenta equipamentos; arraste de uma porta a outra para ligar; Delete remove.
 4. Alimentação: digite, cole do Excel ou importe CSV/Excel (cabeçalho com o nome de cada espécie, uma linha por classe, em t/h).
 5. **Guardar cenário** compara simulações; **Excel** e **CSV** exportam; **Salvar** e **Abrir** usam o arquivo de projeto `.json`.
-6. Calibração do Plitt: informe a passante medida no underflow, selecione o ciclone e use **Calibrar**.
+6. No painel de cada bloco dá para mudar ícone, cor e lado das portas, o número de entradas do misturador e guardar o bloco em **Meus equipamentos**. O **Equipamento personalizado** aceita saídas com os nomes que você quiser.
+7. Calibração do Plitt: informe a passante medida no underflow, selecione o ciclone e use **Calibrar**.
 
 Equipamentos: misturador, divisor, moinho de bolas (PBM), hidrociclone (curva de partição ou Plitt) separador por recuperação de espécie, disco de pelotamento, peneira de rolos, britador (Whiten), peneira vibratória, HPGR, moinho vertical, espiral, separador magnético, flotação (célula ou banco), espessador/filtro e blocos em paralelo (bateria de ciclones, espirais etc.). A lista **Abrir exemplo** traz moagem, minério de ferro e pelotamento.
 

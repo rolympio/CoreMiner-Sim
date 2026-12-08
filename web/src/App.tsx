@@ -14,11 +14,13 @@ import { api } from './api/client';
 import * as history from './history';
 import { EquipmentIcon, grouped } from './icons';
 import { ProjectSettings, UnitInspector } from './Inspector';
+import { loadTemplates, saveTemplates, type Template } from './library';
 import {
   edgeBetween,
   type EquipmentType,
   format,
   nextId,
+  pruneEdges,
   renameUnit,
   type Project,
   type Settings,
@@ -68,6 +70,11 @@ export function App() {
   const fileInput = useRef<HTMLInputElement>(null);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const past = useRef(history.start(''));
+  const [templates, setTemplates] = useState<Template[]>(loadTemplates);
+  const keepTemplates = (list: Template[]) => {
+    setTemplates(list);
+    saveTemplates(list);
+  };
 
   const load = useCallback(
     (project: Project, known: EquipmentType[]) => {
@@ -204,6 +211,29 @@ export function App() {
     } catch {
       setError(OFFLINE);
     }
+  };
+
+  const addTemplate = (template: Template) => {
+    const spec = types.find((t) => t.type === template.type);
+    if (!spec) {
+      setError(`Tipo não instalado: ${template.type}`);
+      return;
+    }
+    setNodes((list) => [
+      ...list,
+      {
+        id: nextId(template.name.replace(/\./g, ' '), list),
+        type: 'unit' as const,
+        position: { x: 80 + 30 * list.length, y: 40 + 30 * list.length },
+        data: {
+          type: template.type,
+          params: structuredClone(template.params),
+          feeds: {},
+          spec,
+          ...(template.appearance ? { appearance: template.appearance } : {}),
+        },
+      },
+    ]);
   };
 
   const rename = (from: string, to: string) => {
@@ -348,6 +378,7 @@ export function App() {
   const selected = nodes.find((n) => n.selected);
   const update = (id: string, data: UnitData) => {
     setNodes((list) => list.map((n) => (n.id === id ? { ...n, data } : n)));
+    setEdges((list) => pruneEdges(list, id, data));
   };
 
   return (
@@ -415,6 +446,37 @@ export function App() {
       </header>
       <nav aria-label="Equipamentos">
         <h2>Equipamentos</h2>
+        {templates.length > 0 && (
+          <section>
+            <h3>Meus equipamentos</h3>
+            {templates.map((template) => (
+              <div key={template.name} className="template">
+                <button
+                  type="button"
+                  onClick={() => {
+                    addTemplate(template);
+                  }}
+                >
+                  <EquipmentIcon
+                    type={template.type}
+                    icon={template.appearance?.icon}
+                    color={template.appearance?.color}
+                  />
+                  <span>{template.name}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remover ${template.name}`}
+                  onClick={() => {
+                    keepTemplates(templates.filter((t) => t.name !== template.name));
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </section>
+        )}
         {grouped(types).map(([title, list]) => (
           <section key={title}>
             <h3>{title}</h3>
@@ -480,6 +542,14 @@ export function App() {
               remove(selected.id);
             }}
             onReset={() => void reset(selected)}
+            onSaveTemplate={(name) => {
+              const { type, params, appearance } = selected.data;
+              keepTemplates([
+                ...templates.filter((t) => t.name !== name),
+                { name, type, params, appearance },
+              ]);
+              setNotice(`"${name}" guardado em Meus equipamentos (neste navegador).`);
+            }}
           />
         ) : (
           <ProjectSettings settings={settings} onChange={setSettings} />

@@ -8,18 +8,30 @@ from pydantic import Field
 from coreminer.equipment import Equipment, EquipmentParams
 from coreminer.stream import Stream, mix
 
+_MIXER_PORTS = ("first", "second", "input_3", "input_4", "input_5", "input_6")
+
 
 class MixerParams(EquipmentParams):
-    pass
+    n_inputs: int = Field(
+        default=2,
+        ge=2,
+        le=len(_MIXER_PORTS),
+        description="Número de entradas",
+        json_schema_extra={"unit": "-", "port_side": "inputs", "port_names": list(_MIXER_PORTS)},
+    )
 
 
 class Mixer(Equipment[MixerParams]):
     type_id = "core.mixer"
     version = "1"
     name = "Misturador ideal"
-    inputs = ("first", "second")
+    inputs: tuple[str, ...] = ("first", "second")
     outputs = ("product",)
     Params = MixerParams
+
+    def __init__(self, params: MixerParams) -> None:
+        super().__init__(params)
+        self.inputs = _MIXER_PORTS[: params.n_inputs]
 
     def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]:
         return {"product": mix([inputs[port] for port in self.inputs])}

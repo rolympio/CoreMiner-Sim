@@ -40,11 +40,20 @@ class Position(_Model):
     y: float = 0
 
 
+class Appearance(_Model):
+    """Aparência do bloco no desenho; não afeta o cálculo."""
+
+    icon: str = Field(default="", max_length=40)
+    color: str = Field(default="", pattern=r"^(#[0-9a-fA-F]{6})?$")
+    flipped: bool = False
+
+
 class UnitSpec(_Model):
     id: str = Field(min_length=1)
     type: str
     params: dict[str, Any] = {}
     position: Position = Position()
+    appearance: Appearance = Appearance()
 
 
 class ConnectionSpec(_Model):

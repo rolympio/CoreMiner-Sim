@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { TextField } from './Fields';
+import { GLYPH_NAMES } from './icons';
 import {
   type Feed,
   formatMatrix,
   formatNumbers,
   parseMatrix,
   parseNumbers,
+  portsOf,
   type Settings,
   type UnitData,
   type UnitNode,
@@ -117,6 +119,22 @@ function ParamField({
   onChange: (value: unknown) => void;
 }) {
   const label = `${schema.description ?? name} (${schema.unit ?? '-'})`;
+  if (schema.type === 'array' && schema.items?.type === 'string') {
+    return (
+      <TextField
+        label={label}
+        rows={3}
+        value={(value ?? []) as string[]}
+        format={(list) => list.join('\n')}
+        parse={(text) => {
+          const lines = text.split('\n').map((l) => l.trim());
+          const names = lines.filter(Boolean);
+          return names.length > 0 && new Set(names).size === names.length ? names : null;
+        }}
+        onChange={onChange}
+      />
+    );
+  }
   if (schema.type === 'array' && schema.items?.type === 'array') {
     return (
       <TextField
@@ -164,6 +182,7 @@ export function UnitInspector({
   onDuplicate,
   onDelete,
   onReset,
+  onSaveTemplate,
 }: {
   node: UnitNode;
   connectedPorts: Set<string>;
@@ -175,9 +194,13 @@ export function UnitInspector({
   onDuplicate: () => void;
   onDelete: () => void;
   onReset: () => void;
+  onSaveTemplate: (name: string) => void;
   onChange: (data: UnitData) => void;
 }) {
   const { data } = node;
+  const ports = portsOf(data);
+  const look = data.appearance ?? { icon: '', color: '', flipped: false };
+  const [template, setTemplate] = useState('');
   const [water, setWater] = useState(0.3);
   const [tag, setTag] = useState(node.id);
   const [taken, setTaken] = useState(false);
@@ -226,6 +249,65 @@ export function UnitInspector({
           Restaurar valores iniciais
         </button>
       </p>
+      <fieldset>
+        <legend>Desenho</legend>
+        <label>
+          Ícone
+          <select
+            value={look.icon}
+            onChange={(event) => {
+              onChange({ ...data, appearance: { ...look, icon: event.target.value } });
+            }}
+          >
+            <option value="">Padrão do tipo</option>
+            {GLYPH_NAMES.map(([value, text]) => (
+              <option key={value} value={value}>
+                {text}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Cor
+          <input
+            type="color"
+            value={look.color || '#4c9be0'}
+            onChange={(event) => {
+              onChange({ ...data, appearance: { ...look, color: event.target.value } });
+            }}
+          />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={look.flipped}
+            onChange={(event) => {
+              onChange({ ...data, appearance: { ...look, flipped: event.target.checked } });
+            }}
+          />
+          Inverter (entradas à direita)
+        </label>
+      </fieldset>
+      <form
+        className="field"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (template.trim()) onSaveTemplate(template.trim());
+          setTemplate('');
+        }}
+      >
+        <label>
+          Guardar como meu equipamento
+          <input
+            value={template}
+            placeholder="Nome na paleta"
+            onChange={(event) => {
+              setTemplate(event.target.value);
+            }}
+          />
+        </label>
+        <button type="submit">Guardar</button>
+      </form>
       {Object.entries(properties).map(([name, schema]) => (
         <ParamField
           key={name}
@@ -237,7 +319,7 @@ export function UnitInspector({
           }}
         />
       ))}
-      {(data.spec?.inputs ?? [])
+      {ports.inputs
         .filter((port) => !connectedPorts.has(port))
         .map((port) => {
           const feed = data.feeds[port];
@@ -300,7 +382,7 @@ export function UnitInspector({
             </fieldset>
           );
         })}
-      {(data.spec?.outputs ?? []).map((port) => (
+      {ports.outputs.map((port) => (
         <TextField
           key={port}
           label={`Medido na saída ${port}: passante (%)`}

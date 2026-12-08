@@ -22,8 +22,9 @@ class Equipment[P: EquipmentParams](ABC):
     type_id: ClassVar[str]  # "<pacote>.<equipamento>", gravado no arquivo de projeto
     version: ClassVar[str]  # muda quando o resultado numérico muda
     name: ClassVar[str]
-    inputs: ClassVar[tuple[str, ...]]
-    outputs: ClassVar[tuple[str, ...]]
+    # Normalmente fixas na classe; equipamentos de portas variáveis as redefinem no __init__.
+    inputs: tuple[str, ...]
+    outputs: tuple[str, ...]
     Params: ClassVar[type[EquipmentParams]]
 
     @classmethod

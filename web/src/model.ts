@@ -8,6 +8,7 @@ export type SimulationResult = Schemas['SimulationResult'];
 export type StreamResult = Schemas['StreamResult'];
 export type Feed = Pick<Schemas['FeedSpec'], 'solids_tph' | 'water_tph'>;
 
+export type Appearance = NonNullable<Schemas['UnitSpec']['appearance']>;
 export type UnitData = {
   type: string;
   params: Record<string, unknown>;
@@ -15,6 +16,7 @@ export type UnitData = {
   measured?: Record<string, number[]>;
   spec?: EquipmentType;
   failed?: boolean;
+  appearance?: Appearance;
 };
 export type UnitNode = Node<UnitData, 'unit'>;
 export type Settings = Pick<Project, 'name' | 'apertures_um' | 'species'>;
@@ -40,6 +42,7 @@ export function toFlow(project: Project, types: EquipmentType[]) {
             .map((m) => [m.source.port, m.passing_percent]),
         ),
         ...(spec ? { spec } : {}),
+        appearance: unit.appearance,
       },
     };
   });
@@ -71,6 +74,7 @@ export function toProject(settings: Settings, nodes: UnitNode[], edges: Edge[]):
       type: n.data.type,
       params: n.data.params,
       position: { x: n.position.x, y: n.position.y },
+      appearance: n.data.appearance ?? { icon: '', color: '', flipped: false },
     })),
     connections: edges.map((e) => ({
       source: { unit: e.source, port: e.sourceHandle ?? '' },
@@ -143,4 +147,32 @@ export function renameUnit(nodes: UnitNode[], edges: Edge[], from: string, to: s
       return edgeBetween(source, e.sourceHandle ?? '', target, e.targetHandle ?? '');
     }),
   };
+}
+
+type PortRule = { port_side?: 'inputs' | 'outputs'; port_names?: string[]; default?: number };
+
+/** Portas do bloco: fixas no tipo ou definidas por um parâmetro marcado com port_side. */
+export function portsOf(data: Pick<UnitData, 'spec' | 'params'>) {
+  const ports = { inputs: data.spec?.inputs ?? [], outputs: data.spec?.outputs ?? [] };
+  const properties = (data.spec?.params_schema['properties'] ?? {}) as Record<string, PortRule>;
+  for (const [name, rule] of Object.entries(properties)) {
+    if (!rule.port_side) continue;
+    const value = data.params[name] ?? rule.default;
+    if (rule.port_names && typeof value === 'number') {
+      ports[rule.port_side] = rule.port_names.slice(0, value);
+    } else if (Array.isArray(value)) {
+      ports[rule.port_side] = value.map(String);
+    }
+  }
+  return ports;
+}
+
+/** Remove ligações presas a portas que deixaram de existir. */
+export function pruneEdges(edges: Edge[], id: string, data: UnitData): Edge[] {
+  const { inputs, outputs } = portsOf(data);
+  return edges.filter(
+    (e) =>
+      (e.target !== id || inputs.includes(e.targetHandle ?? '')) &&
+      (e.source !== id || outputs.includes(e.sourceHandle ?? '')),
+  );
 }
