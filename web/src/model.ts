@@ -131,3 +131,16 @@ export function rmsDeviation(measured: number[], simulated: number[]): number | 
   const squares = measured.map((m, i) => (m - (simulated[i] ?? 0)) ** 2);
   return Math.sqrt(squares.reduce((a, b) => a + b, 0) / squares.length);
 }
+
+/** Troca o nome de um equipamento nos blocos e nas ligações; null se o nome não serve. */
+export function renameUnit(nodes: UnitNode[], edges: Edge[], from: string, to: string) {
+  if (!to || (to !== from && nodes.some((n) => n.id === to))) return null;
+  return {
+    nodes: nodes.map((n) => (n.id === from ? { ...n, id: to } : n)),
+    edges: edges.map((e) => {
+      const source = e.source === from ? to : e.source;
+      const target = e.target === from ? to : e.target;
+      return edgeBetween(source, e.sourceHandle ?? '', target, e.targetHandle ?? '');
+    }),
+  };
+}

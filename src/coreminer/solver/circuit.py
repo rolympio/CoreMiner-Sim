@@ -53,6 +53,7 @@ class CircuitResult:
     global_residual: Residual
     tears: tuple[Connection, ...]
     convergence: FixedPointResult | None  # None sem reciclo
+    unit_inputs: dict[str, dict[str, Stream]]
 
 
 def _residual(inputs: Sequence[Stream], outputs: Sequence[Stream]) -> Residual:
@@ -181,4 +182,6 @@ def solve_circuit(
     allowed += 1e-9 * sum(s.solids_total_tph + s.water_tph for s in feeds.values())
     if global_residual.max_abs > allowed:
         raise ValueError(f"Balanço global não fecha: {global_residual.max_abs:.3g} t/h")
-    return CircuitResult(streams, products, unit_residuals, global_residual, tears, convergence)
+    return CircuitResult(
+        streams, products, unit_residuals, global_residual, tears, convergence, used
+    )

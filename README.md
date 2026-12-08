@@ -37,12 +37,12 @@ npm run lint --prefix web && npm test --prefix web && npm run build --prefix web
 5. **Guardar cenário** compara simulações; **Excel** e **CSV** exportam; **Salvar** e **Abrir** usam o arquivo de projeto `.json`.
 6. Calibração do Plitt: informe a passante medida no underflow, selecione o ciclone e use **Calibrar**.
 
-Equipamentos: misturador, divisor, moinho de bolas (PBM), hidrociclone (curva de partição ou Plitt) separador por recuperação de espécie, disco de pelotamento e peneira de rolos. O botão **Exemplo de pelotamento** abre um circuito pronto.
+Equipamentos: misturador, divisor, moinho de bolas (PBM), hidrociclone (curva de partição ou Plitt) separador por recuperação de espécie, disco de pelotamento, peneira de rolos, britador (Whiten), peneira vibratória, HPGR, moinho vertical, espiral, separador magnético, flotação (célula ou banco), espessador/filtro e blocos em paralelo (bateria de ciclones, espirais etc.). A lista **Abrir exemplo** traz moagem, minério de ferro e pelotamento.
 
 ### Limites conhecidos
 
 - Os valores iniciais dos equipamentos são demonstrativos, não calibrados.
-- O hidrociclone Plitt representa **um** ciclone: vazões de uma bateria inteira geram pressões irreais.
+- O hidrociclone Plitt individual representa **um** ciclone: para vazões de planta use a **bateria** e confira a pressão nos indicadores.
 - O pelotamento usa distribuição declarada (não prevê crescimento) e não há queima.
 - Não há OPC UA.
 

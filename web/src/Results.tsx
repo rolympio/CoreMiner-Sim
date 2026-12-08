@@ -31,6 +31,12 @@ const gradeColumns = (species: string[]): Column[] =>
           ),
       ]);
 
+const CHEMISTRY: Column[] = [
+  ['Fe (%)', (s) => format(s.fe_percent, 2)],
+  ['SiO₂ (%)', (s) => format(s.sio2_percent, 2)],
+  ['Recuperação Fe (%)', (s) => format(s.fe_recovery_percent, 1)],
+];
+
 export function Results({
   species,
   result,
@@ -51,7 +57,8 @@ export function Results({
   onClear: () => void;
 }) {
   const [copied, setCopied] = useState('');
-  const COLUMNS = [...BASE_COLUMNS, ...gradeColumns(species)];
+  const hasChemistry = result.streams.some((s) => typeof s.fe_percent === 'number');
+  const COLUMNS = [...BASE_COLUMNS, ...gradeColumns(species), ...(hasChemistry ? CHEMISTRY : [])];
   const rows = [
     ...result.feeds.map((s) => ({ s, label: `alimentação → ${streamName(s)}` })),
     ...result.streams.map((s) => ({
@@ -129,6 +136,21 @@ export function Results({
           scenarios={scenarios}
         />
       </div>
+      {Object.keys(result.unit_indicators).length > 0 && (
+        <table>
+          <caption>Indicadores dos equipamentos</caption>
+          <tbody>
+            {Object.entries(result.unit_indicators).flatMap(([unit, values]) =>
+              Object.entries(values).map(([label, value]) => (
+                <tr key={`${unit} ${label}`}>
+                  <th scope="row">{`${unit} · ${label}`}</th>
+                  <td>{format(value, 1)}</td>
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      )}
       {Object.keys(measured).length > 0 && (
         <table>
           <caption>Medido × simulado</caption>

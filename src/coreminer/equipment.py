@@ -45,6 +45,10 @@ class Equipment[P: EquipmentParams](ABC):
             raise ValueError(f"{self.type_id}: correntes sem base comum de malha e espécies")
         return outputs
 
+    def indicators(self, inputs: Mapping[str, Stream]) -> dict[str, float]:
+        """Grandezas de operação para o relatório (pressão, potência...)."""
+        return {}
+
     @abstractmethod
     def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]: ...
 

@@ -355,6 +355,15 @@ export interface components {
             unit_residual_tph: {
                 [key: string]: number;
             };
+            /**
+             * Unit Indicators
+             * @default {}
+             */
+            unit_indicators: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
         };
         /** SpeciesSpec */
         SpeciesSpec: {
@@ -362,6 +371,10 @@ export interface components {
             id: string;
             /** Density T M3 */
             density_t_m3: number;
+            /** Fe Percent */
+            fe_percent?: number | null;
+            /** Sio2 Percent */
+            sio2_percent?: number | null;
         };
         /** StreamResult */
         StreamResult: {
@@ -382,6 +395,12 @@ export interface components {
             passing_percent: number[] | null;
             /** Solids By Species Tph */
             solids_by_species_tph: number[];
+            /** Fe Percent */
+            fe_percent?: number | null;
+            /** Sio2 Percent */
+            sio2_percent?: number | null;
+            /** Fe Recovery Percent */
+            fe_recovery_percent?: number | null;
         };
         /** UnitSpec */
         UnitSpec: {
@@ -504,7 +523,7 @@ export interface operations {
     example_api_projects_example_get: {
         parameters: {
             query?: {
-                kind?: "grinding" | "pelletizing";
+                kind?: "grinding" | "pelletizing" | "iron_ore";
             };
             header?: never;
             path?: never;

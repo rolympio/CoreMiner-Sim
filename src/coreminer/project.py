@@ -30,6 +30,9 @@ class PortRef(_Model):
 class SpeciesSpec(_Model):
     id: str = Field(min_length=1)
     density_t_m3: float = Field(gt=0)
+    # Teores em massa, só para os relatórios; não afetam o cálculo.
+    fe_percent: float | None = Field(default=None, ge=0, le=100)
+    sio2_percent: float | None = Field(default=None, ge=0, le=100)
 
 
 class Position(_Model):
@@ -83,6 +86,9 @@ class StreamResult(BaseModel):
     p80_um: float | None
     passing_percent: list[float] | None  # em cada abertura
     solids_by_species_tph: list[float]
+    fe_percent: float | None = None
+    sio2_percent: float | None = None
+    fe_recovery_percent: float | None = None  # em relação ao Fe alimentado
 
 
 class SimulationResult(BaseModel):
@@ -92,6 +98,7 @@ class SimulationResult(BaseModel):
     residual_history: list[float]
     global_residual_tph: float
     unit_residual_tph: dict[str, float]
+    unit_indicators: dict[str, dict[str, float]] = {}
 
 
 def build_units(project: Project) -> dict[str, Equipment[Any]]:
@@ -150,6 +157,22 @@ def solve(project: Project) -> tuple[SizeGrid, dict[Port, Stream], CircuitResult
     return grid, feeds, solve_circuit(build_units(project), connections, feeds)
 
 
+def _add_grades(project: Project, streams: list[StreamResult], feeds: list[StreamResult]) -> None:
+    """Teor de cada corrente; só quando todas as espécies informam o elemento."""
+    for field in ("fe_percent", "sio2_percent"):
+        grades = [getattr(s, field) for s in project.species]
+        if any(g is None for g in grades):
+            continue
+        for stream in (*streams, *feeds):
+            if stream.solids_tph > 0:
+                metal = float(np.dot(stream.solids_by_species_tph, grades))
+                setattr(stream, field, metal / stream.solids_tph)
+    head = sum(f.solids_tph * f.fe_percent for f in feeds if f.fe_percent is not None)
+    for stream in streams:
+        if head > 0 and stream.fe_percent is not None:
+            stream.fe_recovery_percent = 100 * stream.solids_tph * stream.fe_percent / head
+
+
 def simulate(project: Project) -> SimulationResult:
     grid, feeds, result = solve(project)
 
@@ -159,12 +182,22 @@ def simulate(project: Project) -> SimulationResult:
     def worst(residual: Residual) -> float:
         return residual.max_abs
 
+    streams = [
+        _summary(grid, ref(port), stream, port in result.products)
+        for port, stream in result.streams.items()
+    ]
+    fed = [_summary(grid, ref(port), stream, False) for port, stream in feeds.items()]
+    _add_grades(project, streams, fed)
+    units = build_units(project)
+    indicators = {
+        uid: shown
+        for uid, inputs in result.unit_inputs.items()
+        if (shown := units[uid].indicators(inputs))
+    }
     return SimulationResult(
-        streams=[
-            _summary(grid, ref(port), stream, port in result.products)
-            for port, stream in result.streams.items()
-        ],
-        feeds=[_summary(grid, ref(port), stream, False) for port, stream in feeds.items()],
+        streams=streams,
+        feeds=fed,
+        unit_indicators=indicators,
         iterations=result.convergence.iterations if result.convergence else 0,
         residual_history=list(result.convergence.residual_history) if result.convergence else [],
         global_residual_tph=worst(result.global_residual),

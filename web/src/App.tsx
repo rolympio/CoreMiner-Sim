@@ -8,16 +8,18 @@ import {
   useEdgesState,
   useNodesState,
 } from '@xyflow/react';
-import { CircleAlert, FolderOpen, Play, RotateCcw, Save } from 'lucide-react';
+import { CircleAlert, FolderOpen, Play, Save } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api/client';
 import * as history from './history';
+import { EquipmentIcon, grouped } from './icons';
 import { ProjectSettings, UnitInspector } from './Inspector';
 import {
   edgeBetween,
   type EquipmentType,
   format,
   nextId,
+  renameUnit,
   type Project,
   type Settings,
   type SimulationResult,
@@ -30,6 +32,7 @@ import type { Scenario } from './PsdChart';
 import { Results } from './Results';
 import { UnitNodeView } from './UnitNode';
 
+type ExampleKind = 'grinding' | 'pelletizing' | 'iron_ore';
 const nodeTypes = { unit: UnitNodeView };
 const edgeOptions = { type: 'smoothstep', markerEnd: { type: MarkerType.ArrowClosed } };
 const EMPTY: Settings = { name: 'Novo projeto', apertures_um: [], species: [] };
@@ -83,7 +86,7 @@ export function App() {
   );
 
   const loadExample = useCallback(
-    async (kind: 'grinding' | 'pelletizing' = 'grinding') => {
+    async (kind: ExampleKind = 'grinding') => {
       try {
         const [equipment, example] = await Promise.all([
           api.GET('/api/equipment'),
@@ -198,6 +201,53 @@ export function App() {
       });
       if (data) download(data, kind);
       else setError(problem(body).message);
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
+  const rename = (from: string, to: string) => {
+    const renamed = renameUnit(nodes, edges, from, to);
+    if (!renamed) return false;
+    setNodes(renamed.nodes);
+    setEdges(renamed.edges);
+    return true;
+  };
+
+  const duplicate = (node: UnitNode) => {
+    // A cópia leva parâmetros, não alimentações nem ligações.
+    const { type, params, spec } = node.data;
+    setNodes((list) => [
+      ...list.map((n) => ({ ...n, selected: false })),
+      {
+        id: nextId(type, list),
+        type: 'unit' as const,
+        position: { x: node.position.x + 40, y: node.position.y + 60 },
+        data: { type, params: structuredClone(params), feeds: {}, ...(spec ? { spec } : {}) },
+        selected: true,
+      },
+    ]);
+  };
+
+  const remove = (id: string) => {
+    setNodes((list) => list.filter((n) => n.id !== id));
+    setEdges((list) => list.filter((e) => e.source !== id && e.target !== id));
+  };
+
+  const reset = async (node: UnitNode) => {
+    try {
+      const { data, error: body } = await api.GET('/api/equipment/{type_id}/example', {
+        params: {
+          path: { type_id: node.data.type },
+          query: { n_classes: settings.apertures_um.length + 1 },
+        },
+      });
+      if (!data) {
+        setError(problem(body).message);
+        return;
+      }
+      update(node.id, { ...node.data, params: data });
+      setRevision((r) => r + 1);
     } catch {
       setError(OFFLINE);
     }
@@ -336,12 +386,20 @@ export function App() {
         <button type="button" onClick={() => void exportAs('csv')}>
           CSV
         </button>
-        <button type="button" onClick={() => void loadExample()}>
-          <RotateCcw aria-hidden size={16} /> Carregar exemplo
-        </button>
-        <button type="button" onClick={() => void loadExample('pelletizing')}>
-          Exemplo de pelotamento
-        </button>
+        <select
+          aria-label="Abrir exemplo"
+          value=""
+          onChange={(event) => {
+            void loadExample(event.target.value as ExampleKind);
+          }}
+        >
+          <option value="" disabled>
+            Abrir exemplo…
+          </option>
+          <option value="grinding">Moagem</option>
+          <option value="iron_ore">Minério de ferro</option>
+          <option value="pelletizing">Pelotamento</option>
+        </select>
         <input
           ref={fileInput}
           type="file"
@@ -357,10 +415,16 @@ export function App() {
       </header>
       <nav aria-label="Equipamentos">
         <h2>Equipamentos</h2>
-        {types.map((type) => (
-          <button key={type.type} type="button" onClick={() => void add(type)}>
-            + {type.name}
-          </button>
+        {grouped(types).map(([title, list]) => (
+          <section key={title}>
+            <h3>{title}</h3>
+            {list.map((type) => (
+              <button key={type.type} type="button" onClick={() => void add(type)}>
+                <EquipmentIcon type={type.type} />
+                <span>{type.name}</span>
+              </button>
+            ))}
+          </section>
         ))}
         <p>Ligue as portas arrastando. Delete ou Backspace remove a seleção.</p>
       </nav>
@@ -408,6 +472,14 @@ export function App() {
             }}
             onImport={(port, file) => void importFeed(selected.id, port, file)}
             onCalibrate={(water) => void calibrate(selected.id, water)}
+            onRename={(id) => rename(selected.id, id)}
+            onDuplicate={() => {
+              duplicate(selected);
+            }}
+            onDelete={() => {
+              remove(selected.id);
+            }}
+            onReset={() => void reset(selected)}
           />
         ) : (
           <ProjectSettings settings={settings} onChange={setSettings} />

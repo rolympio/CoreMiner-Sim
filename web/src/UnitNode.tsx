@@ -1,4 +1,5 @@
 import { Handle, type NodeProps, Position } from '@xyflow/react';
+import { EquipmentIcon } from './icons';
 import type { UnitNode } from './model';
 
 export function UnitNodeView({ id, data, selected }: NodeProps<UnitNode>) {
@@ -18,6 +19,7 @@ export function UnitNodeView({ id, data, selected }: NodeProps<UnitNode>) {
     ));
   return (
     <div className="unit" data-selected={selected} data-failed={data.failed ?? false}>
+      <EquipmentIcon type={data.type} size={40} />
       <strong>{id}</strong>
       <small>{data.spec?.name ?? `não instalado: ${data.type}`}</small>
       {ports(data.spec?.inputs ?? [], 'target')}
