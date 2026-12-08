@@ -92,6 +92,7 @@ type Glyph = keyof typeof GLYPHS;
 
 const BY_TYPE: Record<string, Glyph> = {
   'core.mixer': 'mixer',
+  'custom.separator': 'generic',
   'core.splitter': 'splitter',
   'grinding.ball_mill_pbm': 'ballMill',
   'grinding.vertical_mill': 'verticalMill',
@@ -127,8 +128,37 @@ const IN_PARALLEL = new Set([
 
 export const glyphFor = (type: string): Glyph => BY_TYPE[type] ?? 'generic';
 
-export function EquipmentIcon({ type, size = 28 }: { type: string; size?: number }) {
-  const glyph = GLYPHS[glyphFor(type)];
+export const GLYPH_NAMES: [string, string][] = [
+  ['mixer', 'Misturador'],
+  ['splitter', 'Divisor'],
+  ['separator', 'Separador'],
+  ['ballMill', 'Moinho de bolas'],
+  ['verticalMill', 'Moinho vertical'],
+  ['crusher', 'Britador'],
+  ['hpgr', 'Prensa de rolos'],
+  ['cyclone', 'Ciclone'],
+  ['screen', 'Peneira'],
+  ['rollerScreen', 'Peneira de rolos'],
+  ['spiral', 'Espiral'],
+  ['magnetic', 'Magnético'],
+  ['flotation', 'Flotação'],
+  ['thickener', 'Espessador'],
+  ['disc', 'Disco'],
+  ['generic', 'Caixa'],
+];
+
+export function EquipmentIcon({
+  type,
+  size = 28,
+  icon,
+  color,
+}: {
+  type: string;
+  size?: number;
+  icon?: string | undefined;
+  color?: string | undefined;
+}) {
+  const glyph = icon && icon in GLYPHS ? GLYPHS[icon as Glyph] : GLYPHS[glyphFor(type)];
   return (
     <svg
       className="equipment-icon"
@@ -141,6 +171,7 @@ export function EquipmentIcon({ type, size = 28 }: { type: string; size?: number
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      style={color ? { color } : undefined}
     >
       {IN_PARALLEL.has(type) ? (
         <>
@@ -165,7 +196,7 @@ export const GROUPS: [string, string[]][] = [
   ['Concentração', ['concentration.', 'beneficiation.']],
   ['Desaguamento', ['dewatering.']],
   ['Pelotização', ['pelletizing.']],
-  ['Fluxo', ['core.']],
+  ['Fluxo e personalizados', ['core.', 'custom.']],
 ];
 
 export function grouped<T extends { type: string }>(types: T[]): [string, T[]][] {

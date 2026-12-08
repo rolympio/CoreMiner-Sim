@@ -7,6 +7,7 @@ import {
   streamName,
 } from './model';
 import { PsdChart, type Scenario } from './PsdChart';
+import { fromUm, type SizeUnit } from './size';
 
 type Column = [string, (s: StreamResult) => string];
 
@@ -15,7 +16,6 @@ const BASE_COLUMNS: Column[] = [
   ['Água (t/h)', (s) => format(s.water_tph)],
   ['% sólidos', (s) => format(s.solids_percent, 1)],
   ['Densidade da polpa (t/m³)', (s) => format(s.pulp_density_t_m3, 3)],
-  ['P80 (µm)', (s) => format(s.p80_um, 1)],
 ];
 
 /** Teor de cada espécie nos sólidos; só aparece quando há mais de uma. */
@@ -37,7 +37,16 @@ const CHEMISTRY: Column[] = [
   ['Recuperação Fe (%)', (s) => format(s.fe_recovery_percent, 1)],
 ];
 
+const p80Column = (unit: SizeUnit): Column => [
+  `P80 (${unit})`,
+  (s) => {
+    const value = typeof s.p80_um === 'number' ? fromUm(s.p80_um, unit) : null;
+    return format(value, unit === 'cm' ? 2 : 1);
+  },
+];
+
 export function Results({
+  unit,
   species,
   result,
   apertures,
@@ -50,6 +59,7 @@ export function Results({
   result: SimulationResult;
   apertures: number[];
   stale: boolean;
+  unit: SizeUnit;
   species: string[];
   measured: Record<string, number[]>;
   scenarios: Scenario[];
@@ -58,7 +68,12 @@ export function Results({
 }) {
   const [copied, setCopied] = useState('');
   const hasChemistry = result.streams.some((s) => typeof s.fe_percent === 'number');
-  const COLUMNS = [...BASE_COLUMNS, ...gradeColumns(species), ...(hasChemistry ? CHEMISTRY : [])];
+  const COLUMNS = [
+    ...BASE_COLUMNS,
+    p80Column(unit),
+    ...gradeColumns(species),
+    ...(hasChemistry ? CHEMISTRY : []),
+  ];
   const rows = [
     ...result.feeds.map((s) => ({ s, label: `alimentação → ${streamName(s)}` })),
     ...result.streams.map((s) => ({
@@ -127,7 +142,8 @@ export function Results({
           </tbody>
         </table>
         <PsdChart
-          apertures={apertures}
+          apertures={apertures.map((a) => fromUm(a, unit))}
+          unit={unit}
           streams={[
             ...result.feeds,
             ...result.streams.filter((s) => s.is_product || measured[streamName(s)]),

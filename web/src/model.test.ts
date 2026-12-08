@@ -5,6 +5,8 @@ import {
   nextId,
   parseMatrix,
   parseNumbers,
+  portsOf,
+  pruneEdges,
   renameUnit,
   rmsDeviation,
   type Project,
@@ -13,18 +15,20 @@ import {
 } from './model';
 import { logTicks } from './scale';
 
+const look = { icon: '', color: '', flipped: false };
 const project: Project = {
   format_version: 1,
   name: 'p',
   apertures_um: [200, 100],
   species: [{ id: 'ore', density_t_m3: 3 }],
   units: [
-    { id: 'a', type: 'core.mixer', params: {}, position: { x: 1, y: 2 } },
+    { id: 'a', type: 'core.mixer', params: {}, position: { x: 1, y: 2 }, appearance: look },
     {
       id: 'b',
       type: 'core.splitter',
       params: { fraction_to_first: 0.5 },
       position: { x: 3, y: 4 },
+      appearance: look,
     },
   ],
   connections: [{ source: { unit: 'a', port: 'product' }, target: { unit: 'b', port: 'feed' } }],
@@ -84,4 +88,24 @@ test('renomear atualiza as ligações e recusa nome repetido', () => {
   expect(renamed?.edges[0]?.source).toBe('caixa');
   expect(renameUnit(nodes, edges, 'a', 'b')).toBeNull();
   expect(renameUnit(nodes, edges, 'a', '')).toBeNull();
+});
+
+test('portas seguem o parâmetro e ligações órfãs são removidas', () => {
+  const spec = {
+    type: 'core.mixer',
+    version: '1',
+    name: 'M',
+    inputs: ['first', 'second'],
+    outputs: ['product'],
+    params_schema: {
+      properties: {
+        n_inputs: { port_side: 'inputs', port_names: ['first', 'second', 'input_3'], default: 2 },
+      },
+    },
+  };
+  const data = { type: 'core.mixer', params: { n_inputs: 3 }, feeds: {}, spec };
+  expect(portsOf(data).inputs).toEqual(['first', 'second', 'input_3']);
+  const edges = [edgeBetween('a', 'product', 'm', 'input_3')];
+  expect(pruneEdges(edges, 'm', data)).toHaveLength(1);
+  expect(pruneEdges(edges, 'm', { ...data, params: {} })).toHaveLength(0);
 });

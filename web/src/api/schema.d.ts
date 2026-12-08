@@ -164,6 +164,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Appearance
+         * @description Aparência do bloco no desenho; não afeta o cálculo.
+         */
+        Appearance: {
+            /**
+             * Icon
+             * @default
+             */
+            icon: string;
+            /**
+             * Color
+             * @default
+             */
+            color: string;
+            /**
+             * Flipped
+             * @default false
+             */
+            flipped: boolean;
+        };
         /** CalibrationRequest */
         CalibrationRequest: {
             project: components["schemas"]["Project"];
@@ -422,6 +443,14 @@ export interface components {
              *     }
              */
             position: components["schemas"]["Position"];
+            /**
+             * @default {
+             *       "icon": "",
+             *       "color": "",
+             *       "flipped": false
+             *     }
+             */
+            appearance: components["schemas"]["Appearance"];
         };
         /** ValidationError */
         ValidationError: {

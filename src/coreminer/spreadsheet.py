@@ -20,7 +20,7 @@ STREAM_HEADER = [
     "Água (t/h)",
     "% sólidos",
     "Densidade da polpa (t/m³)",
-    "P80 (µm)",
+    "P80",
 ]
 
 
@@ -85,9 +85,13 @@ def _stream_rows(result: SimulationResult) -> list[tuple[str, StreamResult]]:
 
 def _tables(project: Project, result: SimulationResult) -> dict[str, list[list[Cell]]]:
     rows = _stream_rows(result)
+    # Mesma regra da tela: projetos com pelotamento usam cm.
+    pellets = any(u.type.startswith("pelletizing.") for u in project.units)
+    unit, per = ("cm", 10_000) if pellets else ("µm", 1)
     grades = [f"{species.id} (% nos sólidos)" for species in project.species]
     chemistry = ["Fe (%)", "SiO₂ (%)", "Recuperação de Fe (%)"]
-    streams: list[list[Cell]] = [[*STREAM_HEADER, *grades, *chemistry]]
+    header = [*STREAM_HEADER[:-1], f"P80 ({unit})"]
+    streams: list[list[Cell]] = [[*header, *grades, *chemistry]]
     streams += [
         [
             label,
@@ -95,7 +99,7 @@ def _tables(project: Project, result: SimulationResult) -> dict[str, list[list[C
             s.water_tph,
             s.solids_percent,
             s.pulp_density_t_m3,
-            s.p80_um,
+            None if s.p80_um is None else s.p80_um / per,
             *[100 * m / s.solids_tph if s.solids_tph else None for m in s.solids_by_species_tph],
             s.fe_percent,
             s.sio2_percent,
@@ -103,9 +107,12 @@ def _tables(project: Project, result: SimulationResult) -> dict[str, list[list[C
         ]
         for label, s in rows
     ]
-    passing: list[list[Cell]] = [["Abertura (µm)", *[label for label, _ in rows]]]
+    passing: list[list[Cell]] = [[f"Abertura ({unit})", *[label for label, _ in rows]]]
     passing += [
-        [aperture, *[None if s.passing_percent is None else s.passing_percent[i] for _, s in rows]]
+        [
+            aperture / per,
+            *[None if s.passing_percent is None else s.passing_percent[i] for _, s in rows],
+        ]
         for i, aperture in enumerate(project.apertures_um)
     ]
     return {"Correntes": streams, "Passante (%)": passing}

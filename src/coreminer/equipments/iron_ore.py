@@ -152,6 +152,23 @@ class FlotationParams(EquipmentParams):
     )
     water_to_froth: Fraction = _unit("Fração da água à espuma", "-")
     entrainment: Fraction = _unit("Grau de arraste mecânico", "-")
+    cell_volume_m3: float = _unit(
+        "Volume de cada célula; 0 usa o tempo de residência informado", "m³", default=0, ge=0
+    )
+    gas_holdup: float = _unit("Fração do volume ocupada por ar", "-", default=0.15, ge=0, lt=1)
+
+    def residence(self, feed: Stream) -> float:
+        """Minutos por célula; com volume, usa a vazão de polpa que entra no banco."""
+        if self.cell_volume_m3 == 0:
+            return self.residence_min
+        solids = sum(
+            m / s.density_t_m3
+            for m, s in zip(feed.solids_by_species_tph, feed.species, strict=True)
+        )
+        flow_m3_min = float(solids + feed.water_tph) / 60
+        if flow_m3_min <= 0:
+            return self.residence_min
+        return self.cell_volume_m3 * (1 - self.gas_holdup) / flow_m3_min
 
 
 class FlotationBank(Equipment[FlotationParams]):
@@ -184,9 +201,12 @@ class FlotationBank(Equipment[FlotationParams]):
                 f"Informe {len(feed.species)} constantes cinéticas, uma por espécie "
                 f"({', '.join(s.id for s in feed.species)})"
             )
-        true = 1 - (1 + np.array(p.rate_per_min) * p.residence_min) ** -p.cells
+        true = 1 - (1 + np.array(p.rate_per_min) * p.residence(feed)) ** -p.cells
         total = true + (1 - true) * p.entrainment * p.water_to_froth
         return _split(feed, total, p.water_to_froth, self.outputs)
+
+    def indicators(self, inputs: Mapping[str, Stream]) -> dict[str, float]:
+        return {"Residência por célula (min)": self.params.residence(inputs["feed"])}
 
 
 class ThickenerParams(EquipmentParams):

@@ -1,29 +1,42 @@
-import { Handle, type NodeProps, Position } from '@xyflow/react';
+import { Handle, type NodeProps, Position, useUpdateNodeInternals } from '@xyflow/react';
+import { useEffect } from 'react';
 import { EquipmentIcon } from './icons';
-import type { UnitNode } from './model';
+import { portsOf, type UnitNode } from './model';
 
 export function UnitNodeView({ id, data, selected }: NodeProps<UnitNode>) {
-  const ports = (names: string[], type: 'source' | 'target') =>
-    names.map((port) => (
-      <div key={port} className={`port port-${type}`}>
-        <Handle
-          type={type}
-          id={port}
-          position={type === 'target' ? Position.Left : Position.Right}
-        />
+  const { inputs, outputs } = portsOf(data);
+  const flipped = data.appearance?.flipped ?? false;
+  const color = data.appearance?.color;
+  const update = useUpdateNodeInternals();
+  const layout = `${inputs.join()}|${outputs.join()}|${String(flipped)}`;
+  useEffect(() => {
+    update(id); // o React Flow precisa remedir quando as portas mudam
+  }, [id, layout, update]);
+
+  const ports = (names: string[], type: 'source' | 'target') => {
+    const left = (type === 'target') !== flipped;
+    return names.map((port) => (
+      <div key={`${type} ${port}`} className={left ? 'port port-left' : 'port port-right'}>
+        <Handle type={type} id={port} position={left ? Position.Left : Position.Right} />
         <span>
           {port}
           {type === 'target' && data.feeds[port] ? ' ⇐ alim.' : ''}
         </span>
       </div>
     ));
+  };
   return (
-    <div className="unit" data-selected={selected} data-failed={data.failed ?? false}>
-      <EquipmentIcon type={data.type} size={40} />
+    <div
+      className="unit"
+      data-selected={selected}
+      data-failed={data.failed ?? false}
+      style={color ? { borderTop: `3px solid ${color}` } : undefined}
+    >
+      <EquipmentIcon type={data.type} size={40} icon={data.appearance?.icon} color={color} />
       <strong>{id}</strong>
       <small>{data.spec?.name ?? `não instalado: ${data.type}`}</small>
-      {ports(data.spec?.inputs ?? [], 'target')}
-      {ports(data.spec?.outputs ?? [], 'source')}
+      {ports(inputs, 'target')}
+      {ports(outputs, 'source')}
     </div>
   );
 }

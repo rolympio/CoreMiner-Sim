@@ -152,6 +152,18 @@ Equipamentos publicam `indicators()` (pressão, potência, capacidade, carga por
 
 Teores de Fe e SiO₂ são atributos das espécies e servem só aos relatórios. Separação magnética continua pelo separador por recuperação. Fora: SAG/AG, moinho de barras, jigue, meio denso, separador de ar, liberação mineral.
 
+## Edição de equipamentos
+
+- **Portas variáveis:** um parâmetro com `port_side` define as entradas ou saídas (`port_names` + contagem, ou a própria lista de nomes). A classe redefine `inputs`/`outputs` no `__init__`.
+- **Aparência** (`appearance`: ícone, cor, inversão) é salva no projeto e não afeta o cálculo.
+- **Equipamentos próprios:** `custom.separator` (saídas nomeadas, distribuição declarada) e modelos guardados em "Meus equipamentos" (armazenamento local do navegador; não vão no arquivo do projeto, mas os blocos criados sim). Um modelo matemático novo ainda exige plugin Python.
+- **Flotação:** com `cell_volume_m3` > 0, a residência vem do volume e da vazão de entrada do banco (a mesma para todas as células), então o número de linhas altera a recuperação.
+
+## Painel de propriedades
+
+- Nome, explicação e unidade de cada parâmetro ficam em `web/src/help.ts` (um teste falha se faltar). Listas e matrizes são tabelas rotuladas por faixa de tamanho, mineral ou saída.
+- Tamanhos são sempre gravados em µm. Em projetos com equipamentos `pelletizing.*`, tela e planilhas mostram cm (`web/src/size.ts`).
+
 ## Contrato de plugin
 
 - Cada pacote registra suas classes no grupo de *entry points* `coreminer.equipment`.

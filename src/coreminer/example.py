@@ -109,7 +109,7 @@ def pelletizing_project() -> Project:
 
 
 def iron_ore_project() -> Project:
-    """Britagem fechada, moagem, espiral, flotação reversa do rejeito e filtro. Demonstrativo."""
+    """Britagem fechada, moagem, espiral, flotação reversa do concentrado e filtro."""
     apertures = [25000.0, 12500.0, 6300.0, 2000.0, 1000.0, 500.0, 150.0, 45.0]
     n = len(apertures) + 1
     types = load_equipment_types()
@@ -120,8 +120,8 @@ def iron_ore_project() -> Project:
         ("moinho", "grinding.ball_mill_pbm", 520, 320),
         ("polpa", "core.mixer", 600, 120),
         ("espiral", "concentration.gravity", 860, 120),
-        ("flotacao", "concentration.flotation", 1120, 280),
-        ("filtro", "dewatering.thickener", 1120, 0),
+        ("flotacao", "concentration.flotation", 1120, 120),
+        ("filtro", "dewatering.thickener", 1380, 220),
     ]
     links = [
         (("entrada", "product"), ("peneira", "feed")),
@@ -130,8 +130,8 @@ def iron_ore_project() -> Project:
         (("peneira", "undersize"), ("moinho", "feed")),
         (("moinho", "product"), ("polpa", "first")),
         (("polpa", "product"), ("espiral", "feed")),
-        (("espiral", "tailings"), ("flotacao", "feed")),
-        (("espiral", "concentrate"), ("filtro", "feed")),
+        (("espiral", "concentrate"), ("flotacao", "feed")),
+        (("flotacao", "tails"), ("filtro", "feed")),
     ]
     sizes = [5.0, 15, 20, 20, 10, 10, 10, 6, 4]  # % por classe
     solids = [[3.0 * s * 0.6, 3.0 * s * 0.4] for s in sizes]  # 300 t/h, 60% hematita
@@ -139,6 +139,9 @@ def iron_ore_project() -> Project:
     overrides: dict[str, dict[str, object]] = {
         "moinho": {"residence_h": 4.0},
         "espiral": {"ep_t_m3": 0.8},
+        # Flotação reversa: o quartzo vai à espuma; o concentrado de ferro é o "tails".
+        "flotacao": {"rate_per_min": [0.002, 0.14], "entrainment": 0.1, "cell_volume_m3": 12},
+        "filtro": {"underflow_solids_percent": 90},
     }
     return Project(
         name="Minério de ferro: britagem e concentração (demonstrativo)",
