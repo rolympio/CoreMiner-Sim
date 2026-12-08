@@ -11,6 +11,7 @@ from pathlib import Path
 import uvicorn
 from fastapi.staticfiles import StaticFiles
 
+from coreminer.equipment import installed_types
 from coreminer.user_models import check, set_models_dir
 
 HOST = "127.0.0.1"
@@ -32,6 +33,7 @@ def add_plugins_dir(directory: Path) -> None:
     """Plugins instalados ao lado do executável. Vão ao fim do path: não substituem o núcleo."""
     if directory.is_dir() and str(directory) not in sys.path:
         sys.path.append(str(directory))
+        installed_types.cache_clear()
 
 
 def free_port(preferred: int) -> int:

@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
+from functools import cache
 from importlib.metadata import entry_points
 from typing import Any, ClassVar
 
@@ -59,7 +60,18 @@ class Equipment[P: EquipmentParams](ABC):
 
 
 def load_equipment_types() -> dict[str, type[Equipment[Any]]]:
-    """Todos os equipamentos instalados. Plugin quebrado ou duplicado é erro, não aviso."""
+    """Equipamentos instalados e modelos do usuário."""
+    from coreminer.user_models import user_models  # importa este módulo
+
+    return {**installed_types(), **user_models()}
+
+
+@cache
+def installed_types() -> dict[str, type[Equipment[Any]]]:
+    """Plugins por entry point. Plugin quebrado ou duplicado é erro, não aviso.
+
+    Em cache: a busca custa dezenas de ms e uma simulação a repetia várias vezes.
+    """
     found: dict[str, type[Equipment[Any]]] = {}
     for entry in entry_points(group=ENTRY_POINT_GROUP):
         cls = entry.load()
@@ -72,6 +84,4 @@ def load_equipment_types() -> dict[str, type[Equipment[Any]]]:
             if not info.description or not isinstance(extra, dict) or not extra.get("unit"):
                 raise ValueError(f"{cls.type_id}.{field}: declare description e unit")
         found[cls.type_id] = cls
-    from coreminer.user_models import user_models  # importa este módulo
-
-    return {**found, **user_models()}
+    return found
