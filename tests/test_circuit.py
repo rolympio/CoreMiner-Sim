@@ -110,6 +110,11 @@ def test_rejects_inconsistent_flowsheet(
         solve_circuit({"mill": MILL}, connections, feeds)
 
 
+def test_error_names_the_unfed_port() -> None:
+    with pytest.raises(ValueError, match=r"Falta em: mill\.feed"):
+        solve_circuit({"mill": MILL}, [], {})
+
+
 def test_rejects_output_connected_twice() -> None:
     units, connections = closed_loop(CYCLONE)
     connections.append(Connection(Port("cyclone", "underflow"), Port("mix", "first")))

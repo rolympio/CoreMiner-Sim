@@ -190,3 +190,10 @@ class PlittCyclone(Equipment[PlittCycloneParams]):
             return {"overflow": feed, "underflow": feed}
         p = self.performance(feed)
         return _classify(feed, p.d50c_um, p.sharpness, p.volume_to_underflow)
+
+    def indicators(self, inputs: Mapping[str, Stream]) -> dict[str, float]:
+        feed = inputs["feed"]
+        if feed.solids_total_tph == 0:
+            return {}
+        p = self.performance(feed)
+        return {"Pressão (kPa)": p.pressure_kpa, "d50c (µm)": p.d50c_um, "Nitidez m": p.sharpness}

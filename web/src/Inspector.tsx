@@ -29,16 +29,36 @@ const parsePassing = (text: string, count: number) => {
   return values?.length === count && values.every((v) => v >= 0 && v <= 100) ? values : null;
 };
 
+/** "nome densidade" ou "nome densidade Fe% SiO2%". */
 const parseSpecies = (text: string): Settings['species'] | null => {
   const lines = text.split('\n').filter((line) => line.trim());
   const species = lines.map((line) => {
     const parts = line.trim().split(/\s+/);
-    const density = Number(parts.pop()?.replace(',', '.'));
-    const id = parts.join(' ');
-    return id && density > 0 ? { id, density_t_m3: density } : null;
+    const numbers: number[] = [];
+    while (parts.length > 1 && numbers.length < 3) {
+      const value = Number(parts.at(-1)?.replace(',', '.'));
+      if (!Number.isFinite(value)) break;
+      numbers.unshift(value);
+      parts.pop();
+    }
+    const [density, fe, sio2] = numbers;
+    if (density === undefined || !(density > 0) || numbers.length === 2) return null;
+    const base = { id: parts.join(' '), density_t_m3: density };
+    return fe === undefined || sio2 === undefined
+      ? base
+      : { ...base, fe_percent: fe, sio2_percent: sio2 };
   });
   return species.length > 0 && species.every((s) => s !== null) ? species : null;
 };
+
+const formatSpecies = (list: Settings['species']) =>
+  list
+    .map((s) =>
+      [s.id, s.density_t_m3, s.fe_percent, s.sio2_percent]
+        .filter((v) => v !== null && v !== undefined)
+        .join(' '),
+    )
+    .join('\n');
 
 export function ProjectSettings({
   settings,
@@ -70,11 +90,11 @@ export function ProjectSettings({
         }}
       />
       <TextField
-        label="Espécies: nome e densidade (t/m³)"
-        hint="Uma por linha."
+        label="Espécies: nome, densidade (t/m³), Fe% e SiO₂%"
+        hint="Uma por linha. Os teores são opcionais."
         rows={3}
         value={settings.species}
-        format={(list) => list.map((s) => `${s.id} ${String(s.density_t_m3)}`).join('\n')}
+        format={formatSpecies}
         parse={parseSpecies}
         onChange={(species) => {
           onChange({ ...settings, species });
@@ -140,6 +160,10 @@ export function UnitInspector({
   onChange,
   onImport,
   onCalibrate,
+  onRename,
+  onDuplicate,
+  onDelete,
+  onReset,
 }: {
   node: UnitNode;
   connectedPorts: Set<string>;
@@ -147,10 +171,16 @@ export function UnitInspector({
   species: number;
   onImport: (port: string, file: File) => void;
   onCalibrate: (waterToUnderflow: number) => void;
+  onRename: (id: string) => boolean;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  onReset: () => void;
   onChange: (data: UnitData) => void;
 }) {
   const { data } = node;
   const [water, setWater] = useState(0.3);
+  const [tag, setTag] = useState(node.id);
+  const [taken, setTaken] = useState(false);
   const properties = (data.spec?.params_schema['properties'] ?? {}) as Record<string, ParamSchema>;
   const setFeed = (port: string, feed: Feed | null) => {
     const others = Object.entries(data.feeds).filter(([key]) => key !== port);
@@ -165,6 +195,37 @@ export function UnitInspector({
     <>
       <h2>{node.id}</h2>
       <p>{data.spec?.name}</p>
+      <form
+        className="field"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setTaken(!onRename(tag.trim()));
+        }}
+      >
+        <label>
+          Nome (tag)
+          <input
+            value={tag}
+            onChange={(event) => {
+              setTag(event.target.value);
+              setTaken(false);
+            }}
+          />
+        </label>
+        <button type="submit">Renomear</button>
+        <small role="status">{taken ? 'Nome vazio ou já usado.' : ''}</small>
+      </form>
+      <p className="actions">
+        <button type="button" onClick={onDuplicate}>
+          Duplicar
+        </button>
+        <button type="button" onClick={onDelete}>
+          Excluir
+        </button>
+        <button type="button" onClick={onReset}>
+          Restaurar valores iniciais
+        </button>
+      </p>
       {Object.entries(properties).map(([name, schema]) => (
         <ParamField
           key={name}

@@ -5,6 +5,7 @@ import {
   nextId,
   parseMatrix,
   parseNumbers,
+  renameUnit,
   rmsDeviation,
   type Project,
   toFlow,
@@ -75,4 +76,12 @@ test('desvio RMS entre medido e simulado', () => {
   expect(rmsDeviation([80, 40], [83, 36])).toBeCloseTo(Math.sqrt(12.5));
   expect(rmsDeviation([], [])).toBeNull();
   expect(rmsDeviation([1], [1, 2])).toBeNull();
+});
+
+test('renomear atualiza as ligações e recusa nome repetido', () => {
+  const { nodes, edges } = toFlow(project, []);
+  const renamed = renameUnit(nodes, edges, 'a', 'caixa');
+  expect(renamed?.edges[0]?.source).toBe('caixa');
+  expect(renameUnit(nodes, edges, 'a', 'b')).toBeNull();
+  expect(renameUnit(nodes, edges, 'a', '')).toBeNull();
 });

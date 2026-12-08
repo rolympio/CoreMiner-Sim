@@ -106,3 +106,66 @@ def pelletizing_project() -> Project:
             )
         ],
     )
+
+
+def iron_ore_project() -> Project:
+    """Britagem fechada, moagem, espiral, flotação reversa do rejeito e filtro. Demonstrativo."""
+    apertures = [25000.0, 12500.0, 6300.0, 2000.0, 1000.0, 500.0, 150.0, 45.0]
+    n = len(apertures) + 1
+    types = load_equipment_types()
+    layout = [
+        ("entrada", "core.mixer", 0, 120),
+        ("peneira", "classification.screen", 260, 120),
+        ("britador", "comminution.whiten_crusher", 130, 320),
+        ("moinho", "grinding.ball_mill_pbm", 520, 320),
+        ("polpa", "core.mixer", 600, 120),
+        ("espiral", "concentration.gravity", 860, 120),
+        ("flotacao", "concentration.flotation", 1120, 280),
+        ("filtro", "dewatering.thickener", 1120, 0),
+    ]
+    links = [
+        (("entrada", "product"), ("peneira", "feed")),
+        (("peneira", "oversize"), ("britador", "feed")),
+        (("britador", "product"), ("entrada", "second")),
+        (("peneira", "undersize"), ("moinho", "feed")),
+        (("moinho", "product"), ("polpa", "first")),
+        (("polpa", "product"), ("espiral", "feed")),
+        (("espiral", "tailings"), ("flotacao", "feed")),
+        (("espiral", "concentrate"), ("filtro", "feed")),
+    ]
+    sizes = [5.0, 15, 20, 20, 10, 10, 10, 6, 4]  # % por classe
+    solids = [[3.0 * s * 0.6, 3.0 * s * 0.4] for s in sizes]  # 300 t/h, 60% hematita
+    # Moagem fina e espiral com Ep realista para um primeiro estágio.
+    overrides: dict[str, dict[str, object]] = {
+        "moinho": {"residence_h": 4.0},
+        "espiral": {"ep_t_m3": 0.8},
+    }
+    return Project(
+        name="Minério de ferro: britagem e concentração (demonstrativo)",
+        apertures_um=apertures,
+        species=[
+            SpeciesSpec(id="hematita", density_t_m3=5.26, fe_percent=69.9, sio2_percent=0),
+            SpeciesSpec(id="quartzo", density_t_m3=2.65, fe_percent=0, sio2_percent=100),
+        ],
+        units=[
+            UnitSpec(
+                id=uid,
+                type=kind,
+                params={**types[kind].example_params(n), **overrides.get(uid, {})},
+                position=Position(x=x, y=y),
+            )
+            for uid, kind, x, y in layout
+        ],
+        connections=[
+            ConnectionSpec(source=PortRef(unit=a, port=b), target=PortRef(unit=c, port=d))
+            for (a, b), (c, d) in links
+        ],
+        feeds=[
+            FeedSpec(target=PortRef(unit="entrada", port="first"), solids_tph=solids, water_tph=15),
+            FeedSpec(
+                target=PortRef(unit="polpa", port="second"),
+                solids_tph=[[0.0, 0.0]] * n,
+                water_tph=600,
+            ),
+        ],
+    )

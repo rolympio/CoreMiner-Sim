@@ -107,7 +107,8 @@
             "schema": {
               "enum": [
                 "grinding",
-                "pelletizing"
+                "pelletizing",
+                "iron_ore"
               ],
               "type": "string",
               "default": "grinding",
@@ -843,6 +844,17 @@
             },
             "type": "object",
             "title": "Unit Residual Tph"
+          },
+          "unit_indicators": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Unit Indicators",
+            "default": {}
           }
         },
         "type": "object",
@@ -867,6 +879,32 @@
             "type": "number",
             "exclusiveMinimum": 0.0,
             "title": "Density T M3"
+          },
+          "fe_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fe Percent"
+          },
+          "sio2_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sio2 Percent"
           }
         },
         "additionalProperties": false,
@@ -947,6 +985,39 @@
             },
             "type": "array",
             "title": "Solids By Species Tph"
+          },
+          "fe_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fe Percent"
+          },
+          "sio2_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sio2 Percent"
+          },
+          "fe_recovery_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fe Recovery Percent"
           }
         },
         "type": "object",

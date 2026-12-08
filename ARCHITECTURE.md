@@ -96,6 +96,7 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 
 - O estado do editor (React Flow) vira `Project` só na hora de simular ou salvar (`web/src/model.ts`).
 - Formulários de parâmetros são gerados do JSON Schema de cada equipamento.
+- Ícones em `web/src/icons.tsx` (um por tipo; um teste falha se faltar). Plugins usam o ícone genérico. Cada equipamento pode ser renomeado, duplicado, excluído e restaurado.
 - Gráfico PSD em SVG próprio, com eixo logarítmico; a tabela é a alternativa acessível.
 - Desfazer/refazer (Ctrl+Z, Ctrl+Y), cenários comparados na sessão (não vão para o arquivo) e granulometria medida sobreposta, salva em `measurements`.
 
@@ -130,6 +131,26 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - `pelletizing.roller_screen`: dois cortes (mesma forma de curva do ciclone); umidade igual nos três produtos.
 - Nas pelotas, `% sólidos` é 100 menos a umidade em base úmida; a "densidade da polpa" ignora a porosidade e não representa a densidade aparente.
 - Queima (grelha) fica fora: exige gás e temperatura nas correntes.
+
+## Minério de ferro
+
+| Equipamento | Modelo | Hipóteses e limites | Referência |
+|---|---|---|---|
+| `comminution.whiten_crusher` | Whiten, P=(I−C)(I−BC)⁻¹F, quebra de Austin | K1, K2, φ, γ, β vêm de ajuste; sem previsão de capacidade ou potência | [MetDynamics](https://wiki.metdynamics.com.au/view/Crusher_(Whiten)), [SysCAD](https://help.syscad.net/Crusher_2_Model_Theory) |
+| `classification.screen` | Curva de partição exponencial com desvio de água | Não calcula área nem eficiência a partir da carga | mesma forma do ciclone |
+| `concentration.gravity` | Tromp logística por densidade (Ep) | Independe do tamanho; sem partículas mistas | [Curva de Tromp](https://www.911metallurgist.com/blog/tromp-curve-example-partition-curve/) |
+| `concentration.flotation` | 1ª ordem, N misturadores perfeitos, arraste proporcional à água | Uma constante por espécie; sem classes de flotabilidade, ar ou reagentes | [Mistura em bancos (Yianatos, 2007)](https://www.scribd.com/document/428757777/Yianatos-2007) |
+| `dewatering.thickener` | Balanço com recuperação e % de sólidos alvo | Não dimensiona área ou ciclo de filtro | — |
+
+| `comminution.hpgr` | Zona de compressão e bordas como britadores de Whiten; capacidade = 3600·L·s·U·ρ | A energia específica não altera a granulometria | capacidade e ṁ: [Pamparana et al., 2022](https://mdpi.com/2075-163X/12/11/1377); o uso de britadores de Whiten por zona é suposição deste projeto |
+| `grinding.vertical_mill` | Bond: P80 pela energia aplicada, produto Rosin-Rammler | Fator de energia e uniformidade são informados | equação de Bond; fatores próximos de 0,65 são citados para Vertimill ([Mines](https://repository.mines.edu/server/api/core/bitstreams/8ae45210-dce1-40a8-b776-97d206f88aa7/content)) |
+| `concentration.magnetic` | Recuperação declarada por espécie | Não prevê campo, vazão ou tamanho | — |
+
+**Blocos em paralelo** (bateria de ciclones, espirais, peneiras, magnéticos, linhas de flotação): alimentação dividida igualmente por N, o modelo individual é aplicado e as saídas multiplicadas. No Plitt, vazão por ciclone vale também para a nitidez (o SysCAD indica a vazão total nesse termo).
+
+Equipamentos publicam `indicators()` (pressão, potência, capacidade, carga por unidade), mostrados nos resultados.
+
+Teores de Fe e SiO₂ são atributos das espécies e servem só aos relatórios. Separação magnética continua pelo separador por recuperação. Fora: SAG/AG, moinho de barras, jigue, meio denso, separador de ar, liberação mineral.
 
 ## Contrato de plugin
 

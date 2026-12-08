@@ -53,6 +53,7 @@ class CircuitResult:
     global_residual: Residual
     tears: tuple[Connection, ...]
     convergence: FixedPointResult | None  # None sem reciclo
+    unit_inputs: dict[str, dict[str, Stream]]
 
 
 def _residual(inputs: Sequence[Stream], outputs: Sequence[Stream]) -> Residual:
@@ -78,7 +79,9 @@ def _validate(
     targets = [c.target for c in connections] + list(feeds)
     expected = {Port(uid, p) for uid, unit in units.items() for p in unit.inputs}
     if len(set(targets)) != len(targets) or set(targets) != expected:
-        raise ValueError("Cada entrada precisa de exatamente uma conexão ou alimentação")
+        missing = sorted(f"{p.unit}.{p.port}" for p in expected - set(targets))
+        detail = f" Falta em: {', '.join(missing)}." if missing else ""
+        raise ValueError(f"Cada entrada precisa de exatamente uma conexão ou alimentação.{detail}")
     bases = {(s.grid, s.species) for s in feeds.values()}
     if len(bases) != 1:
         raise ValueError("Informe alimentações com a mesma malha e as mesmas espécies")
@@ -181,4 +184,6 @@ def solve_circuit(
     allowed += 1e-9 * sum(s.solids_total_tph + s.water_tph for s in feeds.values())
     if global_residual.max_abs > allowed:
         raise ValueError(f"Balanço global não fecha: {global_residual.max_abs:.3g} t/h")
-    return CircuitResult(streams, products, unit_residuals, global_residual, tears, convergence)
+    return CircuitResult(
+        streams, products, unit_residuals, global_residual, tears, convergence, used
+    )

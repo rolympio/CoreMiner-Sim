@@ -62,10 +62,11 @@ test('carrega o exemplo, simula e mostra a tabela e o gráfico', async () => {
       residual_history: [],
       global_residual_tph: 0,
       unit_residual_tph: {},
+      unit_indicators: {},
     }),
   );
   render(<App />);
-  await screen.findByText('+ Divisor ideal');
+  await screen.findByRole('button', { name: 'Divisor ideal' });
   fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
   expect(await screen.findByRole('rowheader', { name: 'div · first (produto)' })).toBeDefined();
   expect(screen.getByRole('img', { name: 'Curvas granulométricas' })).toBeDefined();
@@ -77,7 +78,7 @@ test('carrega o exemplo, simula e mostra a tabela e o gráfico', async () => {
 test('mostra o erro devolvido pelo núcleo', async () => {
   serve(() => Response.json({ message: 'div: falhou', unit: 'div' }, { status: 400 }));
   render(<App />);
-  await screen.findByText('+ Divisor ideal');
+  await screen.findByRole('button', { name: 'Divisor ideal' });
   fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
   expect((await screen.findByRole('alert')).textContent).toContain('div: falhou');
 });
