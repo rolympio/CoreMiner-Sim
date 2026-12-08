@@ -79,7 +79,9 @@ def _validate(
     targets = [c.target for c in connections] + list(feeds)
     expected = {Port(uid, p) for uid, unit in units.items() for p in unit.inputs}
     if len(set(targets)) != len(targets) or set(targets) != expected:
-        raise ValueError("Cada entrada precisa de exatamente uma conexão ou alimentação")
+        missing = sorted(f"{p.unit}.{p.port}" for p in expected - set(targets))
+        detail = f" Falta em: {', '.join(missing)}." if missing else ""
+        raise ValueError(f"Cada entrada precisa de exatamente uma conexão ou alimentação.{detail}")
     bases = {(s.grid, s.species) for s in feeds.values()}
     if len(bases) != 1:
         raise ValueError("Informe alimentações com a mesma malha e as mesmas espécies")

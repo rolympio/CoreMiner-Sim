@@ -86,7 +86,7 @@ class Hpgr(Equipment[HpgrParams]):
             "Capacidade (t/h)": capacity,
             "Utilização da capacidade (%)": 100 * tph / capacity,
             "Potência (kW)": p.specific_energy_kwh_t * tph,
-            "Força específica de vazão (t·s/m³h)": capacity
+            "Vazão específica ṁ (t·s/m³h)": capacity
             / (p.roll_diameter_m * p.roll_width_m * p.roll_speed_m_s),
         }
 

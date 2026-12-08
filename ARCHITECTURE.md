@@ -142,8 +142,8 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 | `concentration.flotation` | 1ª ordem, N misturadores perfeitos, arraste proporcional à água | Uma constante por espécie; sem classes de flotabilidade, ar ou reagentes | [Mistura em bancos (Yianatos, 2007)](https://www.scribd.com/document/428757777/Yianatos-2007) |
 | `dewatering.thickener` | Balanço com recuperação e % de sólidos alvo | Não dimensiona área ou ciclo de filtro | — |
 
-| `comminution.hpgr` | Zona de compressão e bordas como britadores de Whiten; capacidade = 3600·L·s·U·ρ | A energia específica não altera a granulometria | forma simplificada de modelos de HPGR por balanço populacional |
-| `grinding.vertical_mill` | Bond: P80 pela energia aplicada, produto Rosin-Rammler | Fator de energia e uniformidade são informados | equação de Bond |
+| `comminution.hpgr` | Zona de compressão e bordas como britadores de Whiten; capacidade = 3600·L·s·U·ρ | A energia específica não altera a granulometria | capacidade e ṁ: [Pamparana et al., 2022](https://mdpi.com/2075-163X/12/11/1377); o uso de britadores de Whiten por zona é suposição deste projeto |
+| `grinding.vertical_mill` | Bond: P80 pela energia aplicada, produto Rosin-Rammler | Fator de energia e uniformidade são informados | equação de Bond; fatores próximos de 0,65 são citados para Vertimill ([Mines](https://repository.mines.edu/server/api/core/bitstreams/8ae45210-dce1-40a8-b776-97d206f88aa7/content)) |
 | `concentration.magnetic` | Recuperação declarada por espécie | Não prevê campo, vazão ou tamanho | — |
 
 **Blocos em paralelo** (bateria de ciclones, espirais, peneiras, magnéticos, linhas de flotação): alimentação dividida igualmente por N, o modelo individual é aplicado e as saídas multiplicadas. No Plitt, vazão por ciclone vale também para a nitidez (o SysCAD indica a vazão total nesse termo).
