@@ -124,6 +124,13 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - `beneficiation.species_split`: balanço de dois produtos com recuperação declarada por espécie. Não prevê desempenho; modelos preditivos (magnético, flotação, peneira) dependem de escolha de engenharia.
 - Com duas ou mais espécies, tabela e planilha mostram o teor de cada uma nos sólidos.
 
+## Pelotamento (M10)
+
+- `pelletizing.balling_disc`: descarga com distribuição Rosin-Rammler declarada; não prevê crescimento nem efeito de umidade ou aglomerante.
+- `pelletizing.roller_screen`: dois cortes (mesma forma de curva do ciclone); umidade igual nos três produtos.
+- Nas pelotas, `% sólidos` é 100 menos a umidade em base úmida; a "densidade da polpa" ignora a porosidade e não representa a densidade aparente.
+- Queima (grelha) fica fora: exige gás e temperatura nas correntes.
+
 ## Contrato de plugin
 
 - Cada pacote registra suas classes no grupo de *entry points* `coreminer.equipment`.

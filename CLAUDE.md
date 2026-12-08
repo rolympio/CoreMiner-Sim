@@ -8,4 +8,4 @@ Padrões em [ARCHITECTURE.md](ARCHITECTURE.md). Verificações no [README.md](RE
 - Parar apenas se: o CI falhar e não houver solução; for preciso apagar algo ou instalar programa na máquina; ou uma decisão de engenharia mudar resultados.
 - Resumir ao final de cada etapa.
 - Roteiro aprovado: M6 CSV/Excel; M7 desfazer, cenários e dados medidos; M8 validação e calibração; M9 beneficiamento; M10 pelotização.
-- Situação em 2026-12-07: M6 a M9 concluídas. M10 (pelotização) aguarda decisão do dono sobre gás e temperatura no modelo de corrente.
+- Situação em 2026-12-08: M0 a M10 concluídas (M10 só pelotamento a frio). A autonomia terminou na M10: voltar a pedir confirmação.
