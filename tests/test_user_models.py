@@ -86,6 +86,21 @@ def test_broken_files_are_listed_and_do_not_stop_the_app(folder: Path) -> None:
     assert simulate(example_project()).global_residual_tph < 1e-5
 
 
+def test_model_may_declare_dataclasses(folder: Path) -> None:
+    extra = """from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Pesos:
+    a: float = 1
+
+"""
+    _write(folder, extra + GOOD.split('"""', 2)[2])
+    assert "usuario.meu" in user_models(), load_errors()
+
+
 def test_check_command(folder: Path, capsys: pytest.CaptureFixture[str]) -> None:
     main(["--testar-modelo", str(EXAMPLE)])
     assert "OK" in capsys.readouterr().out

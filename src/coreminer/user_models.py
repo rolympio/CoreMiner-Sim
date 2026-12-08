@@ -7,6 +7,7 @@ só entra copiado para a pasta, nunca pela API ou por um projeto aberto.
 import hashlib
 import importlib.util
 import re
+import sys
 import traceback
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -171,6 +172,8 @@ def load_file(path: Path) -> type[UserModel]:
     if spec is None or spec.loader is None:
         raise ValueError("Não é um arquivo Python")
     module = importlib.util.module_from_spec(spec)
+    # Registrado antes de rodar: dataclass e pickle procuram o módulo pelo nome.
+    sys.modules[spec.name] = module
     # compile direto: não grava __pycache__ na pasta do usuário.
     exec(compile(source, str(path), "exec"), module.__dict__)  # noqa: S102
     if not callable(getattr(module, "calcular", None)):

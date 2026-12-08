@@ -8,7 +8,7 @@ Cada arquivo `.py` da pasta `modelos` (ao lado do executável; em desenvolviment
 
 1. Copie o exemplo (`_ciclone_neural.py` na pasta `modelos`, ou `examples/models/ciclone_neural.py`) com outro nome. Use só letras minúsculas, números e `_`. Nomes que começam com `_` são ignorados.
 2. Edite.
-3. Teste: `CoreMinerSim.exe --testar-modelo modelos\meu_modelo.py`
+3. Teste: `CoreMinerSim.exe --testar-modelo modelos\meu_modelo.py`. O teste usa uma alimentação fictícia (minerais `minerio` e `ganga`, 5 peneiras): um modelo que dependa dos nomes dos seus minerais falha nele e funciona no projeto.
 4. Reinicie o programa. Toda alteração no arquivo exige reiniciar.
 
 ## O que o arquivo define
