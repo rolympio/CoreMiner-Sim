@@ -1,5 +1,7 @@
 """Circuito de moagem fechado, demonstrativo (valores do protótipo, não calibrados)."""
 
+from typing import Any
+
 from coreminer.equipment import load_equipment_types
 from coreminer.project import (
     ConnectionSpec,
@@ -172,3 +174,31 @@ def iron_ore_project() -> Project:
             ),
         ],
     )
+
+
+def unchanged_example_units(project: Project) -> list[str]:
+    """Equipamentos cujos parâmetros são todos os de um exemplo, portanto não calibrados.
+
+    A quantidade em paralelo não conta. Blocos `core.*` não têm parâmetro de ajuste.
+    """
+    types = load_equipment_types()
+    n_classes = len(project.apertures_um) + 1
+    shipped = [
+        unit
+        for build in (example_project, pelletizing_project, iron_ore_project)
+        for unit in build().units
+    ]
+
+    def values(kind: str, params: dict[str, Any]) -> dict[str, Any]:
+        return types[kind].Params.model_validate(params).model_dump(exclude={"units_in_parallel"})
+
+    found = []
+    for unit in project.units:
+        if unit.type.startswith("core."):
+            continue
+        references = [u.params for u in shipped if u.type == unit.type]
+        references.append(types[unit.type].example_params(n_classes))
+        mine = values(unit.type, unit.params)
+        if any(mine == values(unit.type, reference) for reference in references):
+            found.append(unit.id)
+    return found

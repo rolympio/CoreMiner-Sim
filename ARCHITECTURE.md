@@ -82,7 +82,7 @@ Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-types
 - `coreminer.solver.circuit`: sequencial modular, corte por busca em profundidade, Wegstein; recusa balanço global que não fecha.
 - `coreminer.calibration`: F1 a F3 de Plitt (o F4, da pressão, não entra no ajuste) por mínimos quadrados sem pesos.
 
-A queda de pressão é calculada a partir da vazão (descarga livre); ajuste `pressure_factor` pela razão entre a pressão medida e a prevista. Limitações do Plitt: um único ciclone, sem baterias; viscosidade da polpa não considerada.
+A queda de pressão é calculada a partir da vazão (descarga livre); ajuste `pressure_factor` pela razão entre a pressão medida e a prevista. Limitações do Plitt: o equipamento individual é um único ciclone (para vários, use a bateria); viscosidade da polpa não considerada.
 
 Ainda fora do modelo: classificação por densidade, liberação mineral, temperatura, gás e composição química. Beneficiamento e pelotização vão exigir essas extensões.
 
@@ -116,7 +116,7 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 ## Calibração (M8)
 
 - `POST /api/calibrate/plitt` ajusta F1 a F3 com a passante medida no underflow e a fração de água medida; a tela aplica os fatores e mostra o desvio antes e depois.
-- Os fatores só são identificáveis com o ciclone em faixa plausível. Não há bateria de ciclones: vazões de planta em um só equipamento geram pressões irreais.
+- Os fatores só são identificáveis com o ciclone em faixa plausível. A calibração é do ciclone individual, não da bateria: use a vazão de um ciclone, pois a vazão total da planta em um só equipamento gera pressões irreais.
 - Usa a alimentação calculada pelo modelo atual: em circuito fechado, simule de novo e compare.
 - **Validação com dados de planta ainda não foi feita**: só há recuperação de fatores em dados sintéticos.
 
@@ -133,6 +133,8 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 - Queima (grelha) fica fora: exige gás e temperatura nas correntes.
 
 ## Minério de ferro
+
+Equações, hipóteses e a situação de cada fonte (conferida, parcial ou não consultada) estão em [docs/models](docs/models/README.md); em caso de diferença, vale aquele texto.
 
 | Equipamento | Modelo | Hipóteses e limites | Referência |
 |---|---|---|---|

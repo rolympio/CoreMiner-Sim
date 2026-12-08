@@ -385,6 +385,11 @@ export interface components {
                     [key: string]: number;
                 };
             };
+            /**
+             * Example Units
+             * @default []
+             */
+            example_units: string[];
         };
         /** SpeciesSpec */
         SpeciesSpec: {

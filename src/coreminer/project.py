@@ -108,6 +108,7 @@ class SimulationResult(BaseModel):
     global_residual_tph: float
     unit_residual_tph: dict[str, float]
     unit_indicators: dict[str, dict[str, float]] = {}
+    example_units: list[str] = []  # com todos os parâmetros ainda iguais aos de exemplo
 
 
 def build_units(project: Project) -> dict[str, Equipment[Any]]:

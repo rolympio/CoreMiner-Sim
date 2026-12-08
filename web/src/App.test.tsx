@@ -61,7 +61,8 @@ test('carrega o exemplo, simula e mostra a tabela e o gráfico', async () => {
       iterations: 0,
       residual_history: [],
       global_residual_tph: 0,
-      unit_residual_tph: {},
+      unit_residual_tph: { moinho: 0 },
+      example_units: ['moinho'],
       unit_indicators: {},
     }),
   );

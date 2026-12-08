@@ -880,6 +880,14 @@
             "type": "object",
             "title": "Unit Indicators",
             "default": {}
+          },
+          "example_units": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Example Units",
+            "default": []
           }
         },
         "type": "object",
