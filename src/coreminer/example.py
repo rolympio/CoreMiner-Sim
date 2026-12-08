@@ -1,6 +1,9 @@
 """Circuito de moagem fechado, demonstrativo (valores do protótipo, não calibrados)."""
 
+from contextlib import suppress
 from typing import Any
+
+from pydantic import ValidationError
 
 from coreminer.equipment import load_equipment_types
 from coreminer.project import (
@@ -199,6 +202,10 @@ def unchanged_example_units(project: Project) -> list[str]:
         references = [u.params for u in shipped if u.type == unit.type]
         references.append(types[unit.type].example_params(n_classes))
         mine = values(unit.type, unit.params)
-        if any(mine == values(unit.type, reference) for reference in references):
-            found.append(unit.id)
+        for reference in references:
+            # Plugin sem exemplo válido não pode derrubar uma simulação que já deu certo.
+            with suppress(ValidationError):
+                if mine == values(unit.type, reference):
+                    found.append(unit.id)
+                    break
     return found
