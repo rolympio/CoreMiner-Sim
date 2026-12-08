@@ -32,6 +32,7 @@ import {
 } from './model';
 import type { Scenario } from './PsdChart';
 import { Results } from './Results';
+import { sizeUnitFor } from './size';
 import { UnitNodeView } from './UnitNode';
 
 type ExampleKind = 'grinding' | 'pelletizing' | 'iron_ore';
@@ -103,6 +104,9 @@ export function App() {
         setTypes(equipment.data);
         load(example.data, equipment.data);
         setCanvas((c) => c + 1);
+        setRun(null);
+        setScenarios([]);
+        setNotice('');
       } catch {
         setError(OFFLINE);
       }
@@ -116,6 +120,7 @@ export function App() {
   }, [loadExample]);
 
   const project = toProject(settings, nodes, edges);
+  const sizeUnit = sizeUnitFor(nodes.map((n) => n.data.type));
 
   // Registra no histórico quando a edição assenta (digitação e arraste não geram passos).
   const snapshot = settings === EMPTY ? '' : JSON.stringify(project);
@@ -184,6 +189,9 @@ export function App() {
       if (data) {
         load(data, types);
         setCanvas((c) => c + 1);
+        setRun(null);
+        setScenarios([]);
+        setNotice('');
       } else setError(problem(body).message);
     } catch {
       setError('Não foi possível abrir: o arquivo não é um JSON válido.');
@@ -527,8 +535,9 @@ export function App() {
                 edges.filter((e) => e.target === selected.id).map((e) => e.targetHandle ?? ''),
               )
             }
-            classes={settings.apertures_um.length + 1}
-            species={settings.species.length}
+            apertures={settings.apertures_um}
+            unit={sizeUnit}
+            species={settings.species.map((s) => s.id)}
             onChange={(data) => {
               update(selected.id, data);
             }}
@@ -552,7 +561,7 @@ export function App() {
             }}
           />
         ) : (
-          <ProjectSettings settings={settings} onChange={setSettings} />
+          <ProjectSettings settings={settings} unit={sizeUnit} onChange={setSettings} />
         )}
       </aside>
       <section className="results" aria-label="Resultados">
@@ -566,6 +575,7 @@ export function App() {
           <Results
             result={run.result}
             apertures={settings.apertures_um}
+            unit={sizeUnit}
             species={settings.species.map((s) => s.id)}
             stale={run.key !== physics(project)}
             measured={Object.fromEntries(

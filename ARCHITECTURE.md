@@ -159,6 +159,11 @@ Teores de Fe e SiO₂ são atributos das espécies e servem só aos relatórios.
 - **Equipamentos próprios:** `custom.separator` (saídas nomeadas, distribuição declarada) e modelos guardados em "Meus equipamentos" (armazenamento local do navegador; não vão no arquivo do projeto, mas os blocos criados sim). Um modelo matemático novo ainda exige plugin Python.
 - **Flotação:** com `cell_volume_m3` > 0, a residência vem do volume e da vazão de entrada do banco (a mesma para todas as células), então o número de linhas altera a recuperação.
 
+## Painel de propriedades
+
+- Nome, explicação e unidade de cada parâmetro ficam em `web/src/help.ts` (um teste falha se faltar). Listas e matrizes são tabelas rotuladas por faixa de tamanho, mineral ou saída.
+- Tamanhos são sempre gravados em µm. Em projetos com equipamentos `pelletizing.*`, tela e planilhas mostram cm (`web/src/size.ts`).
+
 ## Contrato de plugin
 
 - Cada pacote registra suas classes no grupo de *entry points* `coreminer.equipment`.

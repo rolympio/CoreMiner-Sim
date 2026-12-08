@@ -9,12 +9,14 @@ const COLORS = ['#4c9be0', '#f0a35e', '#6fcf97', '#d58cd6', '#e5d15b', '#ff7b7b'
 export type Scenario = { name: string; streams: StreamResult[] };
 
 export function PsdChart({
+  unit,
   apertures,
   streams,
   measured,
   scenarios,
 }: {
   apertures: number[];
+  unit: string;
   streams: StreamResult[];
   measured: Record<string, number[]>;
   scenarios: Scenario[];
@@ -52,7 +54,7 @@ export function PsdChart({
           </g>
         ))}
         <text x={(W + M.left) / 2} y={H - 4} textAnchor="middle">
-          Abertura (µm, escala log)
+          Abertura ({unit}, escala log)
         </text>
         <text transform={`translate(12 ${String(H / 2)}) rotate(-90)`} textAnchor="middle">
           Passante acumulado (%)
@@ -109,7 +111,7 @@ export function PsdChart({
               />
               {points.map((p) => (
                 <circle key={p.a} cx={p.px} cy={p.py} r={3}>
-                  <title>{`${streamName(s)}: ${format(p.percent, 1)}% < ${String(p.a)} µm`}</title>
+                  <title>{`${streamName(s)}: ${format(p.percent, 1)}% < ${String(p.a)} ${unit}`}</title>
                 </circle>
               ))}
             </g>

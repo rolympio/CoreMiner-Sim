@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { TextField } from './Fields';
+import { Grid } from './Grid';
+import { HELP, PELLET_SIZES } from './help';
+import { classLabels, fromUm, type SizeUnit, toUm } from './size';
 import { GLYPH_NAMES } from './icons';
 import {
   type Feed,
-  formatMatrix,
   formatNumbers,
-  parseMatrix,
   parseNumbers,
   portsOf,
   type Settings,
@@ -64,9 +65,11 @@ const formatSpecies = (list: Settings['species']) =>
 
 export function ProjectSettings({
   settings,
+  unit,
   onChange,
 }: {
   settings: Settings;
+  unit: SizeUnit;
   onChange: (settings: Settings) => void;
 }) {
   return (
@@ -82,18 +85,21 @@ export function ProjectSettings({
         }}
       />
       <TextField
-        label="Aberturas das peneiras (µm)"
-        hint="Decrescentes. O fundo é uma classe a mais."
-        value={settings.apertures_um}
+        key={unit}
+        label="Peneiras da análise granulométrica"
+        unit={unit}
+        hint="Aberturas da maior para a menor, separadas por espaço. O que passa na última é o fundo."
+        value={settings.apertures_um.map((v) => fromUm(v, unit))}
         format={formatNumbers}
         parse={parseNumbers}
-        onChange={(apertures_um) => {
-          onChange({ ...settings, apertures_um });
+        onChange={(values) => {
+          onChange({ ...settings, apertures_um: values.map((v) => toUm(v, unit)) });
         }}
       />
       <TextField
-        label="Espécies: nome, densidade (t/m³), Fe% e SiO₂%"
-        hint="Uma por linha. Os teores são opcionais."
+        label="Minerais (espécies)"
+        unit="nome densidade Fe% SiO₂%"
+        hint="Um por linha. Densidade em t/m³; os teores são opcionais. Ex.: hematita 5,26 69,9 0"
         rows={3}
         value={settings.species}
         format={formatSpecies}
@@ -107,28 +113,39 @@ export function ProjectSettings({
   );
 }
 
+type Axes = { classes: string[]; species: string[]; outputs: string[] };
+
 function ParamField({
   name,
   schema,
   value,
+  axes,
   onChange,
 }: {
   name: string;
   schema: ParamSchema;
   value: unknown;
+  axes: Axes;
   onChange: (value: unknown) => void;
 }) {
-  const label = `${schema.description ?? name} (${schema.unit ?? '-'})`;
+  const known = HELP[name];
+  const label = known?.label ?? schema.description ?? name;
+  const hint = known?.help ?? schema.description ?? '';
+  const pellet = PELLET_SIZES.has(name);
+  const raw = schema.unit === '-' ? 'sem unidade' : (schema.unit ?? 'sem unidade');
+  const unit = pellet ? 'cm' : (known?.unit ?? raw);
+
   if (schema.type === 'array' && schema.items?.type === 'string') {
     return (
       <TextField
         label={label}
+        unit={unit}
+        hint={hint}
         rows={3}
         value={(value ?? []) as string[]}
         format={(list) => list.join('\n')}
         parse={(text) => {
-          const lines = text.split('\n').map((l) => l.trim());
-          const names = lines.filter(Boolean);
+          const names = text.split('\n').flatMap((l) => (l.trim() ? [l.trim()] : []));
           return names.length > 0 && new Set(names).size === names.length ? names : null;
         }}
         onChange={onChange}
@@ -136,36 +153,57 @@ function ParamField({
     );
   }
   if (schema.type === 'array' && schema.items?.type === 'array') {
+    const matrix = (value ?? []) as number[][];
+    // "recovery" é saída × mineral; a quebra do moinho é classe × classe.
+    const rows = name === 'recovery' ? axes.outputs : axes.classes;
+    const columns =
+      name !== 'recovery'
+        ? axes.classes
+        : (matrix[0]?.length ?? 1) === 1
+          ? ['todos']
+          : axes.species;
     return (
-      <TextField
+      <Grid
         label={label}
-        hint="Uma linha por classe de destino."
-        rows={6}
-        value={(value ?? []) as number[][]}
-        format={formatMatrix}
-        parse={parseMatrix}
+        unit={unit}
+        help={hint}
+        rows={rows}
+        columns={columns}
+        values={matrix}
         onChange={onChange}
       />
     );
   }
   if (schema.type === 'array') {
+    const list = (value ?? []) as number[];
+    const rows =
+      name === 'selection_per_h' ? axes.classes : name === 'water' ? axes.outputs : axes.species;
     return (
-      <TextField
+      <Grid
         label={label}
-        value={(value ?? []) as number[]}
-        format={formatNumbers}
-        parse={parseNumbers}
-        onChange={onChange}
+        unit={unit}
+        help={hint}
+        rows={rows}
+        columns={['valor']}
+        values={rows.map((_, i) => [list[i] ?? 0])}
+        onChange={(next) => {
+          onChange(next.map((line) => line[0] ?? 0));
+        }}
       />
     );
   }
+  const number = (value ?? schema.default ?? 0) as number;
   return (
     <TextField
       label={label}
-      value={(value ?? schema.default ?? 0) as number}
+      unit={unit}
+      hint={hint}
+      value={pellet ? fromUm(number, 'cm') : number}
       format={(v) => String(v)}
       parse={one}
-      onChange={onChange}
+      onChange={(v) => {
+        onChange(pellet ? toUm(v, 'cm') : v);
+      }}
     />
   );
 }
@@ -173,7 +211,8 @@ function ParamField({
 export function UnitInspector({
   node,
   connectedPorts,
-  classes,
+  apertures,
+  unit,
   species,
   onChange,
   onImport,
@@ -186,8 +225,9 @@ export function UnitInspector({
 }: {
   node: UnitNode;
   connectedPorts: Set<string>;
-  classes: number;
-  species: number;
+  apertures: number[];
+  unit: SizeUnit;
+  species: string[];
   onImport: (port: string, file: File) => void;
   onCalibrate: (waterToUnderflow: number) => void;
   onRename: (id: string) => boolean;
@@ -209,8 +249,10 @@ export function UnitInspector({
     const others = Object.entries(data.feeds).filter(([key]) => key !== port);
     onChange({ ...data, feeds: Object.fromEntries(feed ? [...others, [port, feed]] : others) });
   };
+  const classes = classLabels(apertures, unit);
+  const axes = { classes, species, outputs: ports.outputs };
   const emptyFeed = (): Feed => ({
-    solids_tph: Array.from({ length: classes }, () => Array<number>(species).fill(0)),
+    solids_tph: classes.map(() => species.map(() => 0)),
     water_tph: 0,
   });
 
@@ -238,162 +280,16 @@ export function UnitInspector({
         <button type="submit">Renomear</button>
         <small role="status">{taken ? 'Nome vazio ou já usado.' : ''}</small>
       </form>
-      <p className="actions">
-        <button type="button" onClick={onDuplicate}>
-          Duplicar
-        </button>
-        <button type="button" onClick={onDelete}>
-          Excluir
-        </button>
-        <button type="button" onClick={onReset}>
-          Restaurar valores iniciais
-        </button>
-      </p>
-      <fieldset>
-        <legend>Desenho</legend>
-        <label>
-          Ícone
-          <select
-            value={look.icon}
-            onChange={(event) => {
-              onChange({ ...data, appearance: { ...look, icon: event.target.value } });
-            }}
-          >
-            <option value="">Padrão do tipo</option>
-            {GLYPH_NAMES.map(([value, text]) => (
-              <option key={value} value={value}>
-                {text}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Cor
-          <input
-            type="color"
-            value={look.color || '#4c9be0'}
-            onChange={(event) => {
-              onChange({ ...data, appearance: { ...look, color: event.target.value } });
-            }}
-          />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={look.flipped}
-            onChange={(event) => {
-              onChange({ ...data, appearance: { ...look, flipped: event.target.checked } });
-            }}
-          />
-          Inverter (entradas à direita)
-        </label>
-      </fieldset>
-      <form
-        className="field"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (template.trim()) onSaveTemplate(template.trim());
-          setTemplate('');
-        }}
-      >
-        <label>
-          Guardar como meu equipamento
-          <input
-            value={template}
-            placeholder="Nome na paleta"
-            onChange={(event) => {
-              setTemplate(event.target.value);
-            }}
-          />
-        </label>
-        <button type="submit">Guardar</button>
-      </form>
+      <h3>Parâmetros</h3>
       {Object.entries(properties).map(([name, schema]) => (
         <ParamField
           key={name}
           name={name}
           schema={schema}
           value={data.params[name]}
+          axes={axes}
           onChange={(value) => {
             onChange({ ...data, params: { ...data.params, [name]: value } });
-          }}
-        />
-      ))}
-      {ports.inputs
-        .filter((port) => !connectedPorts.has(port))
-        .map((port) => {
-          const feed = data.feeds[port];
-          if (!feed) {
-            return (
-              <button
-                key={port}
-                type="button"
-                onClick={() => {
-                  setFeed(port, emptyFeed());
-                }}
-              >
-                Adicionar alimentação na porta {port}
-              </button>
-            );
-          }
-          return (
-            <fieldset key={port}>
-              <legend>Alimentação na porta {port}</legend>
-              <TextField
-                label="Sólidos (t/h)"
-                hint="Linhas: classes, da grossa ao fundo. Colunas: espécies."
-                rows={6}
-                value={feed.solids_tph}
-                format={formatMatrix}
-                parse={parseMatrix}
-                onChange={(solids_tph) => {
-                  setFeed(port, { ...feed, solids_tph });
-                }}
-              />
-              <label>
-                Importar CSV ou Excel
-                <input
-                  type="file"
-                  accept=".csv,.txt,.xlsx"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) onImport(port, file);
-                    event.target.value = '';
-                  }}
-                />
-              </label>
-              <TextField
-                label="Água (t/h)"
-                value={feed.water_tph}
-                format={(v) => String(v)}
-                parse={one}
-                onChange={(water_tph) => {
-                  setFeed(port, { ...feed, water_tph });
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setFeed(port, null);
-                }}
-              >
-                Remover alimentação
-              </button>
-            </fieldset>
-          );
-        })}
-      {ports.outputs.map((port) => (
-        <TextField
-          key={port}
-          label={`Medido na saída ${port}: passante (%)`}
-          hint={`${String(classes - 1)} valores, um por abertura. Vazio remove.`}
-          value={data.measured?.[port] ?? []}
-          format={formatNumbers}
-          parse={(text) => (text.trim() === '' ? [] : parsePassing(text, classes - 1))}
-          onChange={(values) => {
-            const others = Object.entries(data.measured ?? {}).filter(([key]) => key !== port);
-            const next = values.length > 0 ? [...others, [port, values] as const] : others;
-            onChange({ ...data, measured: Object.fromEntries(next) });
           }}
         />
       ))}
@@ -418,6 +314,163 @@ export function UnitInspector({
           </button>
         </fieldset>
       )}
+      {ports.inputs
+        .filter((port) => !connectedPorts.has(port))
+        .map((port) => {
+          const feed = data.feeds[port];
+          if (!feed) {
+            return (
+              <button
+                key={port}
+                type="button"
+                onClick={() => {
+                  setFeed(port, emptyFeed());
+                }}
+              >
+                Adicionar alimentação na porta {port}
+              </button>
+            );
+          }
+          return (
+            <fieldset key={port}>
+              <legend>Alimentação na porta {port}</legend>
+              <Grid
+                label="Sólidos por tamanho e mineral"
+                unit="t/h"
+                help={`Linhas: faixas de tamanho (${unit}). Colunas: minerais.`}
+                rows={classes}
+                columns={species}
+                values={feed.solids_tph}
+                onChange={(solids_tph) => {
+                  setFeed(port, { ...feed, solids_tph });
+                }}
+              />
+              <label>
+                Importar CSV ou Excel
+                <input
+                  type="file"
+                  accept=".csv,.txt,.xlsx"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) onImport(port, file);
+                    event.target.value = '';
+                  }}
+                />
+              </label>
+              <TextField
+                label="Água"
+                unit="t/h"
+                hint="Vazão de água que entra junto (1 t/h ≈ 1 m³/h)."
+                value={feed.water_tph}
+                format={(v) => String(v)}
+                parse={one}
+                onChange={(water_tph) => {
+                  setFeed(port, { ...feed, water_tph });
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setFeed(port, null);
+                }}
+              >
+                Remover alimentação
+              </button>
+            </fieldset>
+          );
+        })}
+      <details>
+        <summary>Dados medidos (para comparar)</summary>
+        {ports.outputs.map((port) => (
+          <TextField
+            key={`${port} ${unit}`}
+            label={`Medido na saída ${port}`}
+            unit="% passante"
+            hint={`${String(apertures.length)} valores, um para cada peneira, da maior para a menor. Vazio remove.`}
+            value={data.measured?.[port] ?? []}
+            format={formatNumbers}
+            parse={(text) => (text.trim() === '' ? [] : parsePassing(text, apertures.length))}
+            onChange={(values) => {
+              const others = Object.entries(data.measured ?? {}).filter(([key]) => key !== port);
+              const next = values.length > 0 ? [...others, [port, values] as const] : others;
+              onChange({ ...data, measured: Object.fromEntries(next) });
+            }}
+          />
+        ))}
+      </details>
+      <details>
+        <summary>Desenho e meus equipamentos</summary>
+        <fieldset>
+          <legend>Desenho</legend>
+          <label>
+            Ícone
+            <select
+              value={look.icon}
+              onChange={(event) => {
+                onChange({ ...data, appearance: { ...look, icon: event.target.value } });
+              }}
+            >
+              <option value="">Padrão do tipo</option>
+              {GLYPH_NAMES.map(([value, text]) => (
+                <option key={value} value={value}>
+                  {text}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Cor
+            <input
+              type="color"
+              value={look.color || '#4c9be0'}
+              onChange={(event) => {
+                onChange({ ...data, appearance: { ...look, color: event.target.value } });
+              }}
+            />
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={look.flipped}
+              onChange={(event) => {
+                onChange({ ...data, appearance: { ...look, flipped: event.target.checked } });
+              }}
+            />
+            Inverter (entradas à direita)
+          </label>
+        </fieldset>
+        <form
+          className="field"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (template.trim()) onSaveTemplate(template.trim());
+            setTemplate('');
+          }}
+        >
+          <label>
+            Guardar como meu equipamento
+            <input
+              value={template}
+              placeholder="Nome na paleta"
+              onChange={(event) => {
+                setTemplate(event.target.value);
+              }}
+            />
+          </label>
+          <button type="submit">Guardar</button>
+        </form>
+      </details>
+      <p className="actions">
+        <button type="button" onClick={onDuplicate}>
+          Duplicar
+        </button>
+        <button type="button" onClick={onDelete}>
+          Excluir
+        </button>
+        <button type="button" onClick={onReset}>
+          Restaurar valores iniciais
+        </button>
+      </p>
     </>
   );
 }
