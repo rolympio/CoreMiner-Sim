@@ -503,7 +503,9 @@ export interface operations {
     };
     example_api_projects_example_get: {
         parameters: {
-            query?: never;
+            query?: {
+                kind?: "grinding" | "pelletizing";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -517,6 +519,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Project"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -31,6 +31,7 @@ body {
 }
 header {
   grid-area: header;
+  flex-wrap: wrap;
   display: flex;
   gap: var(--space-4);
   align-items: center;
@@ -193,4 +194,13 @@ aside textarea {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+}
+header {
+  gap: var(--space-2);
+}
+header > span {
+  overflow: hidden;
+  max-width: 14rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

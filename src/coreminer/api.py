@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from coreminer.calibration import calibrate_cyclone
 from coreminer.equipment import load_equipment_types
 from coreminer.equipments.cyclones import PlittCycloneParams
-from coreminer.example import example_project
+from coreminer.example import example_project, pelletizing_project
 from coreminer.project import Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
@@ -78,8 +78,8 @@ def example_params(type_id: str, n_classes: int) -> dict[str, Any]:
 
 
 @app.get("/api/projects/example")
-def example() -> Project:
-    return example_project()
+def example(kind: Literal["grinding", "pelletizing"] = "grinding") -> Project:
+    return pelletizing_project() if kind == "pelletizing" else example_project()
 
 
 @app.post("/api/projects/validate")

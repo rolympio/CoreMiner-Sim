@@ -81,19 +81,22 @@ export function App() {
     [setNodes, setEdges],
   );
 
-  const loadExample = useCallback(async () => {
-    try {
-      const [equipment, example] = await Promise.all([
-        api.GET('/api/equipment'),
-        api.GET('/api/projects/example'),
-      ]);
-      if (!equipment.data || !example.data) throw new Error('resposta vazia');
-      setTypes(equipment.data);
-      load(example.data, equipment.data);
-    } catch {
-      setError(OFFLINE);
-    }
-  }, [load]);
+  const loadExample = useCallback(
+    async (kind: 'grinding' | 'pelletizing' = 'grinding') => {
+      try {
+        const [equipment, example] = await Promise.all([
+          api.GET('/api/equipment'),
+          api.GET('/api/projects/example', { params: { query: { kind } } }),
+        ]);
+        if (!equipment.data || !example.data) throw new Error('resposta vazia');
+        setTypes(equipment.data);
+        load(example.data, equipment.data);
+      } catch {
+        setError(OFFLINE);
+      }
+    },
+    [load],
+  );
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- só altera estado após o await
@@ -331,6 +334,9 @@ export function App() {
         </button>
         <button type="button" onClick={() => void loadExample()}>
           <RotateCcw aria-hidden size={16} /> Carregar exemplo
+        </button>
+        <button type="button" onClick={() => void loadExample('pelletizing')}>
+          Exemplo de pelotamento
         </button>
         <input
           ref={fileInput}
