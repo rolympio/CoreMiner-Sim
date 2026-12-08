@@ -191,6 +191,39 @@ def _add_grades(project: Project, streams: list[StreamResult], feeds: list[Strea
             stream.fe_recovery_percent = 100 * stream.solids_tph * stream.fe_percent / head
 
 
+_COMMINUTION = ("comminution.", "grinding.ball", "grinding.vertical")
+_CLASSIFICATION = ("classification.", "grinding.partition", "grinding.plitt")
+
+
+def _inert(project: Project, result: CircuitResult) -> list[str]:
+    """Equipamento que, na prática, não fez nada: o balanço fecha e engana."""
+    found = []
+    for spec in project.units:
+        inputs = result.unit_inputs[spec.id]
+        feed = inputs.get("feed")
+        if feed is None or feed.solids_total_tph == 0:
+            continue
+        outputs = [s for port, s in result.streams.items() if port.unit == spec.id]
+        total = feed.solids_total_tph
+        if spec.type.startswith(_COMMINUTION):
+            moved = np.abs(outputs[0].solids_by_size_tph - feed.solids_by_size_tph).sum()
+            if moved < 0.01 * total:
+                found.append(
+                    f"{spec.id}: não alterou a granulometria. Confira os parâmetros em relação "
+                    "às peneiras e à alimentação"
+                )
+        elif spec.type.startswith(_CLASSIFICATION):
+            by_size = feed.solids_by_size_tph
+            share = outputs[0].solids_by_size_tph[by_size > 0] / by_size[by_size > 0]
+            # Todas as faixas divididas na mesma proporção: só houve divisão de água.
+            if share.size > 1 and np.ptp(share) < 0.01:
+                found.append(
+                    f"{spec.id}: não separou por tamanho. Confira o tamanho de corte em relação "
+                    "às peneiras"
+                )
+    return found
+
+
 def simulate(project: Project) -> SimulationResult:
     grid, feeds, result = solve(project)
 
@@ -217,6 +250,7 @@ def simulate(project: Project) -> SimulationResult:
         for uid, inputs in result.unit_inputs.items()
         for message in units[uid].warnings(inputs)
     ]
+    warnings += _inert(project, result)
     warnings += [
         f"{spec.id}: o arquivo do modelo mudou desde que este projeto foi salvo"
         for spec in project.units

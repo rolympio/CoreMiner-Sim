@@ -155,6 +155,7 @@ class CalibrationResult(BaseModel):
     params: PlittCycloneParams
     rms_before_percent: float
     rms_after_percent: float
+    warning: str = ""
 
 
 @app.post("/api/calibrate/plitt", responses={400: {"model": SimulationError}})
@@ -164,4 +165,5 @@ def calibrate(request: CalibrationRequest) -> CalibrationResult:
         params=found.params,
         rms_before_percent=found.rms_before_percent,
         rms_after_percent=found.rms_after_percent,
+        warning=found.warning,
     )

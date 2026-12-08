@@ -37,11 +37,20 @@ const CHEMISTRY: Column[] = [
   ['Recuperação Fe (%)', (s) => format(s.fe_recovery_percent, 1)],
 ];
 
-const p80Column = (unit: SizeUnit): Column => [
+const p80Column = (unit: SizeUnit, apertures: number[]): Column => [
   `P80 (${unit})`,
   (s) => {
-    const value = typeof s.p80_um === 'number' ? fromUm(s.p80_um, unit) : null;
-    return format(value, unit === 'cm' ? 2 : 1);
+    if (typeof s.p80_um === 'number') {
+      return format(fromUm(s.p80_um, unit), unit === 'cm' ? 2 : 1);
+    }
+    // Fora das peneiras não se estima: mostra de que lado ficou.
+    const finest = s.passing_percent?.at(-1);
+    if (finest !== undefined && finest > 80)
+      return `< ${format(fromUm(apertures.at(-1) ?? 0, unit), unit === 'cm' ? 2 : 0)}`;
+    const coarsest = s.passing_percent?.[0];
+    if (coarsest !== undefined && coarsest < 80)
+      return `> ${format(fromUm(apertures[0] ?? 0, unit), unit === 'cm' ? 2 : 0)}`;
+    return '—';
   },
 ];
 
@@ -70,7 +79,7 @@ export function Results({
   const hasChemistry = result.streams.some((s) => typeof s.fe_percent === 'number');
   const COLUMNS = [
     ...BASE_COLUMNS,
-    p80Column(unit),
+    p80Column(unit, apertures),
     ...gradeColumns(species),
     ...(hasChemistry ? CHEMISTRY : []),
   ];

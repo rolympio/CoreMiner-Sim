@@ -476,6 +476,11 @@
           "rms_after_percent": {
             "type": "number",
             "title": "Rms After Percent"
+          },
+          "warning": {
+            "type": "string",
+            "title": "Warning",
+            "default": ""
           }
         },
         "type": "object",

@@ -309,7 +309,7 @@ export function App() {
       );
       setError('');
       setNotice(
-        `Calibrado. Desvio RMS no underflow: ${format(data.rms_before_percent)} → ${format(data.rms_after_percent)} pontos %. Simule para conferir.`,
+        `Calibrado. Desvio RMS no underflow: ${format(data.rms_before_percent)} → ${format(data.rms_after_percent)} pontos %. Simule para conferir. ${data.warning}`,
       );
       setRevision((r) => r + 1);
     } catch {

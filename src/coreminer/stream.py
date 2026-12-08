@@ -36,12 +36,16 @@ class Stream:
             raise ValueError("Espécies ausentes ou duplicadas")
         solids = np.array(self.solids_tph, dtype=np.float64)
         shape = (self.grid.n_classes, len(self.species))
-        if (
-            solids.shape != shape
-            or not np.all(np.isfinite(solids) & (solids >= 0))
-            or not (isfinite(self.water_tph) and self.water_tph >= 0)
-        ):
-            raise ValueError(f"Vazões da corrente inválidas; sólidos devem ter forma {shape}")
+        if solids.shape != shape:
+            raise ValueError(
+                f"Sólidos da corrente com forma {solids.shape}; "
+                f"esperadas {shape[0]} classes de tamanho "
+                f"e {shape[1]} minerais"
+            )
+        if not np.all(np.isfinite(solids) & (solids >= 0)):
+            raise ValueError("Vazão de sólidos da corrente negativa ou não numérica")
+        if not (isfinite(self.water_tph) and self.water_tph >= 0):
+            raise ValueError("Vazão de água da corrente negativa ou não numérica")
         solids.setflags(write=False)
         object.__setattr__(self, "solids_tph", solids)
 

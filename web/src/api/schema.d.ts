@@ -217,6 +217,11 @@ export interface components {
             rms_before_percent: number;
             /** Rms After Percent */
             rms_after_percent: number;
+            /**
+             * Warning
+             * @default
+             */
+            warning: string;
         };
         /** ConnectionSpec */
         ConnectionSpec: {
