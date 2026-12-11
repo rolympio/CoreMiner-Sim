@@ -112,8 +112,21 @@ button.primary {
 .unit[data-selected='true'] {
   border-color: var(--color-accent);
 }
+.unit[data-warning='true'] {
+  border: 2px solid var(--color-warning);
+}
 .unit[data-failed='true'] {
   border: 2px solid var(--color-danger);
+}
+.unit-warning {
+  display: inline-block;
+  margin-top: 0.15rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-bg);
+  background: var(--color-warning);
 }
 .port {
   position: relative;
@@ -310,6 +323,19 @@ summary {
 }
 aside {
   border-left: 1px solid var(--color-border);
+}
+.psd-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: var(--space-2);
+  font-size: 0.82rem;
+}
+.psd-selector label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
 }
 .results {
   overflow: auto;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ConvergenceChart } from './ConvergenceChart';
 import {
+  circulatingLoads,
   format,
   rmsDeviation,
   type SimulationResult,
@@ -75,7 +76,30 @@ export function Results({
   onClear: () => void;
 }) {
   const [copied, setCopied] = useState('');
+  const [curveOverrides, setCurveOverrides] = useState<Record<string, boolean>>({});
   const allStreams = [...result.feeds, ...result.streams];
+  const clList = circulatingLoads(result);
+  const selectableCurves = [
+    ...result.feeds
+      .filter((s) => s.passing_percent)
+      .map((s) => ({
+        key: `feed:${streamName(s)}`,
+        label: `alimentação → ${streamName(s)}`,
+        stream: s,
+        defaultOn: true,
+      })),
+    ...result.streams
+      .filter((s) => s.passing_percent)
+      .map((s) => ({
+        key: `stream:${streamName(s)}`,
+        label: `${streamName(s)}${s.is_product ? ' (produto)' : ''}`,
+        stream: s,
+        defaultOn: Boolean(s.is_product || measured[streamName(s)]),
+      })),
+  ];
+  const visibleStreams = selectableCurves
+    .filter((c) => curveOverrides[c.key] ?? c.defaultOn)
+    .map((c) => c.stream);
   const chemistryColumns: Column[] = [
     ...(allStreams.some((s) => typeof s.fe_percent === 'number') ? [FE_COLUMN] : []),
     ...(allStreams.some((s) => typeof s.sio2_percent === 'number') ? [SIO2_COLUMN] : []),
@@ -119,6 +143,11 @@ export function Results({
           ? `Reciclo convergido em ${String(result.iterations)} iterações.`
           : 'Circuito aberto.'}{' '}
         Erro de balanço global: {result.global_residual_tph.toExponential(1)} t/h.{' '}
+        {clList.map((cl) => (
+          <span key={cl.unit}>
+            Carga circulante ({cl.unit}): <strong>{format(cl.percent, 1)}%</strong>.{' '}
+          </span>
+        ))}
         <strong className="warning">Modelo não calibrado nem validado em planta.</strong>
       </p>
       {result.warnings.map((message) => (
@@ -164,16 +193,34 @@ export function Results({
             ))}
           </tbody>
         </table>
-        <PsdChart
-          apertures={apertures.map((a) => fromUm(a, unit))}
-          unit={unit}
-          streams={[
-            ...result.feeds,
-            ...result.streams.filter((s) => s.is_product || measured[streamName(s)]),
-          ]}
-          measured={measured}
-          scenarios={scenarios}
-        />
+        <div>
+          {selectableCurves.length > 0 && (
+            <div className="psd-selector" role="group" aria-label="Correntes no gráfico PSD">
+              {selectableCurves.map((c) => {
+                const checked = curveOverrides[c.key] ?? c.defaultOn;
+                return (
+                  <label key={c.key}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(event) => {
+                        setCurveOverrides((prev) => ({ ...prev, [c.key]: event.target.checked }));
+                      }}
+                    />
+                    {c.label}
+                  </label>
+                );
+              })}
+            </div>
+          )}
+          <PsdChart
+            apertures={apertures.map((a) => fromUm(a, unit))}
+            unit={unit}
+            streams={visibleStreams}
+            measured={measured}
+            scenarios={scenarios}
+          />
+        </div>
       </div>
       <table>
         <caption>Equipamentos: indicadores e erro de balanço</caption>

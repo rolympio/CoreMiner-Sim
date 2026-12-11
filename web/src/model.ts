@@ -17,6 +17,7 @@ export type UnitData = {
   measured?: Record<string, number[]>;
   spec?: EquipmentType;
   failed?: boolean;
+  warnings?: string[];
   appearance?: Appearance;
   /** Versão do modelo com que o projeto foi salvo. */
   model_version?: string;
@@ -422,4 +423,45 @@ export function adaptNodesToSettings(
     parts.push('Medições anteriores foram limpas por incompatibilidade com a nova malha.');
   }
   return { nodes: updated, notice: parts.join(' ') };
+}
+
+/**
+ * Calcula a carga circulante (%) de classificadores em circuito fechado:
+ * razão entre a vazão de sólidos retornados (saídas de reciclo) e a vazão de
+ * sólidos da saída principal (overflow/undersize/product).
+ */
+export function circulatingLoads(result: SimulationResult): { unit: string; percent: number }[] {
+  if (result.iterations <= 0) return [];
+  const byUnit = new Map<string, StreamResult[]>();
+  for (const s of result.streams) {
+    const list = byUnit.get(s.source.unit) ?? [];
+    list.push(s);
+    byUnit.set(s.source.unit, list);
+  }
+  const found: { unit: string; percent: number }[] = [];
+  for (const [unit, list] of byUnit) {
+    const byPort = Object.fromEntries(list.map((s) => [s.source.port, s]));
+    const under = byPort['underflow'];
+    const over = byPort['overflow'];
+    if (under && over && !under.is_product && over.solids_tph > 0) {
+      found.push({ unit, percent: (100 * under.solids_tph) / over.solids_tph });
+      continue;
+    }
+    const product = byPort['product'];
+    const oversize = byPort['oversize'];
+    const undersize = byPort['undersize'];
+    if (product && oversize && undersize && product.solids_tph > 0) {
+      const returned =
+        (!oversize.is_product ? oversize.solids_tph : 0) +
+        (!undersize.is_product ? undersize.solids_tph : 0);
+      if (returned > 0) {
+        found.push({ unit, percent: (100 * returned) / product.solids_tph });
+      }
+      continue;
+    }
+    if (oversize && undersize && !oversize.is_product && undersize.solids_tph > 0) {
+      found.push({ unit, percent: (100 * oversize.solids_tph) / undersize.solids_tph });
+    }
+  }
+  return found;
 }
