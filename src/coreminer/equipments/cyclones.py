@@ -14,6 +14,45 @@ from coreminer.equipment import Equipment, EquipmentParams
 from coreminer.stream import WATER_DENSITY_T_M3, Stream
 
 _GRAVITY_M_S2 = 9.80665
+_MIN_PRESSURE_KPA = 30.0
+_MAX_PRESSURE_KPA = 250.0
+_MAX_FEED_CV_PERCENT = 40.0
+_MAX_UNDERFLOW_CV_PERCENT = 50.0
+
+
+def _effective_d50_um(d50c_um: float, sharpness: float, water_split: float) -> float | None:
+    """Tamanho de corte real (não corrigido), onde E(d) = 0,5. None se Rw >= 0,5."""
+    if water_split >= 0.5:
+        return None
+    return float(d50c_um * (np.log(2 * (1 - water_split)) / np.log(2)) ** (1 / sharpness))
+
+
+def _solids_volume_percent(stream: Stream) -> float | None:
+    """Concentração volumétrica de sólidos Cv (%)."""
+    rho_s = stream.solids_density_t_m3
+    if rho_s is None:
+        return 0.0 if stream.water_tph > 0 else None
+    solids_m3h = stream.solids_total_tph / rho_s
+    total_m3h = solids_m3h + stream.water_tph / WATER_DENSITY_T_M3
+    return float(100 * solids_m3h / total_m3h)
+
+
+def _cyclone_indicators(
+    feed: Stream, d50c_um: float, sharpness: float, water_split: float
+) -> dict[str, float]:
+    indicators: dict[str, float] = {"d50c (µm)": d50c_um}
+    d50_eff = _effective_d50_um(d50c_um, sharpness, water_split)
+    if d50_eff is not None:
+        indicators["d50 efetivo (µm)"] = d50_eff
+    indicators["Nitidez m"] = sharpness
+    indicators["Água ao underflow (%)"] = 100 * water_split
+    under = _classify(feed, d50c_um, sharpness, water_split)["underflow"]
+    if under.solids_mass_fraction is not None:
+        indicators["% sólidos no underflow"] = 100 * under.solids_mass_fraction
+    under_cv = _solids_volume_percent(under)
+    if under_cv is not None:
+        indicators["Cv no underflow (%)"] = under_cv
+    return indicators
 
 
 def _classify(
@@ -62,6 +101,12 @@ class PartitionCyclone(Equipment[PartitionCycloneParams]):
         p = self.params
         return _classify(inputs["feed"], p.d50c_um, p.sharpness, p.water_to_underflow)
 
+    def indicators(self, inputs: Mapping[str, Stream]) -> dict[str, float]:
+        feed, p = inputs["feed"], self.params
+        if feed.solids_total_tph == 0:
+            return {}
+        return _cyclone_indicators(feed, p.d50c_um, p.sharpness, p.water_to_underflow)
+
 
 def _cm(description: str) -> float:
     return Field(gt=0, description=description, json_schema_extra={"unit": "cm"})  # type: ignore[no-any-return]
@@ -107,7 +152,7 @@ class PlittCyclone(Equipment[PlittCycloneParams]):
     """
 
     type_id = "grinding.plitt_cyclone"
-    version = "1"
+    version = "2"
     name = "Hidrociclone (Plitt)"
     inputs = ("feed",)
     outputs = ("overflow", "underflow")
@@ -125,14 +170,11 @@ class PlittCyclone(Equipment[PlittCycloneParams]):
 
     def performance(self, feed: Stream) -> PlittPerformance:
         g = self.params
-        mass = feed.solids_by_species_tph
-        densities = np.array([s.density_t_m3 for s in feed.species])
-        solids_m3h = float((mass / densities).sum())
-        total_m3h = solids_m3h + feed.water_tph / WATER_DENSITY_T_M3
-        # Densidade média ponderada pela massa, como na fonte.
-        rho_s = float((mass * densities).sum() / mass.sum()) if mass.sum() > 0 else 0.0
-        if total_m3h <= 0 or rho_s <= WATER_DENSITY_T_M3:
+        rho_s = feed.solids_density_t_m3
+        if rho_s is None or rho_s <= WATER_DENSITY_T_M3:
             raise ValueError("Plitt exige polpa com sólidos mais densos que a água")
+        solids_m3h = feed.solids_total_tph / rho_s
+        total_m3h = solids_m3h + feed.water_tph / WATER_DENSITY_T_M3
         q = total_m3h * 1000 / 60
         cv = 100 * solids_m3h / total_m3h
         pulp_density = (feed.solids_total_tph + feed.water_tph) / total_m3h
@@ -196,4 +238,37 @@ class PlittCyclone(Equipment[PlittCycloneParams]):
         if feed.solids_total_tph == 0:
             return {}
         p = self.performance(feed)
-        return {"Pressão (kPa)": p.pressure_kpa, "d50c (µm)": p.d50c_um, "Nitidez m": p.sharpness}
+        return {
+            "Pressão (kPa)": p.pressure_kpa,
+            **_cyclone_indicators(feed, p.d50c_um, p.sharpness, p.volume_to_underflow),
+        }
+
+    def warnings(self, inputs: Mapping[str, Stream]) -> list[str]:
+        feed = inputs["feed"]
+        if feed.solids_total_tph == 0:
+            return []
+        p = self.performance(feed)
+        found: list[str] = []
+        if p.pressure_kpa < _MIN_PRESSURE_KPA:
+            found.append(
+                f"pressão baixa ({p.pressure_kpa:.1f} kPa < {_MIN_PRESSURE_KPA:g} kPa): "
+                "classificação instável; confira a vazão ou o número de ciclones"
+            )
+        elif p.pressure_kpa > _MAX_PRESSURE_KPA:
+            found.append(
+                f"pressão alta ({p.pressure_kpa:.1f} kPa > {_MAX_PRESSURE_KPA:g} kPa): "
+                "confira a vazão por ciclone ou use uma bateria em paralelo"
+            )
+        if p.solids_volume_percent > _MAX_FEED_CV_PERCENT:
+            found.append(
+                f"Cv na alimentação alto ({p.solids_volume_percent:.1f}% > "
+                f"{_MAX_FEED_CV_PERCENT:g}%): polpa fora da faixa usual de Plitt"
+            )
+        under = _classify(feed, p.d50c_um, p.sharpness, p.volume_to_underflow)["underflow"]
+        under_cv = _solids_volume_percent(under)
+        if under_cv is not None and under_cv > _MAX_UNDERFLOW_CV_PERCENT:
+            found.append(
+                f"Cv no underflow alto ({under_cv:.1f}% > {_MAX_UNDERFLOW_CV_PERCENT:g}%): "
+                "risco de cordão (roping); aumente o ápex ou a diluição"
+            )
+        return found

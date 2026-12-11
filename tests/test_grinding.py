@@ -149,3 +149,75 @@ def test_plitt_pressure_responds_to_feed_flow() -> None:
     double = Stream(GRID, ORE, FEED.solids_tph * 2, FEED.water_tph * 2)
     ratio = cyclone.performance(double).pressure_kpa / cyclone.performance(FEED).pressure_kpa
     assert ratio == pytest.approx(2**1.78)
+
+
+def test_plitt_uses_volumetric_solids_density_for_multispecies() -> None:
+    species = (Species("hematita", 5.26), Species("quartzo", 2.65))
+    mixed = Stream(GRID, species, np.array([[30.0, 30.0], [15.0, 15.0], [5.0, 5.0]]), 80.0)
+    rho_true = mixed.solids_density_t_m3
+    assert rho_true is not None
+    equivalent = Stream(
+        GRID,
+        (Species("equivalente", rho_true),),
+        mixed.solids_by_size_tph[:, None],
+        mixed.water_tph,
+    )
+    cyclone = PlittCyclone(GEOMETRY)
+    assert cyclone.performance(mixed) == pytest.approx(cyclone.performance(equivalent))
+
+
+def test_cyclone_indicators_expose_effective_d50_and_underflow_solids() -> None:
+    part = PartitionCyclone(
+        PartitionCycloneParams(d50c_um=100, sharpness=2, water_to_underflow=0.2)
+    )
+    ind = part.indicators({"feed": FEED})
+    expected_d50 = 100 * (np.log(2 * 0.8) / np.log(2)) ** 0.5
+    assert ind["d50c (µm)"] == pytest.approx(100)
+    assert ind["d50 efetivo (µm)"] == pytest.approx(expected_d50)
+    assert ind["Água ao underflow (%)"] == pytest.approx(20.0)
+    assert 0 < ind["% sólidos no underflow"] < 100
+    assert 0 < ind["Cv no underflow (%)"] < 100
+
+    # Com Rw >= 0,5, E(d) >= 0,5 para todo tamanho: d50 efetivo não é definido.
+    high_rw = PartitionCyclone(
+        PartitionCycloneParams(d50c_um=100, sharpness=2, water_to_underflow=0.55)
+    )
+    assert "d50 efetivo (µm)" not in high_rw.indicators({"feed": FEED})
+    empty = Stream(GRID, ORE, np.zeros((3, 1)), 0)
+    assert part.indicators({"feed": empty}) == {}
+
+    plitt_ind = PlittCyclone(GEOMETRY).indicators({"feed": FEED})
+    for key in (
+        "Pressão (kPa)",
+        "d50c (µm)",
+        "d50 efetivo (µm)",
+        "Nitidez m",
+        "Água ao underflow (%)",
+        "% sólidos no underflow",
+        "Cv no underflow (%)",
+    ):
+        assert key in plitt_ind
+
+
+def test_plitt_warnings_flag_pressure_feed_cv_and_roping() -> None:
+    cyclone = PlittCyclone(GEOMETRY)
+    empty = Stream(GRID, ORE, np.zeros((3, 1)), 0)
+    assert cyclone.warnings({"feed": empty}) == []
+
+    # Vazão típica de um ciclone de 25 cm (~46 m³/h, ~95 kPa, Cv moderado): sem avisos.
+    normal = Stream(GRID, ORE, FEED.solids_tph * 0.2, 40.0)
+    assert cyclone.warnings({"feed": normal}) == []
+
+    # Pressão muito baixa (< 30 kPa).
+    low_flow = Stream(GRID, ORE, FEED.solids_tph * 0.08, 15.0)
+    assert any("pressão baixa" in w for w in cyclone.warnings({"feed": low_flow}))
+
+    # Pressão muito alta (> 250 kPa).
+    high_flow = Stream(GRID, ORE, FEED.solids_tph * 1.0, 100.0)
+    assert any("pressão alta" in w for w in cyclone.warnings({"feed": high_flow}))
+
+    # Polpa muito espessa: Cv na alimentação > 40% e risco de roping (Cv UF > 50%).
+    thick = Stream(GRID, ORE, FEED.solids_tph * 1.5, 45.0)
+    warnings = cyclone.warnings({"feed": thick})
+    assert any("Cv na alimentação" in w for w in warnings)
+    assert any("roping" in w for w in warnings)

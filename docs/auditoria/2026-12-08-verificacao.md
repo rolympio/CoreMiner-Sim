@@ -11,7 +11,7 @@ Os itens abaixo foram **reproduzidos executando o código** (com os PRs até o #
 | P-003 | Sólido negativo era reportado como erro de formato; reciclo sem saída falava só em Wegstein | Sim. "Projeto sem alimentação" já nomeava as portas. A malha de duas peneiras convergiu aqui | **Corrigido** para os dois casos reproduzidos |
 | P-004 | Nenhuma validação externa | Sim, por inspeção | **Aberto:** exige dados de planta ou referências numéricas |
 | P-005 | P80 aparece como "—" abaixo da malha | Sim | **Corrigido na tela:** mostra "< menor peneira". Sem extrapolar; Excel/CSV continuam vazios |
-| P-006 | Indicadores do ciclone sem d50 efetivo | Sim | Aberto |
+| P-006 | Indicadores do ciclone sem d50 efetivo | Sim | **Corrigido** (QW-01): `d50 efetivo (µm)`, `Água ao underflow (%)`, `% sólidos` e `Cv` no underflow expostos |
 | P-015 | Reciclo sem saída sem diagnóstico | Sim | **Corrigido em parte:** o erro nomeia o laço; não há análise antes de iterar |
 | P-017 | Busca de plugins domina o tempo | Sim: 174 a 243 ms | **Corrigido:** 20 a 28 ms. Parte do custo veio do PR #18 |
 | P-019 | Versão do modelo não é gravada | Sim | Aberto (modelos do usuário guardam o SHA-256) |
