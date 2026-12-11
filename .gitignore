@@ -15,3 +15,7 @@ dist/
 # Pacote Windows
 build/
 /modelos/
+
+# Ferramentas locais de auditoria
+.manus/
+
