@@ -80,7 +80,7 @@ Versões presas por compatibilidade: TypeScript 5.9 (exigência do openapi-types
 - `grinding.ball_mill_pbm`: misturador perfeito, mesma cinética para todas as espécies; não prevê potência.
 - `grinding.partition_cyclone` e `grinding.plitt_cyclone`: uma curva de partição para todas as espécies. Plitt segue a forma publicada pelo [SysCAD](https://help.syscad.net/Cyclone); a água ao underflow é aproximada por Rv. O artigo original de 1976 não foi consultado.
 - `coreminer.solver.circuit`: sequencial modular, corte por busca em profundidade, Wegstein; recusa balanço global que não fecha.
-- `coreminer.calibration`: F1 a F3 de Plitt (o F4, da pressão, não entra no ajuste) por mínimos quadrados sem pesos.
+- `coreminer.calibration`: F1 a F3 de Plitt (e F4 quando a pressão medida é informada) por mínimos quadrados sem pesos, para ciclone individual ou bateria.
 
 A queda de pressão é calculada a partir da vazão (descarga livre); ajuste `pressure_factor` pela razão entre a pressão medida e a prevista. Limitações do Plitt: o equipamento individual é um único ciclone (para vários, use a bateria); viscosidade da polpa não considerada.
 
@@ -121,8 +121,8 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 
 ## Calibração (M8)
 
-- `POST /api/calibrate/plitt` ajusta F1 a F3 com a passante medida no underflow e a fração de água medida; a tela aplica os fatores e mostra o desvio antes e depois.
-- Os fatores só são identificáveis com o ciclone em faixa plausível. A calibração é do ciclone individual, não da bateria: use a vazão de um ciclone, pois a vazão total da planta em um só equipamento gera pressões irreais.
+- `POST /api/calibrate/plitt` ajusta F1 a F3 (e F4 com pressão medida opcional) usando a passante medida no underflow e a fração de água medida; funciona tanto para o ciclone Plitt individual quanto para a bateria de ciclones (dividindo a vazão pelo número de unidades em paralelo).
+- Os fatores só são identificáveis com o ciclone em faixa plausível. Para vazões de planta, use a bateria de ciclones e confira os avisos de pressão e *roping*.
 - Usa a alimentação calculada pelo modelo atual: em circuito fechado, simule de novo e compare.
 - **Validação com dados de planta ainda não foi feita**: só há recuperação de fatores em dados sintéticos.
 

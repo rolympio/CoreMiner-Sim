@@ -232,7 +232,7 @@ export function UnitInspector({
   unit: SizeUnit;
   species: string[];
   onImport: (port: string, file: File) => void;
-  onCalibrate: (waterToUnderflow: number) => void;
+  onCalibrate: (waterToUnderflow: number, pressureKpa?: number) => void;
   onRename: (id: string) => boolean;
   onDuplicate: () => void;
   onDelete: () => void;
@@ -245,6 +245,7 @@ export function UnitInspector({
   const look = data.appearance ?? { icon: '', color: '', flipped: false };
   const [template, setTemplate] = useState('');
   const [water, setWater] = useState(0.3);
+  const [pressure, setPressure] = useState<number | undefined>(undefined);
   const [tag, setTag] = useState(node.id);
   const [taken, setTaken] = useState(false);
   const properties = (data.spec?.params_schema['properties'] ?? {}) as Record<string, ParamSchema>;
@@ -297,9 +298,10 @@ export function UnitInspector({
           }}
         />
       ))}
-      {data.type === 'grinding.plitt_cyclone' && (
+      {(data.type === 'grinding.plitt_cyclone' ||
+        data.type === 'classification.cyclone_battery') && (
         <fieldset>
-          <legend>Calibrar F1–F3</legend>
+          <legend>Calibrar F1–F4</legend>
           <p>Informe antes a passante medida na saída underflow.</p>
           <TextField
             label="Fração da água ao underflow (medida)"
@@ -308,10 +310,23 @@ export function UnitInspector({
             parse={one}
             onChange={setWater}
           />
+          <TextField<number | undefined>
+            label="Pressão medida (opcional)"
+            unit="kPa"
+            hint="Opcional: calibra também o fator de pressão F4."
+            value={pressure}
+            format={(v) => (v === undefined ? '' : String(v))}
+            parse={(text) => {
+              if (text.trim() === '') return undefined;
+              const value = one(text);
+              return value !== null && value > 0 ? value : null;
+            }}
+            onChange={setPressure}
+          />
           <button
             type="button"
             onClick={() => {
-              onCalibrate(water);
+              onCalibrate(water, pressure);
             }}
           >
             Calibrar

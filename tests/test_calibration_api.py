@@ -91,3 +91,67 @@ def test_explains_what_is_missing(unit: str, passing: list[float] | None, messag
     response = request(project, unit)
     assert response.status_code == 400
     assert message in response.json()["message"]
+
+
+def battery_project(units_in_parallel: int = 6, **factors: float) -> dict[str, Any]:
+    project = open_circuit(example_project().model_dump())
+    cyclone = project["units"][2]
+    cyclone["type"] = "classification.cyclone_battery"
+    cyclone["params"] = {
+        **load_equipment_types()["classification.cyclone_battery"].example_params(6),
+        "units_in_parallel": units_in_parallel,
+        **factors,
+    }
+    return project
+
+
+def test_calibrates_cyclone_battery_and_recovers_f1_to_f4() -> None:
+    truth = battery_project(
+        units_in_parallel=6,
+        d50_factor=1.35,
+        split_factor=0.85,
+        sharpness_factor=1.15,
+        pressure_factor=1.25,
+    )
+    sim = simulate(Project.model_validate(truth))
+    streams = {(s.source.unit, s.source.port): s for s in sim.streams}
+    under = streams["ciclone", "underflow"]
+    feed = streams["caixa", "product"]
+    assert under.passing_percent is not None
+    water_split = under.water_tph / feed.water_tph
+    pressure_kpa = sim.unit_indicators["ciclone"]["Pressão (kPa)"]
+
+    project = battery_project(units_in_parallel=6)
+    project["measurements"] = [
+        {
+            "source": {"unit": "ciclone", "port": "underflow"},
+            "passing_percent": under.passing_percent,
+        }
+    ]
+    response = client.post(
+        "/api/calibrate/plitt",
+        json={
+            "project": project,
+            "unit": "ciclone",
+            "water_to_underflow": water_split,
+            "pressure_kpa": pressure_kpa,
+        },
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["params"]["units_in_parallel"] == 6
+    assert body["params"]["d50_factor"] == pytest.approx(1.35, rel=1e-2)
+    assert body["params"]["split_factor"] == pytest.approx(0.85, rel=1e-2)
+    assert body["params"]["sharpness_factor"] == pytest.approx(1.15, rel=1e-2)
+    assert body["params"]["pressure_factor"] == pytest.approx(1.25, rel=1e-2)
+    assert body["rms_after_percent"] < 0.1 < body["rms_before_percent"]
+    assert body["warning"] == ""
+
+
+def test_calibration_rejects_nonpositive_pressure() -> None:
+    project = plitt_project()
+    response = client.post(
+        "/api/calibrate/plitt",
+        json={"project": project, "unit": "ciclone", "water_to_underflow": 0.3, "pressure_kpa": 0},
+    )
+    assert response.status_code == 422

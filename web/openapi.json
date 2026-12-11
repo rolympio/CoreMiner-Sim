@@ -454,6 +454,18 @@
             "exclusiveMaximum": 1.0,
             "exclusiveMinimum": 0.0,
             "title": "Water To Underflow"
+          },
+          "pressure_kpa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Kpa"
           }
         },
         "type": "object",
@@ -467,7 +479,18 @@
       "CalibrationResult": {
         "properties": {
           "params": {
-            "$ref": "#/components/schemas/PlittCycloneParams"
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Params"
           },
           "rms_before_percent": {
             "type": "number",
@@ -649,87 +672,6 @@
         ],
         "title": "Measurement",
         "description": "Granulometria medida de uma sa\u00edda: passante (%) em cada abertura. N\u00e3o afeta o c\u00e1lculo."
-      },
-      "PlittCycloneParams": {
-        "properties": {
-          "cyclone_cm": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Cyclone Cm",
-            "description": "Di\u00e2metro do ciclone (Dc)",
-            "unit": "cm"
-          },
-          "inlet_cm": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Inlet Cm",
-            "description": "Di\u00e2metro da entrada (Di)",
-            "unit": "cm"
-          },
-          "vortex_cm": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Vortex Cm",
-            "description": "Di\u00e2metro do vortex finder (Do)",
-            "unit": "cm"
-          },
-          "apex_cm": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Apex Cm",
-            "description": "Di\u00e2metro do \u00e1pex (Du)",
-            "unit": "cm"
-          },
-          "free_vortex_cm": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Free Vortex Cm",
-            "description": "Altura livre de v\u00f3rtice (h)",
-            "unit": "cm"
-          },
-          "d50_factor": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "D50 Factor",
-            "description": "Fator de calibra\u00e7\u00e3o do corte (F1)",
-            "default": 1.0,
-            "unit": "-"
-          },
-          "split_factor": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Split Factor",
-            "description": "Fator de calibra\u00e7\u00e3o da parti\u00e7\u00e3o de fluxo (F2)",
-            "default": 1.0,
-            "unit": "-"
-          },
-          "sharpness_factor": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Sharpness Factor",
-            "description": "Fator de calibra\u00e7\u00e3o da nitidez (F3)",
-            "default": 1.0,
-            "unit": "-"
-          },
-          "pressure_factor": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Pressure Factor",
-            "description": "Fator de calibra\u00e7\u00e3o da queda de press\u00e3o (F4)",
-            "default": 1.0,
-            "unit": "-"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "cyclone_cm",
-          "inlet_cm",
-          "vortex_cm",
-          "apex_cm",
-          "free_vortex_cm"
-        ],
-        "title": "PlittCycloneParams"
       },
       "PortRef": {
         "properties": {

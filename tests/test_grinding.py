@@ -136,6 +136,32 @@ def test_calibration_recovers_synthetic_factors() -> None:
     assert fitted.sharpness_factor == pytest.approx(1.2, rel=1e-3)
     with pytest.raises(ValueError, match="Campanha"):
         fit_plitt_factors(GEOMETRY, [])
+    with pytest.raises(ValueError, match="pressão"):
+        fit_plitt_factors(GEOMETRY, [CycloneObservation(FEED, (0.5, 0.3, 0.2), 0.3, -10.0)])
+
+
+def test_fit_plitt_handles_zero_underflow_solids(monkeypatch: pytest.MonkeyPatch) -> None:
+    empty_under = Stream(GRID, ORE, np.zeros((3, 1)), 12.0)
+    real_calc = PlittCyclone.calculate
+    calls = 0
+
+    def flaky(self: PlittCyclone, inputs: object) -> dict[str, Stream]:
+        nonlocal calls
+        calls += 1
+        out = real_calc(self, inputs)  # type: ignore[arg-type]
+        if calls == 1:
+            return {**out, "underflow": empty_under}
+        return out
+
+    monkeypatch.setattr(PlittCyclone, "calculate", flaky)
+    under = real_calc(PlittCyclone(GEOMETRY), {"feed": FEED})["underflow"]
+    obs = CycloneObservation(
+        FEED,
+        tuple(under.solids_by_size_tph / under.solids_total_tph),
+        under.water_tph / FEED.water_tph,
+    )
+    fitted = fit_plitt_factors(GEOMETRY, [obs])
+    assert fitted.d50_factor > 0
 
 
 @pytest.mark.parametrize("opening", ["inlet_cm", "vortex_cm", "apex_cm"])
