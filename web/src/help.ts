@@ -248,6 +248,642 @@ export const HELP: Record<string, Help> = {
     help: 'Parte da água em cada saída. A soma deve ser 1.',
     unit: FRACTION,
   },
+  // Bomba de polpa (MODSIM PUMP)
+  target_solids_percent: {
+    label: '% de sólidos alvo',
+    help: 'Se maior que 0, estima a água de diluição necessária para atingir esse percentual.',
+    unit: '% em massa',
+  },
+  head_m: {
+    label: 'Altura manométrica (H)',
+    help: 'Altura de coluna de polpa na entrada do ciclone ou altura total da bomba.',
+    unit: 'm',
+  },
+  pump_efficiency: {
+    label: 'Eficiência da bomba',
+    help: 'Rendimento global bomba + motor usado na estimativa de potência.',
+    unit: FRACTION,
+  },
+  // Peneiras e classificação (MODSIM SCRN, SCR2, KSCN, SCR1, CYCL, CYCA, ELUT)
+  aperture_um: {
+    label: 'Abertura da tela',
+    help: 'Abertura nominal da malha da peneira.',
+    unit: 'µm',
+  },
+  aperture_mm: {
+    label: 'Abertura da tela',
+    help: 'Abertura quadrada da tela da peneira.',
+    unit: 'mm',
+  },
+  efficiency: {
+    label: 'Eficiência de peneiramento',
+    help: 'Fração dos finos abaixo da malha que efetivamente atravessam a tela.',
+    unit: FRACTION,
+  },
+  oversize_moisture_pct: {
+    label: 'Umidade no oversize',
+    help: 'Água superficial retida na fração grossa.',
+    unit: '%',
+  },
+  wire_diameter_mm: {
+    label: 'Diâmetro do fio',
+    help: 'Espessura do arame da tela usada no cálculo de área aberta (Karra).',
+    unit: 'mm',
+  },
+  inclination_deg: {
+    label: 'Inclinação da peneira (θ)',
+    help: 'Ângulo do deck em relação à horizontal.',
+    unit: '°',
+  },
+  screen_length_m: {
+    label: 'Comprimento da tela (L)',
+    help: 'Comprimento útil de peneiramento.',
+    unit: 'm',
+  },
+  screen_width_m: {
+    label: 'Largura da tela (W)',
+    help: 'Largura útil de peneiramento.',
+    unit: 'm',
+  },
+  bulk_density_kg_m3: {
+    label: 'Densidade aparente',
+    help: 'Massa específica aparente do minério solto sobre a peneira.',
+    unit: 'kg/m³',
+  },
+  wet_screening: {
+    label: 'Peneiramento úmido',
+    help: 'Ativa o fator de lavagem E de Karra para peneiras com jatos de água.',
+    unit: 'sim/não',
+  },
+  k0_per_s: {
+    label: 'Constante congestionada (k0)',
+    help: 'Taxa cinética de passagem na região congestionada da peneira (King).',
+    unit: '1/s',
+  },
+  s0_per_s: {
+    label: 'Constante separada (s0)',
+    help: 'Taxa cinética de passagem na região livre/separada da peneira.',
+    unit: '1/s',
+  },
+  sigma: {
+    label: 'Expoente separado (σ)',
+    help: 'Expoente da dependência com o tamanho na região separada.',
+    unit: 'sem unidade',
+  },
+  transport_velocity_m_s: {
+    label: 'Velocidade de transporte',
+    help: 'Velocidade média de deslocamento do leito ao longo da tela.',
+    unit: 'm/s',
+  },
+  adhesion_fraction: {
+    label: 'Adesão de finos',
+    help: 'Fração de finos que permanece aderida ao oversize.',
+    unit: FRACTION,
+  },
+  water_to_undersize: {
+    label: 'Água ao undersize',
+    help: 'Fração da água que atravessa a tela úmida (Rogers).',
+    unit: FRACTION,
+  },
+  efficiency_alpha: {
+    label: 'Parâmetro α de Rogers',
+    help: 'Controla a nitidez da curva de peneiramento úmido.',
+    unit: 'sem unidade',
+  },
+  cyclone_m: {
+    label: 'Diâmetro do ciclone (Dc)',
+    help: 'Diâmetro interno da seção cilíndrica em metros.',
+    unit: 'm',
+  },
+  h_over_dc: {
+    label: 'Razão h/Dc',
+    help: 'Altura livre de vórtice dividida pelo diâmetro do ciclone.',
+    unit: 'sem unidade',
+  },
+  di_over_dc: {
+    label: 'Razão Di/Dc',
+    help: 'Diâmetro equivalente de entrada dividido por Dc.',
+    unit: 'sem unidade',
+  },
+  do_over_dc: {
+    label: 'Razão Do/Dc',
+    help: 'Diâmetro do vortex finder dividido por Dc.',
+    unit: 'sem unidade',
+  },
+  du_over_dc: {
+    label: 'Razão Du/Dc',
+    help: 'Diâmetro do ápex dividido por Dc.',
+    unit: 'sem unidade',
+  },
+  viscosity_pa_s: {
+    label: 'Viscosidade da polpa',
+    help: 'Viscosidade efetiva da fase fluida (água = 0,001 Pa·s).',
+    unit: 'Pa·s',
+  },
+  density_exponent: {
+    label: 'Expoente de densidade (n)',
+    help: 'Sensibilidade do tamanho de corte d50 à densidade de cada mineral (típico 0,5).',
+    unit: 'sem unidade',
+  },
+  slurry_density_fraction: {
+    label: 'Fração de densidade na zona',
+    help: 'Peso da densidade aparente da polpa na zona de classificação do ciclone.',
+    unit: FRACTION,
+  },
+  bypass_fraction: {
+    label: 'Bypass de finos',
+    help: 'Fração de curto-circuito de finos ao underflow ou concentrado.',
+    unit: FRACTION,
+  },
+  sharpness_index: {
+    label: 'Índice de nitidez (SI)',
+    help: 'Razão d25/d75 (entre 0 e 1; quanto mais perto de 1, mais nítido o corte).',
+    unit: FRACTION,
+  },
+  partition_model: {
+    label: 'Função de partição',
+    help: 'Forma matemática da curva: lynch, rosin_rammler ou logistic.',
+    unit: 'texto',
+  },
+  cut_velocity_m_s: {
+    label: 'Velocidade de corte (V50)',
+    help: 'Velocidade ascensional da água que divide a sedimentação ao meio.',
+    unit: 'm/s',
+  },
+  sphericity: {
+    label: 'Esfericidade (ψ)',
+    help: 'Fator de forma da partícula (1 = esfera perfeita; típico 0,7 a 0,9).',
+    unit: FRACTION,
+  },
+  // Moagem e britagem MODSIM (HFMI, GMIL, RODM, SAGM, CRSH/SHHD, JAW1, GYRA, HPGR)
+  se1: {
+    label: 'Seleção específica a 1 mm (SE1)',
+    help: 'Taxa específica de quebra por energia em 1 mm no modelo Herbst-Fuerstenau.',
+    unit: 't/kWh',
+  },
+  zeta1: {
+    label: 'Parâmetro ζ1',
+    help: 'Coeficiente linear de ln(d) na função de seleção Herbst-Fuerstenau.',
+    unit: 'sem unidade',
+  },
+  zeta2: {
+    label: 'Parâmetro ζ2',
+    help: 'Coeficiente quadrático de ln(d) (negativo representa queda em partículas grossas).',
+    unit: 'sem unidade',
+  },
+  delta: {
+    label: 'Expoente δ de φ',
+    help: 'Variação do parâmetro φ com o tamanho da partícula mãe (0 = normalizável).',
+    unit: 'sem unidade',
+  },
+  phi5: {
+    label: 'Fração de finos (φ5)',
+    help: 'Valor de φ da função de quebra de Austin na referência de 5 mm.',
+    unit: FRACTION,
+  },
+  a_per_min: {
+    label: 'Taxa de seleção a 1 mm (A)',
+    help: 'Taxa específica de quebra a 1 mm no modelo de Austin.',
+    unit: '1/min',
+  },
+  alpha: {
+    label: 'Expoente de seleção (α)',
+    help: 'Inclinação da função de seleção de Austin para partículas finas.',
+    unit: 'sem unidade',
+  },
+  mu_mm: {
+    label: 'Tamanho de pico (μ)',
+    help: 'Tamanho característico onde a taxa de quebra de Austin atinge o máximo.',
+    unit: 'mm',
+  },
+  lambda_sel: {
+    label: 'Expoente de queda (Λ)',
+    help: 'Quão rapidamente a taxa de seleção cai para partículas maiores que μ.',
+    unit: 'sem unidade',
+  },
+  allow_overfilling: {
+    label: 'Efeito de sobre-enchimento',
+    help: 'Reduz a taxa de quebra quando a vazão de sólidos excede a referência.',
+    unit: 'sim/não',
+  },
+  grate_model: {
+    label: 'Pós-classificação na grelha',
+    help: 'Modelo de retenção interna na descarga do moinho (none, logistic, rosin_rammler, lynch).',
+    unit: 'texto',
+  },
+  grate_d50_um: {
+    label: 'Corte da grelha (d50)',
+    help: 'Tamanho de corte interno na descarga do moinho.',
+    unit: 'µm',
+  },
+  grate_si: {
+    label: 'Nitidez da grelha (SI)',
+    help: 'Índice de nitidez SI = d25/d75 da grelha interna.',
+    unit: FRACTION,
+  },
+  velocity_coeff: {
+    label: 'Coeficiente de velocidade (c)',
+    help: 'Redução exponencial da velocidade longitudinal com o tamanho no moinho de barras.',
+    unit: '1/mm',
+  },
+  mu_test_mm: {
+    label: 'μ no moinho de ensaio',
+    help: 'Tamanho característico μ obtido em moinho piloto para escalonamento SAG.',
+    unit: 'mm',
+  },
+  jk_a: {
+    label: 'Parâmetro JKMRC A',
+    help: 'Valor máximo assintótico de t10 (%) no ensaio de impacto.',
+    unit: '%',
+  },
+  jk_b: {
+    label: 'Parâmetro JKMRC b',
+    help: 'Sensibilidade de t10 à energia específica de impacto.',
+    unit: 't/kWh',
+  },
+  attrition_da_mm: {
+    label: 'Tamanho de atrição (da)',
+    help: 'Tamanho máximo dos produtos gerados por abrasão/atrição no moinho SAG.',
+    unit: 'mm',
+  },
+  ta_abrasion: {
+    label: 'Parâmetro de abrasão (ta)',
+    help: 'Resistência do minério à abrasão (JKMRC).',
+    unit: 'sem unidade',
+  },
+  mill_diameter_m: {
+    label: 'Diâmetro do moinho (Dm)',
+    help: 'Diâmetro interno útil dentro dos revestimentos.',
+    unit: 'm',
+  },
+  belly_length_m: {
+    label: 'Comprimento cilíndrico',
+    help: 'Comprimento efetivo da parte cilíndrica (belly) do moinho SAG.',
+    unit: 'm',
+  },
+  centerline_length_m: {
+    label: 'Comprimento linha de centro',
+    help: 'Distância total entre os munhões incluindo as tampas cônicas.',
+    unit: 'm',
+  },
+  trunnion_diameter_m: {
+    label: 'Diâmetro do munhão (Dt)',
+    help: 'Diâmetro da abertura de alimentação/descarga do moinho.',
+    unit: 'm',
+  },
+  total_fill_pct: {
+    label: 'Enchimento total (Jt)',
+    help: 'Percentual do volume interno ocupado por bolas + minério.',
+    unit: '%',
+  },
+  ball_fill_pct: {
+    label: 'Enchimento de bolas (Jb)',
+    help: 'Percentual do volume interno ocupado por bolas de aço (0 = moinho AG).',
+    unit: '%',
+  },
+  ball_size_mm: {
+    label: 'Diâmetro das bolas',
+    help: 'Tamanho nominal das bolas de aço de reposição.',
+    unit: 'mm',
+  },
+  critical_speed_pct: {
+    label: 'Velocidade crítica (%)',
+    help: 'Percentual da velocidade crítica de centrifugação.',
+    unit: '%',
+  },
+  grate_size_mm: {
+    label: 'Abertura da grelha',
+    help: 'Abertura dos rasgos da grelha de descarga do moinho SAG.',
+    unit: 'mm',
+  },
+  e_min_inf_j_kg: {
+    label: 'Energia limite (E_min,∞)',
+    help: 'Energia específica mediana mínima de fratura de partículas grandes (Tavares-King).',
+    unit: 'J/kg',
+  },
+  dp0_mm: {
+    label: 'Tamanho característico (dp0)',
+    help: 'Escala de tamanho na correlação de resistência de Tavares-King.',
+    unit: 'mm',
+  },
+  phi_tavares: {
+    label: 'Expoente de Tavares-King (φ)',
+    help: 'Inclinação do aumento de resistência à fratura com a redução de tamanho.',
+    unit: 'sem unidade',
+  },
+  crusher_type: {
+    label: 'Tipo de britador cônico',
+    help: 'Padrão (standard / CRSH) ou cabeça curta (short_head / SHHD).',
+    unit: 'texto',
+  },
+  css_m: {
+    label: 'Abertura fechada (CSS)',
+    help: 'Closed Side Setting do britador cônico em metros.',
+    unit: 'm',
+  },
+  fines_fraction: {
+    label: 'Proporção de finos (K)',
+    help: 'Fração de finos gerados a cada evento de britagem.',
+    unit: FRACTION,
+  },
+  k1_factor: {
+    label: 'Fator K1/CSS',
+    help: 'Razão entre o limite inferior de britagem K1 e o CSS.',
+    unit: 'multiplicador',
+  },
+  k2_factor: {
+    label: 'Fator K2/CSS',
+    help: 'Razão entre o limite superior de britagem K2 e o CSS.',
+    unit: 'multiplicador',
+  },
+  oss_m: {
+    label: 'Abertura aberta (OSS)',
+    help: 'Open Side Setting do britador de mandíbulas ou giratório em metros.',
+    unit: 'm',
+  },
+  product_type: {
+    label: 'Tipo de produto (passante OSS)',
+    help: 'Fração passante no tamanho igual ao OSS (curva padrão Nordberg).',
+    unit: FRACTION,
+  },
+  grinding_pressure_mpa: {
+    label: 'Pressão específica (Fsp)',
+    help: 'Força específica de prensagem nos rolos da HPGR.',
+    unit: 'N/mm²',
+  },
+  critical_nip_angle_deg: {
+    label: 'Ângulo de agarre (αc)',
+    help: 'Ângulo crítico de início da zona de compressão entre os rolos.',
+    unit: '°',
+  },
+  mu_nip: {
+    label: 'Parâmetro μ (pré-britagem)',
+    help: 'Razão característica da seleção na zona de nipping da HPGR.',
+    unit: 'sem unidade',
+  },
+  lambda_nip: {
+    label: 'Expoente λ (pré-britagem)',
+    help: 'Nitidez da seleção na zona de pré-britagem da HPGR.',
+    unit: 'sem unidade',
+  },
+  kappa_ref: {
+    label: 'Parâmetro κ (compressão)',
+    help: 'Escala energética da zona de compressão de leito no ensaio piloto.',
+    unit: 'mm·N/mm²',
+  },
+  alpha_comp: {
+    label: 'Expoente α (compressão)',
+    help: 'Inclinação da função de seleção na zona de compressão.',
+    unit: 'sem unidade',
+  },
+  phi_comp: {
+    label: 'Quebra compressão (φ′)',
+    help: 'Parcela de finos na função de quebra da zona de compressão.',
+    unit: FRACTION,
+  },
+  gamma_comp: {
+    label: 'Quebra compressão (γ′)',
+    help: 'Expoente dos finos na zona de compressão.',
+    unit: 'sem unidade',
+  },
+  beta_comp: {
+    label: 'Quebra compressão (β′)',
+    help: 'Expoente dos grossos na zona de compressão.',
+    unit: 'sem unidade',
+  },
+  test_roll_diameter_m: {
+    label: 'Diâmetro dos rolos piloto',
+    help: 'Diâmetro da prensa piloto usada na calibração dos parâmetros.',
+    unit: 'm',
+  },
+  capacity_factor_fm: {
+    label: 'Fator de capacidade (fm)',
+    help: 'Constante específica de capacidade da prensa obtida em ensaio.',
+    unit: 'sem unidade',
+  },
+  power_factor_fp: {
+    label: 'Fator de potência (fp)',
+    help: 'Consumo específico de energia por tonelada prensada.',
+    unit: 'kWh/t',
+  },
+  // Desaguamento MODSIM (DWSC, KYNC, FILT)
+  ultimate_moisture_pct: {
+    label: 'Umidade residual limite (Wn0)',
+    help: 'Menor umidade atingível pelo material na peneira desaguadora.',
+    unit: '%',
+  },
+  frequency_rpm: {
+    label: 'Frequência de vibração',
+    help: 'Rotação dos motovibradores da peneira desaguadora.',
+    unit: 'rpm',
+  },
+  amplitude_mm: {
+    label: 'Amplitude de vibração',
+    help: 'Meio curso da vibração da peneira desaguadora.',
+    unit: 'mm',
+  },
+  vibration_angle_deg: {
+    label: 'Ângulo de vibração (ξ)',
+    help: 'Ângulo da linha de ação vibratória em relação à superfície da tela.',
+    unit: '°',
+  },
+  diameter_m: {
+    label: 'Diâmetro do espessador',
+    help: 'Diâmetro interno do tanque de sedimentação (Kynch).',
+    unit: 'm',
+  },
+  terminal_velocity_m_s: {
+    label: 'Velocidade terminal (Vt)',
+    help: 'Velocidade de sedimentação de um floco isolado na equação de Wilhelm-Naide.',
+    unit: 'm/s',
+  },
+  alpha_terms: {
+    label: 'Coeficientes α (Wilhelm-Naide)',
+    help: 'Termos α da equação estendida de velocidade de sedimentação impedida.',
+    unit: 'sem unidade',
+  },
+  beta_terms: {
+    label: 'Expoentes β (Wilhelm-Naide)',
+    help: 'Expoentes β (> 1) da equação estendida de Wilhelm-Naide.',
+    unit: 'sem unidade',
+  },
+  cake_solids_percent: {
+    label: '% de sólidos na torta',
+    help: 'Teor de sólidos em massa na torta descarregada pelo filtro.',
+    unit: '% em massa',
+  },
+  // Gravíticos MODSIM (DMCY, DRUM, WOCY, BAUJ, SHAK, SPIR, CONE, KNEL)
+  cutpoint_density_t_m3: {
+    label: 'Densidade de corte alvo',
+    help: 'Densidade nominal de separação entre leves (floats) e pesados (sinks).',
+    unit: 't/m³',
+  },
+  cutpoint_model: {
+    label: 'Modelo de deslocamento do corte',
+    help: 'Correlação para variação do corte com o tamanho da partícula.',
+    unit: 'texto',
+  },
+  stages: {
+    label: 'Número de estágios',
+    help: 'Quantidade de estágios em série no ciclone somente água (1 ou 2).',
+    unit: 'unidades',
+  },
+  water_to_tailings_pct: {
+    label: 'Água ao rejeito (%)',
+    help: 'Percentual da água que acompanha a fração leve na mesa concentradora.',
+    unit: '%',
+  },
+  inner_splitter: {
+    label: 'Cortador interno (R1)',
+    help: 'Posição radial relativa do cortador de concentrado (0 = borda interna, 1 = externa).',
+    unit: FRACTION,
+  },
+  outer_splitter: {
+    label: 'Cortador externo (R2)',
+    help: 'Posição radial relativa do cortador de misto (igual a R1 desativa misto).',
+    unit: FRACTION,
+  },
+  stratification_alpha: {
+    label: 'Constante de estratificação (α)',
+    help: 'Intensidade da estratificação por densidade ou susceptibilidade magnética.',
+    unit: 'm³/kg',
+  },
+  configuration: {
+    label: 'Configuração da pilha',
+    help: 'Arranjo dos estágios do cone de Reichert (ex.: SV, DSV, 4DSV, 2DSVSV).',
+    unit: 'texto',
+  },
+  slot_positions: {
+    label: 'Posições dos cortadores (slots)',
+    help: 'Abertura de 1 a 9 para cada estágio do cone de Reichert.',
+    unit: 'sem unidade',
+  },
+  middling_stages: {
+    label: 'Estágios para o misto',
+    help: 'Número de estágios inferiores cujo produto vai para a saída de mistos.',
+    unit: 'unidades',
+  },
+  poc_x: {
+    label: 'Polo X do cortador (POC1)',
+    help: 'Coordenada horizontal do ponto focal de calibração da vazão no slot.',
+    unit: 't/h',
+  },
+  poc_y: {
+    label: 'Polo Y do cortador (POC2)',
+    help: 'Coordenada vertical do ponto focal de calibração da vazão no slot.',
+    unit: 't/h',
+  },
+  slot_slope: {
+    label: 'Inclinação do slot (SLOPE)',
+    help: 'Sensibilidade da recuperação mássica do cone à abertura do slot.',
+    unit: 'sem unidade',
+  },
+  max_heavy_recovery_pct: {
+    label: 'Recuperação máxima de pesados',
+    help: 'Recuperação máxima (%) da espécie mais densa no concentrador Knelson.',
+    unit: '%',
+  },
+  fine_middling_recovery_pct: {
+    label: 'Recuperação de finos mistos',
+    help: 'Recuperação (%) dos finos da segunda espécie mais densa.',
+    unit: '%',
+  },
+  concentrate_kg_per_l_water: {
+    label: 'Concentração no concentrado',
+    help: 'Razão mássica de sólidos por litro de água no concentrado Knelson.',
+    unit: 'kg/L',
+  },
+  // Magnéticos e flotação MODSIM (WDM2, JNES, KLIM, FLTK)
+  gv50: {
+    label: 'Teor magnético de corte (Gv50)',
+    help: 'Fração volumétrica de mineral magnético para 50% de recuperação.',
+    unit: FRACTION,
+  },
+  bypass_size_coeff: {
+    label: 'Coeficiente de tamanho do bypass',
+    help: 'Quão rapidamente o arraste mecânico cai com o aumento do tamanho da partícula.',
+    unit: '1/mm',
+  },
+  water_to_tailings: {
+    label: 'Água ao rejeito',
+    help: 'Fração da água direcionada ao rejeito não-magnético.',
+    unit: FRACTION,
+  },
+  magnetic_grade_by_species: {
+    label: 'Teor magnético por espécie',
+    help: 'Fração volumétrica (0 a 1) de fase magnética em cada espécie do projeto.',
+    unit: FRACTION,
+  },
+  cut_height_mag: {
+    label: 'Corte magnético primário (hs1)',
+    help: 'Altura relativa do corte magnético no separador Jones WHIMS.',
+    unit: FRACTION,
+  },
+  cut_height_flush: {
+    label: 'Corte de lavagem (hs2)',
+    help: 'Altura relativa do corte de lavagem que separa concentrado e misto.',
+    unit: FRACTION,
+  },
+  susceptibility_by_species: {
+    label: 'Susceptibilidade por espécie',
+    help: 'Susceptibilidade magnética relativa de cada espécie (maior = mais magnética).',
+    unit: 'sem unidade',
+  },
+  water_to_middlings: {
+    label: 'Água aos mistos',
+    help: 'Fração da água direcionada à corrente de mistos do separador Jones WHIMS.',
+    unit: FRACTION,
+  },
+  gas_holdup_pct: {
+    label: 'Retenção de ar (%)',
+    help: 'Percentual do volume da célula ocupado por bolhas de ar.',
+    unit: '%',
+  },
+  concentrate_solids_pct: {
+    label: '% de sólidos na espuma',
+    help: 'Teor de sólidos em massa na espuma/concentrado de flotação.',
+    unit: '% em massa',
+  },
+  max_recovery_pct: {
+    label: 'Recuperação máxima R∞ (%)',
+    help: 'Recuperação assintótica de Klimpel por espécie.',
+    unit: '%',
+  },
+  aeration_rate_m3_min_m3: {
+    label: 'Taxa específica de aeração',
+    help: 'Vazão de ar por minuto e por m³ de volume da célula.',
+    unit: '1/min',
+  },
+  froth_transmission: {
+    label: 'Transmissão da espuma (γ)',
+    help: 'Fração das partículas aderidas às bolhas que atravessam a camada de espuma.',
+    unit: FRACTION,
+  },
+  bubble_size_mm: {
+    label: 'Diâmetro das bolhas',
+    help: 'Tamanho médio Sauter das bolhas de ar na polpa.',
+    unit: 'mm',
+  },
+  bubble_residence_s: {
+    label: 'Residência das bolhas (τb)',
+    help: 'Tempo médio de permanência das bolhas na zona de coleta.',
+    unit: 's',
+  },
+  d_max_recovery_um: {
+    label: 'Tamanho ótimo de flotação',
+    help: 'Tamanho de partícula com maior probabilidade de coleta (King).',
+    unit: 'µm',
+  },
+  d_max_floatable_um: {
+    label: 'Maior tamanho flotável',
+    help: 'Limite superior de tamanho acima do qual a flotabilidade cai a zero.',
+    unit: 'µm',
+  },
+  rate_per_s: {
+    label: 'Constante cinética de King (k)',
+    help: 'Constante cinética específica por espécie no modelo distribuído de King.',
+    unit: 'm/s',
+  },
 };
 
 /** Parâmetros de tamanho de pelota: gravados em µm, mostrados em cm. */
