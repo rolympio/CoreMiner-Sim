@@ -141,9 +141,9 @@ def iron_ore_project() -> Project:
     ]
     sizes = [5.0, 15, 20, 20, 10, 10, 10, 6, 4]  # % por classe
     solids = [[3.0 * s * 0.6, 3.0 * s * 0.4] for s in sizes]  # 300 t/h, 60% hematita
-    # Moagem fina e espiral com Ep realista para um primeiro estágio.
+    # Moagem fina (P80 < 100 µm para flotação reversa) e espiral com Ep realista.
     overrides: dict[str, dict[str, object]] = {
-        "moinho": {"residence_h": 4.0},
+        "moinho": {"residence_h": 8.0},
         "espiral": {"ep_t_m3": 0.8},
         # Flotação reversa: o quartzo vai à espuma; o concentrado de ferro é o "tails".
         "flotacao": {"rate_per_min": [0.002, 0.14], "entrainment": 0.1, "cell_volume_m3": 12},

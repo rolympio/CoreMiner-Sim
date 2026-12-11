@@ -114,3 +114,30 @@ def test_check_command(folder: Path, capsys: pytest.CaptureFixture[str]) -> None
         check(folder / "meu.py")
     with pytest.raises(SystemExit, match="FALHOU"):
         main(["--testar-modelo", str(folder / "meu.py")])
+
+
+def test_reload_endpoint_and_user_model_indicators(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from coreminer.user_models import init_models_dir_from_env
+
+    with_ind = (
+        GOOD
+        + "\n\ndef indicadores(entradas, p):\n"
+        + '    return {"Carga (t/h)": float(entradas["feed"]["solidos"].sum())}\n'
+    )
+    _write(folder, with_ind, "meu.py")
+    result = simulate(_project())
+    assert result.unit_indicators["ciclone"]["Carga (t/h)"] > 100
+
+    client = TestClient(app, base_url="http://127.0.0.1")
+    assert "usuario.novo" not in {t["type"] for t in client.get("/api/equipment").json()}
+    _write(folder, GOOD, "novo.py")
+    reloaded = client.post("/api/user-models/reload")
+    assert reloaded.status_code == 200
+    assert "usuario.novo" in {t["type"] for t in client.get("/api/equipment").json()}
+
+    set_models_dir(None)
+    monkeypatch.setenv("COREMINER_MODELS_DIR", str(folder))
+    init_models_dir_from_env()
+    assert "usuario.novo" in user_models()
