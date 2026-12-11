@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ConvergenceChart } from './ConvergenceChart';
 import {
   format,
   rmsDeviation,
@@ -192,6 +193,15 @@ export function Results({
           )}
         </tbody>
       </table>
+      {result.residual_history.length > 0 && (
+        <details>
+          <summary>
+            Convergência do reciclo ({String(result.iterations)} iterações, resíduo final{' '}
+            {result.global_residual_tph.toExponential(1)} t/h)
+          </summary>
+          <ConvergenceChart history={result.residual_history} />
+        </details>
+      )}
       {Object.keys(measured).length > 0 && (
         <table>
           <caption>Medido × simulado</caption>

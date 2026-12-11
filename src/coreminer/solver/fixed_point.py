@@ -25,18 +25,20 @@ def solve_fixed_point(
     mapping: Callable[[Vector], Vector],
     initial: ArrayLike,
     *,
-    tolerance: float = 1e-7,
+    tolerance: float = 1e-9,
+    relative_tolerance: float = 0.0,
     max_iterations: int = 1000,
     damping: float = 0.5,
     use_wegstein: bool = True,
 ) -> FixedPointResult:
-    """Wegstein componente a componente, com passo amortecido quando a secante é ruim."""
+    """Wegstein componente a componente, com critério combinado atol + rtol * max(|x|, |f|)."""
     x = np.array(initial, dtype=np.float64)
     if (
         x.ndim != 1
         or x.size == 0
         or not _is_flow(x)
         or not (np.isfinite(tolerance) and tolerance > 0)
+        or not (np.isfinite(relative_tolerance) and relative_tolerance >= 0)
         or max_iterations < 1
         or not 0 < damping <= 1
     ):
@@ -48,9 +50,11 @@ def solve_fixed_point(
         f = np.array(mapping(x.copy()), dtype=np.float64)
         if f.shape != x.shape or not _is_flow(f):
             raise ValueError("Mapeamento produziu vazão inválida")
-        residual = float(np.max(np.abs(f - x)))
+        diff = np.abs(f - x)
+        residual = float(np.max(diff))
         history.append(residual)
-        if residual < tolerance:
+        limit = tolerance + relative_tolerance * np.maximum(np.abs(x), np.abs(f))
+        if bool(np.all(diff <= limit)):
             return FixedPointResult(x, iteration, residual, tuple(history))
 
         step = x + damping * (f - x)

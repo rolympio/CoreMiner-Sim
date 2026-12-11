@@ -111,3 +111,24 @@ test('mostra SiO₂ mesmo sem Fe informado', async () => {
   expect(await screen.findByRole('columnheader', { name: 'SiO₂ (%)' })).toBeDefined();
   expect(screen.queryByRole('columnheader', { name: 'Fe (%)' })).toBeNull();
 });
+
+test('mostra gráfico de convergência quando há reciclo', async () => {
+  serve(() =>
+    Response.json({
+      streams: [stream],
+      feeds: [],
+      iterations: 3,
+      residual_history: [12.5, 0.4, 1e-8],
+      global_residual_tph: 1e-8,
+      unit_residual_tph: { div: 0 },
+      example_units: [],
+      warnings: [],
+      unit_indicators: {},
+    }),
+  );
+  render(<App />);
+  await screen.findByRole('button', { name: 'Divisor ideal' });
+  fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
+  expect(await screen.findByText(/Convergência do reciclo/)).toBeDefined();
+  expect(screen.getByRole('img', { name: 'Histórico de convergência do reciclo' })).toBeDefined();
+});

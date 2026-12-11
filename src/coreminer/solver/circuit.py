@@ -114,7 +114,8 @@ def solve_circuit(
     connections: Sequence[Connection],
     feeds: Mapping[Port, Stream],
     *,
-    tolerance: float = 1e-7,
+    tolerance: float = 1e-11,
+    relative_tolerance: float = 1e-9,
     max_iterations: int = 1000,
 ) -> CircuitResult:
     _validate(units, connections, feeds)
@@ -166,7 +167,11 @@ def solve_circuit(
     if tears:
         try:
             convergence = solve_fixed_point(
-                mapping, x, tolerance=tolerance, max_iterations=max_iterations
+                mapping,
+                x,
+                tolerance=tolerance,
+                relative_tolerance=relative_tolerance,
+                max_iterations=max_iterations,
             )
         except ConvergenceError as error:
             loops = ", ".join(f"{c.source.unit} → {c.target.unit}" for c in tears)
@@ -187,8 +192,9 @@ def solve_circuit(
         for uid in order
     }
     global_residual = _residual(list(feeds.values()), list(products.values()))
-    # O desbalanço global é a soma dos resíduos dos cortes.
-    allowed = tolerance * max(1, len(x))
+    # O desbalanço global é a soma dos resíduos dos cortes, proporcional à escala das vazões.
+    tear_scale = float(np.max(np.abs(x))) if x.size else 0.0
+    allowed = (tolerance + relative_tolerance * tear_scale) * max(1, len(x))
     allowed += 1e-9 * sum(s.solids_total_tph + s.water_tph for s in feeds.values())
     if global_residual.max_abs > allowed:
         worst = max(unit_residuals, key=lambda uid: unit_residuals[uid].max_abs)
