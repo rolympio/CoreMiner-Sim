@@ -287,8 +287,13 @@ export function App() {
         setError(problem(body).message);
         return;
       }
-      // Restaurar também aceita a versão atual do arquivo do modelo.
-      update(node.id, { ...node.data, params: data, sha256: node.data.spec?.sha256 ?? '' });
+      // Restaurar também aceita a versão atual do modelo (e do arquivo, se for do usuário).
+      update(node.id, {
+        ...node.data,
+        params: data,
+        model_version: node.data.spec?.version ?? '',
+        sha256: node.data.spec?.sha256 ?? '',
+      });
       setRevision((r) => r + 1);
     } catch {
       setError(OFFLINE);

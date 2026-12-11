@@ -1083,6 +1083,18 @@
               "flipped": false
             }
           },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
           "model_sha256": {
             "anyOf": [
               {

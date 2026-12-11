@@ -31,11 +31,9 @@ const gradeColumns = (species: string[]): Column[] =>
           ),
       ]);
 
-const CHEMISTRY: Column[] = [
-  ['Fe (%)', (s) => format(s.fe_percent, 2)],
-  ['SiO₂ (%)', (s) => format(s.sio2_percent, 2)],
-  ['Recuperação Fe (%)', (s) => format(s.fe_recovery_percent, 1)],
-];
+const FE_COLUMN: Column = ['Fe (%)', (s) => format(s.fe_percent, 2)];
+const SIO2_COLUMN: Column = ['SiO₂ (%)', (s) => format(s.sio2_percent, 2)];
+const FE_RECOVERY_COLUMN: Column = ['Recuperação Fe (%)', (s) => format(s.fe_recovery_percent, 1)];
 
 const p80Column = (unit: SizeUnit, apertures: number[]): Column => [
   `P80 (${unit})`,
@@ -76,12 +74,19 @@ export function Results({
   onClear: () => void;
 }) {
   const [copied, setCopied] = useState('');
-  const hasChemistry = result.streams.some((s) => typeof s.fe_percent === 'number');
+  const allStreams = [...result.feeds, ...result.streams];
+  const chemistryColumns: Column[] = [
+    ...(allStreams.some((s) => typeof s.fe_percent === 'number') ? [FE_COLUMN] : []),
+    ...(allStreams.some((s) => typeof s.sio2_percent === 'number') ? [SIO2_COLUMN] : []),
+    ...(result.streams.some((s) => typeof s.fe_recovery_percent === 'number')
+      ? [FE_RECOVERY_COLUMN]
+      : []),
+  ];
   const COLUMNS = [
     ...BASE_COLUMNS,
     p80Column(unit, apertures),
     ...gradeColumns(species),
-    ...(hasChemistry ? CHEMISTRY : []),
+    ...chemistryColumns,
   ];
   const rows = [
     ...result.feeds.map((s) => ({ s, label: `alimentação → ${streamName(s)}` })),

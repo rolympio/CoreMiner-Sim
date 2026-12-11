@@ -32,35 +32,49 @@ const parsePassing = (text: string, count: number) => {
   return values?.length === count && values.every((v) => v >= 0 && v <= 100) ? values : null;
 };
 
-/** "nome densidade" ou "nome densidade Fe% SiO2%". */
+/** "nome densidade", "nome densidade Fe%" ou "nome densidade Fe% SiO2%" (use "-" para omitir Fe%). */
 const parseSpecies = (text: string): Settings['species'] | null => {
   const lines = text.split('\n').filter((line) => line.trim());
   const species = lines.map((line) => {
     const parts = line.trim().split(/\s+/);
-    const numbers: number[] = [];
-    while (parts.length > 1 && numbers.length < 3) {
-      const value = Number(parts.at(-1)?.replace(',', '.'));
+    const tokens: (number | null)[] = [];
+    while (parts.length > 1 && tokens.length < 3) {
+      const last = parts.at(-1);
+      if (last === '-') {
+        tokens.unshift(null);
+        parts.pop();
+        continue;
+      }
+      const value = Number(last?.replace(',', '.'));
       if (!Number.isFinite(value)) break;
-      numbers.unshift(value);
+      tokens.unshift(value);
       parts.pop();
     }
-    const [density, fe, sio2] = numbers;
-    if (density === undefined || !(density > 0) || numbers.length === 2) return null;
+    const [density, fe, sio2] = tokens;
+    if (typeof density !== 'number' || !(density > 0)) return null;
+    if (tokens.length === 2 && fe === null) return null;
     const base = { id: parts.join(' '), density_t_m3: density };
-    return fe === undefined || sio2 === undefined
-      ? base
-      : { ...base, fe_percent: fe, sio2_percent: sio2 };
+    return {
+      ...base,
+      ...(typeof fe === 'number' ? { fe_percent: fe } : {}),
+      ...(typeof sio2 === 'number' ? { sio2_percent: sio2 } : {}),
+    };
   });
   return species.length > 0 && species.every((s) => s !== null) ? species : null;
 };
 
 const formatSpecies = (list: Settings['species']) =>
   list
-    .map((s) =>
-      [s.id, s.density_t_m3, s.fe_percent, s.sio2_percent]
-        .filter((v) => v !== null && v !== undefined)
-        .join(' '),
-    )
+    .map((s) => {
+      const hasFe = typeof s.fe_percent === 'number';
+      const hasSio2 = typeof s.sio2_percent === 'number';
+      if (hasSio2) {
+        return [s.id, s.density_t_m3, hasFe ? s.fe_percent : '-', s.sio2_percent].join(' ');
+      }
+      return hasFe
+        ? [s.id, s.density_t_m3, s.fe_percent].join(' ')
+        : `${s.id} ${String(s.density_t_m3)}`;
+    })
     .join('\n');
 
 export function ProjectSettings({
@@ -99,7 +113,7 @@ export function ProjectSettings({
       <TextField
         label="Minerais (espécies)"
         unit="nome densidade Fe% SiO₂%"
-        hint="Um por linha. Densidade em t/m³; os teores são opcionais. Ex.: hematita 5,26 69,9 0"
+        hint="Um por linha. Densidade em t/m³; teores opcionais (use - para omitir Fe%). Ex.: quartzo 2,65 - 100"
         rows={3}
         value={settings.species}
         format={formatSpecies}

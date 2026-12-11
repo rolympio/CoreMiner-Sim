@@ -18,6 +18,8 @@ export type UnitData = {
   spec?: EquipmentType;
   failed?: boolean;
   appearance?: Appearance;
+  /** Versão do modelo com que o projeto foi salvo. */
+  model_version?: string;
   /** Modelo do usuário: arquivo com que o projeto foi montado. */
   sha256?: string;
 };
@@ -46,6 +48,7 @@ export function toFlow(project: Project, types: EquipmentType[]) {
         ),
         ...(spec ? { spec } : {}),
         appearance: unit.appearance,
+        ...(unit.model_version ? { model_version: unit.model_version } : {}),
         ...(unit.model_sha256 ? { sha256: unit.model_sha256 } : {}),
       },
     };
@@ -73,17 +76,21 @@ export function toProject(settings: Settings, nodes: UnitNode[], edges: Edge[]):
     name: settings.name,
     apertures_um: settings.apertures_um,
     species: settings.species,
-    units: nodes.map((n) => ({
-      id: n.id,
-      type: n.data.type,
-      params: n.data.params,
-      position: { x: n.position.x, y: n.position.y },
-      appearance: n.data.appearance ?? { icon: '', color: '', flipped: false },
-      // Só modelos do usuário levam o campo; os demais arquivos abrem em versões antigas.
-      ...(n.data.type.startsWith('usuario.')
-        ? { model_sha256: n.data.sha256 ?? n.data.spec?.sha256 ?? '' }
-        : {}),
-    })),
+    units: nodes.map((n) => {
+      const version = n.data.model_version ?? n.data.spec?.version;
+      return {
+        id: n.id,
+        type: n.data.type,
+        params: n.data.params,
+        position: { x: n.position.x, y: n.position.y },
+        appearance: n.data.appearance ?? { icon: '', color: '', flipped: false },
+        ...(version ? { model_version: version } : {}),
+        // Só modelos do usuário levam o hash; os demais arquivos abrem em versões antigas.
+        ...(n.data.type.startsWith('usuario.')
+          ? { model_sha256: n.data.sha256 ?? n.data.spec?.sha256 ?? '' }
+          : {}),
+      };
+    }),
     connections: edges.map((e) => ({
       source: { unit: e.source, port: e.sourceHandle ?? '' },
       target: { unit: e.target, port: e.targetHandle ?? '' },

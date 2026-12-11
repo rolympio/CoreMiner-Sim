@@ -125,3 +125,35 @@ def test_measurements_are_stored_but_do_not_change_results() -> None:
     assert client.post("/api/simulate", json=project).json() == plain
     project["measurements"][0]["passing_percent"] = [101]
     assert client.post("/api/simulate", json=project).status_code == 422
+
+
+def test_warns_when_saved_model_version_differs_from_installed() -> None:
+    project = example_project()
+    project.units[1].model_version = "0"
+    warnings = simulate(project).warnings
+    assert any("versão do modelo mudou" in w and "v0" in w and "v1" in w for w in warnings)
+    project.units[1].model_version = "1"
+    assert simulate(project).warnings == []
+
+
+@pytest.mark.parametrize("endpoint", ["/api/projects/validate", "/api/simulate"])
+def test_unsupported_format_version_returns_clear_400(endpoint: str) -> None:
+    future = {**payload(), "format_version": 2, "future_field": True}
+    response = client.post(endpoint, json=future)
+    assert response.status_code == 400
+    message = response.json()["message"]
+    assert "não suportada" in message
+    assert "2" in message
+    assert "1" in message
+
+
+def test_unchanged_example_units_caches_shipped_examples() -> None:
+    from coreminer.example import _shipped_params_by_type, unchanged_example_units
+
+    _shipped_params_by_type.cache_clear()
+    project = example_project()
+    unchanged_example_units(project)
+    unchanged_example_units(project)
+    info = _shipped_params_by_type.cache_info()
+    assert info.misses == 1
+    assert info.hits >= 1

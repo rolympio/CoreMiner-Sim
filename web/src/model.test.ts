@@ -131,3 +131,26 @@ test('guarda a impressão digital só dos modelos do usuário', () => {
   expect(project.units[1]).not.toHaveProperty('model_sha256');
   expect(toFlow({ ...project, measurements: [] }, []).nodes[0]?.data.sha256).toBe('abc');
 });
+
+test('guarda e restaura model_version ao serializar o projeto', () => {
+  const spec = {
+    type: 'grinding.plitt_cyclone',
+    version: '2',
+    name: 'Plitt',
+    inputs: ['feed'],
+    outputs: ['overflow', 'underflow'],
+    params_schema: {},
+  };
+  const nodes = [
+    {
+      id: 'c',
+      type: 'unit' as const,
+      position: { x: 0, y: 0 },
+      data: { type: 'grinding.plitt_cyclone', params: {}, feeds: {}, spec },
+    },
+  ];
+  const saved = toProject({ name: 'p', apertures_um: [2, 1], species: [] }, nodes, []);
+  expect(saved.units[0]?.model_version).toBe('2');
+  const restored = toFlow({ ...saved, measurements: [] }, []);
+  expect(restored.nodes[0]?.data.model_version).toBe('2');
+});
