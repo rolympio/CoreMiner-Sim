@@ -1,6 +1,7 @@
 """Circuito de moagem fechado, demonstrativo (valores do protótipo, não calibrados)."""
 
 from contextlib import suppress
+from functools import cache
 from typing import Any
 
 from pydantic import ValidationError
@@ -179,6 +180,16 @@ def iron_ore_project() -> Project:
     )
 
 
+@cache
+def _shipped_params_by_type() -> dict[str, tuple[dict[str, Any], ...]]:
+    """Parâmetros dos exemplos embutidos, em cache para evitar reconstrução por simulação."""
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for build in (example_project, pelletizing_project, iron_ore_project):
+        for unit in build().units:
+            grouped.setdefault(unit.type, []).append(unit.params)
+    return {kind: tuple(items) for kind, items in grouped.items()}
+
+
 def unchanged_example_units(project: Project) -> list[str]:
     """Equipamentos cujos parâmetros são todos os de um exemplo, portanto não calibrados.
 
@@ -186,11 +197,7 @@ def unchanged_example_units(project: Project) -> list[str]:
     """
     types = load_equipment_types()
     n_classes = len(project.apertures_um) + 1
-    shipped = [
-        unit
-        for build in (example_project, pelletizing_project, iron_ore_project)
-        for unit in build().units
-    ]
+    shipped = _shipped_params_by_type()
 
     def values(kind: str, params: dict[str, Any]) -> dict[str, Any]:
         return types[kind].Params.model_validate(params).model_dump(exclude={"units_in_parallel"})
@@ -200,8 +207,7 @@ def unchanged_example_units(project: Project) -> list[str]:
         # No modelo do usuário o padrão é o valor dele, não uma demonstração.
         if unit.type.startswith(("core.", "usuario.")):
             continue
-        references = [u.params for u in shipped if u.type == unit.type]
-        references.append(types[unit.type].example_params(n_classes))
+        references = [*shipped.get(unit.type, ()), types[unit.type].example_params(n_classes)]
         mine = values(unit.type, unit.params)
         for reference in references:
             # Plugin sem exemplo válido não pode derrubar uma simulação que já deu certo.

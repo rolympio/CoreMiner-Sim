@@ -17,6 +17,8 @@ from coreminer.solver.circuit import (
 )
 from coreminer.stream import Species, Stream
 
+SUPPORTED_FORMAT_VERSION = 1
+
 
 class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -54,7 +56,8 @@ class UnitSpec(_Model):
     params: dict[str, Any] = {}
     position: Position = Position()
     appearance: Appearance = Appearance()
-    # Só em modelos do usuário: identifica o arquivo com que o projeto foi simulado.
+    # Identifica a versão do modelo (e hash, se modelo do usuário) com que o projeto foi salvo.
+    model_version: str | None = Field(default=None, max_length=20)
     model_sha256: str | None = Field(default=None, max_length=64)
 
 
@@ -260,6 +263,12 @@ def simulate(project: Project) -> SimulationResult:
         for message in units[uid].warnings(inputs)
     ]
     warnings += _inert(project, result)
+    warnings += [
+        f"{spec.id}: versão do modelo mudou desde que este projeto foi salvo "
+        f"(salvo v{spec.model_version}, instalado v{units[spec.id].version})"
+        for spec in project.units
+        if spec.model_version and spec.model_version != units[spec.id].version
+    ]
     warnings += [
         f"{spec.id}: o arquivo do modelo mudou desde que este projeto foi salvo"
         for spec in project.units

@@ -4,6 +4,8 @@ from importlib.metadata import version
 from typing import Annotated, Any, Literal
 
 from fastapi import Body, FastAPI, Query, Request, Response
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -11,7 +13,7 @@ from pydantic import BaseModel, Field
 from coreminer.calibration import calibrate_cyclone
 from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
-from coreminer.project import Project, SimulationResult, simulate
+from coreminer.project import SUPPORTED_FORMAT_VERSION, Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
 from coreminer.spreadsheet import MAX_BYTES, read_feed_table, to_csv, to_xlsx
@@ -50,6 +52,22 @@ class UserModels(BaseModel):
 class SimulationError(BaseModel):
     message: str
     unit: str | None = None
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, error: RequestValidationError) -> Response:
+    for item in error.errors():
+        loc = item.get("loc", ())
+        if loc and loc[-1] == "format_version":
+            found = item.get("input")
+            body = SimulationError(
+                message=(
+                    f"Versão de arquivo não suportada: {found!r} "
+                    f"(este programa suporta apenas a versão {SUPPORTED_FORMAT_VERSION})."
+                )
+            )
+            return JSONResponse(body.model_dump(), status_code=400)
+    return await request_validation_exception_handler(request, error)
 
 
 @app.exception_handler(ValueError)

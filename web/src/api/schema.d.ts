@@ -438,6 +438,8 @@ export interface components {
              *     }
              */
             appearance: components["schemas"]["Appearance"];
+            /** Model Version */
+            model_version?: string | null;
             /** Model Sha256 */
             model_sha256?: string | null;
         };

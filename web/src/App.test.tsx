@@ -90,3 +90,24 @@ test('avisa quando o núcleo está fora do ar', async () => {
   render(<App />);
   expect((await screen.findByRole('alert')).textContent).toContain('Núcleo indisponível');
 });
+
+test('mostra SiO₂ mesmo sem Fe informado', async () => {
+  serve(() =>
+    Response.json({
+      streams: [{ ...stream, fe_percent: null, sio2_percent: 42.5, fe_recovery_percent: null }],
+      feeds: [],
+      iterations: 0,
+      residual_history: [],
+      global_residual_tph: 0,
+      unit_residual_tph: { div: 0 },
+      example_units: [],
+      warnings: [],
+      unit_indicators: {},
+    }),
+  );
+  render(<App />);
+  await screen.findByRole('button', { name: 'Divisor ideal' });
+  fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
+  expect(await screen.findByRole('columnheader', { name: 'SiO₂ (%)' })).toBeDefined();
+  expect(screen.queryByRole('columnheader', { name: 'Fe (%)' })).toBeNull();
+});
