@@ -15,6 +15,9 @@ from coreminer.stream import Stream
 
 Vector = NDArray[np.float64]
 Fraction = Annotated[float, Field(ge=0, le=1)]
+_MAX_FLOTATION_P80_UM = 212.0
+_MIN_FLOTATION_SOLIDS_PERCENT = 15.0
+_MAX_FLOTATION_SOLIDS_PERCENT = 55.0
 
 
 def _unit(description: str, unit: str, **constraints: Any) -> Any:
@@ -207,6 +210,38 @@ class FlotationBank(Equipment[FlotationParams]):
 
     def indicators(self, inputs: Mapping[str, Stream]) -> dict[str, float]:
         return {"Residência por célula (min)": self.params.residence(inputs["feed"])}
+
+    def warnings(self, inputs: Mapping[str, Stream]) -> list[str]:
+        feed = inputs["feed"]
+        if feed.solids_total_tph == 0:
+            return []
+        found: list[str] = []
+        by_size = feed.solids_by_size_tph
+        p80 = feed.grid.size_at_passing(by_size, 0.8)
+        if p80 is not None and p80 > _MAX_FLOTATION_P80_UM:
+            found.append(
+                f"P80 na alimentação alto ({p80:.0f} µm > {_MAX_FLOTATION_P80_UM:g} µm): "
+                "partículas grossas não flotam na prática; confira a moagem/classificação"
+            )
+        elif (
+            p80 is None
+            and feed.grid.apertures_um[0] > _MAX_FLOTATION_P80_UM
+            and float(feed.grid.cumulative_passing(by_size)[0]) < 0.8
+        ):
+            found.append(
+                f"P80 na alimentação acima de {feed.grid.apertures_um[0]:g} µm "
+                f"(limite usual ≤ {_MAX_FLOTATION_P80_UM:g} µm): "
+                "partículas grossas não flotam na prática"
+            )
+        fraction = feed.solids_mass_fraction
+        if fraction is not None:
+            solids_pct = 100 * fraction
+            if not _MIN_FLOTATION_SOLIDS_PERCENT <= solids_pct <= _MAX_FLOTATION_SOLIDS_PERCENT:
+                found.append(
+                    f"% sólidos na alimentação fora da faixa usual ({solids_pct:.1f}%, "
+                    f"típico {_MIN_FLOTATION_SOLIDS_PERCENT:g}–{_MAX_FLOTATION_SOLIDS_PERCENT:g}%)"
+                )
+        return found
 
 
 class ThickenerParams(EquipmentParams):

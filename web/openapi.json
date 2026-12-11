@@ -63,6 +63,24 @@
         }
       }
     },
+    "/api/user-models/reload": {
+      "post": {
+        "summary": "Reload User Models",
+        "operationId": "reload_user_models_api_user_models_reload_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserModels"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/equipment/{type_id}/example": {
       "get": {
         "summary": "Example Params",

@@ -22,5 +22,5 @@ Bond, com fator de energia `f`:
 O produto segue Rosin-Rammler (uniformidade `n`) com esse P80 e nunca fica mais grosso que a alimentação.
 
 - **Hipóteses:** `f` e `n` informados; todas as espécies saem com a mesma distribuição.
-- **Faixa de uso:** o F80 precisa cair dentro da malha de peneiras.
+- **Faixa de uso e indicadores:** o F80 precisa cair dentro da malha de peneiras. Os indicadores reportam tanto o `P80 de Bond` quanto o `P80 real` da corrente gerada; emite aviso se houver divergência superior a 5% causada pela malha ou pelos finos já presentes na alimentação.
 - **Fonte:** equação de Bond, não consultada. A referência para `f` perto de 0,65 em Vertimill ([Colorado School of Mines](https://repository.mines.edu/server/api/core/bitstreams/8ae45210-dce1-40a8-b776-97d206f88aa7/content)) **não abriu** (erro 403): trate o valor como não confirmado.

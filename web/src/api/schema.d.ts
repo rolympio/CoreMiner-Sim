@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/user-models/reload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reload User Models */
+        post: operations["reload_user_models_api_user_models_reload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/equipment/{type_id}/example": {
         parameters: {
             query?: never;
@@ -520,6 +537,26 @@ export interface operations {
         };
     };
     user_model_status_api_user_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserModels"];
+                };
+            };
+        };
+    };
+    reload_user_models_api_user_models_reload_post: {
         parameters: {
             query?: never;
             header?: never;

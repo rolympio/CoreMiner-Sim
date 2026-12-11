@@ -66,10 +66,21 @@ def test_vertical_mill_follows_bond() -> None:
     energy = 500 / FEED.solids_total_tph
     p80 = (1 / shown["F80 (µm)"] ** 0.5 + energy / (0.7 * 10 * 12)) ** -2
     assert shown["P80 de Bond (µm)"] == pytest.approx(p80)
+    assert "P80 real (µm)" in shown
     out = mill.calculate({"feed": FEED})["product"]  # type: ignore[attr-defined]
     assert out.solids_by_species_tph == pytest.approx(FEED.solids_by_species_tph)
     before = GRID.cumulative_passing(FEED.solids_by_size_tph)
     assert np.all(GRID.cumulative_passing(out.solids_by_size_tph) >= before - 1e-12)
+
+
+def test_vertical_mill_warns_when_actual_p80_diverges_from_bond() -> None:
+    # Alimentação bimodal/fina com potência baixa: o recorte np.maximum desloca o P80 real.
+    mill = make(VerticalMill, power_kw=10, uniformity=4.0)
+    fine_feed = Stream(
+        GRID, SPECIES, np.array([[5.0, 0], [0, 0], [0, 0], [0, 0], [5, 5], [15, 15], [25, 30]]), 80
+    )
+    warnings = mill.warnings({"feed": fine_feed})  # type: ignore[attr-defined]
+    assert any("diverge mais de 5%" in w for w in warnings)
 
 
 def test_every_installed_equipment_runs_with_its_example_values() -> None:

@@ -20,7 +20,7 @@ Em `ρ50 ± Ep` a fração é 75% e 25%.
 Com volume de célula informado, `τ = V · (1 − ar) / vazão de polpa que entra no banco`.
 
 - **Hipóteses:** `k` constante por espécie; células iguais e perfeitamente misturadas; a mesma vazão em todas.
-- **Faixa de uso:** `k` vale para o minério, o reagente e a granulometria em que foi medido.
+- **Faixa de uso e alertas:** `k` vale para o minério, o reagente e a granulometria em que foi medido. Emite avisos quando `P80` da alimentação ultrapassar `212 µm` (limite prático de flotabilidade de partículas grossas) ou quando `% sólidos` ficar fora de `15–55%`.
 - **Fonte:** **não confirmada**. O link antes citado como [Yianatos, 2007](https://www.scribd.com/document/428757777/Yianatos-2007) mostra só uma prévia, com outro título e sem equações.
 
 ## Separador magnético e por recuperação, `concentration.magnetic` e `beneficiation.species_split`

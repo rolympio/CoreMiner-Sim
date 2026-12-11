@@ -82,6 +82,35 @@ def test_flotation_tanks_in_series_and_entrainment() -> None:
         flotation(rate_per_min=(1,)).calculate({"feed": FEED})
 
 
+def test_flotation_warns_on_coarse_p80_and_solids_percent() -> None:
+    unit = flotation()
+    # FEED tem P80 > 1000 µm e 66,7% sólidos: ambos fora da faixa usual.
+    coarse_warnings = unit.warnings({"feed": FEED})
+    assert any("P80" in w for w in coarse_warnings)
+    assert any("% sólidos" in w for w in coarse_warnings)
+
+    # Polpa fina (P80 < 100 µm) e 35% sólidos: sem avisos.
+    fine_grid = SizeGrid((300, 150, 75, 45))
+    fine_ok = Stream(
+        fine_grid,
+        SPECIES,
+        np.array([[0.5, 0.5], [2.5, 2.5], [10, 10], [12, 12], [10, 10]], dtype=float),
+        130,
+    )
+    assert unit.warnings({"feed": fine_ok}) == []
+
+    # Polpa fina com P80 finito porém > 212 µm e muito diluída (< 15% sólidos).
+    coarse_mid = Stream(
+        fine_grid,
+        SPECIES,
+        np.array([[1.0, 1], [4, 4], [2, 2], [0.5, 0.5], [0.5, 0.5]], dtype=float),
+        200,
+    )
+    mid_warnings = unit.warnings({"feed": coarse_mid})
+    assert any("212 µm" in w for w in mid_warnings)
+    assert any("% sólidos" in w for w in mid_warnings)
+
+
 def test_thickener_hits_target_solids_or_explains_why_not() -> None:
     unit = Thickener(ThickenerParams(solids_recovery=0.9, underflow_solids_percent=75))
     out = unit.calculate({"feed": FEED})

@@ -17,8 +17,14 @@ from coreminer.project import SUPPORTED_FORMAT_VERSION, Project, SimulationResul
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
 from coreminer.spreadsheet import MAX_BYTES, read_feed_table, to_csv, to_xlsx
-from coreminer.user_models import load_errors, models_dir
+from coreminer.user_models import (
+    init_models_dir_from_env,
+    load_errors,
+    models_dir,
+    reload_models,
+)
 
+init_models_dir_from_env()
 app = FastAPI(title="CoreMiner Sim", version=version("coreminer"))
 # Sem autenticação: só atende a máquina local (o filtro de Host barra DNS rebinding).
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
@@ -106,6 +112,12 @@ def user_model_status() -> UserModels:
         folder=None if folder is None else str(folder),
         errors=[UserModelError(file=e.file, message=e.message) for e in load_errors()],
     )
+
+
+@app.post("/api/user-models/reload")
+def reload_user_models() -> UserModels:
+    reload_models()
+    return user_model_status()
 
 
 @app.get("/api/equipment/{type_id}/example")

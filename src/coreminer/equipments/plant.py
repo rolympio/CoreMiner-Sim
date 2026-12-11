@@ -145,11 +145,30 @@ class VerticalMill(Equipment[VerticalMillParams]):
         if feed.solids_total_tph == 0:
             return {}
         f80, p80 = self._p80(feed)
-        return {
+        out = self._calculate(inputs)["product"]
+        actual_p80 = out.grid.size_at_passing(out.solids_by_size_tph, 0.8)
+        result: dict[str, float] = {
             "F80 (µm)": f80,
             "P80 de Bond (µm)": p80,
             "Energia específica (kWh/t)": self.params.power_kw / feed.solids_total_tph,
         }
+        if actual_p80 is not None:
+            result["P80 real (µm)"] = actual_p80
+        return result
+
+    def warnings(self, inputs: Mapping[str, Stream]) -> list[str]:
+        feed = inputs["feed"]
+        if feed.solids_total_tph == 0:
+            return []
+        _, bond_p80 = self._p80(feed)
+        out = self._calculate(inputs)["product"]
+        actual_p80 = out.grid.size_at_passing(out.solids_by_size_tph, 0.8)
+        if actual_p80 is not None and abs(actual_p80 - bond_p80) / bond_p80 > 0.05:
+            return [
+                f"P80 real ({actual_p80:.1f} µm) diverge mais de 5% do P80 de Bond "
+                f"({bond_p80:.1f} µm): a malha ou os finos da alimentação limitaram o recorte"
+            ]
+        return []
 
 
 class MagneticSeparator(SpeciesSplit):

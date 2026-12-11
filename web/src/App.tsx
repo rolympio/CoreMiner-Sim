@@ -413,6 +413,18 @@ export function App() {
     }
   };
 
+  const reloadUserModels = async () => {
+    try {
+      const status = await api.POST('/api/user-models/reload');
+      const equipment = await api.GET('/api/equipment');
+      if (status.data) setUserModels(status.data);
+      if (equipment.data) setTypes(equipment.data);
+      setNotice('Pasta de modelos recarregada.');
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
   // Cada porta aceita uma única ligação.
   const isFree = (c: Connection | Edge) =>
     !edges.some(
@@ -591,9 +603,12 @@ export function App() {
               {userModels.errors.length > 0 && ` (${String(userModels.errors.length)} com erro)`}
             </summary>
             <p>
-              Copie um arquivo .py para {userModels.folder} e reinicie o programa. O arquivo é
+              Copie ou edite arquivos .py em {userModels.folder} e clique em recarregar. O arquivo é
               código com acesso ao computador: use só os de origem confiável.
             </p>
+            <button type="button" onClick={() => void reloadUserModels()}>
+              Recarregar modelos
+            </button>
             {userModels.errors.map((e) => (
               <p key={e.file} className="warning">
                 {e.message}

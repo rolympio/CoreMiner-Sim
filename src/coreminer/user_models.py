@@ -6,6 +6,7 @@ só entra copiado para a pasta, nunca pela API ou por um projeto aberto.
 
 import hashlib
 import importlib.util
+import os
 import re
 import sys
 import traceback
@@ -37,6 +38,20 @@ class LoadError:
 def set_models_dir(folder: Path | None) -> None:
     global _folder
     _folder = folder
+    _load.cache_clear()
+
+
+def init_models_dir_from_env() -> None:
+    """Em modo dev, permite definir a pasta de modelos via COREMINER_MODELS_DIR."""
+    if _folder is not None:
+        return
+    configured = os.environ.get("COREMINER_MODELS_DIR", "").strip()
+    if configured:
+        set_models_dir(Path(configured))
+
+
+def reload_models() -> None:
+    """Recarrega os arquivos .py da pasta de modelos sem reiniciar o aplicativo."""
     _load.cache_clear()
 
 
@@ -129,6 +144,21 @@ class UserModel(Equipment[EquipmentParams]):
             for key, (low, high) in self.ranges.items()
             if (value := values[key]) is not None and not low <= value <= high
         ]
+
+    def indicators(self, inputs: Mapping[str, Stream]) -> dict[str, float]:
+        fn = getattr(self.module, "indicadores", None)
+        if not callable(fn) or all(_empty(s) for s in inputs.values()):
+            return {}
+        try:
+            raw = fn({port: _view(s) for port, s in inputs.items()}, self.params.model_dump())
+            if not isinstance(raw, dict):
+                raise ValueError("indicadores deve devolver um dicionário {nome: valor}")
+            result = {str(k): float(v) for k, v in raw.items()}
+            if not all(np.isfinite(list(result.values()))):
+                raise ValueError("indicadores devolveu valor não numérico ou infinito")
+            return result
+        except Exception as error:
+            raise ValueError(_where(error, self.path)) from error
 
 
 def _ports(module: ModuleType, name: str, default: list[str] | None) -> tuple[str, ...]:
