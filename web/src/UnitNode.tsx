@@ -25,16 +25,29 @@ export function UnitNodeView({ id, data, selected }: NodeProps<UnitNode>) {
       </div>
     ));
   };
+  const warnings = data.warnings ?? [];
+  const hasWarning = warnings.length > 0;
   return (
     <div
       className="unit"
       data-selected={selected}
       data-failed={data.failed ?? false}
+      data-warning={hasWarning}
+      title={hasWarning ? warnings.join('\n') : undefined}
       style={color ? { borderTop: `3px solid ${color}` } : undefined}
     >
       <EquipmentIcon type={data.type} size={40} icon={data.appearance?.icon} color={color} />
       <strong>{id}</strong>
       <small>{data.spec?.name ?? `não instalado: ${data.type}`}</small>
+      {hasWarning && (
+        <span
+          className="unit-warning"
+          role="status"
+          aria-label={`${String(warnings.length)} aviso(s)`}
+        >
+          ⚠ {warnings.length}
+        </span>
+      )}
       {ports(inputs, 'target')}
       {ports(outputs, 'source')}
     </div>

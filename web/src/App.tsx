@@ -27,6 +27,7 @@ import {
   type Project,
   type Settings,
   type SimulationResult,
+  type StreamResult,
   toFlow,
   toProject,
   type UnitData,
@@ -34,7 +35,7 @@ import {
 } from './model';
 import type { Scenario } from './PsdChart';
 import { Results } from './Results';
-import { sizeUnitFor } from './size';
+import { fromUm, type SizeUnit, sizeUnitFor } from './size';
 import { UnitNodeView } from './UnitNode';
 
 type ExampleKind = 'grinding' | 'pelletizing' | 'iron_ore';
@@ -59,6 +60,23 @@ function problem(body: unknown): { message: string; unit?: string } {
   return { message: `Dados inválidos: ${JSON.stringify(error.detail ?? body).slice(0, 300)}` };
 }
 
+function edgeLabel(stream: StreamResult, unit: SizeUnit): string {
+  const parts = [`${format(stream.solids_tph, 1)} t/h`];
+  if (typeof stream.solids_percent === 'number') {
+    parts.push(`${format(stream.solids_percent, 1)}% sól.`);
+  }
+  if (typeof stream.p80_um === 'number') {
+    parts.push(`P80 ${format(fromUm(stream.p80_um, unit), unit === 'cm' ? 2 : 0)} ${unit}`);
+  }
+  if (typeof stream.fe_percent === 'number') {
+    parts.push(`Fe ${format(stream.fe_percent, 1)}%`);
+  }
+  if (typeof stream.sio2_percent === 'number') {
+    parts.push(`SiO₂ ${format(stream.sio2_percent, 1)}%`);
+  }
+  return parts.join(' · ');
+}
+
 export function App() {
   const [types, setTypes] = useState<EquipmentType[]>([]);
   const [userModels, setUserModels] = useState<UserModels>();
@@ -73,6 +91,7 @@ export function App() {
   const [canvas, setCanvas] = useState(0); // recria o fluxograma: só ao abrir outro projeto
   const fileInput = useRef<HTMLInputElement>(null);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [showEdgeLabels, setShowEdgeLabels] = useState(true);
   const past = useRef(history.start(''));
   const [templates, setTemplates] = useState<Template[]>(loadTemplates);
   const keepTemplates = (list: Template[]) => {
@@ -417,6 +436,38 @@ export function App() {
     if (adapted.notice) setNotice(adapted.notice);
   };
 
+  const unitWarnings = new Map<string, string[]>();
+  if (run) {
+    for (const warning of run.result.warnings) {
+      const sep = warning.indexOf(': ');
+      if (sep <= 0) continue;
+      const uid = warning.slice(0, sep);
+      const list = unitWarnings.get(uid) ?? [];
+      list.push(warning.slice(sep + 2));
+      unitWarnings.set(uid, list);
+    }
+  }
+  const displayNodes = nodes.map((n) => {
+    const warnings = unitWarnings.get(n.id);
+    return warnings ? { ...n, data: { ...n.data, warnings } } : n;
+  });
+  const streamBySource = new Map(
+    (run?.result.streams ?? []).map((s) => [`${s.source.unit}.${s.source.port}`, s]),
+  );
+  const displayEdges = edges.map((e) => {
+    if (!showEdgeLabels || !run) return e;
+    const stream = streamBySource.get(`${e.source}.${e.sourceHandle ?? ''}`);
+    if (!stream) return e;
+    return {
+      ...e,
+      label: edgeLabel(stream, sizeUnit),
+      labelStyle: { fill: '#e6e8ea', fontSize: 10, fontWeight: 500 },
+      labelBgStyle: { fill: '#282b2e', fillOpacity: 0.92, stroke: '#55595e' },
+      labelBgPadding: [4, 2] as [number, number],
+      labelBgBorderRadius: 3,
+    };
+  });
+
   return (
     <div className="app">
       <header>
@@ -452,6 +503,15 @@ export function App() {
         </button>
         <button type="button" onClick={() => void exportAs('csv')}>
           CSV
+        </button>
+        <button
+          type="button"
+          aria-pressed={showEdgeLabels}
+          onClick={() => {
+            setShowEdgeLabels((v) => !v);
+          }}
+        >
+          {showEdgeLabels ? 'Ocultar etiquetas' : 'Mostrar etiquetas'}
         </button>
         <select
           aria-label="Abrir exemplo"
@@ -547,8 +607,8 @@ export function App() {
         <ReactFlow
           key={canvas}
           className="dark"
-          nodes={nodes}
-          edges={edges}
+          nodes={displayNodes}
+          edges={displayEdges}
           nodeTypes={nodeTypes}
           defaultEdgeOptions={edgeOptions}
           onNodesChange={(changes) => {

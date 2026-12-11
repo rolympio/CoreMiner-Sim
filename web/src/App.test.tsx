@@ -132,3 +132,45 @@ test('mostra gráfico de convergência quando há reciclo', async () => {
   expect(await screen.findByText(/Convergência do reciclo/)).toBeDefined();
   expect(screen.getByRole('img', { name: 'Histórico de convergência do reciclo' })).toBeDefined();
 });
+
+test('permite alternar correntes internas no PSD, exibe carga circulante e alterna etiquetas', async () => {
+  serve(() =>
+    Response.json({
+      streams: [
+        {
+          ...stream,
+          source: { unit: 'ciclone', port: 'overflow' },
+          solids_tph: 100,
+          is_product: true,
+        },
+        {
+          ...stream,
+          source: { unit: 'ciclone', port: 'underflow' },
+          solids_tph: 250,
+          is_product: false,
+        },
+      ],
+      feeds: [],
+      iterations: 6,
+      residual_history: [5, 0.1, 1e-8],
+      global_residual_tph: 1e-8,
+      unit_residual_tph: { ciclone: 0 },
+      example_units: [],
+      warnings: ['div: pressão alta'],
+      unit_indicators: {},
+    }),
+  );
+  render(<App />);
+  await screen.findByRole('button', { name: 'Divisor ideal' });
+  const toggleLabels = screen.getByRole('button', { name: 'Ocultar etiquetas' });
+  fireEvent.click(toggleLabels);
+  expect(screen.getByRole('button', { name: 'Mostrar etiquetas' })).toBeDefined();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
+  expect(await screen.findByText(/Carga circulante \(ciclone\)/)).toBeDefined();
+
+  const internalBox = screen.getByRole('checkbox', { name: 'ciclone · underflow' });
+  expect((internalBox as HTMLInputElement).checked).toBe(false);
+  fireEvent.click(internalBox);
+  expect((internalBox as HTMLInputElement).checked).toBe(true);
+});

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   adaptNodesToSettings,
+  circulatingLoads,
   edgeBetween,
   format,
   nextId,
@@ -299,4 +300,55 @@ describe('redimensionamento ao alterar espécies ou malha', () => {
     expect(result.nodes).toBe(nodes);
     expect(result.notice).toBe('');
   });
+});
+
+test('calcula carga circulante para moagem, pelotamento e ignora circuito aberto', () => {
+  const s = (unit: string, port: string, solids_tph: number, is_product: boolean) => ({
+    source: { unit, port },
+    is_product,
+    solids_tph,
+    water_tph: 10,
+    solids_percent: 50,
+    pulp_density_t_m3: 1.5,
+    p80_um: 100,
+    passing_percent: [80, 40],
+    solids_by_species_tph: [solids_tph],
+  });
+  const base = {
+    feeds: [],
+    residual_history: [1, 1e-8],
+    global_residual_tph: 1e-8,
+    unit_residual_tph: {},
+    warnings: [],
+    unit_indicators: {},
+    example_units: [],
+  };
+
+  expect(
+    circulatingLoads({
+      ...base,
+      iterations: 10,
+      streams: [s('ciclone', 'underflow', 250, false), s('ciclone', 'overflow', 100, true)],
+    }),
+  ).toEqual([{ unit: 'ciclone', percent: 250 }]);
+
+  expect(
+    circulatingLoads({
+      ...base,
+      iterations: 4,
+      streams: [
+        s('peneira', 'oversize', 10, false),
+        s('peneira', 'undersize', 20, false),
+        s('peneira', 'product', 100, true),
+      ],
+    }),
+  ).toEqual([{ unit: 'peneira', percent: 30 }]);
+
+  expect(
+    circulatingLoads({
+      ...base,
+      iterations: 0,
+      streams: [s('ciclone', 'underflow', 250, false), s('ciclone', 'overflow', 100, true)],
+    }),
+  ).toEqual([]);
 });
