@@ -11,6 +11,9 @@ from pathlib import Path
 import uvicorn
 from fastapi.staticfiles import StaticFiles
 
+from coreminer.equipment import installed_types
+from coreminer.user_models import check, set_models_dir
+
 HOST = "127.0.0.1"
 
 
@@ -30,6 +33,7 @@ def add_plugins_dir(directory: Path) -> None:
     """Plugins instalados ao lado do executável. Vão ao fim do path: não substituem o núcleo."""
     if directory.is_dir() and str(directory) not in sys.path:
         sys.path.append(str(directory))
+        installed_types.cache_clear()
 
 
 def free_port(preferred: int) -> int:
@@ -47,12 +51,20 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="CoreMinerSim")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--testar-modelo", type=Path, metavar="ARQUIVO.py")
     args = parser.parse_args(argv)
+    add_plugins_dir(app_dir() / "plugins")
+    if args.testar_modelo:
+        try:
+            print(check(args.testar_modelo))
+        except Exception as error:
+            raise SystemExit(f"FALHOU: {type(error).__name__}: {error}") from error
+        return
 
     # O registro do Windows pode declarar .js como texto, e o navegador recusa o módulo.
     mimetypes.add_type("text/javascript", ".js")
     mimetypes.add_type("text/css", ".css")
-    add_plugins_dir(app_dir() / "plugins")
+    set_models_dir(app_dir() / "modelos")
     from coreminer.api import app
 
     site = web_dir()

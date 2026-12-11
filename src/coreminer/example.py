@@ -197,7 +197,8 @@ def unchanged_example_units(project: Project) -> list[str]:
 
     found = []
     for unit in project.units:
-        if unit.type.startswith("core."):
+        # No modelo do usuário o padrão é o valor dele, não uma demonstração.
+        if unit.type.startswith(("core.", "usuario.")):
             continue
         references = [u.params for u in shipped if u.type == unit.type]
         references.append(types[unit.type].example_params(n_classes))

@@ -18,6 +18,7 @@ import { loadTemplates, saveTemplates, type Template } from './library';
 import {
   edgeBetween,
   type EquipmentType,
+  type UserModels,
   format,
   nextId,
   pruneEdges,
@@ -59,6 +60,7 @@ function problem(body: unknown): { message: string; unit?: string } {
 
 export function App() {
   const [types, setTypes] = useState<EquipmentType[]>([]);
+  const [userModels, setUserModels] = useState<UserModels>();
   const [settings, setSettings] = useState<Settings>(EMPTY);
   const [nodes, setNodes, onNodesChange] = useNodesState<UnitNode>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -102,6 +104,7 @@ export function App() {
         ]);
         if (!equipment.data || !example.data) throw new Error('resposta vazia');
         setTypes(equipment.data);
+        setUserModels((await api.GET('/api/user-models')).data);
         load(example.data, equipment.data);
         setCanvas((c) => c + 1);
         setRun(null);
@@ -284,7 +287,8 @@ export function App() {
         setError(problem(body).message);
         return;
       }
-      update(node.id, { ...node.data, params: data });
+      // Restaurar também aceita a versão atual do arquivo do modelo.
+      update(node.id, { ...node.data, params: data, sha256: node.data.spec?.sha256 ?? '' });
       setRevision((r) => r + 1);
     } catch {
       setError(OFFLINE);
@@ -305,7 +309,7 @@ export function App() {
       );
       setError('');
       setNotice(
-        `Calibrado. Desvio RMS no underflow: ${format(data.rms_before_percent)} → ${format(data.rms_after_percent)} pontos %. Simule para conferir.`,
+        `Calibrado. Desvio RMS no underflow: ${format(data.rms_before_percent)} → ${format(data.rms_after_percent)} pontos %. Simule para conferir. ${data.warning}`,
       );
       setRevision((r) => r + 1);
     } catch {
@@ -496,6 +500,23 @@ export function App() {
             ))}
           </section>
         ))}
+        {userModels?.folder && (
+          <details>
+            <summary>
+              Como criar meus modelos
+              {userModels.errors.length > 0 && ` (${String(userModels.errors.length)} com erro)`}
+            </summary>
+            <p>
+              Copie um arquivo .py para {userModels.folder} e reinicie o programa. O arquivo é
+              código com acesso ao computador: use só os de origem confiável.
+            </p>
+            {userModels.errors.map((e) => (
+              <p key={e.file} className="warning">
+                {e.message}
+              </p>
+            ))}
+          </details>
+        )}
         <p>Ligue as portas arrastando. Delete ou Backspace remove a seleção.</p>
       </nav>
       <main aria-label="Fluxograma">

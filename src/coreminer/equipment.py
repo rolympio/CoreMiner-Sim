@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
+from functools import cache
 from importlib.metadata import entry_points
 from typing import Any, ClassVar
 
@@ -50,12 +51,27 @@ class Equipment[P: EquipmentParams](ABC):
         """Grandezas de operação para o relatório (pressão, potência...)."""
         return {}
 
+    def warnings(self, inputs: Mapping[str, Stream]) -> list[str]:
+        """Avisos sobre a confiança no resultado (fora da faixa do modelo...)."""
+        return []
+
     @abstractmethod
     def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]: ...
 
 
 def load_equipment_types() -> dict[str, type[Equipment[Any]]]:
-    """Todos os equipamentos instalados. Plugin quebrado ou duplicado é erro, não aviso."""
+    """Equipamentos instalados e modelos do usuário."""
+    from coreminer.user_models import user_models  # importa este módulo
+
+    return {**installed_types(), **user_models()}
+
+
+@cache
+def installed_types() -> dict[str, type[Equipment[Any]]]:
+    """Plugins por entry point. Plugin quebrado ou duplicado é erro, não aviso.
+
+    Em cache: a busca custa dezenas de ms e uma simulação a repetia várias vezes.
+    """
     found: dict[str, type[Equipment[Any]]] = {}
     for entry in entry_points(group=ENTRY_POINT_GROUP):
         cls = entry.load()

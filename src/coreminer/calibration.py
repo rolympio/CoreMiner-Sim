@@ -61,6 +61,7 @@ class ProjectCalibration:
     params: PlittCycloneParams
     rms_before_percent: float  # desvio da passante do underflow, em pontos percentuais
     rms_after_percent: float
+    warning: str = ""
 
 
 def calibrate_cyclone(project: Project, unit: str, water_to_underflow: float) -> ProjectCalibration:
@@ -96,4 +97,22 @@ def calibrate_cyclone(project: Project, unit: str, water_to_underflow: float) ->
         passing = 100 * grid.cumulative_passing(under.solids_by_size_tph)
         return float(np.sqrt(np.mean((passing - measured) ** 2)))
 
-    return ProjectCalibration(fitted, rms(cyclone.params), rms(fitted))
+    before, after = rms(cyclone.params), rms(fitted)
+    if after > before + 1e-9:
+        raise UnitError(
+            unit,
+            f"calibração recusada: o desvio piorou ({before:.2f} → {after:.2f} pontos %). "
+            "Confira a passante e a fração de água medidas",
+        )
+    # Faixa indicativa, sugerida pela auditoria; não vem de fonte publicada.
+    odd = [
+        f"F{i} = {value:.2f}"
+        for i, name in enumerate(_FACTORS, start=1)
+        if not 0.2 <= (value := getattr(fitted, name)) <= 5
+    ]
+    warning = (
+        f"Fatores pouco plausíveis ({', '.join(odd)}): não use sem conferir os dados."
+        if odd
+        else ""
+    )
+    return ProjectCalibration(fitted, before, after, warning)

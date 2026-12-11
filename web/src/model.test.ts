@@ -109,3 +109,25 @@ test('portas seguem o parâmetro e ligações órfãs são removidas', () => {
   expect(pruneEdges(edges, 'm', data)).toHaveLength(1);
   expect(pruneEdges(edges, 'm', { ...data, params: {} })).toHaveLength(0);
 });
+
+test('guarda a impressão digital só dos modelos do usuário', () => {
+  const base = { feeds: {}, params: {} };
+  const nodes = [
+    {
+      id: 'm',
+      type: 'unit' as const,
+      position: { x: 0, y: 0 },
+      data: { ...base, type: 'usuario.meu', sha256: 'abc' },
+    },
+    {
+      id: 'c',
+      type: 'unit' as const,
+      position: { x: 0, y: 0 },
+      data: { ...base, type: 'core.mixer' },
+    },
+  ];
+  const project = toProject({ name: 'p', apertures_um: [2, 1], species: [] }, nodes, []);
+  expect(project.units[0]?.model_sha256).toBe('abc');
+  expect(project.units[1]).not.toHaveProperty('model_sha256');
+  expect(toFlow({ ...project, measurements: [] }, []).nodes[0]?.data.sha256).toBe('abc');
+});

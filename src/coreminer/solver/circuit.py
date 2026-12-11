@@ -9,7 +9,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from coreminer.equipment import Equipment
-from coreminer.solver.fixed_point import FixedPointResult, solve_fixed_point
+from coreminer.solver.fixed_point import ConvergenceError, FixedPointResult, solve_fixed_point
 from coreminer.stream import Stream
 
 Vector = NDArray[np.float64]
@@ -164,9 +164,17 @@ def solve_circuit(
     x = np.zeros(len(tears) * size)
     convergence = None
     if tears:
-        convergence = solve_fixed_point(
-            mapping, x, tolerance=tolerance, max_iterations=max_iterations
-        )
+        try:
+            convergence = solve_fixed_point(
+                mapping, x, tolerance=tolerance, max_iterations=max_iterations
+            )
+        except ConvergenceError as error:
+            loops = ", ".join(f"{c.source.unit} → {c.target.unit}" for c in tears)
+            raise ConvergenceError(
+                f"O reciclo não convergiu (laço fechado em {loops}). Verifique se todo material "
+                "tem por onde sair: divisor devolvendo 100%, ou corte menor que o produto que "
+                f"o circuito consegue gerar. Detalhe: {error}"
+            ) from error
         x = convergence.values
     streams, used = evaluate(x)
 
@@ -183,7 +191,12 @@ def solve_circuit(
     allowed = tolerance * max(1, len(x))
     allowed += 1e-9 * sum(s.solids_total_tph + s.water_tph for s in feeds.values())
     if global_residual.max_abs > allowed:
-        raise ValueError(f"Balanço global não fecha: {global_residual.max_abs:.3g} t/h")
+        worst = max(unit_residuals, key=lambda uid: unit_residuals[uid].max_abs)
+        raise UnitError(
+            worst,
+            f"Balanço global não fecha: {global_residual.max_abs:.3g} t/h "
+            "(maior desvio neste equipamento)",
+        )
     return CircuitResult(
         streams, products, unit_residuals, global_residual, tears, convergence, used
     )

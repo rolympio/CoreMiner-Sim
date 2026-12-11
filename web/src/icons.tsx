@@ -197,6 +197,7 @@ export const GROUPS: [string, string[]][] = [
   ['Desaguamento', ['dewatering.']],
   ['Pelotização', ['pelletizing.']],
   ['Fluxo e personalizados', ['core.', 'custom.']],
+  ['Meus modelos', ['usuario.']],
 ];
 
 export function grouped<T extends { type: string }>(types: T[]): [string, T[]][] {

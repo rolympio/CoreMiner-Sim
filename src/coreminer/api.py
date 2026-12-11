@@ -21,6 +21,7 @@ from coreminer.project import Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
 from coreminer.spreadsheet import MAX_BYTES, read_feed_table, to_csv, to_xlsx
+from coreminer.user_models import load_errors, models_dir
 
 app = FastAPI(title="CoreMiner Sim", version=version("coreminer"))
 # Sem autenticação: só atende a máquina local (o filtro de Host barra DNS rebinding).
@@ -39,6 +40,17 @@ class EquipmentType(BaseModel):
     inputs: list[str]
     outputs: list[str]
     params_schema: dict[str, Any]
+    sha256: str | None = None  # só modelos do usuário
+
+
+class UserModelError(BaseModel):
+    file: str
+    message: str
+
+
+class UserModels(BaseModel):
+    folder: str | None
+    errors: list[UserModelError]
 
 
 class SimulationError(BaseModel):
@@ -69,9 +81,19 @@ def equipment() -> list[EquipmentType]:
             inputs=list(cls.inputs),
             outputs=list(cls.outputs),
             params_schema=cls.Params.model_json_schema(),
+            sha256=getattr(cls, "sha256", None),
         )
         for _, cls in sorted(load_equipment_types().items())
     ]
+
+
+@app.get("/api/user-models")
+def user_model_status() -> UserModels:
+    folder = models_dir()
+    return UserModels(
+        folder=None if folder is None else str(folder),
+        errors=[UserModelError(file=e.file, message=e.message) for e in load_errors()],
+    )
 
 
 @app.get("/api/equipment/{type_id}/example")
@@ -133,6 +155,7 @@ class CalibrationResult(BaseModel):
     params: PlittCycloneParams
     rms_before_percent: float
     rms_after_percent: float
+    warning: str = ""
 
 
 @app.post("/api/calibrate/plitt", responses={400: {"model": SimulationError}})
@@ -142,4 +165,5 @@ def calibrate(request: CalibrationRequest) -> CalibrationResult:
         params=found.params,
         rms_before_percent=found.rms_before_percent,
         rms_after_percent=found.rms_after_percent,
+        warning=found.warning,
     )
