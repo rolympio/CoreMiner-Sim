@@ -29,8 +29,9 @@ Dimensões em cm, `Q` em L/min, `Cv` em % de sólidos em volume, densidades em t
 
 `H = ΔP / (g · ρ da polpa)`.
 
-- **Aproximações deste projeto:** a fração de água ao underflow é `Rv`; `ρs` é a média das densidades ponderada pela massa. Viscosidade não é considerada.
-- **Faixa de uso:** entrada, vortex e ápex menores que o ciclone; polpa com sólidos mais densos que a água. As correlações são empíricas: calibre F1 a F3.
+- **Aproximações deste projeto:** a fração de água ao underflow é `Rv`; `ρs` é a densidade efetiva dos sólidos (`massa / volume`, isto é, média harmônica ponderada pela massa via `Stream.solids_density_t_m3`). Viscosidade não é considerada.
+- **Faixa de uso e alertas:** entrada, vortex e ápex menores que o ciclone; polpa com sólidos mais densos que a água. Emite avisos operacionais para pressão fora de `30–250 kPa`, `Cv` da alimentação > `40%` ou `Cv` do underflow > `50%` (risco de *roping*). As correlações são empíricas: calibre F1 a F3.
+- **Indicadores:** pressão, `d50c`, `d50 efetivo` (não corrigido, definido quando `Rw < 0,5`), nitidez `m`, água ao underflow (`%`), `% sólidos` e `Cv` no underflow.
 - **Verificação:** regressão em `tests/test_grinding.py` (recalcula as mesmas equações; **não é referência independente**).
 - **Fontes:** as cinco equações foram **conferidas** no [SysCAD](https://help.syscad.net/Cyclone). A página se contradiz sobre `Q` na nitidez: a lista de variáveis diz vazão por ciclone e a premissa 3 diz vazão total. O código usa a vazão por ciclone. O artigo de Plitt (1976) não foi consultado.
 

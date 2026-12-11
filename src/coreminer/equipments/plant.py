@@ -207,6 +207,10 @@ class Parallel(Equipment[Any]):
             **unit.indicators(part),
         }
 
+    def warnings(self, inputs: Mapping[str, Stream]) -> list[str]:
+        unit, part = self._one(inputs)
+        return unit.warnings(part)
+
 
 def parallel(model: type[Equipment[Any]], type_id: str, name: str, count: int) -> type[Parallel]:
     params = create_model(

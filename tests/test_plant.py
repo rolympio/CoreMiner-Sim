@@ -40,6 +40,16 @@ def test_more_cyclones_lower_the_pressure() -> None:
     assert pressure(many) < pressure(few) / 5
 
 
+def test_battery_forwards_warnings_and_effective_d50_from_wrapped_cyclone() -> None:
+    overloaded = make(CycloneBattery, units_in_parallel=1)
+    assert any("pressão alta" in w for w in overloaded.warnings({"feed": FEED}))  # type: ignore[attr-defined]
+    underloaded = make(CycloneBattery, units_in_parallel=40)
+    assert any("pressão baixa" in w for w in underloaded.warnings({"feed": FEED}))  # type: ignore[attr-defined]
+    shown = make(CycloneBattery, units_in_parallel=4).indicators({"feed": FEED})  # type: ignore[attr-defined]
+    assert "d50 efetivo (µm)" in shown
+    assert "Cv no underflow (%)" in shown
+
+
 def test_hpgr_conserves_mass_and_reports_capacity() -> None:
     press = make(Hpgr, k1_um=100, k2_um=1500)
     out = press.calculate({"feed": FEED})["product"]  # type: ignore[attr-defined]
