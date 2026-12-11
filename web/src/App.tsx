@@ -16,6 +16,7 @@ import { EquipmentIcon, grouped } from './icons';
 import { ProjectSettings, UnitInspector } from './Inspector';
 import { loadTemplates, saveTemplates, type Template } from './library';
 import {
+  adaptNodesToSettings,
   edgeBetween,
   type EquipmentType,
   type UserModels,
@@ -406,6 +407,15 @@ export function App() {
     setNodes((list) => list.map((n) => (n.id === id ? { ...n, data } : n)));
     setEdges((list) => pruneEdges(list, id, data));
   };
+  const changeSettings = (next: Settings) => {
+    const adapted = adaptNodesToSettings(settings, next, nodes);
+    setSettings(next);
+    if (adapted.nodes !== nodes) {
+      setNodes(adapted.nodes);
+      setRevision((r) => r + 1);
+    }
+    if (adapted.notice) setNotice(adapted.notice);
+  };
 
   return (
     <div className="app">
@@ -596,7 +606,7 @@ export function App() {
             }}
           />
         ) : (
-          <ProjectSettings settings={settings} unit={sizeUnit} onChange={setSettings} />
+          <ProjectSettings settings={settings} unit={sizeUnit} onChange={changeSettings} />
         )}
       </aside>
       <section className="results" aria-label="Resultados">
