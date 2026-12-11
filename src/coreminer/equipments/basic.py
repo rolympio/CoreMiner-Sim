@@ -1,4 +1,4 @@
-"""Misturador e divisor ideais."""
+"""Misturador, divisor e bomba de polpa (adição de água)."""
 
 from collections.abc import Mapping
 from typing import Any
@@ -6,8 +6,9 @@ from typing import Any
 from pydantic import Field
 
 from coreminer.equipment import Equipment, EquipmentParams
-from coreminer.stream import Stream, mix
+from coreminer.stream import WATER_DENSITY_T_M3, Stream, mix
 
+_GRAVITY_M_S2 = 9.80665
 _MIXER_PORTS = ("first", "second", "input_3", "input_4", "input_5", "input_6")
 
 
@@ -68,3 +69,90 @@ class Splitter(Equipment[SplitterParams]):
 
         r = self.params.fraction_to_first
         return {"first": part(r), "second": part(1 - r)}
+
+
+class SlurryPumpParams(EquipmentParams):
+    target_solids_percent: float = Field(
+        default=0.0,
+        ge=0,
+        lt=100,
+        description=("% de sólidos desejada na descarga (0 = desativado; calcula água sugerida)"),
+        json_schema_extra={"unit": "%"},
+    )
+    head_m: float = Field(
+        default=15.0,
+        gt=0,
+        description="Altura manométrica total (TDH) para cálculo de potência",
+        json_schema_extra={"unit": "m"},
+    )
+    pump_efficiency: float = Field(
+        default=0.65,
+        gt=0,
+        le=1,
+        description="Eficiência global da bomba",
+        json_schema_extra={"unit": "-"},
+    )
+
+
+class SlurryPump(Equipment[SlurryPumpParams]):
+    """Bomba de polpa (MODSIM PUMP): conserva massa e calcula vazão, potência e diluição."""
+
+    type_id = "core.slurry_pump"
+    version = "1"
+    name = "Bomba de polpa (MODSIM PUMP)"
+    inputs = ("feed",)
+    outputs = ("product",)
+    Params = SlurryPumpParams
+
+    @classmethod
+    def example_params(cls, n_classes: int) -> dict[str, Any]:
+        return {
+            "target_solids_percent": 0.0,
+            "head_m": 15.0,
+            "pump_efficiency": 0.65,
+        }
+
+    def _suggested_water(self, feed: Stream) -> float:
+        p = self.params
+        if p.target_solids_percent > 0 and feed.solids_total_tph > 0:
+            target_water = (
+                feed.solids_total_tph * (100.0 - p.target_solids_percent) / p.target_solids_percent
+            )
+            return max(0.0, target_water - feed.water_tph)
+        return 0.0
+
+    def _calculate(self, inputs: Mapping[str, Stream]) -> dict[str, Stream]:
+        feed = inputs["feed"]
+        return {"product": Stream(feed.grid, feed.species, feed.solids_tph.copy(), feed.water_tph)}
+
+    def indicators(self, inputs: Mapping[str, Stream]) -> dict[str, float]:
+        feed, p = inputs["feed"], self.params
+        rho_s = feed.solids_density_t_m3
+        solids_m3h = (feed.solids_total_tph / rho_s) if rho_s else 0.0
+        vol_m3h = solids_m3h + feed.water_tph / WATER_DENSITY_T_M3
+        mass_tph = feed.solids_total_tph + feed.water_tph
+        power_kw = (
+            (mass_tph * 1000.0 / 3600.0) * _GRAVITY_M_S2 * p.head_m / (1000.0 * p.pump_efficiency)
+            if mass_tph > 0
+            else 0.0
+        )
+        ind: dict[str, float] = {
+            "Vazão de polpa (m³/h)": vol_m3h,
+            "Potência no eixo (kW)": power_kw,
+        }
+        if vol_m3h > 0:
+            ind["Densidade da polpa (t/m³)"] = mass_tph / vol_m3h
+        if p.target_solids_percent > 0:
+            ind["Água de diluição sugerida (t/h)"] = self._suggested_water(feed)
+        return ind
+
+    def warnings(self, inputs: Mapping[str, Stream]) -> list[str]:
+        feed, p = inputs["feed"], self.params
+        if p.target_solids_percent > 0 and feed.solids_total_tph > 0:
+            needed = self._suggested_water(feed)
+            if needed > 1e-3:
+                return [
+                    f"polpa acima do % de sólidos alvo ({p.target_solids_percent:.1f}%): "
+                    f"adicione {needed:.1f} t/h de água em um misturador"
+                ]
+        return []
