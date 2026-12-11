@@ -10,7 +10,6 @@ from pydantic import BaseModel, Field
 
 from coreminer.calibration import calibrate_cyclone
 from coreminer.equipment import load_equipment_types
-from coreminer.equipments.cyclones import PlittCycloneParams
 from coreminer.example import (
     example_project,
     iron_ore_project,
@@ -149,10 +148,11 @@ class CalibrationRequest(BaseModel):
     project: Project
     unit: str
     water_to_underflow: float = Field(gt=0, lt=1)
+    pressure_kpa: float | None = Field(default=None, gt=0)
 
 
 class CalibrationResult(BaseModel):
-    params: PlittCycloneParams
+    params: dict[str, float | int]
     rms_before_percent: float
     rms_after_percent: float
     warning: str = ""
@@ -160,9 +160,11 @@ class CalibrationResult(BaseModel):
 
 @app.post("/api/calibrate/plitt", responses={400: {"model": SimulationError}})
 def calibrate(request: CalibrationRequest) -> CalibrationResult:
-    found = calibrate_cyclone(request.project, request.unit, request.water_to_underflow)
+    found = calibrate_cyclone(
+        request.project, request.unit, request.water_to_underflow, request.pressure_kpa
+    )
     return CalibrationResult(
-        params=found.params,
+        params=found.params.model_dump(),
         rms_before_percent=found.rms_before_percent,
         rms_after_percent=found.rms_after_percent,
         warning=found.warning,

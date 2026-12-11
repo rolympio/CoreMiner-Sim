@@ -295,17 +295,26 @@ export function App() {
     }
   };
 
-  const calibrate = async (unit: string, water: number) => {
+  const calibrate = async (unit: string, water: number, pressure?: number) => {
     try {
       const { data, error: body } = await api.POST('/api/calibrate/plitt', {
-        body: { project, unit, water_to_underflow: water },
+        body: {
+          project,
+          unit,
+          water_to_underflow: water,
+          ...(pressure !== undefined ? { pressure_kpa: pressure } : {}),
+        },
       });
       if (!data) {
         setError(problem(body).message);
         return;
       }
       setNodes((list) =>
-        list.map((n) => (n.id === unit ? { ...n, data: { ...n.data, params: data.params } } : n)),
+        list.map((n) =>
+          n.id === unit
+            ? { ...n, data: { ...n.data, params: { ...n.data.params, ...data.params } } }
+            : n,
+        ),
       );
       setError('');
       setNotice(
@@ -563,7 +572,7 @@ export function App() {
               update(selected.id, data);
             }}
             onImport={(port, file) => void importFeed(selected.id, port, file)}
-            onCalibrate={(water) => void calibrate(selected.id, water)}
+            onCalibrate={(water, pressure) => void calibrate(selected.id, water, pressure)}
             onRename={(id) => rename(selected.id, id)}
             onDuplicate={() => {
               duplicate(selected);

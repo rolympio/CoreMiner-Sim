@@ -209,10 +209,15 @@ export interface components {
             unit: string;
             /** Water To Underflow */
             water_to_underflow: number;
+            /** Pressure Kpa */
+            pressure_kpa?: number | null;
         };
         /** CalibrationResult */
         CalibrationResult: {
-            params: components["schemas"]["PlittCycloneParams"];
+            /** Params */
+            params: {
+                [key: string]: number;
+            };
             /** Rms Before Percent */
             rms_before_percent: number;
             /** Rms After Percent */
@@ -275,58 +280,6 @@ export interface components {
             source: components["schemas"]["PortRef"];
             /** Passing Percent */
             passing_percent: number[];
-        };
-        /** PlittCycloneParams */
-        PlittCycloneParams: {
-            /**
-             * Cyclone Cm
-             * @description Diâmetro do ciclone (Dc)
-             */
-            cyclone_cm: number;
-            /**
-             * Inlet Cm
-             * @description Diâmetro da entrada (Di)
-             */
-            inlet_cm: number;
-            /**
-             * Vortex Cm
-             * @description Diâmetro do vortex finder (Do)
-             */
-            vortex_cm: number;
-            /**
-             * Apex Cm
-             * @description Diâmetro do ápex (Du)
-             */
-            apex_cm: number;
-            /**
-             * Free Vortex Cm
-             * @description Altura livre de vórtice (h)
-             */
-            free_vortex_cm: number;
-            /**
-             * D50 Factor
-             * @description Fator de calibração do corte (F1)
-             * @default 1
-             */
-            d50_factor: number;
-            /**
-             * Split Factor
-             * @description Fator de calibração da partição de fluxo (F2)
-             * @default 1
-             */
-            split_factor: number;
-            /**
-             * Sharpness Factor
-             * @description Fator de calibração da nitidez (F3)
-             * @default 1
-             */
-            sharpness_factor: number;
-            /**
-             * Pressure Factor
-             * @description Fator de calibração da queda de pressão (F4)
-             * @default 1
-             */
-            pressure_factor: number;
         };
         /** PortRef */
         PortRef: {
