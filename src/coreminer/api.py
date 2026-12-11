@@ -10,12 +10,7 @@ from pydantic import BaseModel, Field
 
 from coreminer.calibration import calibrate_cyclone
 from coreminer.equipment import load_equipment_types
-from coreminer.example import (
-    example_project,
-    iron_ore_project,
-    pelletizing_project,
-    unchanged_example_units,
-)
+from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.project import Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
@@ -121,9 +116,7 @@ def validate_project(project: Project) -> Project:
 
 @app.post("/api/simulate", responses={400: {"model": SimulationError}})
 def run_simulation(project: Project) -> SimulationResult:
-    result = simulate(project)
-    result.example_units = unchanged_example_units(project)
-    return result
+    return simulate(project)
 
 
 @app.post("/api/export/{kind}", response_class=Response)

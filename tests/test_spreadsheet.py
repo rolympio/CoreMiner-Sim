@@ -52,14 +52,74 @@ def test_rejects_bad_files(data: bytes, message: str) -> None:
 
 def test_export_keeps_numbers_and_never_creates_formulas() -> None:
     project = example_project()
+    project.name = "=1+1"
     result = simulate(project)
+    assert {"moinho", "ciclone"} <= set(result.example_units)
     result.streams[0].source.unit = "=HYPERLINK(1)"
+    result.warnings.append("+ALERTA")
+    project.units[0].model_sha256 = "abc123"
+
     book = load_workbook(io.BytesIO(to_xlsx(project, result)))
-    assert book.sheetnames == ["Correntes", "Passante (%)"]
-    assert all(c.data_type != "f" for row in book["Correntes"].iter_rows() for c in row)
+    assert book.sheetnames == [
+        "Resumo e Avisos",
+        "Correntes",
+        "Passante (%)",
+        "Indicadores por Equipamento",
+        "Parâmetros",
+    ]
+    for sheet in book.worksheets:
+        assert all(c.data_type != "f" for row in sheet.iter_rows() for c in row)
+
+    summary = {row[0]: row[1] for row in book["Resumo e Avisos"].iter_rows(values_only=True)}
+    assert summary["Projeto"] == "=1+1"
+    assert summary["Estado de validação"] == "Modelo não calibrado nem validado em planta."
+    assert "moinho" in str(summary["Equipamentos com valores de exemplo"])
+    assert summary["Aviso"] == "+ALERTA"
+
+    indicators = list(book["Indicadores por Equipamento"].iter_rows(values_only=True))
+    assert any(row[0] == "ciclone" and row[1] == "d50 efetivo (µm)" for row in indicators)
+    assert any(row[0] == "moinho" and row[1] == "Erro de balanço (t/h)" for row in indicators)
+
+    params_rows = list(book["Parâmetros"].iter_rows(values_only=True))
+    assert any(row[0] == "misturador" and row[3] == "abc123" for row in params_rows)
+    assert any(row[0] == "ciclone" and row[4] == "d50c_um" and row[5] == 125 for row in params_rows)
+
     text = to_csv(project, result).decode("utf-8-sig")
+    assert "'=1+1" in text
     assert "'=HYPERLINK(1)" in text
+    assert "'+ALERTA" in text
     assert ";100,0;40,0;" in text
+    assert "Indicadores por Equipamento" in text
+    assert "Parâmetros" in text
+
+
+def test_export_handles_empty_warnings_and_default_params() -> None:
+    project = example_project()
+    project.units[0].params = {}
+    result = simulate(project)
+    assert result.warnings == []
+    book = load_workbook(io.BytesIO(to_xlsx(project, result)))
+    summary = {row[0]: row[1] for row in book["Resumo e Avisos"].iter_rows(values_only=True)}
+    assert summary["Aviso"] == "Nenhum"
+    params_rows = list(book["Parâmetros"].iter_rows(values_only=True))
+    assert any(row[0] == "misturador" and row[4] == "(padrão)" for row in params_rows)
+
+
+def test_simulate_builds_units_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    import coreminer.project as project_module
+
+    calls = 0
+    real_build = project_module.build_units
+
+    def counted(project: object) -> object:
+        nonlocal calls
+        calls += 1
+        return real_build(project)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(project_module, "build_units", counted)
+    result = simulate(example_project())
+    assert calls == 1
+    assert "moinho" in result.example_units
 
 
 def test_api_import_and_export() -> None:

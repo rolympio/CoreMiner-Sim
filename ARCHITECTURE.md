@@ -116,7 +116,7 @@ Ainda fora do modelo: classificação por densidade, liberação mineral, temper
 
 ## Planilhas (M6)
 
-- Exporta correntes e passante em `.xlsx` ou CSV (`;` e vírgula decimal).
+- Exporta em `.xlsx` (abas `Resumo e Avisos`, `Correntes`, `Passante (%)`, `Indicadores por Equipamento` e `Parâmetros` com versão/SHA-256) ou CSV (`;` e vírgula decimal com seções correspondentes).
 - Importa a alimentação de CSV/Excel: cabeçalho com os nomes das espécies, uma linha por classe, em t/h. Limite de 2 MB; `defusedxml` protege a leitura do XML.
 
 ## Calibração (M8)
