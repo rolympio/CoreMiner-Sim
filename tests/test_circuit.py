@@ -133,3 +133,20 @@ def test_equipment_that_creates_mass_is_rejected() -> None:
             [],
             {Port("x", "first"): FEED, Port("x", "second"): FEED},
         )
+
+
+def test_scaled_circuits_converge_comparably_from_lab_to_plant() -> None:
+    # Alimentação de 100 t/h escalada para bancada (0,01 t/h) e usina (10.000 t/h).
+    def scaled_feed(factor: float) -> Stream:
+        return Stream(GRID, SPECIES, FEED.solids_tph * factor, FEED.water_tph * factor)
+
+    lab = solve_circuit(*closed_loop(CYCLONE), {Port("mix", "first"): scaled_feed(1e-4)})
+    plant = solve_circuit(*closed_loop(CYCLONE), {Port("mix", "first"): scaled_feed(1e2)})
+    assert lab.convergence is not None
+    assert plant.convergence is not None
+    assert abs(lab.convergence.iterations - plant.convergence.iterations) <= 2
+    assert lab.global_residual.max_abs / 0.01 < 1e-6
+    assert plant.global_residual.max_abs / 10_000 < 1e-6
+    lab_prod = lab.products[Port("cyclone", "overflow")]
+    plant_prod = plant.products[Port("cyclone", "overflow")]
+    assert plant_prod.solids_tph == pytest.approx(lab_prod.solids_tph * 1e6, rel=1e-6)
