@@ -156,7 +156,9 @@ def _summary(grid: SizeGrid, source: PortRef, stream: Stream, is_product: bool) 
     )
 
 
-def solve(project: Project) -> tuple[SizeGrid, dict[Port, Stream], CircuitResult]:
+def _solve_with_units(
+    project: Project,
+) -> tuple[SizeGrid, dict[Port, Stream], dict[str, Equipment[Any]], CircuitResult]:
     grid = SizeGrid(tuple(project.apertures_um))
     species = tuple(Species(s.id, s.density_t_m3) for s in project.species)
     feeds: dict[Port, Stream] = {}
@@ -172,7 +174,13 @@ def solve(project: Project) -> tuple[SizeGrid, dict[Port, Stream], CircuitResult
         Connection(Port(c.source.unit, c.source.port), Port(c.target.unit, c.target.port))
         for c in project.connections
     ]
-    return grid, feeds, solve_circuit(build_units(project), connections, feeds)
+    units = build_units(project)
+    return grid, feeds, units, solve_circuit(units, connections, feeds)
+
+
+def solve(project: Project) -> tuple[SizeGrid, dict[Port, Stream], CircuitResult]:
+    grid, feeds, _, result = _solve_with_units(project)
+    return grid, feeds, result
 
 
 def _add_grades(project: Project, streams: list[StreamResult], feeds: list[StreamResult]) -> None:
@@ -225,7 +233,9 @@ def _inert(project: Project, result: CircuitResult) -> list[str]:
 
 
 def simulate(project: Project) -> SimulationResult:
-    grid, feeds, result = solve(project)
+    from coreminer.example import unchanged_example_units
+
+    grid, feeds, units, result = _solve_with_units(project)
 
     def ref(port: Port) -> PortRef:
         return PortRef(unit=port.unit, port=port.port)
@@ -239,7 +249,6 @@ def simulate(project: Project) -> SimulationResult:
     ]
     fed = [_summary(grid, ref(port), stream, False) for port, stream in feeds.items()]
     _add_grades(project, streams, fed)
-    units = build_units(project)
     indicators = {
         uid: shown
         for uid, inputs in result.unit_inputs.items()
@@ -261,6 +270,7 @@ def simulate(project: Project) -> SimulationResult:
         streams=streams,
         feeds=fed,
         unit_indicators=indicators,
+        example_units=unchanged_example_units(project),
         iterations=result.convergence.iterations if result.convergence else 0,
         residual_history=list(result.convergence.residual_history) if result.convergence else [],
         global_residual_tph=worst(result.global_residual),

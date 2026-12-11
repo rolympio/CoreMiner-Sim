@@ -2,12 +2,16 @@
 
 import csv
 import io
+import json
 from collections.abc import Sequence
+from datetime import UTC, datetime
+from importlib.metadata import version
 from zipfile import BadZipFile
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
+from coreminer.equipment import load_equipment_types
 from coreminer.project import Project, SimulationResult, StreamResult
 
 MAX_BYTES = 2_000_000
@@ -83,6 +87,63 @@ def _stream_rows(result: SimulationResult) -> list[tuple[str, StreamResult]]:
     ]
 
 
+def _param_cell(value: object) -> Cell:
+    if isinstance(value, bool):
+        return "sim" if value else "não"
+    if isinstance(value, int | float):
+        return float(value)
+    if isinstance(value, str):
+        return value
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _summary_table(project: Project, result: SimulationResult) -> list[list[Cell]]:
+    rows: list[list[Cell]] = [
+        ["Campo", "Valor"],
+        ["Projeto", project.name],
+        ["Data (UTC)", datetime.now(UTC).isoformat(timespec="seconds")],
+        ["Versão do CoreMiner", version("coreminer")],
+        ["Estado de validação", "Modelo não calibrado nem validado em planta."],
+        ["Iterações do reciclo", float(result.iterations)],
+        ["Erro de balanço global (t/h)", result.global_residual_tph],
+        [
+            "Equipamentos com valores de exemplo",
+            ", ".join(result.example_units) if result.example_units else "Nenhum",
+        ],
+    ]
+    if result.warnings:
+        rows.extend(["Aviso", message] for message in result.warnings)
+    else:
+        rows.append(["Aviso", "Nenhum"])
+    return rows
+
+
+def _indicators_table(result: SimulationResult) -> list[list[Cell]]:
+    rows: list[list[Cell]] = [["Equipamento", "Indicador", "Valor"]]
+    for uid, residual in result.unit_residual_tph.items():
+        for label, value in result.unit_indicators.get(uid, {}).items():
+            rows.append([uid, label, value])
+        rows.append([uid, "Erro de balanço (t/h)", residual])
+    return rows
+
+
+def _parameters_table(project: Project) -> list[list[Cell]]:
+    types = load_equipment_types()
+    rows: list[list[Cell]] = [
+        ["Equipamento", "Tipo", "Versão do modelo", "SHA-256", "Parâmetro", "Valor"]
+    ]
+    for unit in project.units:
+        cls = types.get(unit.type)
+        model_version = cls.version if cls is not None else ""
+        sha = unit.model_sha256 or (getattr(cls, "sha256", "") if cls is not None else "")
+        if not unit.params:
+            rows.append([unit.id, unit.type, model_version, sha, "(padrão)", ""])
+            continue
+        for key, value in unit.params.items():
+            rows.append([unit.id, unit.type, model_version, sha, key, _param_cell(value)])
+    return rows
+
+
 def _tables(project: Project, result: SimulationResult) -> dict[str, list[list[Cell]]]:
     rows = _stream_rows(result)
     # Mesma regra da tela: projetos com pelotamento usam cm.
@@ -115,7 +176,13 @@ def _tables(project: Project, result: SimulationResult) -> dict[str, list[list[C
         ]
         for i, aperture in enumerate(project.apertures_um)
     ]
-    return {"Correntes": streams, "Passante (%)": passing}
+    return {
+        "Resumo e Avisos": _summary_table(project, result),
+        "Correntes": streams,
+        "Passante (%)": passing,
+        "Indicadores por Equipamento": _indicators_table(result),
+        "Parâmetros": _parameters_table(project),
+    }
 
 
 def to_xlsx(project: Project, result: SimulationResult) -> bytes:
@@ -147,7 +214,8 @@ def to_csv(project: Project, result: SimulationResult) -> bytes:
 
     buffer = io.StringIO()
     writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
-    for table in _tables(project, result).values():
+    for title, table in _tables(project, result).items():
+        writer.writerow([text(title)])
         writer.writerows([[text(cell) for cell in row] for row in table])
         writer.writerow([])
     return buffer.getvalue().encode("utf-8-sig")
