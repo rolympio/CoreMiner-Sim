@@ -4,12 +4,15 @@
 
 Simulador de processos minerais em regime permanente: núcleo em Python e interface em React/TypeScript. Arquitetura e padrões em [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Usar no Windows (sem instalar nada)
+## Instalar no Windows (sem instalar mais nada)
 
-1. Baixe o artefato `CoreMinerSim-windows` na execução mais recente da aba *Actions* (branch `main`) e extraia a pasta.
-2. Execute `CoreMinerSim.exe`. O navegador abre em `http://127.0.0.1:8000`; feche a janela preta para encerrar.
+1. Baixe `CoreMinerSim-Setup-<versão>.exe` em [Releases](https://github.com/rolympio/CoreMiner-Sim/releases/latest).
+2. Execute-o (não precisa de administrador) e siga o assistente. Ele cria os atalhos no menu Iniciar e, se você quiser, na área de trabalho.
+3. Abra o CoreMiner-Sim: o navegador abre em `http://127.0.0.1:8000`; feche a janela preta para encerrar.
 
-Funciona sem internet. O executável **não é assinado**: o Windows ou o antivírus podem exigir liberação.
+Python, Node e as bibliotecas já vão dentro do instalador, e funciona sem internet. O instalador **não é assinado**: o Windows (SmartScreen) ou o antivírus podem exigir liberação.
+
+Para gerar uma versão: `git tag v0.1.0 && git push origin v0.1.0` (ou *Run workflow* em Actions, para só testar).
 
 ## Desenvolvimento
 

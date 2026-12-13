@@ -11,7 +11,8 @@ a = Analysis(
     hiddenimports=[*collect_submodules("coreminer"), *collect_submodules("uvicorn")],
     excludes=["tkinter", "pytest", "mypy"],
 )
-exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name="CoreMinerSim", console=True)
+exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name="CoreMinerSim", console=True,
+          icon="installer/coreminer.ico")
 COLLECT(exe, a.binaries, a.datas, name="CoreMinerSim")
 
 # Pasta dos modelos do usuário, com o exemplo desativado (nomes com _ são ignorados).
