@@ -1,4 +1,4 @@
-"""Modelos de separação magnética e flotação de R. P. King / MODSIM (Caps. 8 e 9).
+"""Modelos de separação magnética e flotação de R. P. King (Caps. 8 e 9).
 
 Implementa WDM2 (tambor magnético úmido LIMS com curva Rosin-Rammler por teor
 magnético e arraste dependente do tamanho), JNES (separador magnético de alta
@@ -16,14 +16,14 @@ from pydantic import model_validator
 
 from coreminer.equipment import Equipment, EquipmentParams
 from coreminer.equipments.iron_ore import Fraction, _unit
-from coreminer.equipments.modsim_gravity import stratify_mixture
+from coreminer.equipments.gravity_models import stratify_mixture
 from coreminer.stream import Stream
 
 Vector = NDArray[np.float64]
 
 
 # ---------------------------------------------------------------------------
-# 1. WDM2 — Separador magnético de tambor úmido (MODSIM WDM2, King Cap. 8 / Ex. 10.6)
+# 1. WDM2 — Separador magnético de tambor úmido (King Cap. 8 / Ex. 10.6)
 # ---------------------------------------------------------------------------
 class WetDrumMagneticParams(EquipmentParams):
     sharpness_index: float = _unit("Índice de nitidez SI da curva Rosin-Rammler", "-", gt=0, lt=1)
@@ -45,11 +45,11 @@ class WetDrumMagneticParams(EquipmentParams):
 
 
 class WetDrumMagnetic(Equipment[WetDrumMagneticParams]):
-    """Separador magnético de tambor úmido (MODSIM WDM2, King Cap. 8 / Ex. 10.6)."""
+    """Separador magnético de tambor úmido (King Cap. 8 / Ex. 10.6)."""
 
     type_id = "concentration.wet_drum_magnetic"
     version = "1"
-    name = "Tambor magnético úmido (MODSIM WDM2)"
+    name = "Tambor magnético úmido"
     inputs = ("feed",)
     outputs = ("concentrate", "tailings")
     Params = WetDrumMagneticParams
@@ -94,7 +94,7 @@ class WetDrumMagnetic(Equipment[WetDrumMagneticParams]):
 
 
 # ---------------------------------------------------------------------------
-# 2. JNES — Separador magnético de alta intensidade Jones WHIMS (MODSIM JNES)
+# 2. JNES — Separador magnético de alta intensidade Jones WHIMS
 # ---------------------------------------------------------------------------
 class JonesWhimsParams(EquipmentParams):
     cut_height_mag: float = _unit(
@@ -124,11 +124,11 @@ class JonesWhimsParams(EquipmentParams):
 
 
 class JonesWhims(Equipment[JonesWhimsParams]):
-    """Separador magnético úmido de alta intensidade Jones WHIMS (MODSIM JNES, King Cap. 8)."""
+    """Separador magnético úmido de alta intensidade Jones WHIMS (King Cap. 8)."""
 
     type_id = "concentration.jones_whims"
     version = "1"
-    name = "Separador magnético Jones WHIMS (MODSIM JNES)"
+    name = "Separador magnético Jones WHIMS"
     inputs = ("feed",)
     outputs = ("concentrate", "middlings", "tailings")
     Params = JonesWhimsParams
@@ -177,7 +177,7 @@ class JonesWhims(Equipment[JonesWhimsParams]):
 
 
 # ---------------------------------------------------------------------------
-# 3. KLIM — Flotação cinética de Klimpel (MODSIM KLIM / MKLIM / KLIMPEL, King Cap. 9)
+# 3. KLIM — Flotação cinética de Klimpel (King Cap. 9)
 # ---------------------------------------------------------------------------
 class KlimpelFlotationParams(EquipmentParams):
     cells: int = _unit("Número de células em série no banco", "-", ge=1, le=50)
@@ -206,11 +206,11 @@ class KlimpelFlotationParams(EquipmentParams):
 
 
 class KlimpelFlotation(Equipment[KlimpelFlotationParams]):
-    """Banco de flotação célula-a-célula de Klimpel com residência iterativa (MODSIM KLIM)."""
+    """Banco de flotação célula-a-célula de Klimpel com residência iterativa."""
 
     type_id = "concentration.flotation_klimpel"
     version = "1"
-    name = "Flotação cinética de Klimpel (MODSIM KLIM)"
+    name = "Flotação cinética de Klimpel"
     inputs = ("feed",)
     outputs = ("froth", "tails")
     Params = KlimpelFlotationParams
@@ -316,7 +316,7 @@ class KlimpelFlotation(Equipment[KlimpelFlotationParams]):
 
 
 # ---------------------------------------------------------------------------
-# 4. FLTK — Flotação cinética de R. P. King (1972) (MODSIM FLTK / MFLTK)
+# 4. FLTK — Flotação cinética de R. P. King (1972)
 # ---------------------------------------------------------------------------
 class KingFlotationParams(EquipmentParams):
     cells: int = _unit("Número de células em série", "-", ge=1, le=50)
@@ -347,11 +347,11 @@ class KingFlotationParams(EquipmentParams):
 
 
 class KingFlotation(Equipment[KingFlotationParams]):
-    """Modelo cinético distribuído de R. P. King (1972) com carga de bolhas (MODSIM FLTK)."""
+    """Modelo cinético distribuído de R. P. King (1972) com carga de bolhas."""
 
     type_id = "concentration.flotation_king"
     version = "1"
-    name = "Flotação cinética de King (MODSIM FLTK)"
+    name = "Flotação cinética de King"
     inputs = ("feed",)
     outputs = ("froth", "tails")
     Params = KingFlotationParams

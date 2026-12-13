@@ -248,7 +248,7 @@ export const HELP: Record<string, Help> = {
     help: 'Parte da água em cada saída. A soma deve ser 1.',
     unit: FRACTION,
   },
-  // Bomba de polpa (MODSIM PUMP)
+  // Bomba de polpa
   target_solids_percent: {
     label: '% de sólidos alvo',
     help: 'Se maior que 0, estima a água de diluição necessária para atingir esse percentual.',
@@ -264,7 +264,7 @@ export const HELP: Record<string, Help> = {
     help: 'Rendimento global bomba + motor usado na estimativa de potência.',
     unit: FRACTION,
   },
-  // Peneiras e classificação (MODSIM SCRN, SCR2, KSCN, SCR1, CYCL, CYCA, ELUT)
+  // Peneiras e classificação (SCR2, KSCN, SCR1, CYCL, CYCA, ELUT)
   aperture_um: {
     label: 'Abertura da tela',
     help: 'Abertura nominal da malha da peneira.',
@@ -415,7 +415,7 @@ export const HELP: Record<string, Help> = {
     help: 'Fator de forma da partícula (1 = esfera perfeita; típico 0,7 a 0,9).',
     unit: FRACTION,
   },
-  // Moagem e britagem MODSIM (HFMI, GMIL, RODM, SAGM, CRSH/SHHD, JAW1, GYRA, HPGR)
+  // Moagem e britagem (HFMI, GMIL, RODM, SAGM, CRSH/SHHD, JAW1, GYRA, HPGR)
   se1: {
     label: 'Seleção específica a 1 mm (SE1)',
     help: 'Taxa específica de quebra por energia em 1 mm no modelo Herbst-Fuerstenau.',
@@ -666,7 +666,7 @@ export const HELP: Record<string, Help> = {
     help: 'Consumo específico de energia por tonelada prensada.',
     unit: 'kWh/t',
   },
-  // Desaguamento MODSIM (DWSC, KYNC, FILT)
+  // Desaguamento (DWSC, KYNC, FILT)
   ultimate_moisture_pct: {
     label: 'Umidade residual limite (Wn0)',
     help: 'Menor umidade atingível pelo material na peneira desaguadora.',
@@ -712,7 +712,7 @@ export const HELP: Record<string, Help> = {
     help: 'Teor de sólidos em massa na torta descarregada pelo filtro.',
     unit: '% em massa',
   },
-  // Gravíticos MODSIM (DMCY, DRUM, WOCY, BAUJ, SHAK, SPIR, CONE, KNEL)
+  // Gravíticos (DMCY, DRUM, WOCY, BAUJ, SHAK, SPIR, CONE, KNEL)
   cutpoint_density_t_m3: {
     label: 'Densidade de corte alvo',
     help: 'Densidade nominal de separação entre leves (floats) e pesados (sinks).',
@@ -793,7 +793,7 @@ export const HELP: Record<string, Help> = {
     help: 'Razão mássica de sólidos por litro de água no concentrado Knelson.',
     unit: 'kg/L',
   },
-  // Magnéticos e flotação MODSIM (WDM2, JNES, KLIM, FLTK)
+  // Magnéticos e flotação (WDM2, JNES, KLIM, FLTK)
   gv50: {
     label: 'Teor magnético de corte (Gv50)',
     help: 'Fração volumétrica de mineral magnético para 50% de recuperação.',

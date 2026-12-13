@@ -1,4 +1,4 @@
-"""Modelos de separação sólido-líquido de R. P. King / MODSIM (Cap. 6).
+"""Modelos de separação sólido-líquido de R. P. King (Cap. 6).
 
 Implementa DWSC (peneira desaguadora K. L. Ng), KYNC (espessador contínuo de
 Kynch com curva de fluxo estendida de Wilhelm-Naide e cálculo de sobrecarga) e
@@ -28,7 +28,7 @@ def _transvel_m_s(theta_rad: float, omega_rad_s: float, ampl_m: float, xi_rad: f
 
 
 # ---------------------------------------------------------------------------
-# 1. DWSC — Peneira desaguadora (MODSIM DWSC, K. L. Ng 1990, King Ex. 10.5)
+# 1. DWSC — Peneira desaguadora (K. L. Ng 1990, King Ex. 10.5)
 # ---------------------------------------------------------------------------
 class DewateringScreenParams(EquipmentParams):
     ultimate_moisture_pct: float = _unit(
@@ -44,11 +44,11 @@ class DewateringScreenParams(EquipmentParams):
 
 
 class DewateringScreen(Equipment[DewateringScreenParams]):
-    """Peneira desaguadora vibratória de K. L. Ng (1990) (MODSIM DWSC, King Cap. 6 / Ex. 10.5)."""
+    """Peneira desaguadora vibratória de K. L. Ng (1990) (King Cap. 6 / Ex. 10.5)."""
 
     type_id = "dewatering.dewatering_screen"
     version = "1"
-    name = "Peneira desaguadora (MODSIM DWSC)"
+    name = "Peneira desaguadora"
     inputs = ("feed",)
     outputs = ("oversize", "undersize")
     Params = DewateringScreenParams
@@ -122,7 +122,7 @@ class DewateringScreen(Equipment[DewateringScreenParams]):
 
 
 # ---------------------------------------------------------------------------
-# 2. KYNC — Espessador contínuo de Kynch (MODSIM KYNC, King §6.2)
+# 2. KYNC — Espessador contínuo de Kynch (King §6.2)
 # ---------------------------------------------------------------------------
 def _wn_flux(c: float, alphas: list[float], betas: list[float], vt: float) -> float:
     ws1 = 1.0 + sum(a * (c**b) for a, b in zip(alphas, betas, strict=True))
@@ -180,11 +180,11 @@ class KynchThickenerParams(EquipmentParams):
 
 
 class KynchThickener(Equipment[KynchThickenerParams]):
-    """Espessador ideal de Kynch com curva de fluxo Wilhelm-Naide (MODSIM KYNC, King §6.2)."""
+    """Espessador ideal de Kynch com curva de fluxo Wilhelm-Naide (King §6.2)."""
 
     type_id = "dewatering.kynch_thickener"
     version = "1"
-    name = "Espessador de Kynch (MODSIM KYNC)"
+    name = "Espessador de Kynch"
     inputs = ("feed",)
     outputs = ("underflow", "overflow")
     Params = KynchThickenerParams
@@ -335,23 +335,23 @@ class KynchThickener(Equipment[KynchThickenerParams]):
 
 
 # ---------------------------------------------------------------------------
-# 3. FILT — Filtro a vácuo / prensa (MODSIM FILT, King Cap. 6)
+# 3. FILT — Filtro a vácuo / prensa (King Cap. 6)
 # ---------------------------------------------------------------------------
 class VacuumFilterParams(EquipmentParams):
     cake_solids_percent: float = _unit(
         "% de sólidos em massa na torta de filtragem", "%", gt=0, le=100
     )
     solids_recovery: Fraction = _unit(
-        "Fração de sólidos retidos na torta (1 = filtro ideal MODSIM)", "-", default=1.0
+        "Fração de sólidos retidos na torta (1 = filtro ideal)", "-", default=1.0
     )
 
 
 class VacuumFilter(Equipment[VacuumFilterParams]):
-    """Filtro industrial por umidade de torta (MODSIM FILT, King Cap. 6)."""
+    """Filtro industrial por umidade de torta (King Cap. 6)."""
 
     type_id = "dewatering.filter"
     version = "1"
-    name = "Filtro (MODSIM FILT)"
+    name = "Filtro"
     inputs = ("feed",)
     outputs = ("cake", "filtrate")
     Params = VacuumFilterParams

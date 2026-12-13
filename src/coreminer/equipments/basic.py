@@ -95,11 +95,11 @@ class SlurryPumpParams(EquipmentParams):
 
 
 class SlurryPump(Equipment[SlurryPumpParams]):
-    """Bomba de polpa (MODSIM PUMP): conserva massa e calcula vazão, potência e diluição."""
+    """Bomba de polpa: conserva massa e calcula vazão, potência e diluição."""
 
     type_id = "core.slurry_pump"
     version = "1"
-    name = "Bomba de polpa (MODSIM PUMP)"
+    name = "Bomba de polpa"
     inputs = ("feed",)
     outputs = ("product",)
     Params = SlurryPumpParams

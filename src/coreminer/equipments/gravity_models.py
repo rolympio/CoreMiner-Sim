@@ -1,4 +1,4 @@
-"""Modelos de separação gravítica de R. P. King / MODSIM (Cap. 7).
+"""Modelos de separação gravítica de R. P. King (Cap. 7).
 
 Implementa DMCY (ciclone de meio denso), DRUM (tambor de meio denso), WOCY
 (ciclone somente água), BAUJ (jigue Baum), SHAK (mesa concentradora), SPIR
@@ -15,7 +15,7 @@ from pydantic import model_validator
 
 from coreminer.equipment import Equipment, EquipmentParams
 from coreminer.equipments.iron_ore import _unit
-from coreminer.equipments.modsim_classification import terminal_settling_velocity_m_s
+from coreminer.equipments.classification import terminal_settling_velocity_m_s
 from coreminer.stream import Stream
 
 Vector = NDArray[np.float64]
@@ -177,7 +177,7 @@ def stratify_mixture(
 
 
 # ---------------------------------------------------------------------------
-# 1. DMCY — Ciclone de meio denso (MODSIM DMCY, King §7.2 / Ex. 10.5)
+# 1. DMCY — Ciclone de meio denso (King §7.2 / Ex. 10.5)
 # ---------------------------------------------------------------------------
 class DenseMediumCycloneParams(EquipmentParams):
     cutpoint_density_t_m3: float = _unit(
@@ -192,11 +192,11 @@ class DenseMediumCycloneParams(EquipmentParams):
 
 
 class DenseMediumCyclone(Equipment[DenseMediumCycloneParams]):
-    """Ciclone de meio denso Gottfried-Jacobsen / King-Juckes (MODSIM DMCY, King Ex. 10.5)."""
+    """Ciclone de meio denso Gottfried-Jacobsen / King-Juckes (King Ex. 10.5)."""
 
     type_id = "concentration.dense_medium_cyclone"
     version = "1"
-    name = "Ciclone de meio denso (MODSIM DMCY)"
+    name = "Ciclone de meio denso"
     inputs = ("feed",)
     outputs = ("floats", "sinks")
     Params = DenseMediumCycloneParams
@@ -242,18 +242,18 @@ class DenseMediumCyclone(Equipment[DenseMediumCycloneParams]):
 
 
 # ---------------------------------------------------------------------------
-# 2. DRUM — Tambor / vaso de meio denso (MODSIM DRUM, King Ex. 10.5)
+# 2. DRUM — Tambor / vaso de meio denso (King Ex. 10.5)
 # ---------------------------------------------------------------------------
 class DenseMediumDrumParams(EquipmentParams):
     cutpoint_density_t_m3: float = _unit("Densidade de corte alvo do tambor", "t/m³", gt=1.0)
 
 
 class DenseMediumDrum(Equipment[DenseMediumDrumParams]):
-    """Tambor de meio denso Gottfried-Jacobsen (MODSIM DRUM, King Cap. 7 / Ex. 10.5)."""
+    """Tambor de meio denso Gottfried-Jacobsen (King Cap. 7 / Ex. 10.5)."""
 
     type_id = "concentration.dense_medium_drum"
     version = "1"
-    name = "Tambor de meio denso (MODSIM DRUM)"
+    name = "Tambor de meio denso"
     inputs = ("feed",)
     outputs = ("floats", "sinks")
     Params = DenseMediumDrumParams
@@ -290,7 +290,7 @@ class DenseMediumDrum(Equipment[DenseMediumDrumParams]):
 
 
 # ---------------------------------------------------------------------------
-# 3. WOCY — Ciclone somente água (MODSIM WOCY, King Ex. 10.5)
+# 3. WOCY — Ciclone somente água (King Ex. 10.5)
 # ---------------------------------------------------------------------------
 class WaterOnlyCycloneParams(EquipmentParams):
     cutpoint_model: Literal["gottfried_jacobsen", "hornsby"] = _unit(
@@ -303,11 +303,11 @@ class WaterOnlyCycloneParams(EquipmentParams):
 
 
 class WaterOnlyCyclone(Equipment[WaterOnlyCycloneParams]):
-    """Ciclone somente água de 1 ou 2 estágios (MODSIM WOCY, King Ex. 10.5)."""
+    """Ciclone somente água de 1 ou 2 estágios (King Ex. 10.5)."""
 
     type_id = "concentration.water_only_cyclone"
     version = "1"
-    name = "Ciclone somente água (MODSIM WOCY)"
+    name = "Ciclone somente água"
     inputs = ("feed",)
     outputs = ("floats", "sinks")
     Params = WaterOnlyCycloneParams
@@ -352,18 +352,18 @@ class WaterOnlyCyclone(Equipment[WaterOnlyCycloneParams]):
 
 
 # ---------------------------------------------------------------------------
-# 4. BAUJ — Jigue Baum (MODSIM BAUJ, King Cap. 7)
+# 4. BAUJ — Jigue Baum (King Cap. 7)
 # ---------------------------------------------------------------------------
 class BaumJigParams(EquipmentParams):
     cutpoint_density_t_m3: float = _unit("Densidade operacional de corte do jigue", "t/m³", gt=1.0)
 
 
 class BaumJig(Equipment[BaumJigParams]):
-    """Jigue Baum com imperfeição dependente da vazão (MODSIM BAUJ, King Cap. 7)."""
+    """Jigue Baum com imperfeição dependente da vazão (King Cap. 7)."""
 
     type_id = "concentration.baum_jig"
     version = "1"
-    name = "Jigue Baum (MODSIM BAUJ)"
+    name = "Jigue Baum"
     inputs = ("feed",)
     outputs = ("floats", "sinks")
     Params = BaumJigParams
@@ -404,7 +404,7 @@ class BaumJig(Equipment[BaumJigParams]):
 
 
 # ---------------------------------------------------------------------------
-# 5. SHAK — Mesa concentradora (MODSIM SHAK, King Cap. 7)
+# 5. SHAK — Mesa concentradora (King Cap. 7)
 # ---------------------------------------------------------------------------
 class ShakingTableParams(EquipmentParams):
     cutpoint_density_t_m3: float = _unit("Densidade de corte alvo da mesa", "t/m³", gt=1.0)
@@ -414,11 +414,11 @@ class ShakingTableParams(EquipmentParams):
 
 
 class ShakingTable(Equipment[ShakingTableParams]):
-    """Mesa concentradora com corte de Gottfried-Jacobsen (MODSIM SHAK, USBM RI 6239)."""
+    """Mesa concentradora com corte de Gottfried-Jacobsen (USBM RI 6239)."""
 
     type_id = "concentration.shaking_table"
     version = "1"
-    name = "Mesa concentradora (MODSIM SHAK)"
+    name = "Mesa concentradora"
     inputs = ("feed",)
     outputs = ("concentrate", "tailings")
     Params = ShakingTableParams
@@ -453,9 +453,9 @@ class ShakingTable(Equipment[ShakingTableParams]):
 
 
 # ---------------------------------------------------------------------------
-# 6. SPIR — Espiral concentradora King-Juckes-Stirling (MODSIM SPIR / MSPIR)
+# 6. SPIR — Espiral concentradora King-Juckes-Stirling
 # ---------------------------------------------------------------------------
-class ModsimSpiralParams(EquipmentParams):
+class ThreeProductSpiralParams(EquipmentParams):
     inner_splitter: float = _unit(
         "Posição relativa do cortador interno R1 (0 = interno, 1 = externo)", "-", ge=0.0, le=1.0
     )
@@ -468,25 +468,25 @@ class ModsimSpiralParams(EquipmentParams):
     units_in_parallel: int = _unit("Número de espirais em paralelo", "-", default=1, ge=1, le=1000)
 
     @model_validator(mode="after")
-    def _splitters_ordered(self) -> "ModsimSpiralParams":
+    def _splitters_ordered(self) -> "ThreeProductSpiralParams":
         if self.outer_splitter < self.inner_splitter:
             raise ValueError("Cortador externo R2 deve ser maior ou igual ao interno R1")
         return self
 
 
-class ModsimSpiral(Equipment[ModsimSpiralParams]):
-    """Espiral de 3 produtos King-Juckes-Stirling (1992) (MODSIM SPIR/MSPIR, King §7.3).
+class ThreeProductSpiral(Equipment[ThreeProductSpiralParams]):
+    """Espiral de 3 produtos King-Juckes-Stirling (1992) (King §7.3).
 
     concentrate = produto interno (pesados, OUT1), middlings = misto (OUT3),
     tailings = produto externo (leves, OUT2). Em carvão, o carvão limpo é tailings.
     """
 
-    type_id = "concentration.spiral_modsim"
+    type_id = "concentration.spiral_3p"
     version = "1"
-    name = "Espiral concentradora 3 produtos (MODSIM SPIR)"
+    name = "Espiral concentradora 3 produtos"
     inputs = ("feed",)
     outputs = ("concentrate", "middlings", "tailings")
-    Params = ModsimSpiralParams
+    Params = ThreeProductSpiralParams
 
     @classmethod
     def example_params(cls, n_classes: int) -> dict[str, Any]:
@@ -570,7 +570,7 @@ class ModsimSpiral(Equipment[ModsimSpiralParams]):
 
 
 # ---------------------------------------------------------------------------
-# 7. CONE — Cone de Reichert por estratificação (MODSIM CONE / MCONE)
+# 7. CONE — Cone de Reichert por estratificação
 # ---------------------------------------------------------------------------
 class ReichertConeParams(EquipmentParams):
     stratification_alpha: float = _unit(
@@ -592,11 +592,11 @@ class ReichertConeParams(EquipmentParams):
 
 
 class ReichertCone(Equipment[ReichertConeParams]):
-    """Cone de Reichert por estratificação gravitacional (MODSIM CONE, King §7.4)."""
+    """Cone de Reichert por estratificação gravitacional (King §7.4)."""
 
     type_id = "concentration.reichert_cone"
     version = "1"
-    name = "Cone de Reichert (MODSIM CONE)"
+    name = "Cone de Reichert"
     inputs = ("feed",)
     outputs = ("concentrate", "middlings", "tailings")
     Params = ReichertConeParams
@@ -718,7 +718,7 @@ class ReichertCone(Equipment[ReichertConeParams]):
 
 
 # ---------------------------------------------------------------------------
-# 8. KNEL — Concentrador centrífugo Knelson (MODSIM KNEL / MKNEL, Laplante)
+# 8. KNEL — Concentrador centrífugo Knelson (Laplante)
 # ---------------------------------------------------------------------------
 class KnelsonConcentratorParams(EquipmentParams):
     max_heavy_recovery_pct: float = _unit(
@@ -734,11 +734,11 @@ class KnelsonConcentratorParams(EquipmentParams):
 
 
 class KnelsonConcentrator(Equipment[KnelsonConcentratorParams]):
-    """Concentrador centrífugo Knelson segundo Laplante (MODSIM KNEL/MKNEL)."""
+    """Concentrador centrífugo Knelson segundo Laplante."""
 
     type_id = "concentration.knelson"
     version = "1"
-    name = "Concentrador Knelson (MODSIM KNEL)"
+    name = "Concentrador Knelson"
     inputs = ("feed",)
     outputs = ("concentrate", "tailings")
     Params = KnelsonConcentratorParams

@@ -7,7 +7,7 @@
 - [Classificação](classificacao.md)
 - [Concentração](concentracao.md)
 - [Desaguamento, pelotamento e fluxo](outros.md)
-- [Biblioteca R. P. King / MODSIM (Caps. 4–9)](modsim_king.md)
+- [Biblioteca R. P. King (Caps. 4–9)](biblioteca_king.md)
 
 ## Como ler a fonte
 

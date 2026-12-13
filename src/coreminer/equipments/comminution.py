@@ -1,10 +1,10 @@
-"""Modelos de cominuição de R. P. King / MODSIM (Cap. 5).
+"""Modelos de cominuição de R. P. King (Cap. 5).
 
 Implementa HFMI (moinho de bolas Herbst-Fuerstenau), GMIL (moinho de bolas Austin
 com 3 CSTRs em série e pós-classificação opcional), RODM (moinho de barras com
 perfil de velocidade), SAGM (moinho SAG/AG Hoyer-Austin-King), CRSH/SHHD (britador
 cônico padrão e short-head), JAW1 (britador de mandíbulas), GYRA (britador giratório)
-e HPGR (prensa de rolos MODSIM de duas zonas com escala).
+e HPGR (prensa de rolos de duas zonas com escala).
 """
 
 from collections.abc import Mapping
@@ -18,7 +18,7 @@ from scipy.special import erfc
 
 from coreminer.equipment import Equipment, EquipmentParams
 from coreminer.equipments.iron_ore import Fraction, _unit
-from coreminer.equipments.modsim_classification import _partition_value
+from coreminer.equipments.classification import _partition_value
 from coreminer.stream import Stream
 
 Vector = NDArray[np.float64]
@@ -88,7 +88,7 @@ def _adjust_crossing_feed(feed: Stream, target_cum_passing: Vector) -> Stream:
 
 
 # ---------------------------------------------------------------------------
-# 1. HFMI — Moinho de bolas Herbst-Fuerstenau (MODSIM HFMI, King Ex. 10.3 & 10.4)
+# 1. HFMI — Moinho de bolas Herbst-Fuerstenau (King Ex. 10.3 & 10.4)
 # ---------------------------------------------------------------------------
 class HerbstFuerstenauMillParams(EquipmentParams):
     se1: float = _unit("Taxa de quebra específica em 1 mm (S_E1)", "t/kWh", gt=0)
@@ -102,11 +102,11 @@ class HerbstFuerstenauMillParams(EquipmentParams):
 
 
 class HerbstFuerstenauMill(Equipment[HerbstFuerstenauMillParams]):
-    """Moinho de bolas energético de Herbst-Fuerstenau (MODSIM HFMI, King §5.5)."""
+    """Moinho de bolas energético de Herbst-Fuerstenau (King §5.5)."""
 
     type_id = "grinding.ball_mill_hf"
     version = "1"
-    name = "Moinho de bolas (Herbst-Fuerstenau / MODSIM HFMI)"
+    name = "Moinho de bolas (Herbst-Fuerstenau)"
     inputs = ("feed",)
     outputs = ("product",)
     Params = HerbstFuerstenauMillParams
@@ -165,7 +165,7 @@ class HerbstFuerstenauMill(Equipment[HerbstFuerstenauMillParams]):
 
 
 # ---------------------------------------------------------------------------
-# 2. GMIL — Moinho de bolas Austin com 3 CSTRs em série (MODSIM GMIL, King Ex. 10.6)
+# 2. GMIL — Moinho de bolas Austin com 3 CSTRs em série (King Ex. 10.6)
 # ---------------------------------------------------------------------------
 class AustinBallMillParams(EquipmentParams):
     residence_min: float = _unit("Tempo de residência médio no moinho (τ)", "min", gt=0)
@@ -192,11 +192,11 @@ class AustinBallMillParams(EquipmentParams):
 
 
 class AustinBallMill(Equipment[AustinBallMillParams]):
-    """Moinho de bolas Austin com 3 reatores perfeitamente misturados (MODSIM GMIL, King §5.6)."""
+    """Moinho de bolas Austin com 3 reatores perfeitamente misturados (King §5.6)."""
 
     type_id = "grinding.ball_mill_austin"
     version = "1"
-    name = "Moinho de bolas 3-CSTR (Austin / MODSIM GMIL)"
+    name = "Moinho de bolas 3-CSTR (Austin)"
     inputs = ("feed",)
     outputs = ("product",)
     Params = AustinBallMillParams
@@ -296,7 +296,7 @@ class AustinBallMill(Equipment[AustinBallMillParams]):
 
 
 # ---------------------------------------------------------------------------
-# 3. RODM — Moinho de barras plug-flow (MODSIM RODM, King §5.7 / Ex. 10.4)
+# 3. RODM — Moinho de barras plug-flow (King §5.7 / Ex. 10.4)
 # ---------------------------------------------------------------------------
 class RodMillParams(EquipmentParams):
     alpha: float = _unit("Expoente de tamanho da seleção (α)", "-", gt=0)
@@ -314,11 +314,11 @@ class RodMillParams(EquipmentParams):
 
 
 class RodMill(Equipment[RodMillParams]):
-    """Moinho de barras em escoamento pistão com perfil de velocidade (MODSIM RODM, King §5.7)."""
+    """Moinho de barras em escoamento pistão com perfil de velocidade (King §5.7)."""
 
     type_id = "grinding.rod_mill"
     version = "1"
-    name = "Moinho de barras (MODSIM RODM)"
+    name = "Moinho de barras"
     inputs = ("feed",)
     outputs = ("product",)
     Params = RodMillParams
@@ -368,7 +368,7 @@ class RodMill(Equipment[RodMillParams]):
 
 
 # ---------------------------------------------------------------------------
-# 4. SAGM — Moinho SAG / Autógeno (MODSIM SAGM, Hoyer-Austin-King, King §5.8)
+# 4. SAGM — Moinho SAG / Autógeno (Hoyer-Austin-King, King §5.8)
 # ---------------------------------------------------------------------------
 class SagMillParams(EquipmentParams):
     a_per_min: float = _unit("Taxa de seleção de Austin no moinho teste (A)", "1/min", gt=0)
@@ -406,11 +406,11 @@ class SagMillParams(EquipmentParams):
 
 
 class SagMill(Equipment[SagMillParams]):
-    """Moinho SAG/AG pelo balanço populacional Hoyer-Austin-King (MODSIM SAGM, King §5.8)."""
+    """Moinho SAG/AG pelo balanço populacional Hoyer-Austin-King (King §5.8)."""
 
     type_id = "grinding.sag_mill"
     version = "1"
-    name = "Moinho SAG / Autógeno (MODSIM SAGM)"
+    name = "Moinho SAG / Autógeno"
     inputs = ("feed",)
     outputs = ("product",)
     Params = SagMillParams
@@ -679,9 +679,9 @@ class SagMill(Equipment[SagMillParams]):
 
 
 # ---------------------------------------------------------------------------
-# 5. CRSH / SHHD — Britador cônico padrão e short-head (MODSIM CRSH / SHHD)
+# 5. CRSH / SHHD — Britador cônico padrão e short-head
 # ---------------------------------------------------------------------------
-class ModsimConeCrusherParams(EquipmentParams):
+class CssConeCrusherParams(EquipmentParams):
     crusher_type: Literal["standard", "short_head"] = _unit(
         "Tipo de britador cônico (standard = CRSH, short_head = SHHD)", "-", default="standard"
     )
@@ -694,7 +694,7 @@ class ModsimConeCrusherParams(EquipmentParams):
     k2_factor: float = _unit("Fator para parâmetro de classificação K2/CSS", "-", default=1.7, gt=0)
 
     @model_validator(mode="after")
-    def _k_ordered(self) -> "ModsimConeCrusherParams":
+    def _k_ordered(self) -> "CssConeCrusherParams":
         k1 = self.k1_factor * self.css_m
         k2 = self.k2_factor * self.css_m + (0.004826 if self.crusher_type == "short_head" else 0.0)
         if k1 >= k2:
@@ -702,15 +702,15 @@ class ModsimConeCrusherParams(EquipmentParams):
         return self
 
 
-class ModsimConeCrusher(Equipment[ModsimConeCrusherParams]):
-    """Britador cônico Whiten/Karra parametrizado por CSS (MODSIM CRSH e SHHD)."""
+class CssConeCrusher(Equipment[CssConeCrusherParams]):
+    """Britador cônico Whiten/Karra parametrizado por CSS."""
 
     type_id = "comminution.cone_crusher"
     version = "1"
-    name = "Britador cônico (MODSIM CRSH/SHHD)"
+    name = "Britador cônico"
     inputs = ("feed",)
     outputs = ("product",)
-    Params = ModsimConeCrusherParams
+    Params = CssConeCrusherParams
 
     @classmethod
     def example_params(cls, n_classes: int) -> dict[str, Any]:
@@ -773,7 +773,7 @@ class ModsimConeCrusher(Equipment[ModsimConeCrusherParams]):
 
 
 # ---------------------------------------------------------------------------
-# 6. JAW1 — Britador de mandíbulas (MODSIM JAW1, Nordberg)
+# 6. JAW1 — Britador de mandíbulas (Nordberg)
 # ---------------------------------------------------------------------------
 class JawCrusherParams(EquipmentParams):
     oss_m: float = _unit("Abertura na posição aberta (OSS)", "m", gt=0)
@@ -783,11 +783,11 @@ class JawCrusherParams(EquipmentParams):
 
 
 class JawCrusher(Equipment[JawCrusherParams]):
-    """Britador de mandíbulas com curva padrão Nordberg (MODSIM JAW1)."""
+    """Britador de mandíbulas com curva padrão Nordberg."""
 
     type_id = "comminution.jaw_crusher"
     version = "1"
-    name = "Britador de mandíbulas (MODSIM JAW1)"
+    name = "Britador de mandíbulas"
     inputs = ("feed",)
     outputs = ("product",)
     Params = JawCrusherParams
@@ -824,7 +824,7 @@ class JawCrusher(Equipment[JawCrusherParams]):
 
 
 # ---------------------------------------------------------------------------
-# 7. GYRA — Britador giratório (MODSIM GYRA, Nordberg)
+# 7. GYRA — Britador giratório (Nordberg)
 # ---------------------------------------------------------------------------
 class GyratoryCrusherParams(EquipmentParams):
     oss_m: float = _unit("Abertura na posição aberta (OSS)", "m", gt=0)
@@ -841,11 +841,11 @@ class GyratoryCrusherParams(EquipmentParams):
 
 
 class GyratoryCrusher(Equipment[GyratoryCrusherParams]):
-    """Britador giratório com curva padrão Nordberg (MODSIM GYRA)."""
+    """Britador giratório com curva padrão Nordberg."""
 
     type_id = "comminution.gyratory_crusher"
     version = "1"
-    name = "Britador giratório (MODSIM GYRA)"
+    name = "Britador giratório"
     inputs = ("feed",)
     outputs = ("product",)
     Params = GyratoryCrusherParams
@@ -886,9 +886,9 @@ class GyratoryCrusher(Equipment[GyratoryCrusherParams]):
 
 
 # ---------------------------------------------------------------------------
-# 8. HPGR — Prensa de rolos de alta pressão MODSIM (Torres-Casali / Schneider)
+# 8. HPGR — Prensa de rolos de alta pressão (Torres-Casali / Schneider)
 # ---------------------------------------------------------------------------
-class ModsimHpgrParams(EquipmentParams):
+class TwoZoneHpgrParams(EquipmentParams):
     roll_diameter_m: float = _unit("Diâmetro dos rolos de produção (D)", "m", gt=0)
     roll_width_m: float = _unit("Comprimento/largura dos rolos (L)", "m", gt=0)
     roll_speed_m_s: float = _unit("Velocidade periférica dos rolos (u)", "m/s", gt=0)
@@ -913,15 +913,15 @@ class ModsimHpgrParams(EquipmentParams):
     power_factor_fp: float = _unit("Fator de potência específica (fp)", "kWh/t", default=1.8, gt=0)
 
 
-class ModsimHpgr(Equipment[ModsimHpgrParams]):
-    """HPGR de duas zonas (pré-britagem + compressão de leito) acoplada à pressão (MODSIM HPGR)."""
+class TwoZoneHpgr(Equipment[TwoZoneHpgrParams]):
+    """HPGR de duas zonas (pré-britagem + compressão de leito) acoplada à pressão."""
 
-    type_id = "comminution.hpgr_modsim"
+    type_id = "comminution.hpgr_two_zone"
     version = "1"
-    name = "Prensa de rolos HPGR (MODSIM)"
+    name = "Prensa de rolos HPGR"
     inputs = ("feed",)
     outputs = ("product",)
-    Params = ModsimHpgrParams
+    Params = TwoZoneHpgrParams
 
     @classmethod
     def example_params(cls, n_classes: int) -> dict[str, Any]:

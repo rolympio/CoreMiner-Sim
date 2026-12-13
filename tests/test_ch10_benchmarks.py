@@ -1,4 +1,4 @@
-"""Benchmarks de validação contra MODSIM (R. P. King, 2001, Cap. 10) e testes dos modelos MODSIM."""
+"""Benchmarks de validação contra R. P. King (2001, Cap. 10) e testes dos modelos."""
 
 from typing import Any
 
@@ -7,7 +7,7 @@ import pytest
 
 from coreminer.equipment import Equipment
 from coreminer.equipments.basic import Mixer, MixerParams, SlurryPump, SlurryPumpParams
-from coreminer.equipments.modsim_classification import (
+from coreminer.equipments.classification import (
     DensityClassifier,
     DensityClassifierParams,
     Elutriator,
@@ -18,13 +18,13 @@ from coreminer.equipments.modsim_classification import (
     KarraScreenParams,
     KineticScreen,
     KineticScreenParams,
-    ModsimPlittCyclone,
-    ModsimPlittCycloneParams,
+    SpeciesPlittCyclone,
+    SpeciesPlittCycloneParams,
     RogersScreen,
     RogersScreenParams,
     terminal_settling_velocity_m_s,
 )
-from coreminer.equipments.modsim_comminution import (
+from coreminer.equipments.comminution import (
     AustinBallMill,
     AustinBallMillParams,
     GyratoryCrusher,
@@ -33,16 +33,16 @@ from coreminer.equipments.modsim_comminution import (
     HerbstFuerstenauMillParams,
     JawCrusher,
     JawCrusherParams,
-    ModsimConeCrusher,
-    ModsimConeCrusherParams,
-    ModsimHpgr,
-    ModsimHpgrParams,
+    CssConeCrusher,
+    CssConeCrusherParams,
+    TwoZoneHpgr,
+    TwoZoneHpgrParams,
     RodMill,
     RodMillParams,
     SagMill,
     SagMillParams,
 )
-from coreminer.equipments.modsim_dewatering import (
+from coreminer.equipments.dewatering import (
     DewateringScreen,
     DewateringScreenParams,
     KynchThickener,
@@ -50,7 +50,7 @@ from coreminer.equipments.modsim_dewatering import (
     VacuumFilter,
     VacuumFilterParams,
 )
-from coreminer.equipments.modsim_gravity import (
+from coreminer.equipments.gravity_models import (
     BaumJig,
     BaumJigParams,
     DenseMediumCyclone,
@@ -59,8 +59,8 @@ from coreminer.equipments.modsim_gravity import (
     DenseMediumDrumParams,
     KnelsonConcentrator,
     KnelsonConcentratorParams,
-    ModsimSpiral,
-    ModsimSpiralParams,
+    ThreeProductSpiral,
+    ThreeProductSpiralParams,
     ReichertCone,
     ReichertConeParams,
     ShakingTable,
@@ -68,7 +68,7 @@ from coreminer.equipments.modsim_gravity import (
     WaterOnlyCyclone,
     WaterOnlyCycloneParams,
 )
-from coreminer.equipments.modsim_separation import (
+from coreminer.equipments.flotation_magnetic import (
     JonesWhims,
     JonesWhimsParams,
     KingFlotation,
@@ -83,15 +83,15 @@ from coreminer.solver.circuit import Connection, Port, solve_circuit
 from coreminer.stream import Species, Stream
 
 
-def _grid_from_modsim_m(sizes_m: list[float]) -> SizeGrid:
-    """Constrói SizeGrid cujos representative_um coincidem com o vetor SIZE do MODSIM."""
+def _grid_from_m(sizes_m: list[float]) -> SizeGrid:
+    """Constrói SizeGrid cujos representative_um coincidem com o vetor SIZE publicado."""
     s_um = np.array(sizes_m, dtype=np.float64) * 1e6
     apertures = tuple(float(np.sqrt(s_um[i] * s_um[i + 1])) for i in range(len(s_um) - 1))
     return SizeGrid(apertures)
 
 
 # ---------------------------------------------------------------------------
-# Benchmarks do Capítulo 10 de R. P. King (2001) vs. MODSIM (GitHub)
+# Benchmarks do Capítulo 10 de R. P. King (2001)
 # ---------------------------------------------------------------------------
 def test_king_example_10_1_karra_screen() -> None:
     """Exemplo 10.1 (Fig. 10.3): peneira vibratória Karra (SCR2) em dolomita."""
@@ -123,7 +123,7 @@ def test_king_example_10_1_karra_screen() -> None:
         3.2754e-2,
         9.1282e-2,
     ]
-    grid = _grid_from_modsim_m(sizes)
+    grid = _grid_from_m(sizes)
     feed = Stream(grid, (Species("dolomite", 2.7),), np.array(fracs)[:, None] * (25.063 * 3.6), 0.0)
     unit = KarraScreen(
         KarraScreenParams(
@@ -140,7 +140,7 @@ def test_king_example_10_1_karra_screen() -> None:
     )
     out = unit.calculate({"feed": feed})
     ind = unit.indicators({"feed": feed})
-    # MODSIM publicado (King Fig. 10.3 / p. 365): 31.3 s ton/h oversize (28.40 t/h),
+    # Publicado (King Fig. 10.3 / p. 365): 31.3 s ton/h oversize (28.40 t/h),
     # 68.1 s ton/h undersize (61.82 t/h), fator de utilização de área = 1.58.
     over_ston = out["oversize"].solids_total_tph / 0.90718474
     under_ston = out["undersize"].solids_total_tph / 0.90718474
@@ -192,7 +192,7 @@ def test_king_example_10_2_plitt_cyclone() -> None:
         2.0278e-2,
         7.8966e-2,
     ]
-    grid = _grid_from_modsim_m(sizes)
+    grid = _grid_from_m(sizes)
     feed_tph = 116.11 * 3.6
     feed = Stream(
         grid,
@@ -200,8 +200,8 @@ def test_king_example_10_2_plitt_cyclone() -> None:
         np.array(fracs)[:, None] * feed_tph,
         feed_tph * (100.0 - 66.9) / 66.9,
     )
-    unit = ModsimPlittCyclone(
-        ModsimPlittCycloneParams(
+    unit = SpeciesPlittCyclone(
+        SpeciesPlittCycloneParams(
             cyclone_m=0.38,
             h_over_dc=3.3711,
             di_over_dc=0.26316,
@@ -219,7 +219,7 @@ def test_king_example_10_2_plitt_cyclone() -> None:
     )
     out = unit.calculate({"feed": feed})
     of, uf = out["overflow"], out["underflow"]
-    # MODSIM publicado (King Fig. 10.7): OF 163.2 t/h (51.4% sol, 154.4 t/h água),
+    # Publicado (King Fig. 10.7): OF 163.2 t/h (51.4% sol, 154.4 t/h água),
     # UF 254.8 t/h (82.9% sol, 52.4 t/h água).
     assert of.solids_total_tph == pytest.approx(163.2, rel=0.002)
     assert 100.0 * (of.solids_mass_fraction or 0.0) == pytest.approx(51.4, abs=0.1)
@@ -228,8 +228,8 @@ def test_king_example_10_2_plitt_cyclone() -> None:
     assert 100.0 * (uf.solids_mass_fraction or 0.0) == pytest.approx(82.9, abs=0.1)
     assert uf.water_tph == pytest.approx(52.4, rel=0.002)
     # Com 1 ciclone (sobrecarga de sólidos por unidade), dispara alerta de roping de Mular-Bhappu
-    tight = ModsimPlittCyclone(
-        ModsimPlittCycloneParams(**{**unit.params.model_dump(), "units_in_parallel": 1})
+    tight = SpeciesPlittCyclone(
+        SpeciesPlittCycloneParams(**{**unit.params.model_dump(), "units_in_parallel": 1})
     )
     assert any("roping" in w for w in tight.warnings({"feed": feed}))
 
@@ -276,7 +276,7 @@ def test_king_example_10_3_herbst_fuerstenau_mill() -> None:
         1.2158e-2,
         3.9797e-2,
     ]
-    grid = _grid_from_modsim_m(sizes)
+    grid = _grid_from_m(sizes)
     feed_tph = 71.58 * 3.6
     feed = Stream(
         grid,
@@ -369,7 +369,7 @@ def test_king_example_10_4_rod_ball_cyclone_closed_circuit() -> None:
         1.5417e-2,
         7.4918e-2,
     ]
-    grid = _grid_from_modsim_m(sizes)
+    grid = _grid_from_m(sizes)
     sp = (Species("ore", 3.3),)
     feed_tph = 44.53 * 3.6
     feed = Stream(grid, sp, np.array(fracs)[:, None] * feed_tph, feed_tph * (100.0 - 76.1) / 76.1)
@@ -389,8 +389,8 @@ def test_king_example_10_4_rod_ball_cyclone_closed_circuit() -> None:
             )
         ),
         "sump": Mixer(MixerParams(n_inputs=3)),
-        "cyclone": ModsimPlittCyclone(
-            ModsimPlittCycloneParams(
+        "cyclone": SpeciesPlittCyclone(
+            SpeciesPlittCycloneParams(
                 cyclone_m=0.38,
                 h_over_dc=3.3711,
                 di_over_dc=0.26316,
@@ -432,14 +432,14 @@ def test_king_example_10_4_rod_ball_cyclone_closed_circuit() -> None:
     )
     of = res.streams[Port("cyclone", "overflow")]
     uf = res.streams[Port("cyclone", "underflow")]
-    # MODSIM Fig. 10.14: OF 160.1 t/h (31.7% sol), UF 294.5 t/h, BM 294.3 t/h
+    # Fig. 10.14: OF 160.1 t/h (31.7% sol), UF 294.5 t/h, BM 294.3 t/h
     assert of.solids_total_tph == pytest.approx(feed_tph, rel=1e-4)
     assert 100.0 * (of.solids_mass_fraction or 0.0) == pytest.approx(31.7, abs=0.1)
     assert uf.solids_total_tph == pytest.approx(294.5, rel=0.005)
 
 
 def test_king_example_10_5_coal_washing_plant() -> None:
-    """Exemplo 10.5 (Fig. 10.16 / Tabela 10.5): usina de carvão com 6 modelos MODSIM."""
+    """Exemplo 10.5 (Fig. 10.16 / Tabela 10.5): usina de carvão com 6 modelos."""
     sizes = [
         7.5000e-2,
         5.3033e-2,
@@ -509,7 +509,7 @@ def test_king_example_10_5_coal_washing_plant() -> None:
     g_rows = [row for row, rep in w_bands for _ in range(rep)]
     solids_mat = (np.array(size_fracs)[:, None] * np.array(g_rows)) * (27.78 * 3.6)
 
-    grid = _grid_from_modsim_m(sizes)
+    grid = _grid_from_m(sizes)
     species = tuple(Species(f"sg_{j + 1}", dens[j]) for j in range(10))
     feed = Stream(grid, species, solids_mat, 0.0)
 
@@ -616,7 +616,7 @@ def test_king_example_10_5_coal_washing_plant() -> None:
     discard = res.streams[Port("discard", "product")]
     clean_ash = 100.0 * float(np.dot(clean.solids_by_species_tph, ash) / clean.solids_total_tph)
     disc_ash = 100.0 * float(np.dot(discard.solids_by_species_tph, ash) / discard.solids_total_tph)
-    # MODSIM publicado (King Tabela 10.5 / Fig. 10.16):
+    # Publicado (King Tabela 10.5 / Fig. 10.16):
     # Clean coal = 78.4 t/h (5.43% ash), Discard = 21.6 t/h (42.0% ash)
     assert clean.solids_total_tph == pytest.approx(78.4, rel=0.002)
     assert clean_ash == pytest.approx(5.43, abs=0.02)
@@ -653,7 +653,7 @@ def test_king_example_10_6_taconite_gmil_wdm2_cyca() -> None:
         3.3146e-6,
         2.3438e-6,
     ]
-    grid = _grid_from_modsim_m(sizes)
+    grid = _grid_from_m(sizes)
     mag_vol = (0.0, 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1.0)
     dens = (2.65, 2.768, 3.003, 3.238, 3.473, 3.708, 3.943, 4.178, 4.413, 4.648, 4.883, 5.0)
     species = tuple(Species(f"g_{j + 1}", dens[j]) for j in range(12))
@@ -755,7 +755,7 @@ def test_king_example_10_iron_ore_reichert_cones() -> None:
     ]
     dens = (2.70, 2.93, 3.55, 4.57, 5.20)
     mag_m = np.array([0.0, 0.163, 0.498, 0.851, 1.0])
-    grid = _grid_from_modsim_m(sizes)
+    grid = _grid_from_m(sizes)
     species = tuple(Species(f"g_{j + 1}", dens[j]) for j in range(5))
     tph = 27.78 * 3.6
     feed = Stream(
@@ -810,7 +810,7 @@ def test_king_example_10_iron_ore_reichert_cones() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Testes físicos e de cobertura dos demais modelos MODSIM adicionados
+# Testes físicos e de cobertura dos demais modelos adicionados
 # ---------------------------------------------------------------------------
 GRID7 = SizeGrid((2000, 1000, 500, 250, 125, 63))
 SPECIES2 = (Species("hematite", 5.0), Species("quartz", 2.65))
@@ -890,17 +890,17 @@ def test_comminution_models_sag_crushers_hpgr_and_gmil_grate() -> None:
     assert ind_sag["Potência líquida Austin (kW)"] > 0
     assert ind_sag["Potência líquida Morrell (kW)"] > 0
 
-    # Britadores CRSH (standard & short_head), JAW1, GYRA e HPGR MODSIM
+    # Britadores CRSH (standard & short_head), JAW1, GYRA e HPGR
     for unit in (
-        ModsimConeCrusher(ModsimConeCrusherParams(**ModsimConeCrusher.example_params(7))),
-        ModsimConeCrusher(
-            ModsimConeCrusherParams(
-                **{**ModsimConeCrusher.example_params(7), "crusher_type": "short_head"}
+        CssConeCrusher(CssConeCrusherParams(**CssConeCrusher.example_params(7))),
+        CssConeCrusher(
+            CssConeCrusherParams(
+                **{**CssConeCrusher.example_params(7), "crusher_type": "short_head"}
             )
         ),
         JawCrusher(JawCrusherParams(**JawCrusher.example_params(7))),
         GyratoryCrusher(GyratoryCrusherParams(**GyratoryCrusher.example_params(7))),
-        ModsimHpgr(ModsimHpgrParams(**ModsimHpgr.example_params(7))),
+        TwoZoneHpgr(TwoZoneHpgrParams(**TwoZoneHpgr.example_params(7))),
     ):
         prod = unit.calculate({"feed": FEED7})["product"]
         assert prod.solids_by_species_tph == pytest.approx(FEED7.solids_by_species_tph)
@@ -943,7 +943,7 @@ def test_kynch_thickener_normal_multiterm_and_overload_plus_filter() -> None:
     assert out_ov["overflow"].solids_total_tph > 0
     assert any("sobrecarregado" in w for w in small.warnings({"feed": FEED7}))
 
-    # Filtro (MODSIM FILT)
+    # Filtro
     filt = VacuumFilter(VacuumFilterParams(cake_solids_percent=90.0, solids_recovery=0.99))
     f_out = filt.calculate({"feed": FEED7})
     assert filt.indicators({"feed": FEED7})["Umidade da torta (%)"] == pytest.approx(10.0)
@@ -953,13 +953,13 @@ def test_kynch_thickener_normal_multiterm_and_overload_plus_filter() -> None:
 
 
 def test_gravity_magnetic_flotation_and_pump_models() -> None:
-    # BaumJig, ShakingTable, ModsimSpiral, KnelsonConcentrator, JonesWhims
+    # BaumJig, ShakingTable, ThreeProductSpiral, KnelsonConcentrator, JonesWhims
     for unit, heavy_port in (
         (BaumJig(BaumJigParams(cutpoint_density_t_m3=3.5)), "sinks"),
         (ShakingTable(ShakingTableParams(cutpoint_density_t_m3=3.5)), "concentrate"),
         (
-            ModsimSpiral(
-                ModsimSpiralParams(inner_splitter=0.45, outer_splitter=0.70, units_in_parallel=40)
+            ThreeProductSpiral(
+                ThreeProductSpiralParams(inner_splitter=0.45, outer_splitter=0.70, units_in_parallel=40)
             ),
             "concentrate",
         ),
@@ -994,7 +994,7 @@ def test_gravity_magnetic_flotation_and_pump_models() -> None:
         assert qtz_rec > hem_rec
         assert flot.indicators({"feed": FEED7})
 
-    # Bomba de polpa (MODSIM PUMP)
+    # Bomba de polpa
     pump = SlurryPump(
         SlurryPumpParams(target_solids_percent=30.0, head_m=20.0, pump_efficiency=0.7)
     )

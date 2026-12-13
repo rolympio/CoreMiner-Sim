@@ -1,7 +1,7 @@
-"""Modelos de peneiramento e classificação de R. P. King / MODSIM (Cap. 4).
+"""Modelos de peneiramento e classificação de R. P. King (Cap. 4).
 
 Implementa SCRN (peneira ideal), SCR2 (Karra), KSCN (peneira cinética de King),
-SCR1 (peneira úmida de Rogers), CYCL (hidrociclone Plitt MODSIM com efeito de
+SCR1 (peneira úmida de Rogers), CYCL (hidrociclone Plitt com efeito de
 densidade/viscosidade e Rf exato), CYCA (classificador com efeito de densidade)
 e ELUT (elutriador hidráulico com velocidade terminal de Concha-Almendra).
 """
@@ -28,7 +28,7 @@ def terminal_settling_velocity_m_s(
 ) -> float:
     """Velocidade terminal de sedimentação (m/s) por Concha & Almendra (1979).
 
-    Reproduz SETVEL (esférica) e SETVELN (não esférica) do MODSIM (GENLMODS.FOR).
+    Reproduz SETVEL (esférica) e SETVELN (não esférica).
     """
     if diameter_m <= 0 or abs(solid_density_kg_m3 - fluid_density_kg_m3) < 1e-12:
         return 0.0
@@ -93,7 +93,7 @@ def _partition_value(x: Vector, clambda: float, model: str) -> Vector:
 
 
 # ---------------------------------------------------------------------------
-# 1. SCRN — Peneira ideal por eficiência (MODSIM SCRN / MSCRN)
+# 1. SCRN — Peneira ideal por eficiência
 # ---------------------------------------------------------------------------
 class IdealScreenParams(EquipmentParams):
     aperture_um: float = _unit("Abertura da malha da peneira", "µm", gt=0)
@@ -105,11 +105,11 @@ class IdealScreenParams(EquipmentParams):
 
 
 class IdealScreen(Equipment[IdealScreenParams]):
-    """Peneira ideal por eficiência (MODSIM SCRN/MSCRN, King Cap. 4)."""
+    """Peneira ideal por eficiência (King Cap. 4)."""
 
     type_id = "classification.ideal_screen"
     version = "1"
-    name = "Peneira ideal (MODSIM SCRN)"
+    name = "Peneira ideal"
     inputs = ("feed",)
     outputs = ("oversize", "undersize")
     Params = IdealScreenParams
@@ -168,7 +168,7 @@ class IdealScreen(Equipment[IdealScreenParams]):
 
 
 # ---------------------------------------------------------------------------
-# 2. SCR2 — Peneira vibratória de Karra (1978) (MODSIM SCR2 / MSCR2 / KARRA)
+# 2. SCR2 — Peneira vibratória de Karra (1978)
 # ---------------------------------------------------------------------------
 class KarraScreenParams(EquipmentParams):
     aperture_mm: float = _unit("Abertura quadrada da tela (h)", "mm", gt=0)
@@ -187,11 +187,11 @@ class KarraScreenParams(EquipmentParams):
 
 
 class KarraScreen(Equipment[KarraScreenParams]):
-    """Peneira vibratória de Karra (1978), conforme MODSIM SCR2/KARRA (King Ex. 10.1)."""
+    """Peneira vibratória de Karra (1978), conforme Karra (King Ex. 10.1)."""
 
     type_id = "classification.karra_screen"
     version = "1"
-    name = "Peneira vibratória (Karra / MODSIM SCR2)"
+    name = "Peneira vibratória (Karra)"
     inputs = ("feed",)
     outputs = ("oversize", "undersize")
     Params = KarraScreenParams
@@ -342,7 +342,7 @@ class KarraScreen(Equipment[KarraScreenParams]):
 
 
 # ---------------------------------------------------------------------------
-# 3. KSCN — Peneira cinética de King (MODSIM KSCN / KineticSreen, King §4.3)
+# 3. KSCN — Peneira cinética de King (King §4.3)
 # ---------------------------------------------------------------------------
 class KineticScreenParams(EquipmentParams):
     k0_per_s: float = _unit("Constante cinética na região congestionada (k0)", "1/s", gt=0)
@@ -366,7 +366,7 @@ class KineticScreen(Equipment[KineticScreenParams]):
 
     type_id = "classification.kinetic_screen"
     version = "1"
-    name = "Peneira cinética (King / MODSIM KSCN)"
+    name = "Peneira cinética (King)"
     inputs = ("feed",)
     outputs = ("oversize", "undersize")
     Params = KineticScreenParams
@@ -494,7 +494,7 @@ class KineticScreen(Equipment[KineticScreenParams]):
 
 
 # ---------------------------------------------------------------------------
-# 4. SCR1 — Peneira úmida / peneira curva de Rogers (1982) (MODSIM SCR1)
+# 4. SCR1 — Peneira úmida / peneira curva de Rogers (1982)
 # ---------------------------------------------------------------------------
 class RogersScreenParams(EquipmentParams):
     d50_um: float = _unit("Tamanho de corte d50 da peneira", "µm", gt=0)
@@ -503,11 +503,11 @@ class RogersScreenParams(EquipmentParams):
 
 
 class RogersScreen(Equipment[RogersScreenParams]):
-    """Peneira úmida / sieve bend de Rogers (1982), conforme MODSIM SCR1 (King Ex. 10.5)."""
+    """Peneira úmida / sieve bend de Rogers (1982), conforme Rogers (King Ex. 10.5)."""
 
     type_id = "classification.rogers_screen"
     version = "1"
-    name = "Peneira úmida (Rogers / MODSIM SCR1)"
+    name = "Peneira úmida (Rogers)"
     inputs = ("feed",)
     outputs = ("oversize", "undersize")
     Params = RogersScreenParams
@@ -536,9 +536,9 @@ class RogersScreen(Equipment[RogersScreenParams]):
 
 
 # ---------------------------------------------------------------------------
-# 5. CYCL — Hidrociclone Plitt (MODSIM CYCL, King §4.4, Ex. 10.2 e Ex. 10.4)
+# 5. CYCL — Hidrociclone Plitt (King §4.4, Ex. 10.2 e Ex. 10.4)
 # ---------------------------------------------------------------------------
-class ModsimPlittCycloneParams(EquipmentParams):
+class SpeciesPlittCycloneParams(EquipmentParams):
     cyclone_m: float = _unit("Diâmetro do ciclone (Dc)", "m", gt=0)
     h_over_dc: float = _unit("Razão altura livre / diâmetro (h/Dc)", "-", gt=0)
     di_over_dc: float = _unit("Razão entrada / diâmetro (Di/Dc)", "-", gt=0, lt=1)
@@ -560,15 +560,15 @@ class ModsimPlittCycloneParams(EquipmentParams):
     )
 
 
-class ModsimPlittCyclone(Equipment[ModsimPlittCycloneParams]):
-    """Hidrociclone Plitt (MODSIM CYCL) com densidade por espécie, viscosidade e Rf exato."""
+class SpeciesPlittCyclone(Equipment[SpeciesPlittCycloneParams]):
+    """Hidrociclone Plitt com densidade por espécie, viscosidade e Rf exato."""
 
-    type_id = "classification.plitt_modsim"
+    type_id = "classification.plitt_species"
     version = "1"
-    name = "Hidrociclone Plitt (MODSIM CYCL)"
+    name = "Hidrociclone Plitt"
     inputs = ("feed",)
     outputs = ("overflow", "underflow")
-    Params = ModsimPlittCycloneParams
+    Params = SpeciesPlittCycloneParams
 
     @classmethod
     def example_params(cls, n_classes: int) -> dict[str, Any]:
@@ -727,7 +727,7 @@ class ModsimPlittCyclone(Equipment[ModsimPlittCycloneParams]):
 
 
 # ---------------------------------------------------------------------------
-# 6. CYCA — Classificador empírico com efeito de densidade (MODSIM CYCA)
+# 6. CYCA — Classificador empírico com efeito de densidade
 # ---------------------------------------------------------------------------
 class DensityClassifierParams(EquipmentParams):
     bypass_fraction: float = _unit("Fração de bypass de finos ao underflow", "-", ge=0, lt=1)
@@ -740,7 +740,7 @@ class DensityClassifierParams(EquipmentParams):
         "Curva de partição (lynch, rosin_rammler ou logistic)", "-", default="logistic"
     )
     water_to_underflow: float = _unit(
-        "Água ao underflow (0 = usa max(0,05; bypass), padrão MODSIM)",
+        "Água ao underflow (0 = usa max(0,05; bypass))",
         "-",
         default=0.0,
         ge=0,
@@ -749,11 +749,11 @@ class DensityClassifierParams(EquipmentParams):
 
 
 class DensityClassifier(Equipment[DensityClassifierParams]):
-    """Classificador empírico com d50(ρ) por espécie (MODSIM CYCA, King §4.4 / Ex. 10.6)."""
+    """Classificador empírico com d50(ρ) por espécie (King §4.4 / Ex. 10.6)."""
 
     type_id = "classification.cyclone_density"
     version = "1"
-    name = "Classificador por densidade (MODSIM CYCA)"
+    name = "Classificador por densidade"
     inputs = ("feed",)
     outputs = ("overflow", "underflow")
     Params = DensityClassifierParams
@@ -823,7 +823,7 @@ class DensityClassifier(Equipment[DensityClassifierParams]):
 
 
 # ---------------------------------------------------------------------------
-# 7. ELUT — Elutriador hidráulico (MODSIM ELUT + SETVELN)
+# 7. ELUT — Elutriador hidráulico
 # ---------------------------------------------------------------------------
 class ElutriatorParams(EquipmentParams):
     bypass_fraction: float = _unit("Fração de bypass ao underflow", "-", ge=0, lt=1)
@@ -836,11 +836,11 @@ class ElutriatorParams(EquipmentParams):
 
 
 class Elutriator(Equipment[ElutriatorParams]):
-    """Elutriador hidráulico baseado em velocidade terminal de Concha-Almendra (MODSIM ELUT)."""
+    """Elutriador hidráulico baseado em velocidade terminal de Concha-Almendra."""
 
     type_id = "classification.elutriator"
     version = "1"
-    name = "Elutriador hidráulico (MODSIM ELUT)"
+    name = "Elutriador hidráulico"
     inputs = ("feed",)
     outputs = ("underflow", "overflow")
     Params = ElutriatorParams
