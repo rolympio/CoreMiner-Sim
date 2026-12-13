@@ -4,15 +4,24 @@
 
 Simulador de processos minerais em regime permanente: núcleo em Python e interface em React/TypeScript. Arquitetura e padrões em [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Instalar no Windows (sem instalar mais nada)
+## ⬇️ Baixar e instalar no Windows
 
-1. Baixe `CoreMinerSim-Setup-<versão>.exe` em [Releases](https://github.com/rolympio/CoreMiner-Sim/releases/latest).
-2. Execute-o (não precisa de administrador) e siga o assistente. Ele cria os atalhos no menu Iniciar e, se você quiser, na área de trabalho.
-3. Abra o CoreMiner-Sim: o navegador abre em `http://127.0.0.1:8000`; feche a janela preta para encerrar.
+> ### **[➜ Baixar o instalador (última versão)](https://github.com/rolympio/CoreMiner-Sim/releases/latest)**
+> Na página que abrir, role até **Assets** e clique em **`CoreMinerSim-Setup-<versão>.exe`**.
 
-Python, Node e as bibliotecas já vão dentro do instalador, e funciona sem internet. O instalador **não é assinado**: o Windows (SmartScreen) ou o antivírus podem exigir liberação.
+**Passo a passo**
 
-Para gerar uma versão: `git tag v0.1.0 && git push origin v0.1.0` (ou *Run workflow* em Actions, para só testar).
+1. **Baixe** o arquivo `CoreMinerSim-Setup-<versão>.exe` pelo link acima (seção *Assets* da página da versão).
+2. **Execute** o arquivo baixado. Não precisa de administrador. Siga o assistente: ele cria o atalho no menu Iniciar e, se você marcar, na área de trabalho.
+3. **Abra o CoreMiner Sim** pelo atalho. O navegador abre sozinho em `http://127.0.0.1:8000`. Para encerrar, feche a janela preta que ficou aberta.
+
+**O Windows avisou "O Windows protegeu o computador"?** O instalador ainda não é assinado digitalmente, então o SmartScreen pode bloquear a primeira execução. Clique em **Mais informações** e depois em **Executar assim mesmo**. Se o antivírus bloquear, libere o arquivo manualmente.
+
+Python, Node e as bibliotecas já vão dentro do instalador e o programa funciona sem internet.
+
+**Não quer instalar?** Rode direto do código-fonte (veja [Desenvolvimento](#desenvolvimento)).
+
+*Se o link acima mostrar "página não encontrada", a primeira versão ainda não foi publicada: acompanhe em [Releases](https://github.com/rolympio/CoreMiner-Sim/releases) ou rode do código-fonte.*
 
 ## Desenvolvimento
 
@@ -23,6 +32,8 @@ uv sync && npm ci --prefix web          # instala tudo
 uv run uvicorn coreminer.api:app        # API em http://127.0.0.1:8000
 npm run dev --prefix web                # interface em http://127.0.0.1:5173
 ```
+
+**Publicar uma versão (mantenedores):** `git tag v0.1.0 && git push origin v0.1.0` gera o instalador e cria a Release. *Run workflow* em Actions só gera o arquivo para teste, sem publicar.
 
 Verificações:
 
