@@ -18,29 +18,29 @@ from coreminer.equipments.classification import (
     KarraScreenParams,
     KineticScreen,
     KineticScreenParams,
-    SpeciesPlittCyclone,
-    SpeciesPlittCycloneParams,
     RogersScreen,
     RogersScreenParams,
+    SpeciesPlittCyclone,
+    SpeciesPlittCycloneParams,
     terminal_settling_velocity_m_s,
 )
 from coreminer.equipments.comminution import (
     AustinBallMill,
     AustinBallMillParams,
+    CssConeCrusher,
+    CssConeCrusherParams,
     GyratoryCrusher,
     GyratoryCrusherParams,
     HerbstFuerstenauMill,
     HerbstFuerstenauMillParams,
     JawCrusher,
     JawCrusherParams,
-    CssConeCrusher,
-    CssConeCrusherParams,
-    TwoZoneHpgr,
-    TwoZoneHpgrParams,
     RodMill,
     RodMillParams,
     SagMill,
     SagMillParams,
+    TwoZoneHpgr,
+    TwoZoneHpgrParams,
 )
 from coreminer.equipments.dewatering import (
     DewateringScreen,
@@ -49,24 +49,6 @@ from coreminer.equipments.dewatering import (
     KynchThickenerParams,
     VacuumFilter,
     VacuumFilterParams,
-)
-from coreminer.equipments.gravity_models import (
-    BaumJig,
-    BaumJigParams,
-    DenseMediumCyclone,
-    DenseMediumCycloneParams,
-    DenseMediumDrum,
-    DenseMediumDrumParams,
-    KnelsonConcentrator,
-    KnelsonConcentratorParams,
-    ThreeProductSpiral,
-    ThreeProductSpiralParams,
-    ReichertCone,
-    ReichertConeParams,
-    ShakingTable,
-    ShakingTableParams,
-    WaterOnlyCyclone,
-    WaterOnlyCycloneParams,
 )
 from coreminer.equipments.flotation_magnetic import (
     JonesWhims,
@@ -77,6 +59,24 @@ from coreminer.equipments.flotation_magnetic import (
     KlimpelFlotationParams,
     WetDrumMagnetic,
     WetDrumMagneticParams,
+)
+from coreminer.equipments.gravity_models import (
+    BaumJig,
+    BaumJigParams,
+    DenseMediumCyclone,
+    DenseMediumCycloneParams,
+    DenseMediumDrum,
+    DenseMediumDrumParams,
+    KnelsonConcentrator,
+    KnelsonConcentratorParams,
+    ReichertCone,
+    ReichertConeParams,
+    ShakingTable,
+    ShakingTableParams,
+    ThreeProductSpiral,
+    ThreeProductSpiralParams,
+    WaterOnlyCyclone,
+    WaterOnlyCycloneParams,
 )
 from coreminer.sizing import SizeGrid
 from coreminer.solver.circuit import Connection, Port, solve_circuit
@@ -959,7 +959,9 @@ def test_gravity_magnetic_flotation_and_pump_models() -> None:
         (ShakingTable(ShakingTableParams(cutpoint_density_t_m3=3.5)), "concentrate"),
         (
             ThreeProductSpiral(
-                ThreeProductSpiralParams(inner_splitter=0.45, outer_splitter=0.70, units_in_parallel=40)
+                ThreeProductSpiralParams(
+                    inner_splitter=0.45, outer_splitter=0.70, units_in_parallel=40
+                )
             ),
             "concentrate",
         ),

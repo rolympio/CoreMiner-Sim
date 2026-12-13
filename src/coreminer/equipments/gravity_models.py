@@ -14,8 +14,8 @@ from numpy.typing import NDArray
 from pydantic import model_validator
 
 from coreminer.equipment import Equipment, EquipmentParams
-from coreminer.equipments.iron_ore import _unit
 from coreminer.equipments.classification import terminal_settling_velocity_m_s
+from coreminer.equipments.iron_ore import _unit
 from coreminer.stream import Stream
 
 Vector = NDArray[np.float64]

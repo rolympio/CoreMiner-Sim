@@ -17,8 +17,8 @@ from scipy.linalg import expm
 from scipy.special import erfc
 
 from coreminer.equipment import Equipment, EquipmentParams
-from coreminer.equipments.iron_ore import Fraction, _unit
 from coreminer.equipments.classification import _partition_value
+from coreminer.equipments.iron_ore import Fraction, _unit
 from coreminer.stream import Stream
 
 Vector = NDArray[np.float64]

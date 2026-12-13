@@ -15,8 +15,8 @@ from numpy.typing import NDArray
 from pydantic import model_validator
 
 from coreminer.equipment import Equipment, EquipmentParams
-from coreminer.equipments.iron_ore import Fraction, _unit
 from coreminer.equipments.gravity_models import stratify_mixture
+from coreminer.equipments.iron_ore import Fraction, _unit
 from coreminer.stream import Stream
 
 Vector = NDArray[np.float64]
