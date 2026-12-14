@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"To keep your work, click \"Salvar\". The browser downloads a J S O N file with the whole project: blocks, positions, connections, parameters, feeds and measured data. It does not store results or scenarios."},
+ {"id":"s02","texto":"To reopen it, click \"Abrir\" and choose the file. The flowsheet comes back as it was. Click \"Simular\" and the results come back the same: thirty and seventy tons per hour of solids on the splitter outputs."},
+ {"id":"s03","texto":"The button \"Excel\" generates a spreadsheet with five sheets: summary and warnings, streams, passing, indicators per equipment, and parameters. Click \"Excel\"."},
+ {"id":"s04","texto":"The button \"C S V\" generates a single text file, with the same sections one after the other, a semicolon separator and a decimal comma. Click \"CSV\"."},
+ {"id":"s05","texto":"Which format should you use? The J S O N preserves the project and is for reopening. Excel and C S V preserve the results and the parameters, for reports, but they cannot rebuild the flowsheet: they have no positions or connections."}
+]

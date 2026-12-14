@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Let's open the project settings. Open the project from lesson two and click on the flowsheet background. The \"Propriedades\" panel shows the project: name, sieves of the size analysis, and minerals."},
+ {"id":"s02","texto":"The sieves field lists the apertures in micrometers, from largest to smallest, and what passes the last one is the pan. Minerals go one per line, with a name and a density in tons per cubic meter."},
+ {"id":"s03","texto":"Let's test the effect on a copy. Add the aperture thirty-eight at the end of the sieve list. The app warns that the mesh was changed and that the feeds were redistributed, preserving the total tonnage. The results become outdated."},
+ {"id":"s04","texto":"Now click the mixer. Under \"Parâmetros\", the first field is the number of inputs. Below it are the feeds of the first and second ports, already with seven size classes."},
+ {"id":"s05","texto":"Change the number of inputs to three. The block gets a new port, called input three, not yet connected."},
+ {"id":"s06","texto":"To go back to the project, click the flowsheet background again. The original file remains intact: none of this changes it, because we are working on a copy open on the screen."}
+]

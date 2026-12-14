@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Vamos a abrir la configuración del proyecto. Abre el proyecto de la lección dos y haz clic en el fondo del diagrama. El panel \"Propriedades\" muestra el proyecto: nombre, tamices del análisis granulométrico y minerales."},
+ {"id":"s02","texto":"El campo de tamices lista las aberturas en micrómetros, de la mayor a la menor, y lo que pasa por la última es el fondo. Los minerales van uno por línea, con nombre y densidad en toneladas por metro cúbico."},
+ {"id":"s03","texto":"Vamos a probar el efecto en una copia. Agrega la abertura treinta y ocho al final de la lista de tamices. La aplicación avisa que la malla fue modificada y que las alimentaciones fueron redistribuidas, preservando el tonelaje total. Los resultados quedan desactualizados."},
+ {"id":"s04","texto":"Ahora haz clic en el mezclador. En \"Parâmetros\", el primer campo es el número de entradas. Debajo están las alimentaciones de los puertos first y second, ya con siete clases de tamaño."},
+ {"id":"s05","texto":"Cambia el número de entradas a tres. El bloque gana un nuevo puerto, llamado input tres, todavía sin conexión."},
+ {"id":"s06","texto":"Para volver al proyecto, haz clic de nuevo en el fondo del diagrama. El archivo original sigue intacto: nada de esto lo modifica, porque trabajamos en una copia abierta en la pantalla."}
+]

@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Open the iron ore example, \"Minério de ferro\". The feed, three hundred tons per hour of solids, enters the block called entrada: sixty percent hematite and forty percent quartz, with an iron grade of forty-one point nine percent."},
+ {"id":"s02","texto":"Click \"Simular\". The circuit has a screen with a crusher in closed circuit, then a mill, a spiral, flotation and a filter. The screen circulating load is fifty-nine point four percent."},
+ {"id":"s03","texto":"The final products are the streams marked as product: the spiral tailings, the flotation froth and the two filter outputs. The final concentrate is the filter underflow: one hundred fifty-three point seven tons per hour, with sixty-eight point eight percent iron."},
+ {"id":"s04","texto":"Follow the hematite. The feed carries one hundred eighty tons per hour, sixty percent of three hundred. In the filter underflow, one hundred fifty-three point seven tons per hour come out, with ninety-eight point four percent hematite: about one hundred fifty-one tons per hour. The recovery is one hundred fifty-one divided by one hundred eighty: eighty-four percent."},
+ {"id":"s05","texto":"The column \"Recuperação de ferro\", iron recovery, confirms it: eighty-four percent in the final concentrate, ten point five percent in the spiral tailings, five point one in the flotation froth and zero point four in the filter overflow. They add up to one hundred percent."}
+]

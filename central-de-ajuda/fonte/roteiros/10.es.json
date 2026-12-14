@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Para guardar el trabajo, haz clic en \"Salvar\". El navegador descarga un archivo J S O N con el proyecto completo: bloques, posiciones, conexiones, parámetros, alimentaciones y datos medidos. No guarda resultados ni escenarios."},
+ {"id":"s02","texto":"Para reabrirlo, haz clic en \"Abrir\" y elige el archivo. El diagrama vuelve como estaba. Haz clic en \"Simular\" y los resultados vuelven iguales: treinta y setenta toneladas por hora de sólidos en las salidas del divisor."},
+ {"id":"s03","texto":"El botón \"Excel\" genera una hoja de cálculo con cinco pestañas: resumen y avisos, corrientes, pasante, indicadores por equipo y parámetros. Haz clic en \"Excel\"."},
+ {"id":"s04","texto":"El botón \"C S V\" genera un único archivo de texto, con las mismas secciones una después de otra, separador punto y coma y coma decimal. Haz clic en \"CSV\"."},
+ {"id":"s05","texto":"¿Qué formato usar? El J S O N preserva el proyecto y sirve para reabrirlo. Excel y C S V preservan los resultados y los parámetros, para informes, pero no permiten reconstruir el diagrama: no tienen posiciones ni conexiones."}
+]

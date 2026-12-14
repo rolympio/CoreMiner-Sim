@@ -12,7 +12,7 @@ const baixar = async (nome, arquivo) => {
   return dl.suggestedFilename();
 };
 await s.say('s01', async () => {
-  await page.locator('input[type=file]').setInputFiles(projeto('02-solucao.json'));
+  await page.getByLabel('Arquivo de projeto').setInputFiles(projeto('02-solucao.json'));
   await sleep(1200);
   await s.click(page.getByRole('button', { name: 'Simular' })); await sleep(1500);
   const nome = await baixar('Salvar', 'salvo.json');
@@ -25,7 +25,7 @@ await s.say('s01', async () => {
 await s.say('s02', async () => {
   await page.reload(); await page.waitForSelector('.react-flow__node'); await sleep(900);
   await s.click(page.getByRole('button', { name: 'Abrir', exact: true }).first(), { after: 300 }).catch(() => {});
-  await page.locator('input[type=file]').setInputFiles(path.join(dir, 'salvo.json')); // o seletor do sistema não aparece na gravação
+  await page.getByLabel('Arquivo de projeto').setInputFiles(path.join(dir, 'salvo.json')); // o seletor do sistema não aparece na gravação
   await sleep(1300);
   if (!/Mistura e divisão/.test(await page.locator('header span').innerText())) throw new Error('projeto não reabriu');
   await s.shot('10-reaberto', 'Arquivo reaberto: projeto de volta, sem resultados');

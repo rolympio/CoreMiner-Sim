@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Lee los resultados de arriba hacia abajo. Después de \"Simular\", la primera línea informa el tipo de circuito, cuántas iteraciones tomó el reciclo, el error de balance global y la carga circulante."},
+ {"id":"s02","texto":"La tabla trae una corriente por fila: sólidos y agua en toneladas por hora, porcentaje de sólidos, densidad de la pulpa y P ochenta. El rebose del ciclón sale con cien toneladas por hora de sólidos y un P ochenta de ciento seis coma siete micrómetros."},
+ {"id":"s03","texto":"Más abajo, el gráfico de pasante acumulado muestra la granulometría. Marca otras corrientes, como el underflow del ciclón, para compararlas. Más abajo están los indicadores de cada equipo: el ciclón tiene un d cincuenta efectivo de ciento dos coma nueve micrómetros, y cada bloque muestra su error de balance."},
+ {"id":"s04","texto":"Haz clic en el ciclón y cambia el tamaño de corte, d cincuenta c, de ciento veinticinco a cien micrómetros. Aparece el aviso de resultados desactualizados: la tabla todavía muestra el cálculo anterior."},
+ {"id":"s05","texto":"Haz clic en \"Simular\". La carga circulante sube de doscientos cuarenta y nueve coma seis a doscientos ochenta y ocho coma uno por ciento, y el P ochenta del rebose baja de ciento seis coma siete a ochenta y ocho coma cinco micrómetros. El aviso de valores de ejemplo ahora cita solo el molino."},
+ {"id":"s06","texto":"Convergencia numérica significa que el cálculo cerró el reciclo y el balance de masa cierra. Eso no prueba que la planta se comporte así: para eso hay que comparar con datos medidos, tema de la lección ocho."}
+]

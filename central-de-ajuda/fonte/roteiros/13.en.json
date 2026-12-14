@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Open the grinding example and click \"Planilha-modelo\", the template spreadsheet. The program generates an Excel file already adjusted to your project, with the minerals, the size classes and the current values."},
+ {"id":"s02","texto":"On the \"Alimentação\" sheet there is a block for each feed, with the size classes in the rows and the minerals in the columns. The \"Dados medidos\" sheet has a column for each output: leave blank what you did not measure. Fill in only the yellow cells, and do not insert or delete rows or columns."},
+ {"id":"s03","texto":"Save the spreadsheet and click \"Importar dados\". Choose the filled-in file. Before applying, the program shows the review: the solids and the water before and after, the measurements that come in, and the warnings. Nothing has been changed yet."},
+ {"id":"s04","texto":"Click \"Importar\". The values go into the project. Simulate to see the effect. If you do not like it, \"Desfazer\" returns to the previous state."},
+ {"id":"s05","texto":"If someone inserts a row in the spreadsheet, the program refuses the file and points to the problem cell. Generate a new template, or fix the spreadsheet, and import again."}
+]

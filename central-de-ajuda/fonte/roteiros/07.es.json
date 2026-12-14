@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Para comparar escenarios, simula primero el caso base. En el ejemplo \"Moagem\", el tamaño de corte del ciclón es de ciento veinticinco micrómetros. Haz clic en \"Guardar cenário\", que significa guardar escenario: el caso queda guardado como escenario uno."},
+ {"id":"s02","texto":"Ahora cambia una sola variable. Haz clic en el ciclón, cambia el tamaño de corte a cien micrómetros, manteniendo todo lo demás, y haz clic en \"Simular\"."},
+ {"id":"s03","texto":"La tabla \"Produtos por cenário\" muestra, lado a lado, el rebose del ciclón en el escenario uno y en el actual. Los sólidos siguen en cien toneladas por hora, porque la alimentación no cambió. En cambio, el P ochenta bajó de ciento seis coma siete a ochenta y ocho coma cinco micrómetros: un corte más fino da un producto más fino."},
+ {"id":"s04","texto":"En el gráfico de pasante, la línea discontinua muestra el escenario guardado, y la línea continua muestra el actual. La comparación vale para cada corriente producto del circuito."},
+ {"id":"s05","texto":"El botón \"Limpar cenários\" elimina los guardados. Existen solo en la pantalla: no se graban en el archivo del proyecto cuando haces clic en \"Salvar\"."}
+]

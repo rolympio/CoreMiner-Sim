@@ -1,0 +1,9 @@
+[
+ {"id":"s01","texto":"Vamos a reconstruir el circuito cerrado de molienda, bloque por bloque, y después compararlo con el ejemplo guardado. Empieza limpiando el diagrama: mantén presionada la tecla Shift, arrastra un rectángulo sobre todo y presiona Delete."},
+ {"id":"s02","texto":"Inserta cuatro bloques desde la lista de equipos: \"Misturador ideal\", \"Moinho de bolas P B M\", otro \"Misturador ideal\" y \"Hidrociclone, curva de partição\". Arrastra cada bloque a su propia posición."},
+ {"id":"s03","texto":"Dale a cada bloque el nombre del ejemplo. Selecciona el bloque, escribe el nombre en el campo \"Nome tag\" y haz clic en \"Renomear\": misturador, moinho, caixa y ciclone."},
+ {"id":"s04","texto":"Ahora conecta los puertos. El product del mezclador va al feed del molino. El product del molino va al first del cajón. El product del cajón va al feed del ciclón. Y el underflow del ciclón vuelve al second del mezclador, cerrando el reciclo."},
+ {"id":"s05","texto":"Alimenta el puerto first del mezclador con cien toneladas por hora de sólidos en las seis clases: veinte, veinticinco, veinte, quince, doce y ocho, con cuarenta de agua. En el puerto second del cajón entra solo agua: doscientas toneladas por hora."},
+ {"id":"s06","texto":"Haz clic en \"Simular\". El reciclo convergió en doce iteraciones, con una carga circulante de doscientos cuarenta y nueve coma seis por ciento. En el gráfico \"Convergência do reciclo\", el residuo cae en cada iteración, hasta dos coma dos por diez elevado a menos nueve toneladas por hora."},
+ {"id":"s07","texto":"Para comparar, abre el ejemplo \"Moagem\" y simula. Las corrientes son idénticas, porque los bloques usan los mismos valores de ejemplo, y por eso el aviso de valores de ejemplo continúa. Converger es un resultado numérico: no es validación en planta."}
+]

@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Read the results from top to bottom. After \"Simular\", the first line reports the circuit type, how many iterations the recycle took, the global balance error and the circulating load."},
+ {"id":"s02","texto":"The table has one stream per row: solids and water in tons per hour, percent solids, pulp density and P eighty. The cyclone overflow leaves with one hundred tons per hour of solids and a P eighty of one hundred six point seven micrometers."},
+ {"id":"s03","texto":"Below, the cumulative passing chart shows the particle size distribution. Check other streams, such as the cyclone underflow, to compare them. Further down are the indicators for each piece of equipment: the cyclone has an effective d fifty of one hundred two point nine micrometers, and each block shows its balance error."},
+ {"id":"s04","texto":"Click the cyclone and change the cut size, d fifty c, from one hundred twenty-five to one hundred micrometers. The warning of outdated results appears: the table still shows the old calculation."},
+ {"id":"s05","texto":"Click \"Simular\". The circulating load rises from two hundred forty-nine point six to two hundred eighty-eight point one percent, and the overflow P eighty drops from one hundred six point seven to eighty-eight point five micrometers. The example-values warning now mentions only the mill."},
+ {"id":"s06","texto":"Numerical convergence means the calculation closed the recycle and the mass balance closes. That does not prove the plant behaves this way: for that you need to compare with measured data, the subject of lesson eight."}
+]

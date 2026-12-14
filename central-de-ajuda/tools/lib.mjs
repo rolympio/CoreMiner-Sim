@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const ROOT = path.resolve(import.meta.dirname, '..');
+// Idioma da narração (CM_LANG=en|es): grava em originais/NN-<idioma> e lê fonte/roteiros/NN.<idioma>.json. Vazio = português.
+export const LANG = process.env.CM_LANG ?? '';
+export const SFX = LANG ? '-' + LANG : '';
 export const APP = process.env.COREMINER_URL ?? 'http://127.0.0.1:5173/';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -29,7 +32,7 @@ export function audioDuration(file) {
 
 /** Abre um contexto limpo (sem localStorage) gravando 1920×1080. */
 export async function session(lesson, { record = true, project = null } = {}) {
-  const dir = path.join(ROOT, 'originais', lesson);
+  const dir = path.join(ROOT, 'originais', lesson + SFX);
   fs.mkdirSync(path.join(dir, 'capturas'), { recursive: true });
   const browser = await chromium.launch();
   const context = await browser.newContext({
@@ -42,8 +45,8 @@ export async function session(lesson, { record = true, project = null } = {}) {
   const t0 = Date.now();
   const timeline = [];
   const now = () => (Date.now() - t0) / 1000;
-  const audioDir = path.join(ROOT, 'originais', lesson, 'audio');
-  const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'fonte', 'roteiros', `${lesson}.json`), 'utf8'));
+  const audioDir = path.join(dir, 'audio');
+  const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'fonte', 'roteiros', `${lesson}${LANG ? '.' + LANG : ''}.json`), 'utf8'));
   const text = Object.fromEntries(script.map((s) => [s.id, s]));
   let cx = 960, cy = 540;
 

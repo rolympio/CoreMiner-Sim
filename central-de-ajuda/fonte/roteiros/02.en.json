@@ -1,0 +1,14 @@
+[
+ {"id":"s01","texto":"Let's mix two feeds and check how much leaves through each branch. This is the finished flowsheet: a mixer, a splitter and the streams already calculated."},
+ {"id":"s02","texto":"Now let's build it all from scratch. First, open the \"Moagem\" example and click \"Salvar\", to keep a copy before changing anything."},
+ {"id":"s03","texto":"To clear the example, hold Shift and drag a rectangle over the whole flowsheet. With the blocks selected, press Delete. The flowsheet is now empty."},
+ {"id":"s04","texto":"Click on the background of the flowsheet: the panel on the right shows the project. Change the name to \"Mistura e divisão\", so it is not confused with the example."},
+ {"id":"s05","texto":"In the equipment list, click \"Misturador ideal\", the ideal mixer, and then \"Divisor ideal\", the ideal splitter. Each click inserts a block, and both appear almost stacked. Drag the splitter to the right, leaving room for the connection."},
+ {"id":"s06","texto":"To connect, press the dot called product, on the mixer output, drag it to the dot called feed on the splitter, and release. The line between the two blocks confirms the connection."},
+ {"id":"s07","texto":"Click the mixer. In the panel, the number of inputs is two. Click \"Adicionar alimentação\" on the first port and type the solids per size class: twelve, fifteen, fifteen, ten, five and three tons per hour, adding up to sixty. The water is ninety tons per hour. Each value applies as soon as you type it."},
+ {"id":"s08","texto":"Do the same on the second port: four, eight, ten, eight, six and four tons per hour, adding up to forty, with sixty tons per hour of water."},
+ {"id":"s09","texto":"Click the splitter. The field \"Fração para a primeira saída\", the fraction to the first output, is zero point five by default. Type zero point three: this sends thirty percent of the feed to the first output."},
+ {"id":"s10","texto":"Click \"Simular\". The table shows one hundred tons per hour of solids leaving the mixer, thirty on the first splitter output and seventy on the second. The water follows the same proportion: forty-five and one hundred five tons per hour. The balance error is zero."},
+ {"id":"s11","texto":"The labels appear over the lines after you simulate. \"Ocultar etiquetas\" hides them, and \"Mostrar etiquetas\" brings them back. \"Desfazer\" reverts the last change, and the warning of outdated results appears. \"Refazer\" reapplies it."},
+ {"id":"s12","texto":"Exercise: set the fraction back to zero point five and predict the flows before simulating. Fifty tons per hour of solids should come out of each branch. The starting project and the solution can be downloaded on this page."}
+]

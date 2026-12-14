@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Abre el proyecto inicial, con un mezclador todavía sin alimentación. Haz clic en el mezclador y en \"Adicionar alimentação\" en el puerto first. Puedes escribir celda por celda, una clase de tamaño a la vez, pero eso es laborioso cuando hay muchas clases."},
+ {"id":"s02","texto":"Pegar una columna copiada de la hoja de cálculo dentro de una celda no funciona: el texto queda con espacios, la celda se marca como inválida y el valor no se aplica. Pegar un solo número sí funciona. Para tablas completas, usa la importación."},
+ {"id":"s03","texto":"Usando \"Importar CSV ou Excel\", elige el archivo cero cuatro, alimentação, punto csv. Tiene el encabezado \"minério\" y seis filas, de la clase más gruesa al fondo, en toneladas por hora. La tabla se completa. El agua no viene del archivo: escribe cuarenta toneladas por hora."},
+ {"id":"s04","texto":"El puerto second recibe el archivo Excel, en el mismo formato. Después escribe sesenta toneladas por hora de agua."},
+ {"id":"s05","texto":"Si el encabezado no tiene el nombre del mineral del proyecto, la aplicación rechaza el archivo y avisa de columnas ausentes en el encabezado. Importa el archivo de columnas equivocadas para ver el aviso, y corrígelo importando de nuevo el archivo correcto."},
+ {"id":"s06","texto":"Haz clic en \"Simular\". El mezclador suma las dos alimentaciones: doscientas toneladas por hora de sólidos y cien toneladas por hora de agua."}
+]
