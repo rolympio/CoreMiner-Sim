@@ -1,6 +1,6 @@
 """Circuito fechado de moagem montado como Project do simulador existente."""
 
-from coreminer.design.schema import DesignRequest
+from coreminer.design.schema import CycloneDesign, DesignRequest
 from coreminer.equipments.comminution import HerbstFuerstenauMill
 from coreminer.project import (
     ConnectionSpec,
@@ -9,8 +9,10 @@ from coreminer.project import (
     Position,
     Project,
     UnitSpec,
-    simulate,
+    solve,
 )
+from coreminer.solver.circuit import Port
+from coreminer.stream import Stream
 
 # Nitidez e água ao underflow do ciclone de partição. Origem D: valores de exemplo de
 # PartitionCyclone.example_params, sem calibração.
@@ -90,11 +92,20 @@ def grinding_project(
     )
 
 
-def cyclone_feed_solids_tph(project: Project) -> float:
-    """Sólidos na alimentação do ciclone; o balanço de sólidos não depende da água."""
-    result = simulate(project)
-    port = PortRef(unit="caixa", port="product")
-    return next(s.solids_tph for s in result.streams if s.source == port)
+def cyclone_feed(project: Project) -> Stream:
+    """Alimentação do ciclone em regime (saída da caixa)."""
+    return solve(project)[2].streams[Port("caixa", "product")]
+
+
+def with_battery(project: Project, cyclones: CycloneDesign) -> Project:
+    """Troca o ciclone de partição pela bateria Plitt dimensionada (mesmo id e posição).
+
+    As unidades reserva (n_spare) não operam: só n_units entram em paralelo.
+    """
+    params = cyclones.params.model_dump() | {"units_in_parallel": cyclones.n_units}
+    battery = {"type": "classification.cyclone_battery", "params": params}
+    units = [u.model_copy(update=battery) if u.id == "ciclone" else u for u in project.units]
+    return project.model_copy(update={"units": units})
 
 
 def build_grinding_project(
@@ -110,7 +121,9 @@ def build_grinding_project(
     Levanta ValueError se o alvo for mais denso do que a alimentação nova já permite.
     """
     dry = grinding_project(request, mill_power_kw, d50c_um, 0.0)
-    water = dilution_water_tph(request, cyclone_feed_solids_tph(dry), cyclone_feed_solids_percent)
+    water = dilution_water_tph(
+        request, cyclone_feed(dry).solids_total_tph, cyclone_feed_solids_percent
+    )
     if water < 0:
         raise ValueError(
             f"{cyclone_feed_solids_percent:.0f}% de sólidos no ciclone exige menos água do que "

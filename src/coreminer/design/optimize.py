@@ -1,14 +1,23 @@
 """Ponto operacional do circuito de moagem, com o simulador existente no laço."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from math import log
 
 import numpy as np
 from numpy.typing import NDArray
 from scipy.optimize import brentq, differential_evolution
 
-from coreminer.design.circuit import build_grinding_project, dilution_water_tph, grinding_project
+from coreminer.design import mill
+from coreminer.design.circuit import (
+    build_grinding_project,
+    cyclone_feed,
+    dilution_water_tph,
+    grinding_project,
+    with_battery,
+)
+from coreminer.design.cyclone import size_cyclone_battery
 from coreminer.design.energy import bond_specific_energy_kwh_t, feed_f80_um
-from coreminer.design.schema import DesignRequest, DesignResult
+from coreminer.design.schema import CycloneDesign, DesignRequest, DesignResult
 from coreminer.project import PortRef, Project, SimulationResult, simulate
 from coreminer.solver.fixed_point import ConvergenceError
 
@@ -18,6 +27,13 @@ MAX_GLOBAL_RESIDUAL_TPH = 1e-6
 CYCLONE_FEED_SOLIDS_PERCENT = (30.0, 60.0)
 POWER_RANGE_BOND = (0.3, 3.0)  # múltiplos da potência de Bond, se não houver limite pedido
 D50C_RANGE_TARGET = (0.5, 3.0)  # múltiplos do P80 alvo
+# Mesma faixa padrão de size_cyclone_battery, conferida também na simulação final. Origem D.
+PRESSURE_BAND_KPA = (50.0, 150.0)
+# Confirmação com Plitt (parâmetros numéricos, não físicos): correções do d50c alvo, passo
+# máximo de cada correção e quantos pontos da busca tentar, do mais barato ao mais caro.
+MAX_CORRECTIONS = 8
+CORRECTION_STEP = (0.7, 1.5)
+MAX_CONFIRM_CANDIDATES = 6
 
 EXPERIMENTAL = [
     "Moinho Herbst-Fuerstenau: cinética de exemplo (se1, ζ1, ζ2, β, γ, φ5), origem D, "
@@ -26,6 +42,10 @@ EXPERIMENTAL = [
     f"Carga circulante máxima {MAX_CIRCULATING_LOAD_PERCENT:.0f}% e sólidos na alimentação "
     f"do ciclone entre {CYCLONE_FEED_SOLIDS_PERCENT[0]:.0f}% e "
     f"{CYCLONE_FEED_SOLIDS_PERCENT[1]:.0f}%: limites de projeto, origem D.",
+    "Busca com o ciclone de partição; o projeto final troca-o pela bateria Plitt e é "
+    "re-simulado. A água de diluição supõe 20% de água ao underflow: com Plitt o % de "
+    "sólidos real na alimentação do ciclone difere (ver o projeto).",
+    mill.EXPERIMENTAL,
 ]
 
 
@@ -47,6 +67,7 @@ class _Point:
     solids_percent: float
     p80_um: float
     circulating_load_percent: float
+    sim: SimulationResult = field(compare=False, repr=False)
 
 
 def _stream_tph(result: SimulationResult, unit: str, port: str) -> tuple[float, float | None]:
@@ -56,25 +77,28 @@ def _stream_tph(result: SimulationResult, unit: str, port: str) -> tuple[float, 
 
 
 def _check(
-    request: DesignRequest, project: Project, power: float, d50: float, pct: float
+    request: DesignRequest, project: Project, power: float, d50: float, pct: float | None
 ) -> _Point | None:
-    """Simula; None se não convergir ou violar residual, carga circulante ou diluição."""
+    """Simula; None se não convergir ou violar residual, carga circulante ou diluição.
+
+    `pct` None pula a conferência da diluição (projeto final, que já tem a água).
+    """
     try:
         result = simulate(project)
     except (ConvergenceError, ValueError):  # UnitError é ValueError
         return None
     _, p80 = _stream_tph(result, "ciclone", "overflow")
     under, _ = _stream_tph(result, "ciclone", "underflow")
-    cyclone_feed, _ = _stream_tph(result, "caixa", "product")
+    feed_tph, _ = _stream_tph(result, "caixa", "product")
     load = 100 * under / sum(map(sum, request.feed_solids_tph))
     if (
         p80 is None
         or result.global_residual_tph > MAX_GLOBAL_RESIDUAL_TPH
         or load > MAX_CIRCULATING_LOAD_PERCENT
-        or dilution_water_tph(request, cyclone_feed, pct) < 0
+        or (pct is not None and dilution_water_tph(request, feed_tph, pct) < 0)
     ):
         return None
-    return _Point(power, d50, pct, p80, load)
+    return _Point(power, d50, pct or 0.0, p80, load, result)
 
 
 def _evaluate(request: DesignRequest, power: float, d50: float, pct: float) -> _Point | None:
@@ -107,11 +131,79 @@ def _refine(request: DesignRequest, best: _Point, bounds: tuple[float, float]) -
     return _evaluate(request, power, best.d50c_um, best.solids_percent)
 
 
+@dataclass(frozen=True)
+class _Confirmed:
+    project: Project
+    cyclones: CycloneDesign
+    point: _Point
+
+
+def _confirm(request: DesignRequest, power: float, d50c: float, pct: float) -> _Confirmed | str:
+    """Bateria Plitt no lugar do ciclone de partição, com correção do d50c alvo.
+
+    A bateria é redimensionada sobre a alimentação do ciclone da última simulação, e o alvo
+    é corrigido multiplicativamente: primeiro P80 alvo / P80, depois pela secante em escala
+    log (o P80 responde menos que proporcionalmente ao corte). Devolve o motivo se falhar.
+    """
+    base = build_grinding_project(request, power, d50c, pct)
+    feed = cyclone_feed(base)
+    target, previous = d50c, (d50c, float("nan"))  # (alvo, P80) da tentativa anterior
+    for _ in range(MAX_CORRECTIONS):
+        try:
+            cyclones = size_cyclone_battery(feed, target, pressure_band_kpa=PRESSURE_BAND_KPA)
+        except ValueError as error:
+            return str(error)
+        project = with_battery(base, cyclones)
+        point = _check(request, project, power, target, None)
+        if point is None:
+            return (
+                "a simulação com a bateria Plitt não convergiu ou violou o resíduo de massa ou "
+                f"a carga circulante máxima de {MAX_CIRCULATING_LOAD_PERCENT:.0f}%"
+            )
+        shown = point.sim.unit_indicators["ciclone"]
+        pressure = shown["Pressão (kPa)"]
+        in_band = PRESSURE_BAND_KPA[0] <= pressure <= PRESSURE_BAND_KPA[1]
+        if _in_tolerance(request, point.p80_um) and in_band:
+            notes = [w for w in point.sim.warnings if w.startswith("ciclone:")]
+            cyclones = cyclones.model_copy(
+                update={
+                    "pressure_kpa": pressure,
+                    "d50c_um": shown["d50c (µm)"],
+                    "warnings": cyclones.warnings + notes,
+                }
+            )
+            return _Confirmed(project, cyclones, point)
+        # P80 no alvo mas pressão fora da faixa: mesmo corte, bateria refeita sobre a
+        # alimentação atual (a da busca tinha outra vazão de água).
+        step = 1.0 if _in_tolerance(request, point.p80_um) else request.target_p80_um / point.p80_um
+        if step != 1.0 and (dt := log(target / previous[0])) != 0:
+            slope = log(point.p80_um / previous[1]) / dt
+            if slope > 0:
+                step **= 1 / slope
+        previous = (target, point.p80_um)
+        target *= min(max(step, CORRECTION_STEP[0]), CORRECTION_STEP[1])
+        feed = cyclone_feed(project)
+    low, high = PRESSURE_BAND_KPA
+    return (
+        f"após {MAX_CORRECTIONS} correções do corte, P80 {previous[1]:.1f} µm e pressão "
+        f"{pressure:.0f} kPa (faixa {low:g} a {high:g} kPa)"
+    )
+
+
+def _percents(chosen: float) -> list[float]:
+    """% de sólidos no ciclone: o da busca primeiro, depois a faixa do mais denso ao mais
+    diluído (com Plitt, polpa diluída pede ciclones maiores e a pressão cai)."""
+    low, high = CYCLONE_FEED_SOLIDS_PERCENT
+    return [chosen, *(p for p in np.arange(high, low - 1, -5.0).tolist() if abs(p - chosen) >= 1)]
+
+
 def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 25) -> DesignResult:
     """Menor energia específica com P80 do overflow no alvo (restrição dura).
 
-    `popsize` e `maxiter` vão para differential_evolution; os testes usam valores menores
-    para rodar rápido.
+    A busca usa o ciclone de partição; cada ponto viável, do mais barato ao mais caro, é
+    confirmado trocando-o pela bateria Plitt dimensionada (`_confirm`). O primeiro que passa
+    é o resultado. `popsize` e `maxiter` vão para differential_evolution; os testes usam
+    valores menores para rodar rápido.
     """
     f80 = feed_f80_um(request)
     if f80 is None:
@@ -151,24 +243,36 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
     differential_evolution(
         objective, bounds, seed=request.seed, polish=False, popsize=popsize, maxiter=maxiter
     )
-    candidates = sorted(feasible, key=lambda p: p.power_kw)[:1]
+    candidates = sorted(feasible, key=lambda p: p.power_kw)
     if candidates and (refined := _refine(request, candidates[0], power_bounds)):
         candidates.insert(0, refined)
+    # Com Plitt a água ao underflow sobe e a carga circulante também: pontos de mais potência
+    # (produto mais fino) podem caber no limite. Potências espaçadas de 5% ou mais.
+    spread: list[_Point] = []
     for point in candidates:
-        if not _in_tolerance(request, point.p80_um):
-            continue
+        if _in_tolerance(request, point.p80_um) and (
+            not spread or point.power_kw >= 1.05 * spread[-1].power_kw
+        ):
+            spread.append(point)
+    failures: list[str] = []
+    for point, pct in (
+        (p, x) for p in spread[:MAX_CONFIRM_CANDIDATES] for x in _percents(p.solids_percent)
+    ):
         try:
-            project = build_grinding_project(
-                request, point.power_kw, point.d50c_um, point.solids_percent
+            confirmed = _confirm(request, point.power_kw, point.d50c_um, pct)
+        except (ConvergenceError, ValueError) as error:  # simulações reais de dimensionamento
+            confirmed = str(error)
+        if isinstance(confirmed, str):
+            failures.append(
+                f"{point.power_kw:.0f} kW, {pct:.0f}% de sólidos no ciclone: {confirmed}"
             )
-        except (ConvergenceError, ValueError):
             continue
-        final = _check(request, project, point.power_kw, point.d50c_um, point.solids_percent)
-        if final is None or not _in_tolerance(request, final.p80_um):
-            continue
+        final = confirmed.point
         return DesignResult(
             status="ok",
-            project=project,
+            mill=mill.size_mill(final.power_kw),
+            cyclones=confirmed.cyclones,
+            project=confirmed.project,
             achieved_p80_um=final.p80_um,
             circulating_load_percent=final.circulating_load_percent,
             specific_energy_kwh_t=final.power_kw / fresh_tph,
@@ -182,6 +286,8 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
         diagnosis=[
             f"Nenhum ponto atingiu P80 {target:g} µm ± {100 * request.p80_tolerance:g}% com "
             f"potência até {hi:.0f} kW, carga circulante até "
-            f"{MAX_CIRCULATING_LOAD_PERCENT:.0f}% e simulação convergida."
+            f"{MAX_CIRCULATING_LOAD_PERCENT:.0f}% e simulação convergida, na busca ou na "
+            "confirmação com a bateria de hidrociclones Plitt.",
+            *failures,
         ],
     )
