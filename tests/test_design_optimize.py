@@ -84,19 +84,26 @@ def test_no_grinding_needed_when_feed_finer_than_target() -> None:
 
 
 def test_non_converging_points_are_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls = {"n": 0}
+    # Falha determinística em parte do espaço (corte acima de 150 µm, metade grossa da faixa
+    # de busca); o ótimo (corte perto de 110 µm) continua alcançável.
+    calls = {"failed": 0, "ok": 0}
 
     def flaky(project: Project) -> SimulationResult:
-        calls["n"] += 1
-        if calls["n"] % 2:
+        cyclone = next(u for u in project.units if u.id == "ciclone")
+        if cyclone.params["d50c_um"] > 150.0:
+            calls["failed"] += 1
             raise ConvergenceError("reciclo não convergiu (teste)")
+        calls["ok"] += 1
         return simulate(project)
 
     monkeypatch.setattr(optimize, "simulate", flaky)
-    result = design_grinding(_request(), **FAST)
-    assert result.status in ("ok", "infeasible")
-    if result.status == "infeasible":
-        assert result.diagnosis
+    request = _request()
+    result = design_grinding(request, **FAST)
+    assert calls["failed"] > 0
+    assert calls["ok"] > 0
+    assert result.status == "ok", result.diagnosis
+    assert result.achieved_p80_um is not None
+    assert abs(result.achieved_p80_um / request.target_p80_um - 1) <= request.p80_tolerance
 
     def never(project: Project) -> SimulationResult:
         raise ConvergenceError("nunca converge")
@@ -123,3 +130,24 @@ def test_cyclone_feed_solids_percent_follows_dilution_variable() -> None:
         sim = simulate(build_grinding_project(request, 1000.0, 120.0, percent))
         cyclone_feed = _stream(sim, "caixa", "product")
         assert cyclone_feed.solids_percent == pytest.approx(percent, abs=2.0)
+
+
+def test_point_over_circulating_load_cap_is_rejected() -> None:
+    # Na varredura: corte 80 µm a 600 kW dá ~3200% de carga circulante (acima do limite);
+    # a 2000 kW, ~350% (abaixo). Só o primeiro é descartado.
+    request = _request()
+    assert optimize._evaluate(request, 600.0, 80.0, 45.0) is None
+    point = optimize._evaluate(request, 2000.0, 80.0, 45.0)
+    assert point is not None
+    assert point.circulating_load_percent <= optimize.MAX_CIRCULATING_LOAD_PERCENT
+
+
+def test_active_cap_note_when_load_near_limit() -> None:
+    cap = optimize.MAX_CIRCULATING_LOAD_PERCENT
+    assert optimize.cap_notes(0.5 * cap) == []
+    assert any("Restrição ativa" in n for n in optimize.cap_notes(0.97 * cap))
+    result = _designed()
+    assert result.circulating_load_percent is not None
+    # Neste caso o limite é a restrição ativa (carga ~396%), então o aviso tem de aparecer.
+    assert result.circulating_load_percent >= 0.95 * cap
+    assert any("Restrição ativa" in text for text in result.experimental)

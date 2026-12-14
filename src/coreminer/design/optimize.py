@@ -29,6 +29,17 @@ EXPERIMENTAL = [
 ]
 
 
+def cap_notes(circulating_load_percent: float) -> list[str]:
+    """Aviso quando o limite de carga circulante (origem D) é a restrição ativa."""
+    if circulating_load_percent < 0.95 * MAX_CIRCULATING_LOAD_PERCENT:
+        return []
+    return [
+        f"Restrição ativa: carga circulante {circulating_load_percent:.0f}% no limite de "
+        f"{MAX_CIRCULATING_LOAD_PERCENT:.0f}% (hipótese, origem D). A energia específica "
+        "depende desse limite."
+    ]
+
+
 @dataclass(frozen=True)
 class _Point:
     power_kw: float
@@ -162,7 +173,7 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
             circulating_load_percent=final.circulating_load_percent,
             specific_energy_kwh_t=final.power_kw / fresh_tph,
             bond_check_kwh_t=bond,
-            experimental=EXPERIMENTAL,
+            experimental=EXPERIMENTAL + cap_notes(final.circulating_load_percent),
         )
     return DesignResult(
         status="infeasible",
