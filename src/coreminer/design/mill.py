@@ -1,39 +1,41 @@
 """Potência e geometria do moinho de bolas (experimental).
 
-Equação de Bond/Rowland por tonelada de bolas, conforme AusIMM MILLCALCv2a (2004),
-pp. 15-16 (que cita Mular & Jergensen, p. 402) e Soares & Almeida (Metso), eq. 4.
-Origem C (literatura), sem exemplo resolvido da fonte verificado; ver
-docs/models/projeto_inverso.md.
+Equação principal: Bond na forma de Austin (1990), "A mill power equation for SAG mills",
+Minerals & Metallurgical Processing, fev. 1990, p. 58, Eq. (6). Verificação cruzada:
+forma de Bond/Rowland por tonelada de bolas (AusIMM MILLCALCv2a, 2004, pp. 15-16;
+Soares & Almeida, Metso, eq. 4). Origem C; ver docs/models/projeto_inverso.md.
 """
 
-from math import ceil, isfinite, pi
+from math import ceil, isfinite
 
 from scipy.optimize import brentq
 
 from coreminer.design.schema import MillDesign
 
-# Densidade aparente da carga de bolas (t/m³), AusIMM MILLCALCv2a p. 16 (origem C).
-BALL_CHARGE_DENSITY_T_M3 = 4.6
-# Hipótese de projeto (origem D): diâmetro interno máximo de um único moinho.
+# Densidade verdadeira das bolas de aço (t/m³), hipótese (origem D). Com a porosidade
+# 0,4 do leito de Austin dá 0,6·7,8 = 4,68 t/m³, perto dos 4,7 implícitos na Tabela 1
+# de Rogers, Austin & Brame (1986).
+BALL_TRUE_DENSITY_T_M3 = 7.8
+# Hipótese de projeto (origem D): diâmetro interno máximo de um único moinho. Fica
+# abaixo do diâmetro crítico de 6,4 m estimado por Arbiter & Harris (1984, Tabela 6).
 SINGLE_MILL_MAX_DIAMETER_M = 6.0
 EXPERIMENTAL = (
-    "Moinho: potência de Bond/Rowland (AusIMM MILLCALCv2a; Soares & Almeida, eq. 4), "
-    "sem exemplo resolvido da fonte verificado; Ss = 0; L/D, enchimento, fração da "
-    "velocidade crítica e diâmetro máximo são hipóteses (origem D)"
+    "Moinho: potência de Bond na forma de Austin (1990, Eq. 6), estimativa de projeto "
+    "sem validação em planta; desvio de -1 % a -9 % frente a três moinhos publicados; "
+    "densidade das bolas, L/D, enchimento, fração da velocidade crítica e diâmetro "
+    "máximo são hipóteses (origem D)"
 )
 
 
 def mill_power_kw(
     diameter_m: float, length_m: float, ball_filling: float, critical_speed_fraction: float
 ) -> float:
-    """Potência líquida (kW) de um moinho de bolas com descarga por transbordo.
+    """Potência líquida (kW) de um moinho de bolas pela Eq. (6) de Austin (1990).
 
-    P = kWb · M_bolas, com
-    kWb = 4,879·D^0,3·(3,2 − 3·J)·Cs·(1 − 0,1/2^(9 − 10·Cs)) + Ss  [kW/t de bolas] e
-    M_bolas = 4,6 t/m³ · (π/4)·D²·L·J.
-    D e L são internos aos revestimentos (m), J é a fração volumétrica da carga de bolas
-    e Cs é a fração da velocidade crítica. O fator de tamanho de bola Ss é tomado como
-    zero: a fonte só o aplica a D > 3,3 m e a assinatura não recebe o tamanho de bola.
+    P = 7,33·J·(1 − 0,937·J)·φc·(1 − 0,1/2^(9 − 10·φc))·ρb·L·D^2,3  [kW],
+    com D e L internos aos revestimentos (m), J a fração volumétrica de enchimento por
+    bolas, φc a fração da velocidade crítica e ρb = 7,8 t/m³ a densidade verdadeira das
+    bolas. A equação não tem termo para a polpa nem para o tipo de descarga.
     """
     for nome, v in (("Diâmetro", diameter_m), ("Comprimento", length_m)):
         if not (isfinite(v) and v > 0):
@@ -41,12 +43,17 @@ def mill_power_kw(
     for nome, v in (("Enchimento", ball_filling), ("Fração crítica", critical_speed_fraction)):
         if not (isfinite(v) and 0 < v < 1):
             raise ValueError(f"{nome} deve estar entre 0 e 1 (recebido {v})")
-    j, cs = ball_filling, critical_speed_fraction
-    kw_per_t = (
-        4.879 * diameter_m**0.3 * (3.2 - 3.0 * j) * cs * (1.0 - 0.1 / 2.0 ** (9.0 - 10.0 * cs))
+    j, phi = ball_filling, critical_speed_fraction
+    return float(
+        7.33
+        * j
+        * (1.0 - 0.937 * j)
+        * phi
+        * (1.0 - 0.1 / 2.0 ** (9.0 - 10.0 * phi))
+        * BALL_TRUE_DENSITY_T_M3
+        * length_m
+        * diameter_m**2.3
     )
-    balls_t = BALL_CHARGE_DENSITY_T_M3 * pi / 4.0 * diameter_m**2 * length_m * j
-    return float(kw_per_t * balls_t)
 
 
 def size_mill(

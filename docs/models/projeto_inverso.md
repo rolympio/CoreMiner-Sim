@@ -2,79 +2,93 @@
 
 ## Potência e geometria do moinho de bolas (`coreminer.design.mill`)
 
-> **Experimental.** Este modelo não foi validado em planta. A equação vem da literatura (origem C), mas o exemplo resolvido da fonte original não foi verificado.
+> **Experimental.** É uma estimativa de projeto, sem validação em planta. A equação é de literatura (origem C). Frente a três moinhos publicados, a previsão fica entre −1 % e −9 % da potência impressa.
 
-### Equação
-
-Potência líquida de um moinho de bolas com descarga por transbordo (*overflow*):
+### Equação principal: Bond na forma de Austin (1990), Eq. (6)
 
 $$
-kW_b = 4{,}879\, D^{0{,}3}\,(3{,}2 - 3J)\,C_s\left(1 - \frac{0{,}1}{2^{\,9 - 10C_s}}\right) + S_s \qquad [\text{kW/t de bolas}]
-$$
-
-$$
-M_b = 4{,}6 \cdot \frac{\pi}{4} D^2 L J \quad [\text{t}], \qquad P = kW_b \cdot M_b \quad [\text{kW}]
+m_p = 7{,}33\,J\,(1 - 0{,}937\,J)\,\phi_c\left(1 - \frac{0{,}1}{2^{\,9 - 10\phi_c}}\right)\rho_b\,L\,D^{2{,}3} \qquad [\text{kW}]
 $$
 
 | Símbolo | Significado | Unidade |
 |---|---|---|
 | D | diâmetro interno aos revestimentos | m |
 | L | comprimento interno | m |
-| J | fração volumétrica da carga de bolas | – |
-| C_s | fração da velocidade crítica | – |
-| S_s | fator de tamanho de bola | kW/t |
-| 4,6 | densidade aparente da carga de bolas | t/m³ |
+| J | fração de enchimento por bolas (porosidade do leito 0,4) | – |
+| φ_c | fração da velocidade crítica | – |
+| ρ_b | densidade verdadeira das bolas | t/m³ |
 
-### Fontes e qualidade
+**Fonte primária (lida no PDF):** Austin, L. G., "A mill power equation for SAG mills", *Minerals & Metallurgical Processing*, fevereiro de 1990, p. 58, Eq. (6).
+- Austin apresenta a Eq. (6) como a equação de potência de moinho de bolas de Bond, para comparar com o seu modelo. A mesma página define ρ_b como a densidade verdadeira das bolas em t/m³, com D e L em metros.
+- A equação não tem termo para a polpa nem para o tipo de descarga.
+- O volume da revista e o DOI não estão impressos nas páginas lidas, por isso não são citados aqui.
+
+### Verificação cruzada: forma de Bond/Rowland por tonelada de bolas (fontes secundárias)
+
+$$
+kW_b = 4{,}879\, D^{0{,}3}\,(3{,}2 - 3J)\,\phi_c\left(1 - \frac{0{,}1}{2^{\,9 - 10\phi_c}}\right) + S_s \quad [\text{kW/t de bolas}], \qquad P = kW_b \cdot M_b
+$$
 
 - **AusIMM**, *Minerals Processing Toolbox*: "Grinding Mill Computer Model – Standard Mill Programmes", MILLCALCv2a, 19/02/2004, pp. 15–16.
   - URL: https://www.ausimm.com/globalassets/insights-and-resources/minerals-processing-toolbox/millcalcv2a.pdf
-  - Dá a equação acima, com D interno igual a D do casco menos 0,15 m, densidade 4,6 da carga de bolas e acréscimo de 16 % para descarga por grade.
-  - Atribui a equação à p. 402 de *Design and Installation of Comminution Circuits* (Mular & Jergensen, eds., SME) e cita o capítulo de C. A. Rowland, "Selection of Rod Mills, Ball Mills, Pebble Mills and Regrind Mills".
+  - Atribui a fórmula à p. 402 de *Design and Installation of Comminution Circuits* (Mular & Jergensen) e usa uma carga de bolas de 4,6 t/m³ aparente.
 - **Soares, A.; Almeida, J.** (Metso, Brasil), "Multi-Compartment Rod/Ball Mill Evaluation on Bauxite Operation", eq. 4.
   - URL: https://www.metso.com/globalassets/orphaned/multi-compartment-rodball-mill-evaluation-on-bauxite-operation.pdf
-  - Usa a mesma forma, com D em metros e um fator de 1,16.
-  - Informa 753 kW calculados para o compartimento de bolas de uma planta, mas não informa diâmetro nem comprimento. Esse valor serve apenas como ordem de grandeza e não entra em teste.
-- **O que não foi verificado:**
-  - a página 402 de Mular & Jergensen, o capítulo de Rowland e qualquer exemplo resolvido da fonte primária;
-  - um livro-texto acessível com a equação e exemplo (Wills & Finch, 8ª ed., cap. 7, ou a eq. 7.63 citada pelo ScienceDirect).
-- **Livro consultado sem a equação:** Sbárbaro, D.; del Villar, R. (eds.), *Advanced Control and Supervision of Mineral Processing Plants*, série Advances in Industrial Control, Springer, Londres, 2010 (ISBN 978-1-84996-105-9; e-ISBN 978-1-84996-106-6).
-  - O livro não traz a equação de Bond/Rowland para moinho de bolas nem um exemplo resolvido de potência.
-  - O cap. 5 (D. Sbárbaro), eq. 5.22, p. 223, cita apenas o modelo empírico de Austin para moinho SAG, Mp = k·D^2,5·L·(1 − A·J)·f(φ)·(…). Os parâmetros k e A são experimentais e não têm valor no texto, por isso o modelo não serve aqui.
-- Em lugar do exemplo da fonte, o teste usa o cálculo manual independente abaixo. O dono do projeto pode fornecer depois a página do livro-texto para que esse teste passe a usar o exemplo da fonte.
+  - Usa a mesma forma, com D em metros.
+- **Equivalência com a Eq. (6).** Com a massa de bolas M_b = 0,6·ρ_b·(π/4)·D²·L·J (porosidade 0,4 de Austin), a Eq. (6) vale 15,55·(1 − 0,937J)·φ_c·(…)·D^0,3 kW/t. A forma acima vale 4,879·3,2 = 15,61 vezes (1 − 0,9375J). As constantes concordam dentro de 0,4 %, e um teste verifica isso (`test_power_agrees_with_bond_rowland_per_ton_form`).
+
+### Dados publicados usados como teste (lidos nos PDFs)
+
+| Moinho | D × L (m) | J | φ_c | Potência impressa | Eq. (6) | Desvio | Tolerância do teste |
+|---|---|---|---|---|---|---|---|
+| Rogers, Austin & Brame (1986), Tabela 1, p. 241, descarga por grade | 3,35 × 7,9 | 0,35 | 0,70 | 1180 kW (motor, "uncorrected") | 1169,5 kW | −0,9 % | ±5 % |
+| Idem, descarga por transbordo | 5,0 × 11,1 | 0,335 | 0,73 | 4350 kW (motor, "uncorrected") | 4181,5 kW | −3,9 % | ±5 % |
+| Arbiter & Harris (1984), Tabela 6, p. 9 | 5,5 × 5,5 | 0,4 | 13 rpm ÷ (42,3/√5,5) = 0,721 | 3060 kW (elétrica) | 2776,8 kW | −9,3 % | ±10 % |
+
+Referências completas:
+- Rogers, R. S. C.; Austin, L. G.; Brame, K. A., "Mill sizing for phosphate grinding in mills of 0.2 to 5 meters in diameter", *Minerals and Metallurgical Processing*, novembro de 1986.
+- Arbiter, N.; Harris, C. C., "Scale-Up Problems With Large Ball Mills", *Minerals and Metallurgical Processing*, maio de 1984.
+
+Por que essas tolerâncias:
+- A Eq. (6) dá potência líquida, e os valores publicados são de motor (Rogers) ou elétricos (Arbiter & Harris). A previsão deve, portanto, ficar abaixo deles, e o teste também verifica isso.
+- No caso de Arbiter & Harris, os 3060 kW não são medição. A nota da tabela diz que vêm de figuras práticas de potência por tonelada da literatura. Por isso a tolerância é de 10 %, declarada aqui, e não um afrouxamento silencioso.
+- Para φ_c usei 42,3/√D (rpm) como velocidade crítica, a expressão da AusIMM.
+
+### O que não foi verificado
+
+- A constante 4,879 e o termo S_s não aparecem impressos em nenhum dos PDFs da Springer lidos. Na forma por tonelada eles vêm só da AusIMM e da Metso. S_s = 0 continua sendo hipótese (origem D).
+- Não foram lidos: a p. 402 de Mular & Jergensen, o capítulo de Rowland & Kjos e um exemplo resolvido passo a passo de livro-texto.
+- O livro Sbárbaro, D.; del Villar, R. (eds.), *Advanced Control and Supervision of Mineral Processing Plants*, Springer, 2010 (e-ISBN 978-1-84996-106-6), **não traz equação de potência de moinho de bolas**. Traz só o modelo empírico de Austin para moinho SAG (eq. 5.22, p. 223), com k e A experimentais e sem valor.
 
 ### Simplificações e hipóteses
 
 | Item | Valor | Origem |
 |---|---|---|
-| Fator de tamanho de bola S_s | 0. Rowland o aplica só com D > 3,3 m, e a interface não recebe o tamanho de bola. Para moinhos grandes, a potência fica levemente subestimada. | D |
-| Tipo de descarga | transbordo (sem o fator 1,16 de grade) | C |
-| Densidade da carga de bolas | 4,6 t/m³ | C (AusIMM) |
+| Densidade verdadeira das bolas ρ_b | 7,8 t/m³. Dá 0,6·7,8 = 4,68 t/m³ aparente, perto dos 4,7 implícitos na Tabela 1 de Rogers et al. e dos 4,6 da AusIMM. | D |
+| Tipo de descarga | não modelado pela Eq. (6) | C |
 | L/D padrão de `size_mill` | 1,5 | D |
 | Enchimento padrão J | 0,35 | D |
 | Fração da velocidade crítica padrão | 0,75 | D |
-| Diâmetro interno máximo de um moinho (`SINGLE_MILL_MAX_DIAMETER_M`) | 6,0 m. É uma escolha conservadora do plano, não um dado de catálogo. Acima dele, a potência se divide igualmente entre n moinhos iguais. | D |
+| Diâmetro interno máximo de um moinho (`SINGLE_MILL_MAX_DIAMETER_M`) | 6,0 m. Escolha conservadora, abaixo do "diâmetro crítico" de 6,4 m que Arbiter & Harris (1984, Tabela 6) estimam por escoamento da polpa, sem alegar grande precisão. Acima dele, a potência se divide igualmente entre n moinhos iguais. | D |
 
-### Cálculo manual de verificação
+### Cálculo manual de verificação (independente)
 
-Entradas: D = 4,0 m, L = 6,0 m, J = 0,35 e C_s = 0,75 (S_s = 0).
+Entradas: D = 4,0 m, L = 6,0 m, J = 0,35, φ_c = 0,75, ρ_b = 7,8 t/m³.
 
 | Passo | Expressão | Valor |
 |---|---|---|
-| 1 | D^0,3 = exp(0,3 · ln 4) | 1,515717 |
-| 2 | 3,2 − 3 · 0,35 | 2,15 |
-| 3 | 2^(9 − 7,5) = 2^1,5 | 2,828427 |
-| 4 | 1 − 0,1 / 2,828427 | 0,964645 |
-| 5 | kW_b = 4,879 · 1,515717 · 2,15 · 0,75 · 0,964645 | 11,5031 kW/t |
-| 6 | volume de bolas = π/4 · 4² · 6 · 0,35 | 26,3894 m³ |
-| 7 | M_b = 4,6 · 26,3894 | 121,391 t |
-| 8 | P = 11,5031 · 121,391 | **1396,4 kW** |
+| 1 | J·(1 − 0,937·J) = 0,35 · 0,67205 | 0,235218 |
+| 2 | 2^(9 − 7,5) = 2^1,5 | 2,828427 |
+| 3 | φ_c·(1 − 0,1/2,828427) = 0,75 · 0,964645 | 0,723484 |
+| 4 | D^2,3 = exp(2,3 · ln 4) | 24,25147 |
+| 5 | 7,33 · 0,235218 · 0,723484 · 7,8 · 6,0 | 58,3779 |
+| 6 | P = 58,3779 · 24,25147 | **1415,75 kW** |
 
-`tests/test_design_mill.py::test_power_matches_source_worked_example` exige esse valor com tolerância relativa de 0,1 %. O código devolve 1396,378 kW.
+`test_power_matches_independent_hand_calculation` exige esse valor com tolerância relativa de 0,01 %.
 
 ### Dimensionamento (`size_mill`)
 
-1. Dada a potência requerida P, busca-se D por `scipy.optimize.brentq` em P(D, L = (L/D) · D) = P/n. A potência cresce com D^3,3, então a raiz é única.
+1. Dada a potência requerida P, busca-se D por `scipy.optimize.brentq` em P(D, L = (L/D)·D) = P/n. A potência cresce com D^3,3, então a raiz é única.
 2. O número de moinhos é n = ⌈P / P(D_máx)⌉, com D_máx = 6,0 m (hipótese D).
 3. `diameter_m` e `length_m` são de cada moinho. `absorbed_power_kw` é a potência total dos n moinhos.
 4. O resultado é **experimental**. A constante `coreminer.design.mill.EXPERIMENTAL` traz o texto que as etapas seguintes acrescentam a `DesignResult.experimental`.
