@@ -1,0 +1,83 @@
+{
+  "lesson": "14",
+  "duration": 91.856,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 2.197,
+      "t1": 17.940129,
+      "text": "Sua planilha não segue o nosso modelo? Sem problema. Abra o exemplo de minério de ferro e clique em Minha planilha. Escolha o arquivo do laboratório. O programa mostra as primeiras linhas e sugere as colunas pelo nome do cabeçalho."
+    },
+    {
+      "id": "s02",
+      "t0": 18.445,
+      "t1": 41.293435,
+      "text": "Confira a sugestão: a primeira linha de dados, a alimentação de destino e a coluna de cada mineral. Aqui o quartzo está na coluna B e a hematita na C, fora de ordem, e o programa acertou. Informe a água, em toneladas por hora, e diga se os valores estão em toneladas por hora ou em porcentagem do total."
+    },
+    {
+      "id": "s03",
+      "t0": 41.792,
+      "t1": 53.819937,
+      "text": "Clique em Conferir. É a mesma tela de conferência de antes: os sólidos e a água, antes e depois, e os avisos. Nada foi alterado ainda."
+    },
+    {
+      "id": "s04",
+      "t0": 54.362,
+      "t1": 61.467306,
+      "text": "Clique em Importar e depois em Simular. Se não gostou, Desfazer volta ao estado anterior."
+    },
+    {
+      "id": "s05",
+      "t0": 66.685,
+      "t1": 87.443639,
+      "text": "Se uma célula tiver texto no lugar de número, o programa não importa e indica a célula, aqui a B8. Corrija a planilha e tente de novo. Para não repetir o trabalho, dê um nome ao mapeamento, como Laboratório X, e salve: nas próximas planilhas, basta escolhê-lo na lista."
+    }
+  ],
+  "shots": [
+    {
+      "name": "14-planilha-lab",
+      "label": "Planilha do laboratório: título, cabeçalho na linha 3 e colunas em outra ordem",
+      "t": 6.335
+    },
+    {
+      "name": "14-mapeamento",
+      "label": "Assistente Minha planilha: primeiras linhas e colunas sugeridas pelo cabeçalho",
+      "t": 11.262
+    },
+    {
+      "name": "14-colunas",
+      "label": "Colunas conferidas: quartzo em B, hematita em C; água informada",
+      "t": 22.904
+    },
+    {
+      "name": "14-conferencia",
+      "label": "Tela de conferência da planilha do laboratório; nada foi alterado ainda",
+      "t": 43.878
+    },
+    {
+      "name": "14-importado",
+      "label": "Dados do laboratório importados",
+      "t": 57.106
+    },
+    {
+      "name": "14-simulado",
+      "label": "Simulação com a alimentação do laboratório",
+      "t": 61.412
+    },
+    {
+      "name": "14-desfeito",
+      "label": "Desfazer devolve o projeto ao estado anterior",
+      "t": 65.967
+    },
+    {
+      "name": "14-erro-celula",
+      "label": "Célula com texto: o programa indica a aba e a célula",
+      "t": 73.802
+    },
+    {
+      "name": "14-salvar-mapeamento",
+      "label": "Mapeamento salvo com nome para reaproveitar",
+      "t": 82.29
+    }
+  ]
+}

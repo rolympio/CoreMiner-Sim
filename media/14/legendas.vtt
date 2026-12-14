@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:02.197 --> 00:00:04.832
+Sua planilha não segue o nosso modelo?
+
+00:00:04.832 --> 00:00:05.734
+Sem problema.
+
+00:00:05.734 --> 00:00:10.034
+Abra o exemplo de minério de ferro e clique em Minha planilha.
+
+00:00:10.034 --> 00:00:12.323
+Escolha o arquivo do laboratório.
+
+00:00:12.323 --> 00:00:17.940
+O programa mostra as primeiras linhas e sugere as colunas pelo nome do cabeçalho.
+
+00:00:18.445 --> 00:00:19.892
+Confira a sugestão:
+
+00:00:19.892 --> 00:00:25.909
+a primeira linha de dados, a alimentação de destino e a coluna de cada mineral.
+
+00:00:25.909 --> 00:00:32.535
+Aqui o quartzo está na coluna B e a hematita na C, fora de ordem, e o programa acertou.
+
+00:00:32.535 --> 00:00:41.293
+Informe a água, em toneladas por hora, e diga se os valores estão em toneladas por hora ou em porcentagem do total.
+
+00:00:41.792 --> 00:00:43.537
+Clique em Conferir.
+
+00:00:43.537 --> 00:00:47.117
+É a mesma tela de conferência de antes:
+
+00:00:47.117 --> 00:00:51.616
+os sólidos e a água, antes e depois, e os avisos.
+
+00:00:51.616 --> 00:00:53.820
+Nada foi alterado ainda.
+
+00:00:54.362 --> 00:00:57.511
+Clique em Importar e depois em Simular.
+
+00:00:57.511 --> 00:01:01.467
+Se não gostou, Desfazer volta ao estado anterior.
+
+00:01:06.685 --> 00:01:14.333
+Se uma célula tiver texto no lugar de número, o programa não importa e indica a célula, aqui a B8.
+
+00:01:14.333 --> 00:01:17.064
+Corrija a planilha e tente de novo.
+
+00:01:17.064 --> 00:01:23.542
+Para não repetir o trabalho, dê um nome ao mapeamento, como Laboratório X, e salve:
+
+00:01:23.542 --> 00:01:27.444
+nas próximas planilhas, basta escolhê-lo na lista.
+

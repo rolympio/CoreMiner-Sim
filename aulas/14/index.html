@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 14: Minha planilha: importar o arquivo do laboratório · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Importe a alimentação de uma planilha Excel com layout próprio: o programa sugere as colunas pelo cabeçalho, você confere, e o resultado passa pela mesma tela de conferência.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivos">Arquivos</a></li><li><a href="#como-o-assistente-funciona">Como o assistente funciona</a></li><li><a href="#passos">Passos</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 14</span></li></ol></nav><article><p class="selo">Aula 14 · 3 min</p><h1>Minha planilha: importar o arquivo do laboratório</h1><p class="resumo">Importe a alimentação de uma planilha Excel com layout próprio: o programa sugere as colunas pelo cabeçalho, você confere, e o resultado passa pela mesma tela de conferência.</p><h2 id="objetivo">Objetivo</h2>
+<p>Trazer a <strong>alimentação</strong> de uma planilha que <strong>não</strong> segue o modelo do programa: você indica qual coluna é qual mineral, confere o resultado e só então aplica.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../13/index.html">Aula 13</a> (planilha-modelo e tela de conferência).</li>
+</ul>
+<h2 id="arquivos">Arquivos</h2>
+<p>Nesta aula você parte do <strong>exemplo de minério de ferro</strong> (lista <strong>Abrir exemplo → Minério de ferro</strong>). Os arquivos abaixo são a planilha de um laboratório fictício e uma cópia com defeito.</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/14/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":2.197},{"id":"s02","t0":18.445},{"id":"s03","t0":41.792},{"id":"s04","t0":54.362},{"id":"s05","t0":66.685}]'>
+<source src="../../media/14/video.mp4" type="video/mp4"><track kind="captions" src="../../media/14/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/14/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="2.20"><span class="tempo">0:02</span> Sua planilha não segue o nosso modelo? Sem problema</button></li><li><button type="button" class="cap" data-t="18.45"><span class="tempo">0:18</span> Confira a sugestão</button></li><li><button type="button" class="cap" data-t="41.79"><span class="tempo">0:41</span> Clique em Conferir</button></li><li><button type="button" class="cap" data-t="54.36"><span class="tempo">0:54</span> Clique em Importar e depois em Simular</button></li><li><button type="button" class="cap" data-t="66.69"><span class="tempo">1:06</span> Se uma célula tiver texto no lugar de número, o programa não importa e indica a célula, aqui a B8</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="2.20"><span class="tempo">[0:02]</span></button> Sua planilha não segue o nosso modelo? Sem problema. Abra o exemplo de minério de ferro e clique em Minha planilha. Escolha o arquivo do laboratório. O programa mostra as primeiras linhas e sugere as colunas pelo nome do cabeçalho.</p><p><button type="button" class="cap" data-t="18.45"><span class="tempo">[0:18]</span></button> Confira a sugestão: a primeira linha de dados, a alimentação de destino e a coluna de cada mineral. Aqui o quartzo está na coluna B e a hematita na C, fora de ordem, e o programa acertou. Informe a água, em toneladas por hora, e diga se os valores estão em toneladas por hora ou em porcentagem do total.</p><p><button type="button" class="cap" data-t="41.79"><span class="tempo">[0:41]</span></button> Clique em Conferir. É a mesma tela de conferência de antes: os sólidos e a água, antes e depois, e os avisos. Nada foi alterado ainda.</p><p><button type="button" class="cap" data-t="54.36"><span class="tempo">[0:54]</span></button> Clique em Importar e depois em Simular. Se não gostou, Desfazer volta ao estado anterior.</p><p><button type="button" class="cap" data-t="66.69"><span class="tempo">[1:06]</span></button> Se uma célula tiver texto no lugar de número, o programa não importa e indica a célula, aqui a B8. Corrija a planilha e tente de novo. Para não repetir o trabalho, dê um nome ao mapeamento, como Laboratório X, e salve: nas próximas planilhas, basta escolhê-lo na lista.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="como-o-assistente-funciona">Como o assistente funciona</h2>
+<ul>
+<li><strong>Minha planilha</strong> abre o arquivo e mostra as primeiras linhas, com as letras das colunas.</li>
+<li>O programa <strong>sugere</strong> a linha de dados e a coluna de cada mineral comparando o <strong>nome do cabeçalho</strong> com o nome do mineral (sem internet e sem IA). Você sempre pode corrigir.</li>
+<li>Você escolhe a <strong>alimentação de destino</strong>, a <strong>água</strong> (t/h), se os valores estão em <strong>t/h por classe</strong> ou em <strong>% do total</strong> (neste caso, informa a vazão total de sólidos) e se as classes <strong>começam pela mais fina</strong>.</li>
+<li>O resultado vai para a <strong>mesma tela de conferência</strong> da aula 13: nada é aplicado antes do <strong>Importar</strong>, e a importação é <strong>um único passo</strong> de Desfazer.</li>
+<li>Esta versão importa <strong>uma alimentação por vez</strong> e não lê passante nem retido acumulado.</li>
+</ul>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Abra o exemplo de minério de ferro e clique em <strong>Minha planilha</strong>. Escolha <strong>14-planilha-laboratorio.xlsx</strong>. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Resultado observado:</em> abre <strong>Minha planilha: indique as colunas</strong>, com as primeiras linhas do arquivo.</li>
+</ol>
+<figure class="shot"><a href="../../media/14/14-planilha-lab.webp" class="zoom" data-caption="A planilha tem título, cabeçalho na linha 3 e os minerais em ordem diferente da do projeto."><img loading="lazy" src="../../media/14/14-planilha-lab.webp" width="1920" height="1080" alt="Planilha do laboratório. A planilha tem título, cabeçalho na linha 3 e os minerais em ordem diferente da do projeto."></a><figcaption>A planilha tem título, cabeçalho na linha 3 e os minerais em ordem diferente da do projeto. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<figure class="shot"><a href="../../media/14/14-mapeamento.webp" class="zoom" data-caption="O assistente mostra as primeiras linhas e as letras das colunas."><img loading="lazy" src="../../media/14/14-mapeamento.webp" width="1920" height="1080" alt="Assistente Minha planilha. O assistente mostra as primeiras linhas e as letras das colunas."></a><figcaption>O assistente mostra as primeiras linhas e as letras das colunas. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="2">
+<li>Confira a sugestão. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Resultado observado:</em> <strong>Primeira linha de dados</strong> = <code>4</code>, <strong>Coluna de quartzo</strong> = <code>B</code> e <strong>Coluna de hematita</strong> = <code>C</code>, mesmo estando em ordem diferente da do projeto. Digite <code>40</code> em <strong>Água (t/h)</strong> e deixe <strong>t/h por classe</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/14/14-colunas.webp" class="zoom" data-caption="Quartzo em B e hematita em C; água informada."><img loading="lazy" src="../../media/14/14-colunas.webp" width="1920" height="1080" alt="Colunas conferidas. Quartzo em B e hematita em C; água informada."></a><figcaption>Quartzo em B e hematita em C; água informada. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Clique em <strong>Conferir</strong>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Resultado observado:</em> abre <strong>Conferir antes de importar</strong> com <code>entrada.first: 300 → 142</code> t/h de sólidos e <code>15 → 40</code> de água. <strong>Nada foi alterado ainda.</strong></li>
+</ol>
+<figure class="shot"><a href="../../media/14/14-conferencia.webp" class="zoom" data-caption="Antes → depois da alimentação lida da planilha do laboratório."><img loading="lazy" src="../../media/14/14-conferencia.webp" width="1920" height="1080" alt="Tela de conferência. Antes → depois da alimentação lida da planilha do laboratório."></a><figcaption>Antes → depois da alimentação lida da planilha do laboratório. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="4">
+<li>Clique em <strong>Importar</strong> e depois em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a> Para voltar atrás, use <strong>Desfazer</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/14/14-importado.webp" class="zoom" data-caption="Aviso de importação; Simule para ver o efeito."><img loading="lazy" src="../../media/14/14-importado.webp" width="1920" height="1080" alt="Dados importados. Aviso de importação; Simule para ver o efeito."></a><figcaption>Aviso de importação; Simule para ver o efeito. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<figure class="shot"><a href="../../media/14/14-simulado.webp" class="zoom" data-caption="A corrente de alimentação da simulação passa a ter 142 t/h de sólidos e 40 t/h de água."><img loading="lazy" src="../../media/14/14-simulado.webp" width="1920" height="1080" alt="Simulação. A corrente de alimentação da simulação passa a ter 142 t/h de sólidos e 40 t/h de água."></a><figcaption>A corrente de alimentação da simulação passa a ter 142 t/h de sólidos e 40 t/h de água. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<figure class="shot"><a href="../../media/14/14-desfeito.webp" class="zoom" data-caption="Desfazer devolve o projeto ao estado anterior."><img loading="lazy" src="../../media/14/14-desfeito.webp" width="1920" height="1080" alt="Depois de Desfazer. Desfazer devolve o projeto ao estado anterior."></a><figcaption>Desfazer devolve o projeto ao estado anterior. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li><strong>Erro de propósito:</strong> repita o processo com <strong>14-planilha-defeito.xlsx</strong> e clique em <strong>Conferir</strong>. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a> <em>Resultado observado:</em> o programa não importa e escreve <code>Lab!B8: esperado um número, veio 'n/d'</code>, dentro do próprio assistente. Dê um nome ao mapeamento (por exemplo, <code>Laboratório X</code>) e clique em <strong>Salvar mapeamento</strong>: nas próximas planilhas, escolha-o em <strong>Usar um mapeamento salvo</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/14/14-erro-celula.webp" class="zoom" data-caption="O aviso diz a aba e a célula com texto no lugar de número."><img loading="lazy" src="../../media/14/14-erro-celula.webp" width="1920" height="1080" alt="Erro na célula B8. O aviso diz a aba e a célula com texto no lugar de número."></a><figcaption>O aviso diz a aba e a célula com texto no lugar de número. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<figure class="shot"><a href="../../media/14/14-salvar-mapeamento.webp" class="zoom" data-caption="O mapeamento fica salvo neste computador, neste navegador."><img loading="lazy" src="../../media/14/14-salvar-mapeamento.webp" width="1920" height="1080" alt="Mapeamento salvo. O mapeamento fica salvo neste computador, neste navegador."></a><figcaption>O mapeamento fica salvo neste computador, neste navegador. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>A soma da planilha é 103 t/h de hematita + 39 t/h de quartzo = <strong>142 t/h</strong>, o mesmo número da conferência.</li>
+<li>Antes de <strong>Importar</strong>, o projeto continua como estava: <strong>Cancelar</strong> não muda nada.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>“Lab!B8: esperado um número, veio …”</strong> (a aba e a célula variam) — a célula tem texto ou está vazia. Corrija a planilha e confira de novo.</li>
+<li><strong>“A planilha tem N linhas, mas as classes do projeto terminariam na linha …”</strong> — a <strong>primeira linha de dados</strong> está errada ou faltam classes na planilha.</li>
+<li><strong>“Os valores somam … %, não 100 %”</strong> — é só um aviso, para valores em <strong>% do total</strong>: confira as colunas.</li>
+<li><strong>“Sem coluna para: …”</strong> — algum mineral não tem coluna escolhida; ele entra com zero.</li>
+<li><strong>Mapeamento salvo não aparece em outro computador:</strong> os mapeamentos ficam no navegador onde foram salvos.</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Abra <strong>14-planilha-laboratorio.xlsx</strong>, mude a hematita da primeira faixa (célula <strong>C4</strong>) de <code>8</code> para <code>18</code> e salve com outro nome. Importe e, antes de clicar em <strong>Importar</strong>, preveja o valor “depois” da conferência.</p>
+<h2 id="solucao">Solução</h2>
+<p>A conferência mostra <code>300 → 152</code> t/h: os 142 t/h da planilha original mais 10 t/h da primeira faixa (de 8 para 18).</p><section class="downloads" aria-label="Arquivos da aula"><h2 id="arquivos">Arquivos para baixar</h2><ul><li><a href="../../projetos/14-planilha-laboratorio.xlsx" download>14-planilha-laboratorio.xlsx</a> — Planilha de um laboratório fictício: título, cabeçalho na linha 3, quartzo na coluna B e hematita na C, em t/h</li><li><a href="../../projetos/14-planilha-defeito.xlsx" download>14-planilha-defeito.xlsx</a> — A mesma planilha com o texto n/d na célula B8 (provoca o aviso de erro)</li></ul></section><nav class="proxima" aria-label="Aulas vizinhas"><a href="../13/index.html">← Aula 13: Planilha-modelo: exportar, preencher e importar</a><span></span></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>e6d9630</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>
