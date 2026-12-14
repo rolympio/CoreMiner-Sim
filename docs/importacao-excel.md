@@ -125,4 +125,14 @@ Diferenças em relação ao desenho acima:
   rótulos; se o projeto mudar espécies ou malhas depois de gerar a planilha, a importação é recusada com a explicação.
 - O arquivo vai à API em base64 dentro de um JSON junto com o projeto (sem dependência de upload multipart).
 - O aviso de alimentação vazia só aparece quando sólidos **e** água estão em zero (alimentação só de água é válida).
-- Aba "Equipamentos" (etapa 3), assistente de mapeamento (etapa 2) e ajuda por IA (etapa 4) **não** foram feitos.
+- Aba "Equipamentos" (etapa 3) e ajuda por IA (etapa 4) **não** foram feitos.
+
+## 11. Estado da etapa 2 (assistente "Minha planilha")
+
+Feito: `src/coreminer/mapping.py`, `POST /api/import/inspect` (abas, primeiras linhas, sugestão de colunas por nome de
+cabeçalho, sem IA) e `POST /api/import/mapped` (lê uma alimentação para a mesma tela de conferência). Interface: botão
+**Minha planilha** e `MappingDialog`; mapeamentos salvos no navegador (`localStorage`), por nome.
+
+Limites desta versão: uma alimentação por vez; valores em t/h por classe ou % do total; sentido das classes (grossa→fina
+ou o inverso). Não há passante/retido acumulado, nem coluna de abertura reconhecida por unidade, nem dados medidos no
+assistente.

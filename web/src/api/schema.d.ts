@@ -211,6 +211,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/import/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Inspect */
+        post: operations["import_inspect_api_import_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/import/mapped": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Mapped */
+        post: operations["import_mapped_api_import_mapped_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/calibrate/plitt": {
         parameters: {
             query?: never;
@@ -345,6 +379,54 @@ export interface components {
              */
             warnings: string[];
         };
+        /** InspectRequest */
+        InspectRequest: {
+            project: components["schemas"]["Project"];
+            /** File Base64 */
+            file_base64: string;
+            /** Sheet */
+            sheet?: string | null;
+        };
+        /** MappedImport */
+        MappedImport: {
+            project: components["schemas"]["Project"];
+            /** File Base64 */
+            file_base64: string;
+            mapping: components["schemas"]["Mapping"];
+        };
+        /** Mapping */
+        Mapping: {
+            /** Sheet */
+            sheet: string;
+            /** First Row */
+            first_row: number;
+            target: components["schemas"]["PortRef"];
+            /** Columns */
+            columns: {
+                [key: string]: number;
+            };
+            /**
+             * Kind
+             * @default tph
+             * @enum {string}
+             */
+            kind: "tph" | "percent";
+            /**
+             * Total Tph
+             * @default 0
+             */
+            total_tph: number;
+            /**
+             * Water Tph
+             * @default 0
+             */
+            water_tph: number;
+            /**
+             * Fine First
+             * @default false
+             */
+            fine_first: boolean;
+        };
         /**
          * Measurement
          * @description Granulometria medida de uma saída: passante (%) em cada abertura. Não afeta o cálculo.
@@ -408,6 +490,21 @@ export interface components {
              * @default []
              */
             measurements: components["schemas"]["Measurement"][];
+        };
+        /** SheetView */
+        SheetView: {
+            /** Sheets */
+            sheets: string[];
+            /** Sheet */
+            sheet: string;
+            /** Rows */
+            rows: string[][];
+            /** Header Row */
+            header_row: number;
+            /** Columns */
+            columns: {
+                [key: string]: number | null;
+            };
         };
         /** SimulationError */
         SimulationError: {
@@ -895,6 +992,72 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TemplateImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_inspect_api_import_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_mapped_api_import_mapped_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MappedImport"];
             };
         };
         responses: {
