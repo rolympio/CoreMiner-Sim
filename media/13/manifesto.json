@@ -1,0 +1,82 @@
+[
+  {
+    "arquivo": "13-exemplo.webp",
+    "original": "originais/13/capturas/13-exemplo.png",
+    "aula": "13",
+    "passo": "Exemplo de moagem aberto",
+    "instante_s": 7.24,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-planilha-modelo-botao.webp",
+    "original": "originais/13/capturas/13-planilha-modelo-botao.png",
+    "aula": "13",
+    "passo": "Botão Planilha-modelo clicado: o arquivo é baixado",
+    "instante_s": 10.6,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-planilha-aberta.webp",
+    "original": "originais/13/capturas/13-planilha-aberta.png",
+    "aula": "13",
+    "passo": "Conteúdo da planilha-modelo: abas Alimentação e Dados medidos, células amarelas",
+    "instante_s": 18.29,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-conferencia.webp",
+    "original": "originais/13/capturas/13-conferencia.png",
+    "aula": "13",
+    "passo": "Tela de conferência: antes e depois, medidas e avisos; nada foi alterado ainda",
+    "instante_s": 45.29,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-importado.webp",
+    "original": "originais/13/capturas/13-importado.png",
+    "aula": "13",
+    "passo": "Dados importados; o aviso lembra que Desfazer volta ao estado anterior",
+    "instante_s": 65.3,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-simulado.webp",
+    "original": "originais/13/capturas/13-simulado.png",
+    "aula": "13",
+    "passo": "Simulação com a alimentação importada",
+    "instante_s": 69.41,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-desfeito.webp",
+    "original": "originais/13/capturas/13-desfeito.png",
+    "aula": "13",
+    "passo": "Desfazer: o projeto volta ao estado anterior à importação",
+    "instante_s": 73.57,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-erro-linha.webp",
+    "original": "originais/13/capturas/13-erro-linha.png",
+    "aula": "13",
+    "passo": "Planilha com linha inserida: o programa recusa e indica a célula",
+    "instante_s": 76.91,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

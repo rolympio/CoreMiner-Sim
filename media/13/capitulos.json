@@ -1,0 +1,78 @@
+{
+  "lesson": "13",
+  "duration": 104.574,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 3.459,
+      "t1": 16.694374,
+      "text": "Abra o exemplo de moagem e clique em Planilha-modelo. O programa gera um arquivo Excel já ajustado ao seu projeto, com os minerais, as faixas de tamanho e os valores atuais."
+    },
+    {
+      "id": "s02",
+      "t0": 17.286,
+      "t1": 39.577156,
+      "text": "Na aba Alimentação há um bloco para cada alimentação, com as faixas de tamanho nas linhas e os minerais nas colunas. A aba Dados medidos traz uma coluna para cada saída: deixe em branco o que você não mediu. Preencha só as células amarelas, e não insira nem apague linhas ou colunas."
+    },
+    {
+      "id": "s03",
+      "t0": 41.166,
+      "t1": 60.345682999999994,
+      "text": "Salve a planilha e clique em Importar dados. Escolha o arquivo preenchido. Antes de aplicar, o programa mostra a conferência: os sólidos e a água antes e depois, as medidas que entram e os avisos. Nada foi alterado ainda."
+    },
+    {
+      "id": "s04",
+      "t0": 61.502,
+      "t1": 71.85810000000001,
+      "text": "Clique em Importar. Os valores entram no projeto. Simule para ver o efeito. Se não gostou, Desfazer volta ao estado anterior."
+    },
+    {
+      "id": "s05",
+      "t0": 74.12,
+      "t1": 87.401814,
+      "text": "Se alguém inserir uma linha na planilha, o programa recusa o arquivo e indica a célula do problema. Gere uma nova planilha-modelo, ou corrija a planilha, e importe de novo."
+    }
+  ],
+  "shots": [
+    {
+      "name": "13-exemplo",
+      "label": "Exemplo de moagem aberto",
+      "t": 7.236
+    },
+    {
+      "name": "13-planilha-modelo-botao",
+      "label": "Botão Planilha-modelo clicado: o arquivo é baixado",
+      "t": 10.595
+    },
+    {
+      "name": "13-planilha-aberta",
+      "label": "Conteúdo da planilha-modelo: abas Alimentação e Dados medidos, células amarelas",
+      "t": 18.29
+    },
+    {
+      "name": "13-conferencia",
+      "label": "Tela de conferência: antes e depois, medidas e avisos; nada foi alterado ainda",
+      "t": 45.292
+    },
+    {
+      "name": "13-importado",
+      "label": "Dados importados; o aviso lembra que Desfazer volta ao estado anterior",
+      "t": 65.295
+    },
+    {
+      "name": "13-simulado",
+      "label": "Simulação com a alimentação importada",
+      "t": 69.412
+    },
+    {
+      "name": "13-desfeito",
+      "label": "Desfazer: o projeto volta ao estado anterior à importação",
+      "t": 73.572
+    },
+    {
+      "name": "13-erro-linha",
+      "label": "Planilha com linha inserida: o programa recusa e indica a célula",
+      "t": 76.914
+    }
+  ]
+}

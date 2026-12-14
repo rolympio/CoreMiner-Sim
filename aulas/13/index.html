@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 13: Planilha-modelo: exportar, preencher e importar · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Baixe uma planilha Excel já ajustada ao seu projeto, preencha alimentação e granulometria medida, importe e confira o que vai mudar antes de aplicar.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivos">Arquivos</a></li><li><a href="#o-que-a-planilha-modelo-traz">O que a planilha-modelo traz</a></li><li><a href="#passos">Passos</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 13</span></li></ol></nav><article><p class="selo">Aula 13 · 3 min</p><h1>Planilha-modelo: exportar, preencher e importar</h1><p class="resumo">Baixe uma planilha Excel já ajustada ao seu projeto, preencha alimentação e granulometria medida, importe e confira o que vai mudar antes de aplicar.</p><h2 id="objetivo">Objetivo</h2>
+<p>Trazer dados do Excel para o projeto sem montar nada à mão: gerar a <strong>planilha-modelo</strong>, preencher só as células amarelas, <strong>importar</strong> e <strong>conferir</strong> antes de aplicar.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../04/index.html">Aula 04</a> (alimentação por faixa de tamanho) e <a href="../08/index.html">Aula 08</a> (granulometria medida).</li>
+</ul>
+<h2 id="arquivos">Arquivos</h2>
+<p>Nesta aula você parte do <strong>exemplo de moagem</strong> (lista <strong>Abrir exemplo → Moagem</strong>). Os arquivos abaixo são a planilha gerada por ele, uma versão preenchida e uma com defeito.</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/13/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":3.459},{"id":"s02","t0":17.286},{"id":"s03","t0":41.166},{"id":"s04","t0":61.502},{"id":"s05","t0":74.12}]'>
+<source src="../../media/13/video.mp4" type="video/mp4"><track kind="captions" src="../../media/13/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/13/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="3.46"><span class="tempo">0:03</span> Abra o exemplo de moagem e clique em Planilha-modelo</button></li><li><button type="button" class="cap" data-t="17.29"><span class="tempo">0:17</span> Na aba Alimentação há um bloco para cada alimentação, com as faixas de tamanho nas linhas e os minerais nas colunas</button></li><li><button type="button" class="cap" data-t="41.17"><span class="tempo">0:41</span> Salve a planilha e clique em Importar dados</button></li><li><button type="button" class="cap" data-t="61.50"><span class="tempo">1:01</span> Clique em Importar</button></li><li><button type="button" class="cap" data-t="74.12"><span class="tempo">1:14</span> Se alguém inserir uma linha na planilha, o programa recusa o arquivo e indica a célula do problema</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="3.46"><span class="tempo">[0:03]</span></button> Abra o exemplo de moagem e clique em Planilha-modelo. O programa gera um arquivo Excel já ajustado ao seu projeto, com os minerais, as faixas de tamanho e os valores atuais.</p><p><button type="button" class="cap" data-t="17.29"><span class="tempo">[0:17]</span></button> Na aba Alimentação há um bloco para cada alimentação, com as faixas de tamanho nas linhas e os minerais nas colunas. A aba Dados medidos traz uma coluna para cada saída: deixe em branco o que você não mediu. Preencha só as células amarelas, e não insira nem apague linhas ou colunas.</p><p><button type="button" class="cap" data-t="41.17"><span class="tempo">[0:41]</span></button> Salve a planilha e clique em Importar dados. Escolha o arquivo preenchido. Antes de aplicar, o programa mostra a conferência: os sólidos e a água antes e depois, as medidas que entram e os avisos. Nada foi alterado ainda.</p><p><button type="button" class="cap" data-t="61.50"><span class="tempo">[1:01]</span></button> Clique em Importar. Os valores entram no projeto. Simule para ver o efeito. Se não gostou, Desfazer volta ao estado anterior.</p><p><button type="button" class="cap" data-t="74.12"><span class="tempo">[1:14]</span></button> Se alguém inserir uma linha na planilha, o programa recusa o arquivo e indica a célula do problema. Gere uma nova planilha-modelo, ou corrija a planilha, e importe de novo.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="o-que-a-planilha-modelo-traz">O que a planilha-modelo traz</h2>
+<ul>
+<li><strong>Leia-me:</strong> instruções curtas.</li>
+<li><strong>Alimentação:</strong> um bloco por alimentação do projeto (aqui, <code>misturador.first</code> e <code>caixa.second</code>). As <strong>faixas de tamanho</strong> ficam nas linhas, os <strong>minerais</strong> nas colunas, em <strong>t/h</strong>; no fim do bloco, a <strong>água</strong> em t/h.</li>
+<li><strong>Dados medidos:</strong> uma coluna por saída em que dá para medir (por exemplo <code>ciclone.underflow</code>), com a <strong>% passante</strong> em cada malha. <strong>Coluna em branco = não medido.</strong></li>
+<li>A planilha já vem <strong>preenchida com os valores atuais do projeto</strong>: serve para exportar, editar e reimportar.</li>
+<li>As células de entrada são <strong>amarelas</strong>. O Excel recusa texto onde se espera número.</li>
+</ul>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Abra o exemplo de moagem e clique em <strong>Planilha-modelo</strong>. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Sucesso:</em> o navegador baixa <code>planilha-modelo Moagem em circuito fechado (demonstrativo).xlsx</code>.</li>
+</ol>
+<figure class="shot"><a href="../../media/13/13-exemplo.webp" class="zoom" data-caption="Os botões Planilha-modelo e Importar dados ficam ao lado de Excel e CSV."><img loading="lazy" src="../../media/13/13-exemplo.webp" width="1920" height="1080" alt="Exemplo de moagem aberto. Os botões Planilha-modelo e Importar dados ficam ao lado de Excel e CSV."></a><figcaption>Os botões Planilha-modelo e Importar dados ficam ao lado de Excel e CSV. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="2">
+<li>Abra o arquivo no Excel. Preencha <strong>só as células amarelas</strong>. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Por quê:</em> o programa lê as células pela posição; <strong>não insira nem apague linhas ou colunas</strong> e não renomeie as abas.</li>
+</ol>
+<figure class="shot"><a href="../../media/13/13-planilha-aberta.webp" class="zoom" data-caption="Abas Alimentação e Dados medidos; as células amarelas são as que você preenche."><img loading="lazy" src="../../media/13/13-planilha-aberta.webp" width="1920" height="1080" alt="Conteúdo da planilha-modelo. Abas Alimentação e Dados medidos; as células amarelas são as que você preenche."></a><figcaption>Abas Alimentação e Dados medidos; as células amarelas são as que você preenche. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Salve e clique em <strong>Importar dados</strong>; escolha o arquivo (aqui, <strong>13-planilha-preenchida.xlsx</strong>). <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Resultado observado:</em> abre <strong>Conferir antes de importar</strong>, e <strong>nada foi alterado ainda</strong>. A tabela mostra <code>misturador.first: 100 → 172</code> t/h de sólidos e <code>40 → 40</code> de água; <code>caixa.second</code> fica em <code>0 → 0</code> de sólidos e <code>200 → 200</code> de água; e <code>ciclone.underflow</code> aparece como <strong>nova medida</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/13/13-conferencia.webp" class="zoom" data-caption="Antes → depois por alimentação, medidas que entram e avisos. Cancelar não muda nada."><img loading="lazy" src="../../media/13/13-conferencia.webp" width="1920" height="1080" alt="Tela de conferência. Antes → depois por alimentação, medidas que entram e avisos. Cancelar não muda nada."></a><figcaption>Antes → depois por alimentação, medidas que entram e avisos. Cancelar não muda nada. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="4">
+<li>Clique em <strong>Importar</strong>. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a> <em>Sucesso:</em> aparece o aviso “Dados importados”. Clique em <strong>Simular</strong>. Para voltar atrás, use <strong>Desfazer</strong>: a importação inteira é <strong>um único passo</strong> do histórico.</li>
+</ol>
+<figure class="shot"><a href="../../media/13/13-importado.webp" class="zoom" data-caption="O aviso confirma a importação; clique em Simular para ver o efeito."><img loading="lazy" src="../../media/13/13-importado.webp" width="1920" height="1080" alt="Dados importados. O aviso confirma a importação; clique em Simular para ver o efeito."></a><figcaption>O aviso confirma a importação; clique em Simular para ver o efeito. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<figure class="shot"><a href="../../media/13/13-desfeito.webp" class="zoom" data-caption="Desfazer devolve o projeto ao estado anterior à importação."><img loading="lazy" src="../../media/13/13-desfeito.webp" width="1920" height="1080" alt="Depois de Desfazer. Desfazer devolve o projeto ao estado anterior à importação."></a><figcaption>Desfazer devolve o projeto ao estado anterior à importação. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li><strong>Erro de propósito:</strong> importe <strong>13-planilha-linha-inserida.xlsx</strong>. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a> <em>Resultado observado:</em> o programa recusa o arquivo e escreve <code>Alimentação!B2: o cabeçalho das espécies mudou de lugar. Não insira nem apague linhas ou colunas.</code> Gere uma nova planilha-modelo (ou desfaça a alteração na planilha) e importe de novo.</li>
+</ol>
+<figure class="shot"><a href="../../media/13/13-erro-linha.webp" class="zoom" data-caption="O aviso diz a aba e a célula onde a posição deixou de bater."><img loading="lazy" src="../../media/13/13-erro-linha.webp" width="1920" height="1080" alt="Planilha com linha inserida. O aviso diz a aba e a célula onde a posição deixou de bater."></a><figcaption>O aviso diz a aba e a célula onde a posição deixou de bater. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>A soma da primeira alimentação na planilha preenchida é 12 + 25 + 40 + 45 + 30 + 20 = <strong>172 t/h</strong>, o mesmo número que a conferência mostra.</li>
+<li>Antes de <strong>Importar</strong>, o projeto continua como estava: <strong>Cancelar</strong> não muda nada.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>“Alimentação!B3: esperado um número, veio …”</strong> — a célula tem texto ou está vazia. Corrija a célula indicada.</li>
+<li><strong>“As espécies do projeto mudaram desde que a planilha foi gerada”</strong> (ou <strong>malhas</strong>) — você mudou espécies ou aberturas depois de baixar a planilha. Gere uma nova.</li>
+<li><strong>“Esta planilha não foi gerada pelo CoreMiner Sim”</strong> — o arquivo não é uma planilha-modelo. Use <strong>Planilha-modelo</strong> para gerar uma.</li>
+<li><strong>“A % passante de … não diminui da malha maior para a menor”</strong> — é só um aviso: confira a coluna, mas a importação continua possível.</li>
+<li><strong>Alimentação vazia:</strong> o aviso aparece quando sólidos e água estão <strong>ambos</strong> em zero. Uma alimentação só de água (como <code>caixa.second</code>) é válida e não gera aviso.</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Abra <strong>13-planilha-preenchida.xlsx</strong> no Excel, mude a primeira faixa de <code>misturador.first</code> (célula <strong>B3</strong>) de <code>12</code> para <code>20</code>, salve com outro nome e importe. Antes de clicar em <strong>Importar</strong>, preveja o valor “depois” da conferência.</p>
+<h2 id="solucao">Solução</h2>
+<p>A conferência mostra <code>100 → 180</code> t/h para <code>misturador.first</code>: os 172 t/h da planilha preenchida mais 8 t/h da primeira faixa (de 12 para 20).</p><section class="downloads" aria-label="Arquivos da aula"><h2 id="arquivos">Arquivos para baixar</h2><ul><li><a href="../../projetos/13-planilha-modelo.xlsx" download>13-planilha-modelo.xlsx</a> — Planilha-modelo gerada pelo exemplo de moagem (valores atuais do projeto)</li><li><a href="../../projetos/13-planilha-preenchida.xlsx" download>13-planilha-preenchida.xlsx</a> — Planilha preenchida: alimentação first em 12, 25, 40, 45, 30 e 20 t/h e medida do underflow do ciclone</li><li><a href="../../projetos/13-planilha-linha-inserida.xlsx" download>13-planilha-linha-inserida.xlsx</a> — Planilha com uma linha inserida (provoca o aviso de erro)</li></ul></section><nav class="proxima" aria-label="Aulas vizinhas"><a href="../12/index.html">← Aula 12: Pelotamento</a><span></span></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>5005e42</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

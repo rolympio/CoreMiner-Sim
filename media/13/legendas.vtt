@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:03.459 --> 00:00:07.537
+Abra o exemplo de moagem e clique em Planilha-modelo.
+
+00:00:07.537 --> 00:00:16.694
+O programa gera um arquivo Excel já ajustado ao seu projeto, com os minerais, as faixas de tamanho e os valores atuais.
+
+00:00:17.286 --> 00:00:26.521
+Na aba Alimentação há um bloco para cada alimentação, com as faixas de tamanho nas linhas e os minerais nas colunas.
+
+00:00:26.521 --> 00:00:30.661
+A aba Dados medidos traz uma coluna para cada saída:
+
+00:00:30.661 --> 00:00:33.606
+deixe em branco o que você não mediu.
+
+00:00:33.606 --> 00:00:39.577
+Preencha só as células amarelas, e não insira nem apague linhas ou colunas.
+
+00:00:41.166 --> 00:00:45.055
+Salve a planilha e clique em Importar dados.
+
+00:00:45.055 --> 00:00:47.618
+Escolha o arquivo preenchido.
+
+00:00:47.618 --> 00:00:52.037
+Antes de aplicar, o programa mostra a conferência:
+
+00:00:52.037 --> 00:00:58.224
+os sólidos e a água antes e depois, as medidas que entram e os avisos.
+
+00:00:58.224 --> 00:01:00.346
+Nada foi alterado ainda.
+
+00:01:01.502 --> 00:01:03.115
+Clique em Importar.
+
+00:01:03.115 --> 00:01:05.577
+Os valores entram no projeto.
+
+00:01:05.577 --> 00:01:07.699
+Simule para ver o efeito.
+
+00:01:07.699 --> 00:01:11.858
+Se não gostou, Desfazer volta ao estado anterior.
+
+00:01:14.120 --> 00:01:21.809
+Se alguém inserir uma linha na planilha, o programa recusa o arquivo e indica a célula do problema.
+
+00:01:21.809 --> 00:01:27.402
+Gere uma nova planilha-modelo, ou corrija a planilha, e importe de novo.
+
