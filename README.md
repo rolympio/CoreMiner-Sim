@@ -11,6 +11,7 @@ Simulador de processos minerais em regime permanente: núcleo em Python e interf
 
 > ### **[📖 Manual e videoaulas (Central de Ajuda)](https://rolympio.github.io/CoreMiner-Sim/)**
 > 12 aulas curtas em vídeo, com texto, glossário e exemplos, da primeira simulação à pelotização.
+
 **Passo a passo**
 
 1. **Baixe** o arquivo `CoreMinerSim-Setup-<versão>.exe` pelo link acima (seção *Assets* da página da versão).
@@ -22,8 +23,6 @@ Simulador de processos minerais em regime permanente: núcleo em Python e interf
 Python, Node e as bibliotecas já vão dentro do instalador e o programa funciona sem internet.
 
 **Não quer instalar?** Rode direto do código-fonte (veja [Desenvolvimento](#desenvolvimento)).
-
-*Se o link acima mostrar "página não encontrada", a primeira versão ainda não foi publicada: acompanhe em [Releases](https://github.com/rolympio/CoreMiner-Sim/releases) ou rode do código-fonte.*
 
 ## Desenvolvimento
 
