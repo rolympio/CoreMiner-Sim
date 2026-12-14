@@ -1,0 +1,77 @@
+WEBVTT
+
+00:00:01.941 --> 00:00:10.488
+Vamos reconstruir o circuito fechado de moagem, bloco por bloco, e depois comparar com o exemplo salvo.
+
+00:00:10.488 --> 00:00:12.894
+Comece limpando o fluxograma:
+
+00:00:12.894 --> 00:00:18.288
+segure Shift, arraste um retângulo sobre tudo e pressione Delete.
+
+00:00:18.851 --> 00:00:22.981
+Insira quatro blocos pela lista de equipamentos:
+
+00:00:22.981 --> 00:00:31.412
+Misturador ideal, Moinho de bolas P B M, outro Misturador ideal e Hidrociclone, curva de partição.
+
+00:00:31.412 --> 00:00:35.198
+Arraste cada bloco para uma posição própria.
+
+00:00:40.261 --> 00:00:43.608
+Dê a cada bloco o nome do exemplo.
+
+00:00:43.608 --> 00:00:50.696
+Selecione o bloco, digite o nome no campo Nome tag e clique em Renomear:
+
+00:00:50.696 --> 00:00:54.239
+misturador, moinho, caixa e ciclone.
+
+00:01:03.016 --> 00:01:05.238
+Agora ligue as portas.
+
+00:01:05.238 --> 00:01:09.582
+Product do misturador vai à feed do moinho.
+
+00:01:09.582 --> 00:01:13.521
+Product do moinho vai à first da caixa.
+
+00:01:13.521 --> 00:01:17.461
+Product da caixa vai à feed do ciclone.
+
+00:01:17.461 --> 00:01:24.936
+E o underflow do ciclone volta à second do misturador, fechando o reciclo.
+
+00:01:25.495 --> 00:01:33.929
+Alimente a porta first do misturador com cem toneladas por hora de sólidos nas seis faixas:
+
+00:01:33.929 --> 00:01:40.509
+vinte, vinte e cinco, vinte, quinze, doze e oito, com quarenta de água.
+
+00:01:40.509 --> 00:01:44.123
+Na porta second da caixa entra só água:
+
+00:01:44.123 --> 00:01:46.718
+duzentas toneladas por hora.
+
+00:01:47.297 --> 00:01:48.848
+Clique em Simular.
+
+00:01:48.848 --> 00:01:58.586
+O reciclo convergiu em doze iterações, com carga circulante de duzentos e quarenta e nove vírgula seis por cento.
+
+00:01:58.586 --> 00:02:10.563
+No gráfico Convergência do reciclo, o resíduo cai a cada iteração, até dois vírgula dois vezes dez elevado a menos nove toneladas por hora.
+
+00:02:11.131 --> 00:02:14.770
+Para comparar, abra o exemplo Moagem e simule.
+
+00:02:14.770 --> 00:02:25.054
+As correntes são idênticas, porque os blocos usam os mesmos valores de exemplo, e por isso o aviso de valores de exemplo continua.
+
+00:02:25.054 --> 00:02:27.743
+Convergir é um resultado numérico:
+
+00:02:27.743 --> 00:02:29.800
+não é validação em planta.
+

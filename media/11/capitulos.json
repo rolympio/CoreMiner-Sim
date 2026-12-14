@@ -1,0 +1,68 @@
+{
+  "lesson": "11",
+  "duration": 127.466,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 2.392,
+      "t1": 20.039165999999998,
+      "text": "Abra o exemplo Minério de ferro. A alimentação, de trezentas toneladas por hora de sólidos, entra no bloco entrada: sessenta por cento de hematita e quarenta por cento de quartzo, com teor de ferro de quarenta e um vírgula nove por cento."
+    },
+    {
+      "id": "s02",
+      "t0": 20.61,
+      "t1": 38.024966,
+      "text": "Clique em Simular. O circuito tem uma peneira com britador em circuito fechado, depois moinho, espiral, flotação e filtro. A carga circulante da peneira é de cinquenta e nove vírgula quatro por cento."
+    },
+    {
+      "id": "s03",
+      "t0": 38.606,
+      "t1": 60.757837,
+      "text": "Os produtos finais são as correntes marcadas como produto: o rejeito da espiral, a espuma da flotação e as duas saídas do filtro. O concentrado final é o underflow do filtro: cento e cinquenta e três vírgula sete toneladas por hora, com sessenta e oito vírgula oito por cento de ferro."
+    },
+    {
+      "id": "s04",
+      "t0": 61.317,
+      "t1": 92.617499,
+      "text": "Siga a hematita. A alimentação traz cento e oitenta toneladas por hora, sessenta por cento de trezentos. No underflow do filtro saem cento e cinquenta e três vírgula sete toneladas por hora, com noventa e oito vírgula quatro por cento de hematita: cerca de cento e cinquenta e uma toneladas por hora. A recuperação é cento e cinquenta e um dividido por cento e oitenta: oitenta e quatro por cento."
+    },
+    {
+      "id": "s05",
+      "t0": 93.197,
+      "t1": 115.39527700000001,
+      "text": "A coluna Recuperação de ferro confirma: oitenta e quatro por cento no concentrado final, dez vírgula cinco por cento no rejeito da espiral, cinco vírgula um na espuma da flotação e zero vírgula quatro no overflow do filtro. Somam cem por cento."
+    }
+  ],
+  "shots": [
+    {
+      "name": "11-aberto",
+      "label": "Exemplo Minério de ferro: britagem e concentração",
+      "t": 5.408
+    },
+    {
+      "name": "11-entrada",
+      "label": "Bloco entrada com a alimentação",
+      "t": 7.075
+    },
+    {
+      "name": "11-simulado",
+      "label": "Resultado: reciclo da peneira com 59,4% de carga circulante",
+      "t": 26.047
+    },
+    {
+      "name": "11-concentrado",
+      "label": "filtro · underflow (produto): concentrado final",
+      "t": 43.691
+    },
+    {
+      "name": "11-hematita",
+      "label": "Linhas da alimentação e do concentrado com % de hematita",
+      "t": 61.543
+    },
+    {
+      "name": "11-recuperacoes",
+      "label": "Coluna Recuperação Fe (%) nas quatro correntes de produto",
+      "t": 93.407
+    }
+  ]
+}

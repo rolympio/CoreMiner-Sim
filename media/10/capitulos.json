@@ -1,0 +1,68 @@
+{
+  "lesson": "10",
+  "duration": 98.045,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 2.126,
+      "t1": 20.284005,
+      "text": "Para guardar o trabalho, clique em Salvar. O navegador baixa um arquivo J S O N com o projeto inteiro: blocos, posições, ligações, parâmetros, alimentações e dados medidos. Ele não guarda resultados nem cenários."
+    },
+    {
+      "id": "s02",
+      "t0": 20.849,
+      "t1": 37.288728,
+      "text": "Para reabrir, clique em Abrir e escolha o arquivo. O fluxograma volta como estava. Clique em Simular e os resultados voltam iguais: trinta e setenta toneladas por hora de sólidos nas saídas do divisor."
+    },
+    {
+      "id": "s03",
+      "t0": 37.849,
+      "t1": 50.805735,
+      "text": "O botão Excel gera uma planilha com cinco abas: Resumo e Avisos, Correntes, Passante, Indicadores por Equipamento e Parâmetros. Clique em Excel."
+    },
+    {
+      "id": "s04",
+      "t0": 51.377,
+      "t1": 66.84149000000001,
+      "text": "O botão C S V gera um único arquivo de texto, com as mesmas seções uma depois da outra, separador ponto e vírgula e vírgula decimal. Clique em C S V."
+    },
+    {
+      "id": "s05",
+      "t0": 67.402,
+      "t1": 87.371161,
+      "text": "Qual formato usar? O J S O N preserva o projeto e serve para reabrir. Excel e C S V preservam os resultados e os parâmetros, para relatórios, mas não permitem reconstruir o fluxograma: não têm posições nem ligações."
+    }
+  ],
+  "shots": [
+    {
+      "name": "10-salvo",
+      "label": "Salvar baixa o JSON do projeto: Mistura e divisão aula 02.json",
+      "t": 8.138
+    },
+    {
+      "name": "10-reaberto",
+      "label": "Arquivo reaberto: projeto de volta, sem resultados",
+      "t": 25.416
+    },
+    {
+      "name": "10-resultados-iguais",
+      "label": "Resultados iguais após reabrir e simular",
+      "t": 28.747
+    },
+    {
+      "name": "10-excel",
+      "label": "Botão Excel clicado: o navegador baixa a planilha",
+      "t": 39.594
+    },
+    {
+      "name": "10-csv",
+      "label": "Botão CSV clicado: o navegador baixa o arquivo de texto",
+      "t": 53.089
+    },
+    {
+      "name": "10-fim",
+      "label": "Resumo",
+      "t": 69.119
+    }
+  ]
+}

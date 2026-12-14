@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 08: Medições e Plitt · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Informe a passante medida no underflow de um hidrociclone Plitt, calibre os fatores F1–F4 e compare medido e simulado (dados sintéticos, só para demonstração).">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivo-inicial">Arquivo inicial</a></li><li><a href="#quais-blocos-tem-calibrar">Quais blocos têm “Calibrar”</a></li><li><a href="#passos">Passos</a></li><li><a href="#resultado-esperado">Resultado esperado</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#limites-e-premissas">Limites e premissas</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 08</span></li></ol></nav><article><p class="selo">Aula 08 · 3 min</p><h1>Medições e Plitt</h1><p class="resumo">Informe a passante medida no underflow de um hidrociclone Plitt, calibre os fatores F1–F4 e compare medido e simulado (dados sintéticos, só para demonstração).</p><h2 id="objetivo">Objetivo</h2>
+<p>Calibrar os fatores <strong>F1–F4</strong> de um hidrociclone Plitt a partir da <strong>passante medida no underflow</strong> e comparar <strong>medido × simulado</strong>, entendendo o desvio RMS e os limites do procedimento.</p>
+<blockquote class="aviso"><strong>Dados sintéticos.</strong> A medição desta aula <strong>não vem de uma planta</strong>: foi gerada pelo próprio modelo com fatores conhecidos (F1 = 1,4; F2 = 0,9; F3 = 1,1) e arredondada a uma casa decimal. Serve para mostrar o procedimento e verificar que ele recupera os fatores. Não é validação.</blockquote>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../06/index.html">Aula 06</a>.</li>
+</ul>
+<h2 id="arquivo-inicial">Arquivo inicial</h2>
+<p><strong>08-inicial.json</strong>: um bloco <strong>Hidrociclone (Plitt)</strong> (<code>grinding.plitt_cyclone</code>) isolado, alimentado com 20 t/h de sólidos (4, 5, 4, 3, 2,4 e 1,6 por faixa) e 50 t/h de água.</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/08/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":1.81},{"id":"s02","t0":21.418},{"id":"s03","t0":58.45},{"id":"s04","t0":74.204},{"id":"s05","t0":100.167},{"id":"s06","t0":115.963}]'>
+<source src="../../media/08/video.mp4" type="video/mp4"><track kind="captions" src="../../media/08/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/08/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="1.81"><span class="tempo">0:01</span> Abra o projeto da aula oito</button></li><li><button type="button" class="cap" data-t="21.42"><span class="tempo">0:21</span> Abra Dados medidos, para comparar</button></li><li><button type="button" class="cap" data-t="58.45"><span class="tempo">0:58</span> Em Calibrar F um a F quatro, informe a fração de água ao underflow medida</button></li><li><button type="button" class="cap" data-t="74.20"><span class="tempo">1:14</span> O aviso mostra o desvio RMS no underflow antes e depois da calibração, em pontos percentuais</button></li><li><button type="button" class="cap" data-t="100.17"><span class="tempo">1:40</span> Clique em Simular</button></li><li><button type="button" class="cap" data-t="115.96"><span class="tempo">1:55</span> Cuidado com os limites</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="1.81"><span class="tempo">[0:01]</span></button> Abra o projeto da aula oito: um hidrociclone Plitt isolado, com alimentação de vinte toneladas por hora de sólidos e cinquenta de água. Clique no ciclone. Os fatores de calibração, F um a F quatro, valem um, que é o padrão.</p><p><button type="button" class="cap" data-t="21.42"><span class="tempo">[0:21]</span></button> Abra Dados medidos, para comparar. No campo Medido na saída underflow, digite a passante acumulada, um valor para cada peneira, da maior para a menor: setenta e nove vírgula quatro, cinquenta e três vírgula sete, trinta e três vírgula um, dezessete vírgula seis e cinco vírgula três por cento. Atenção: estes dados são sintéticos, gerados por um modelo com fatores conhecidos, e servem só para demonstrar.</p><p><button type="button" class="cap" data-t="58.45"><span class="tempo">[0:58]</span></button> Em Calibrar F um a F quatro, informe a fração de água ao underflow medida: zero vírgula vinte e dois. A pressão é opcional e fica vazia. Clique em Calibrar.</p><p><button type="button" class="cap" data-t="74.20"><span class="tempo">[1:14]</span></button> O aviso mostra o desvio RMS no underflow antes e depois da calibração, em pontos percentuais: de cerca de um vírgula dois para cerca de zero vírgula zero três. Os fatores passam a F um perto de um vírgula quatro, F dois perto de zero vírgula nove e F três perto de um vírgula um.</p><p><button type="button" class="cap" data-t="100.17"><span class="tempo">[1:40]</span></button> Clique em Simular. Os quadrados no gráfico de passante são a medição, e a curva do underflow passa por cima deles: é o Medido contra simulado. O que sobra de diferença é o desvio RMS.</p><p><button type="button" class="cap" data-t="115.96"><span class="tempo">[1:55]</span></button> Cuidado com os limites. A calibração usa um único conjunto de dados, e aqui eles são sintéticos. Ela só vale para ciclones parecidos e na faixa de vazão medida. A Bateria de hidrociclones Plitt tem o mesmo botão Calibrar e um campo para o número de unidades iguais em paralelo; neste vídeo usamos um ciclone individual.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="quais-blocos-tem-calibrar">Quais blocos têm “Calibrar”</h2>
+<p>Somente <strong>Hidrociclone (Plitt)</strong> e <strong>Bateria de hidrociclones (Plitt)</strong>. O <strong>Hidrociclone (curva de partição)</strong> e o <strong>Hidrociclone Plitt</strong> (sem parênteses, modelo por espécie) <strong>não</strong> têm esse botão. A bateria tem ainda o campo <strong>Número de unidades iguais em paralelo</strong>; esta aula usa um ciclone <strong>individual</strong>.</p>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Abra <strong>08-inicial.json</strong> e clique no ciclone. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Sucesso:</em> <strong>Ajuste do corte (F1)</strong>, <strong>Ajuste da divisão de polpa (F2)</strong>, <strong>Ajuste da nitidez (F3)</strong> e <strong>Ajuste da pressão (F4)</strong> valem 1 (correlação original), e há um bloco <strong>Calibrar F1–F4</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/08/08-ciclone.webp" class="zoom" data-caption="Parâmetros geométricos e fatores F1–F4."><img loading="lazy" src="../../media/08/08-ciclone.webp" width="1920" height="1080" alt="Ciclone Plitt selecionado. Parâmetros geométricos e fatores F1–F4."></a><figcaption>Parâmetros geométricos e fatores F1–F4. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<figure class="shot"><a href="../../media/08/08-calibrar.webp" class="zoom" data-caption="O bloco pede antes a passante medida no underflow."><img loading="lazy" src="../../media/08/08-calibrar.webp" width="1920" height="1080" alt="Bloco Calibrar F1–F4. O bloco pede antes a passante medida no underflow."></a><figcaption>O bloco pede antes a passante medida no underflow. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="2">
+<li>Abra <strong>Dados medidos (para comparar)</strong> e, em <strong>Medido na saída underflow</strong>, digite <code>79,4 53,7 33,1 17,6 5,3</code>. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Por quê:</em> são cinco valores, um por peneira (1000 a 63 µm), da maior para a menor, em % passante. <em>Sucesso:</em> o campo aceita (com número diferente de valores aparece “Valor inválido: não aplicado.”).</li>
+</ol>
+<figure class="shot"><a href="../../media/08/08-medido.webp" class="zoom" data-caption="Passante medida (sintética) no underflow."><img loading="lazy" src="../../media/08/08-medido.webp" width="1920" height="1080" alt="Medição digitada. Passante medida (sintética) no underflow."></a><figcaption>Passante medida (sintética) no underflow. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Em <strong>Calibrar F1–F4</strong>, preencha <strong>Fração da água ao underflow (medida)</strong> com <code>0,22</code> (a pressão é opcional e fica vazia) e clique em <strong>Calibrar</strong>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a></li>
+<li>Leia o aviso. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a> <em>Sucesso:</em> “Calibrado. Desvio RMS no underflow: <strong>1,21 → 0,03</strong> pontos %. Simule para conferir.” Os fatores passam a <strong>F1 = 1,416</strong>, <strong>F2 = 0,921</strong>, <strong>F3 = 1,154</strong> e <strong>F4 = 1</strong> (a pressão não foi informada).</li>
+</ol>
+<figure class="shot"><a href="../../media/08/08-calibrado.webp" class="zoom" data-caption="O desvio RMS cai de 1,21 para 0,03 pontos percentuais."><img loading="lazy" src="../../media/08/08-calibrado.webp" width="1920" height="1080" alt="Aviso de calibração. O desvio RMS cai de 1,21 para 0,03 pontos percentuais."></a><figcaption>O desvio RMS cai de 1,21 para 0,03 pontos percentuais. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<figure class="shot"><a href="../../media/08/08-fatores.webp" class="zoom" data-caption="Fatores recuperados próximos dos valores usados para gerar os dados."><img loading="lazy" src="../../media/08/08-fatores.webp" width="1920" height="1080" alt="Fatores após calibrar. Fatores recuperados próximos dos valores usados para gerar os dados."></a><figcaption>Fatores recuperados próximos dos valores usados para gerar os dados. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li>Clique em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a> <em>Sucesso:</em> no gráfico <strong>Passante acumulado</strong>, os <strong>quadrados</strong> (medição) ficam sobre a curva simulada do underflow.</li>
+</ol>
+<figure class="shot"><a href="../../media/08/08-medido-simulado.webp" class="zoom" data-caption="Quadrados: medido. A curva do underflow passa sobre eles."><img loading="lazy" src="../../media/08/08-medido-simulado.webp" width="1920" height="1080" alt="Medido × simulado. Quadrados: medido. A curva do underflow passa sobre eles."></a><figcaption>Quadrados: medido. A curva do underflow passa sobre eles. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="resultado-esperado">Resultado esperado</h2>
+<div class="tabela"><table><thead><tr><th scope="col"></th><th scope="col">Verdadeiro (gerou os dados)</th><th scope="col">Calibrado</th></tr></thead><tbody><tr><th scope="row">F1 (corte)</th><td>1,40</td><td>1,416</td></tr><tr><th scope="row">F2 (divisão de polpa)</th><td>0,90</td><td>0,921</td></tr><tr><th scope="row">F3 (nitidez)</th><td>1,10</td><td>1,154</td></tr><tr><th scope="row">Desvio RMS no underflow</th><td>—</td><td>1,21 → 0,03 pontos %</td></tr></tbody></table></div>
+<p>O resíduo (0,03) vem sobretudo do arredondamento dos dados a uma casa decimal.</p>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>O procedimento foi repetido fora da gravação, pela API, com o mesmo resultado (RMS 1,2148 → 0,0284).</li>
+<li>O teste automatizado do projeto (<code>test_calibration_api.py</code>) também recupera F1 ≈ 1,4 em outro circuito.</li>
+</ul>
+<h2 id="limites-e-premissas">Limites e premissas</h2>
+<ul>
+<li><strong>Ciclone individual × bateria:</strong> o botão existe nos dois tipos, mas aqui só foi demonstrado um ciclone individual. Numa bateria, informe o número de unidades em paralelo e use vazões por bateria.</li>
+<li>Um único conjunto de dados ajusta F1–F3 (e F4 só se você informar a pressão): <strong>não</strong> garante validade fora da faixa de vazão e de geometria medida.</li>
+<li><strong>Medição real:</strong> exige amostragem confiável e passante medida em todas as peneiras da malha do projeto.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>“ciclone: informe a passante medida no underflow, um valor por abertura”</strong> — clicou em <strong>Calibrar</strong> sem medição digitada (reproduzido).</li>
+<li><strong>“Valor inválido: não aplicado.”</strong> no campo Medido — número de valores diferente do número de peneiras (aqui 5).</li>
+<li><strong>Calibrar um bloco que não é Plitt.</strong> O bloco <strong>Calibrar</strong> não aparece.</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Reabra <strong>08-inicial.json</strong>, digite a mesma passante e calibre, mas informe <code>0,3</code> (o padrão) como fração de água ao underflow. O desvio RMS final é maior ou menor que 0,03?</p>
+<h2 id="solucao">Solução</h2>
+<p>Esta aula <strong>não gravou</strong> esse caso. A fração de água ao underflow mede F2 (divisão de polpa); informar um valor diferente do medido tende a piorar o ajuste — confira o RMS no aviso.</p><section class="downloads" aria-label="Arquivos da aula"><h2 id="arquivos">Arquivos para baixar</h2><ul><li><a href="../../projetos/08-inicial.json" download>08-inicial.json</a> — Projeto: um Hidrociclone (Plitt) com alimentação de 20 t/h de sólidos e 50 t/h de água</li><li><a href="../../projetos/08-medicao-sintetica.json" download>08-medicao-sintetica.json</a> — Medição sintética usada (passante e fração de água ao underflow) e os fatores &quot;verdadeiros&quot;</li></ul></section><nav class="proxima" aria-label="Aulas vizinhas"><a href="../07/index.html">← Aula 07: Comparar cenários</a><a href="../09/index.html">Próxima: aula 09 — Personalizar blocos →</a></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

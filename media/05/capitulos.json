@@ -1,0 +1,95 @@
+{
+  "lesson": "05",
+  "duration": 158.054,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 1.941,
+      "t1": 18.287848,
+      "text": "Vamos reconstruir o circuito fechado de moagem, bloco por bloco, e depois comparar com o exemplo salvo. Comece limpando o fluxograma: segure Shift, arraste um retângulo sobre tudo e pressione Delete."
+    },
+    {
+      "id": "s02",
+      "t0": 18.851,
+      "t1": 35.197848,
+      "text": "Insira quatro blocos pela lista de equipamentos: Misturador ideal, Moinho de bolas P B M, outro Misturador ideal e Hidrociclone, curva de partição. Arraste cada bloco para uma posição própria."
+    },
+    {
+      "id": "s03",
+      "t0": 40.261,
+      "t1": 54.239413,
+      "text": "Dê a cada bloco o nome do exemplo. Selecione o bloco, digite o nome no campo Nome tag e clique em Renomear: misturador, moinho, caixa e ciclone."
+    },
+    {
+      "id": "s04",
+      "t0": 63.016,
+      "t1": 84.935637,
+      "text": "Agora ligue as portas. Product do misturador vai à feed do moinho. Product do moinho vai à first da caixa. Product da caixa vai à feed do ciclone. E o underflow do ciclone volta à second do misturador, fechando o reciclo."
+    },
+    {
+      "id": "s05",
+      "t0": 85.495,
+      "t1": 106.718039,
+      "text": "Alimente a porta first do misturador com cem toneladas por hora de sólidos nas seis faixas: vinte, vinte e cinco, vinte, quinze, doze e oito, com quarenta de água. Na porta second da caixa entra só água: duzentas toneladas por hora."
+    },
+    {
+      "id": "s06",
+      "t0": 107.297,
+      "t1": 130.56339499999999,
+      "text": "Clique em Simular. O reciclo convergiu em doze iterações, com carga circulante de duzentos e quarenta e nove vírgula seis por cento. No gráfico Convergência do reciclo, o resíduo cai a cada iteração, até dois vírgula dois vezes dez elevado a menos nove toneladas por hora."
+    },
+    {
+      "id": "s07",
+      "t0": 131.131,
+      "t1": 149.799844,
+      "text": "Para comparar, abra o exemplo Moagem e simule. As correntes são idênticas, porque os blocos usam os mesmos valores de exemplo, e por isso o aviso de valores de exemplo continua. Convergir é um resultado numérico: não é validação em planta."
+    }
+  ],
+  "shots": [
+    {
+      "name": "05-vazio",
+      "label": "Fluxograma vazio",
+      "t": 8.518
+    },
+    {
+      "name": "05-empilhados",
+      "label": "Quatro blocos inseridos",
+      "t": 26.695
+    },
+    {
+      "name": "05-posicionados",
+      "label": "Blocos posicionados",
+      "t": 39.695
+    },
+    {
+      "name": "05-nomes",
+      "label": "Blocos com os nomes do exemplo",
+      "t": 62.449
+    },
+    {
+      "name": "05-ligado-parcial",
+      "label": "Três ligações feitas",
+      "t": 72.694
+    },
+    {
+      "name": "05-ligado",
+      "label": "Reciclo fechado: underflow do ciclone volta ao misturador",
+      "t": 76.774
+    },
+    {
+      "name": "05-alimentacoes",
+      "label": "Alimentações configuradas",
+      "t": 106.171
+    },
+    {
+      "name": "05-simulado",
+      "label": "Simulação da montagem manual",
+      "t": 110.79
+    },
+    {
+      "name": "05-exemplo",
+      "label": "Exemplo salvo simulado: mesma tabela",
+      "t": 137.442
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "arquivo": "06-cabecalho.webp",
+    "original": "originais/06/capturas/06-cabecalho.png",
+    "aula": "06",
+    "passo": "Primeira linha dos resultados: iterações, erro de balanço e carga circulante",
+    "instante_s": 7.9,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-tabela.webp",
+    "original": "originais/06/capturas/06-tabela.png",
+    "aula": "06",
+    "passo": "Tabela de correntes: overflow do ciclone",
+    "instante_s": 20.79,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-passante.webp",
+    "original": "originais/06/capturas/06-passante.png",
+    "aula": "06",
+    "passo": "Gráfico de passante acumulado com overflow e underflow do ciclone",
+    "instante_s": 39.94,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-indicadores.webp",
+    "original": "originais/06/capturas/06-indicadores.png",
+    "aula": "06",
+    "passo": "Indicadores por equipamento: d50 efetivo do ciclone e erros de balanço",
+    "instante_s": 43.19,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-desatualizado.webp",
+    "original": "originais/06/capturas/06-desatualizado.png",
+    "aula": "06",
+    "passo": "Aviso de resultados desatualizados após alterar o d50c",
+    "instante_s": 66.42,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-novo-resultado.webp",
+    "original": "originais/06/capturas/06-novo-resultado.png",
+    "aula": "06",
+    "passo": "Após simular de novo: carga circulante 288,1% e P80 do overflow 88,5 µm",
+    "instante_s": 81.56,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-convergencia.webp",
+    "original": "originais/06/capturas/06-convergencia.png",
+    "aula": "06",
+    "passo": "Gráfico de convergência do reciclo",
+    "instante_s": 104.23,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

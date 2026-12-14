@@ -1,0 +1,42 @@
+[
+  {
+    "arquivo": "07-guardado.webp",
+    "original": "originais/07/capturas/07-guardado.png",
+    "aula": "07",
+    "passo": "Cenário guardado: aparece Limpar cenários",
+    "instante_s": 8.94,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "07-cenarios.webp",
+    "original": "originais/07/capturas/07-cenarios.png",
+    "aula": "07",
+    "passo": "Produtos por cenário: cenário 1 e atual lado a lado",
+    "instante_s": 32.77,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "07-grafico.webp",
+    "original": "originais/07/capturas/07-grafico.png",
+    "aula": "07",
+    "passo": "Gráfico de passante: tracejado é o cenário guardado",
+    "instante_s": 62.27,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "07-limpo.webp",
+    "original": "originais/07/capturas/07-limpo.png",
+    "aula": "07",
+    "passo": "Cenários removidos",
+    "instante_s": 75.77,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

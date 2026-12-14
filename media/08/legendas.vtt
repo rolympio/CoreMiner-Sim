@@ -1,0 +1,74 @@
+WEBVTT
+
+00:00:01.810 --> 00:00:04.233
+Abra o projeto da aula oito:
+
+00:00:04.233 --> 00:00:13.407
+um hidrociclone Plitt isolado, com alimentação de vinte toneladas por hora de sólidos e cinquenta de água.
+
+00:00:13.407 --> 00:00:14.965
+Clique no ciclone.
+
+00:00:14.965 --> 00:00:20.850
+Os fatores de calibração, F um a F quatro, valem um, que é o padrão.
+
+00:00:21.418 --> 00:00:24.509
+Abra Dados medidos, para comparar.
+
+00:00:24.509 --> 00:00:34.964
+No campo Medido na saída underflow, digite a passante acumulada, um valor para cada peneira, da maior para a menor:
+
+00:00:34.964 --> 00:00:47.873
+setenta e nove vírgula quatro, cinquenta e três vírgula sete, trinta e três vírgula um, dezessete vírgula seis e cinco vírgula três por cento.
+
+00:00:47.873 --> 00:00:48.600
+Atenção:
+
+00:00:48.600 --> 00:00:57.873
+estes dados são sintéticos, gerados por um modelo com fatores conhecidos, e servem só para demonstrar.
+
+00:00:58.450 --> 00:01:05.795
+Em Calibrar F um a F quatro, informe a fração de água ao underflow medida:
+
+00:01:05.795 --> 00:01:08.375
+zero vírgula vinte e dois.
+
+00:01:08.375 --> 00:01:11.750
+A pressão é opcional e fica vazia.
+
+00:01:11.750 --> 00:01:13.636
+Clique em Calibrar.
+
+00:01:14.204 --> 00:01:22.733
+O aviso mostra o desvio RMS no underflow antes e depois da calibração, em pontos percentuais:
+
+00:01:22.733 --> 00:01:28.694
+de cerca de um vírgula dois para cerca de zero vírgula zero três.
+
+00:01:28.694 --> 00:01:39.607
+Os fatores passam a F um perto de um vírgula quatro, F dois perto de zero vírgula nove e F três perto de um vírgula um.
+
+00:01:40.167 --> 00:01:41.690
+Clique em Simular.
+
+00:01:41.690 --> 00:01:49.729
+Os quadrados no gráfico de passante são a medição, e a curva do underflow passa por cima deles:
+
+00:01:49.729 --> 00:01:52.014
+é o Medido contra simulado.
+
+00:01:52.014 --> 00:01:55.399
+O que sobra de diferença é o desvio RMS.
+
+00:01:55.963 --> 00:01:57.768
+Cuidado com os limites.
+
+00:01:57.768 --> 00:02:03.418
+A calibração usa um único conjunto de dados, e aqui eles são sintéticos.
+
+00:02:03.418 --> 00:02:08.362
+Ela só vale para ciclones parecidos e na faixa de vazão medida.
+
+00:02:08.362 --> 00:02:20.762
+A Bateria de hidrociclones Plitt tem o mesmo botão Calibrar e um campo para o número de unidades iguais em paralelo; neste vídeo usamos um ciclone individual.
+

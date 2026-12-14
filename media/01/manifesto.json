@@ -1,0 +1,52 @@
+[
+  {
+    "arquivo": "01-inicio.webp",
+    "original": "originais/01/capturas/01-inicio.png",
+    "aula": "01",
+    "passo": "Tela inicial do aplicativo com o exemplo de moagem",
+    "instante_s": 1.03,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "01-exemplo.webp",
+    "original": "originais/01/capturas/01-exemplo.png",
+    "aula": "01",
+    "passo": "Exemplo Moagem: moinho, caixa, ciclone e misturador",
+    "instante_s": 20.17,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "01-simulado.webp",
+    "original": "originais/01/capturas/01-simulado.png",
+    "aula": "01",
+    "passo": "Resultado: reciclo convergido e carga circulante",
+    "instante_s": 36.12,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "01-corrente.webp",
+    "original": "originais/01/capturas/01-corrente.png",
+    "aula": "01",
+    "passo": "Linha ciclone · overflow (produto) na tabela de correntes",
+    "instante_s": 51.24,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "01-avisos.webp",
+    "original": "originais/01/capturas/01-avisos.png",
+    "aula": "01",
+    "passo": "Avisos em amarelo: modelo não validado e valores de exemplo",
+    "instante_s": 64.8,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

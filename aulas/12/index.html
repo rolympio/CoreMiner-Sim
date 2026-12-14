@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 12: Pelotamento · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Siga as correntes do disco de pelotamento e da peneira de rolos no circuito fechado e entenda a distribuição declarada.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivo-inicial">Arquivo inicial</a></li><li><a href="#o-circuito">O circuito</a></li><li><a href="#passos">Passos</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#interpretacao-e-limites">Interpretação e limites</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 12</span></li></ol></nav><article><p class="selo">Aula 12 · 3 min</p><h1>Pelotamento</h1><p class="resumo">Siga as correntes do disco de pelotamento e da peneira de rolos no circuito fechado e entenda a distribuição declarada.</p><h2 id="objetivo">Objetivo</h2>
+<p>Abrir o exemplo <strong>Pelotamento</strong>, seguir as correntes pelo <strong>disco</strong> e pela <strong>peneira de rolos</strong> e interpretar a distribuição de tamanhos que o modelo declara. O modelo <strong>não prevê o crescimento</strong> das pelotas e <strong>não inclui a queima</strong>.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../05/index.html">Aula 05</a> (circuito fechado) e <a href="../06/index.html">aula 06</a>.</li>
+</ul>
+<h2 id="arquivo-inicial">Arquivo inicial</h2>
+<p><strong>Abrir exemplo… → Pelotamento</strong> (“Pelotamento em circuito fechado (demonstrativo)”). As aberturas deste projeto estão em <strong>cm</strong>.</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/12/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":1.876},{"id":"s02","t0":22.08},{"id":"s03","t0":44.011},{"id":"s04","t0":58.314},{"id":"s05","t0":77.65}]'>
+<source src="../../media/12/video.mp4" type="video/mp4"><track kind="captions" src="../../media/12/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/12/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="1.88"><span class="tempo">0:01</span> Abra o exemplo Pelotamento</button></li><li><button type="button" class="cap" data-t="22.08"><span class="tempo">0:22</span> Clique no disco</button></li><li><button type="button" class="cap" data-t="44.01"><span class="tempo">0:44</span> Clique na peneira</button></li><li><button type="button" class="cap" data-t="58.31"><span class="tempo">0:58</span> Clique em Simular</button></li><li><button type="button" class="cap" data-t="77.65"><span class="tempo">1:17</span> Siga as correntes</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="1.88"><span class="tempo">[0:01]</span></button> Abra o exemplo Pelotamento. O circuito tem quatro blocos: um misturador de retorno, o alimentador, o disco de pelotamento e a peneira de rolos com dois cortes. A alimentação é de cem toneladas por hora de sólidos, com zero vírgula seis por cento de aglomerante.</p><p><button type="button" class="cap" data-t="22.08"><span class="tempo">[0:22]</span></button> Clique no disco. Seus parâmetros são o tamanho característico da pelota, que é o tamanho abaixo do qual está sessenta e três por cento da massa, e a uniformidade dos tamanhos. O modelo apenas declara essa distribuição: ele não prevê o crescimento das pelotas, nem inclui a queima.</p><p><button type="button" class="cap" data-t="44.01"><span class="tempo">[0:44]</span></button> Clique na peneira. O corte inferior devolve as pelotas pequenas como finos, e o corte superior devolve as grandes como grossos. Só as pelotas entre os dois cortes saem como produto.</p><p><button type="button" class="cap" data-t="58.31"><span class="tempo">[0:58]</span></button> Clique em Simular. O reciclo convergiu em três iterações, com carga circulante de vinte e oito vírgula nove por cento. O produto da peneira sai com cem toneladas por hora e P oitenta de um vírgula trinta e cinco centímetros.</p><p><button type="button" class="cap" data-t="77.65"><span class="tempo">[1:17]</span></button> Siga as correntes. As bolas verdes saem do disco com cento e vinte e oito vírgula noventa e quatro toneladas por hora. A peneira devolve dez vírgula vinte e cinco de grossos e dezoito vírgula sessenta e nove de finos, que voltam como retorno: vinte e oito vírgula noventa e quatro toneladas por hora. O resto, cem toneladas por hora, é o produto.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="o-circuito">O circuito</h2>
+<p><em>alimentador</em> (Misturador ideal) → <em>disco</em> (Disco ou tambor de pelotamento) → bolas verdes → <em>peneira</em> (Peneira de rolos, dois cortes) → <strong>product</strong> (pelotas no tamanho); <strong>oversize</strong> (grossos) e <strong>undersize</strong> (finos) vão ao <em>retorno</em> (Misturador ideal) → voltam ao <em>alimentador</em>.</p>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Abra <strong>Abrir exemplo… → Pelotamento</strong>. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Sucesso:</em> quatro blocos: <strong>retorno</strong>, <strong>alimentador</strong>, <strong>disco</strong> e <strong>peneira</strong>. A alimentação é de 100,00 t/h de sólidos (minério 99,40%, aglomerante 0,60%) e 9,89 t/h de água.</li>
+</ol>
+<figure class="shot"><a href="../../media/12/12-aberto.webp" class="zoom" data-caption="Quatro blocos em circuito fechado."><img loading="lazy" src="../../media/12/12-aberto.webp" width="1920" height="1080" alt="Exemplo Pelotamento. Quatro blocos em circuito fechado."></a><figcaption>Quatro blocos em circuito fechado. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="2">
+<li>Clique no <strong>disco</strong>. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Sucesso:</em> dois parâmetros: <strong>Tamanho característico da pelota</strong> (cm; “63% da massa de pelotas é menor que este tamanho”) e <strong>Uniformidade dos tamanhos (n)</strong> (maior = tamanhos mais parecidos). O disco <strong>declara</strong> a distribuição das bolas verdes; não calcula crescimento.</li>
+</ol>
+<figure class="shot"><a href="../../media/12/12-disco.webp" class="zoom" data-caption="O disco declara a distribuição; não prevê o crescimento."><img loading="lazy" src="../../media/12/12-disco.webp" width="1920" height="1080" alt="Parâmetros do disco. O disco declara a distribuição; não prevê o crescimento."></a><figcaption>O disco declara a distribuição; não prevê o crescimento. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Clique na <strong>peneira</strong>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Sucesso:</em> <strong>Corte inferior</strong> (menores que isso retornam como finos), <strong>Corte superior</strong> (maiores retornam como grossos) e <strong>Nitidez do corte</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/12/12-peneira.webp" class="zoom" data-caption="Dois cortes definem a faixa de pelotas que saem como produto."><img loading="lazy" src="../../media/12/12-peneira.webp" width="1920" height="1080" alt="Parâmetros da peneira. Dois cortes definem a faixa de pelotas que saem como produto."></a><figcaption>Dois cortes definem a faixa de pelotas que saem como produto. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="4">
+<li>Clique em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a> <em>Sucesso:</em> “Reciclo convergido em 3 iterações … Carga circulante (peneira): 28,9%”; a corrente <strong>peneira · product (produto)</strong> tem 100,00 t/h e P80 de 1,35 cm.</li>
+</ol>
+<figure class="shot"><a href="../../media/12/12-simulado.webp" class="zoom" data-caption="Convergiu em 3 iterações."><img loading="lazy" src="../../media/12/12-simulado.webp" width="1920" height="1080" alt="Resultado. Convergiu em 3 iterações."></a><figcaption>Convergiu em 3 iterações. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li>Siga as correntes na tabela. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a></li>
+</ol>
+<div class="tabela"><table><thead><tr><th scope="col">Corrente</th><th scope="col">Sólidos (t/h)</th><th scope="col">P80 (cm)</th></tr></thead><tbody><tr><th scope="row">alimentador · product</th><td>128,94</td><td>0,58</td></tr><tr><th scope="row">disco · green_balls</th><td>128,94</td><td>1,36</td></tr><tr><th scope="row">peneira · oversize (grossos)</th><td>10,25</td><td>1,57</td></tr><tr><th scope="row">peneira · undersize (finos)</th><td>18,69</td><td>0,94</td></tr><tr><th scope="row">retorno · product</th><td>28,94</td><td>1,41</td></tr><tr><th scope="row">peneira · product (produto)</th><td>100,00</td><td>1,35</td></tr></tbody></table></div>
+<figure class="shot"><a href="../../media/12/12-correntes.webp" class="zoom" data-caption="Bolas verdes, grossos, finos, retorno e produto."><img loading="lazy" src="../../media/12/12-correntes.webp" width="1920" height="1080" alt="Correntes do circuito. Bolas verdes, grossos, finos, retorno e produto."></a><figcaption>Bolas verdes, grossos, finos, retorno e produto. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>Balanço: 128,94 (bolas verdes) = 100,00 (produto) + 10,25 + 18,69 (retorno 28,94).</li>
+<li>Carga circulante: 28,94 / 100,00 = 28,9%.</li>
+<li>A alimentação nova (100,00 t/h) sai inteira como produto: o retorno apenas circula.</li>
+</ul>
+<h2 id="interpretacao-e-limites">Interpretação e limites</h2>
+<ul>
+<li>A distribuição das bolas verdes é <strong>declarada</strong> por Tamanho característico (63% da massa abaixo dele) e uniformidade <code>n</code> (distribuição de Rosin-Rammler, conforme a documentação do modelo, <code>docs/models/outros.md</code>). Ela <strong>não depende da alimentação</strong>.</li>
+<li>O modelo <strong>não prevê crescimento</strong> nem <strong>queima</strong> (endurecimento térmico). Os parâmetros do exemplo vêm de valores de exemplo (“Ainda com valores de exemplo: disco, peneira.”).</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Esperar que mudar a alimentação mude o tamanho das pelotas.</strong> O tamanho é declarado no disco.</li>
+<li><strong>Ler as aberturas em µm.</strong> Neste projeto as unidades são <strong>cm</strong>.</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Aumente o <strong>Corte inferior</strong> da peneira e simule. Antes, preveja: a carga circulante sobe ou desce?</p>
+<h2 id="solucao">Solução</h2>
+<p>Sobe. Testado no aplicativo (fora da gravação): com o <strong>Corte inferior</strong> de 0,9 para 1,1 cm, a carga circulante passa de 28,9% para 86,2%, porque mais pelotas são tratadas como finos e voltam.</p>
+<blockquote class="aviso">Exemplo demonstrativo; não representa validação em planta.</blockquote><nav class="proxima" aria-label="Aulas vizinhas"><a href="../11/index.html">← Aula 11: Minério de ferro</a><span></span></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

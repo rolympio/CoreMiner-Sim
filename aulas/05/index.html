@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 05: Moagem em circuito fechado · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Reconstrua o exemplo de moagem bloco a bloco (moinho, caixa, ciclone e reciclo) e compare com o exemplo salvo.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivo-inicial">Arquivo inicial</a></li><li><a href="#o-circuito">O circuito</a></li><li><a href="#passos">Passos</a></li><li><a href="#resultado-esperado">Resultado esperado</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 05</span></li></ol></nav><article><p class="selo">Aula 05 · 4 min</p><h1>Moagem em circuito fechado</h1><p class="resumo">Reconstrua o exemplo de moagem bloco a bloco (moinho, caixa, ciclone e reciclo) e compare com o exemplo salvo.</p><h2 id="objetivo">Objetivo</h2>
+<p>Montar do zero o circuito fechado de moagem do exemplo — <em>misturador → moinho → caixa → ciclone</em>, com o <strong>underflow</strong> do ciclone voltando ao misturador — e comprovar que a montagem manual gera as mesmas correntes do exemplo salvo.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../02/index.html">Aula 02</a> (inserir, mover e ligar blocos) e <a href="../04/index.html">aula 04</a> (alimentações).</li>
+</ul>
+<h2 id="arquivo-inicial">Arquivo inicial</h2>
+<p>Nenhum: o aplicativo abre no exemplo <strong>Moagem</strong>, e você o limpa no primeiro passo. O exemplo de comparação é o próprio <strong>Abrir exemplo… → Moagem</strong>.</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/05/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":1.941},{"id":"s02","t0":18.851},{"id":"s03","t0":40.261},{"id":"s04","t0":63.016},{"id":"s05","t0":85.495},{"id":"s06","t0":107.297},{"id":"s07","t0":131.131}]'>
+<source src="../../media/05/video.mp4" type="video/mp4"><track kind="captions" src="../../media/05/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/05/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="1.94"><span class="tempo">0:01</span> Vamos reconstruir o circuito fechado de moagem, bloco por bloco, e depois comparar com o exemplo salvo</button></li><li><button type="button" class="cap" data-t="18.85"><span class="tempo">0:18</span> Insira quatro blocos pela lista de equipamentos</button></li><li><button type="button" class="cap" data-t="40.26"><span class="tempo">0:40</span> Dê a cada bloco o nome do exemplo</button></li><li><button type="button" class="cap" data-t="63.02"><span class="tempo">1:03</span> Agora ligue as portas</button></li><li><button type="button" class="cap" data-t="85.50"><span class="tempo">1:25</span> Alimente a porta first do misturador com cem toneladas por hora de sólidos nas seis faixas</button></li><li><button type="button" class="cap" data-t="107.30"><span class="tempo">1:47</span> Clique em Simular</button></li><li><button type="button" class="cap" data-t="131.13"><span class="tempo">2:11</span> Para comparar, abra o exemplo Moagem e simule</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="1.94"><span class="tempo">[0:01]</span></button> Vamos reconstruir o circuito fechado de moagem, bloco por bloco, e depois comparar com o exemplo salvo. Comece limpando o fluxograma: segure Shift, arraste um retângulo sobre tudo e pressione Delete.</p><p><button type="button" class="cap" data-t="18.85"><span class="tempo">[0:18]</span></button> Insira quatro blocos pela lista de equipamentos: Misturador ideal, Moinho de bolas P B M, outro Misturador ideal e Hidrociclone, curva de partição. Arraste cada bloco para uma posição própria.</p><p><button type="button" class="cap" data-t="40.26"><span class="tempo">[0:40]</span></button> Dê a cada bloco o nome do exemplo. Selecione o bloco, digite o nome no campo Nome tag e clique em Renomear: misturador, moinho, caixa e ciclone.</p><p><button type="button" class="cap" data-t="63.02"><span class="tempo">[1:03]</span></button> Agora ligue as portas. Product do misturador vai à feed do moinho. Product do moinho vai à first da caixa. Product da caixa vai à feed do ciclone. E o underflow do ciclone volta à second do misturador, fechando o reciclo.</p><p><button type="button" class="cap" data-t="85.50"><span class="tempo">[1:25]</span></button> Alimente a porta first do misturador com cem toneladas por hora de sólidos nas seis faixas: vinte, vinte e cinco, vinte, quinze, doze e oito, com quarenta de água. Na porta second da caixa entra só água: duzentas toneladas por hora.</p><p><button type="button" class="cap" data-t="107.30"><span class="tempo">[1:47]</span></button> Clique em Simular. O reciclo convergiu em doze iterações, com carga circulante de duzentos e quarenta e nove vírgula seis por cento. No gráfico Convergência do reciclo, o resíduo cai a cada iteração, até dois vírgula dois vezes dez elevado a menos nove toneladas por hora.</p><p><button type="button" class="cap" data-t="131.13"><span class="tempo">[2:11]</span></button> Para comparar, abra o exemplo Moagem e simule. As correntes são idênticas, porque os blocos usam os mesmos valores de exemplo, e por isso o aviso de valores de exemplo continua. Convergir é um resultado numérico: não é validação em planta.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="o-circuito">O circuito</h2>
+<div class="tabela"><table><thead><tr><th scope="col">Bloco</th><th scope="col">Tipo (na lista Equipamentos)</th><th scope="col">Portas</th><th scope="col">Observação</th></tr></thead><tbody><tr><th scope="row">misturador</th><td><strong>Misturador ideal</strong></td><td>first, second → product</td><td>first ⇐ alimentação; second ⇐ underflow do ciclone</td></tr><tr><th scope="row">moinho</th><td><strong>Moinho de bolas (PBM)</strong></td><td>feed → product</td><td>usa os valores de exemplo</td></tr><tr><th scope="row">caixa</th><td><strong>Misturador ideal</strong></td><td>first, second → product</td><td>first ⇐ moinho; second ⇐ só água</td></tr><tr><th scope="row">ciclone</th><td><strong>Hidrociclone (curva de partição)</strong></td><td>feed → overflow, underflow</td><td>d50c 125 µm, nitidez 2, água ao underflow 0,2</td></tr></tbody></table></div>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Segure <strong>Shift</strong>, arraste um retângulo sobre todo o fluxograma e pressione <strong>Delete</strong>. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Atenção:</em> termine o arraste sem demorar na borda inferior (a vista se desloca).</li>
+<li>Na lista <strong>Equipamentos</strong>, clique em <strong>Misturador ideal</strong>, <strong>Moinho de bolas (PBM)</strong>, <strong>Misturador ideal</strong> e <strong>Hidrociclone (curva de partição)</strong>. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Sucesso:</em> quatro blocos, quase sobrepostos.</li>
+</ol>
+<figure class="shot"><a href="../../media/05/05-empilhados.webp" class="zoom" data-caption="Os blocos nascem empilhados."><img loading="lazy" src="../../media/05/05-empilhados.webp" width="1920" height="1080" alt="Quatro blocos recém-inseridos. Os blocos nascem empilhados."></a><figcaption>Os blocos nascem empilhados. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Arraste cada bloco (do último inserido para o primeiro) até uma posição própria. <em>Sucesso:</em> quatro blocos separados.</li>
+</ol>
+<figure class="shot"><a href="../../media/05/05-posicionados.webp" class="zoom" data-caption="Posições escolhidas para deixar espaço às ligações."><img loading="lazy" src="../../media/05/05-posicionados.webp" width="1920" height="1080" alt="Blocos posicionados. Posições escolhidas para deixar espaço às ligações."></a><figcaption>Posições escolhidas para deixar espaço às ligações. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="4">
+<li>Selecione cada bloco, digite o nome em <strong>Nome (tag)</strong> e clique em <strong>Renomear</strong>: <code>misturador</code>, <code>moinho</code>, <code>caixa</code>, <code>ciclone</code>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Por quê:</em> os nomes iguais aos do exemplo permitem comparar as tabelas linha a linha.</li>
+</ol>
+<figure class="shot"><a href="../../media/05/05-nomes.webp" class="zoom" data-caption="Os nomes viram o prefixo das correntes nos resultados."><img loading="lazy" src="../../media/05/05-nomes.webp" width="1920" height="1080" alt="Blocos com os nomes do exemplo. Os nomes viram o prefixo das correntes nos resultados."></a><figcaption>Os nomes viram o prefixo das correntes nos resultados. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li>Ligue <strong>misturador · product → moinho · feed</strong>, <strong>moinho · product → caixa · first</strong> e <strong>caixa · product → ciclone · feed</strong>. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a></li>
+<li>Ligue <strong>ciclone · underflow → misturador · second</strong>. <em>Sucesso:</em> quatro linhas no total, uma delas fechando o reciclo.</li>
+</ol>
+<figure class="shot"><a href="../../media/05/05-ligado.webp" class="zoom" data-caption="A linha do underflow volta à porta second do misturador."><img loading="lazy" src="../../media/05/05-ligado.webp" width="1920" height="1080" alt="Reciclo fechado. A linha do underflow volta à porta second do misturador."></a><figcaption>A linha do underflow volta à porta second do misturador. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="7">
+<li>Selecione <strong>misturador</strong>, clique em <strong>Adicionar alimentação na porta first</strong> e digite <code>20, 25, 20, 15, 12, 8</code> nas seis faixas e <code>40</code> em <strong>Água</strong>. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a></li>
+<li>Selecione <strong>caixa</strong>, clique em <strong>Adicionar alimentação na porta second</strong> e digite <code>200</code> em <strong>Água</strong> (sólidos em zero).</li>
+</ol>
+<figure class="shot"><a href="../../media/05/05-alimentacoes.webp" class="zoom" data-caption="Alimentação com sólidos no misturador; só água na caixa."><img loading="lazy" src="../../media/05/05-alimentacoes.webp" width="1920" height="1080" alt="Alimentações configuradas. Alimentação com sólidos no misturador; só água na caixa."></a><figcaption>Alimentação com sólidos no misturador; só água na caixa. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="9">
+<li>Clique em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s06">▶ ver no vídeo</a> <em>Sucesso:</em> “Reciclo convergido em 12 iterações … Carga circulante (ciclone): 249,6%.” e, no fim dos resultados, o gráfico <strong>Convergência do reciclo (12 iterações, resíduo final 2.2e-9 t/h)</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/05/05-simulado.webp" class="zoom" data-caption="Convergência do reciclo em 12 iterações."><img loading="lazy" src="../../media/05/05-simulado.webp" width="1920" height="1080" alt="Simulação da montagem manual. Convergência do reciclo em 12 iterações."></a><figcaption>Convergência do reciclo em 12 iterações. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="10">
+<li>Para comparar, abra <strong>Abrir exemplo… → Moagem</strong> e clique em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s07">▶ ver no vídeo</a></li>
+</ol>
+<figure class="shot"><a href="../../media/05/05-exemplo.webp" class="zoom" data-caption="As correntes coincidem com as da montagem manual."><img loading="lazy" src="../../media/05/05-exemplo.webp" width="1920" height="1080" alt="Exemplo salvo simulado. As correntes coincidem com as da montagem manual."></a><figcaption>As correntes coincidem com as da montagem manual. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="resultado-esperado">Resultado esperado</h2>
+<div class="tabela"><table><thead><tr><th scope="col">Corrente</th><th scope="col">Sólidos (t/h)</th><th scope="col">Água (t/h)</th></tr></thead><tbody><tr><th scope="row">alimentação → misturador · first</th><td>100,00</td><td>40,00</td></tr><tr><th scope="row">ciclone · underflow</th><td>249,63</td><td>60,00</td></tr><tr><th scope="row">misturador · product</th><td>349,63</td><td>100,00</td></tr><tr><th scope="row">moinho · product</th><td>349,63</td><td>100,00</td></tr><tr><th scope="row">caixa · product</th><td>349,63</td><td>300,00</td></tr><tr><th scope="row">ciclone · overflow (produto)</th><td>100,00</td><td>240,00</td></tr></tbody></table></div>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>A tabela da montagem manual é <strong>idêntica</strong> à do exemplo (conferido linha a linha na gravação).</li>
+<li>A carga circulante é o underflow do ciclone sobre a alimentação nova: 249,63 / 100,00 = 249,6%.</li>
+<li><strong>Resíduo</strong>: o cálculo do reciclo repete o circuito até a diferença entre iterações ficar abaixo da tolerância; aqui termina em 2,2e-9 t/h na 12ª iteração. O <strong>erro de balanço global</strong> é da mesma ordem.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>“Cada entrada precisa de exatamente uma conexão ou alimentação.”</strong> Falta ligar ou alimentar alguma porta (por exemplo, a <strong>second</strong> da caixa).</li>
+<li><strong>Ligação que não “pega”.</strong> Cada porta aceita uma única ligação; solte o arraste exatamente sobre a bolinha de entrada.</li>
+<li><strong>Resultados diferentes do exemplo.</strong> Confira os valores de alimentação, a água da caixa (200 t/h) e se você não alterou parâmetros do moinho ou do ciclone.</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Troque a <strong>Água para o underflow</strong> do ciclone de 0,2 para 0,3, simule e observe o que acontece com a carga circulante (a água do underflow arrasta mais finos de volta ao moinho). Compare os números com o exemplo.</p>
+<h2 id="solucao">Solução</h2>
+<p>Edite o parâmetro, simule e compare <strong>ciclone · underflow</strong> e a carga circulante com os valores desta aula. (Esta aula <strong>não</strong> gravou esse caso; conferir o resultado é o exercício.)</p>
+<blockquote class="aviso">Convergir é um resultado numérico. Os parâmetros são de exemplo (o aplicativo avisa: “Ainda com valores de exemplo: moinho, ciclone.”) e <strong>não</strong> representam validação em planta.</blockquote><nav class="proxima" aria-label="Aulas vizinhas"><a href="../04/index.html">← Aula 04: Inserir alimentação</a><a href="../06/index.html">Próxima: aula 06 — Interpretar resultados →</a></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

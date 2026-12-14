@@ -1,0 +1,56 @@
+WEBVTT
+
+00:00:01.753 --> 00:00:12.437
+Para criar um bloco seu, insira o Equipamento personalizado, que fica no fim da lista, em Fluxo e personalizados, e clique nele.
+
+00:00:12.437 --> 00:00:16.777
+No campo Nomes das saídas, digite um nome por linha:
+
+00:00:16.777 --> 00:00:18.614
+concentrado e rejeito.
+
+00:00:18.614 --> 00:00:20.700
+Cada nome cria uma porta.
+
+00:00:21.283 --> 00:00:24.129
+Defina a distribuição dos minerais:
+
+00:00:24.129 --> 00:00:34.131
+oitenta por cento para o concentrado e vinte por cento para o rejeito, como frações, zero vírgula oito e zero vírgula dois.
+
+00:00:34.131 --> 00:00:39.498
+A distribuição da água é de zero vírgula três e zero vírgula sete.
+
+00:00:39.498 --> 00:00:41.856
+Cada coluna precisa somar um.
+
+00:00:42.424 --> 00:00:44.775
+Abra Desenho e meus equipamentos.
+
+00:00:44.775 --> 00:00:51.044
+Troque o ícone para Magnético, a cor para amarelo e marque Inverter, entradas à direita.
+
+00:00:51.044 --> 00:00:57.099
+A porta feed vai para a direita e as saídas, concentrado e rejeito, ficam à esquerda.
+
+00:00:57.661 --> 00:01:06.563
+Em Guardar como meu equipamento, dê um nome, por exemplo Separador magnético demo, e clique em Guardar.
+
+00:01:06.563 --> 00:01:13.822
+Ele aparece na seção Meus equipamentos, no topo da lista, e vale só neste navegador.
+
+00:01:14.420 --> 00:01:22.848
+Para provar, clique no novo botão em Meus equipamentos e ligue uma alimentação de cem toneladas por hora.
+
+00:01:22.848 --> 00:01:23.410
+Simule:
+
+00:01:23.410 --> 00:01:27.423
+as saídas aparecem com os nomes que você escolheu.
+
+00:01:37.721 --> 00:01:44.859
+Ao recarregar a página, o projeto volta ao exemplo, mas o equipamento guardado continua na lista.
+
+00:01:44.859 --> 00:01:53.836
+O que persiste são os seus equipamentos, no armazenamento do navegador; o fluxograma só persiste se você clicar em Salvar.
+

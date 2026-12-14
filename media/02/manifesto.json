@@ -1,0 +1,202 @@
+[
+  {
+    "arquivo": "02-pronto.webp",
+    "original": "originais/02/capturas/02-pronto.png",
+    "aula": "02",
+    "passo": "Fluxo pronto: misturador, divisor e correntes calculadas",
+    "instante_s": 5.05,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-exemplo-aberto.webp",
+    "original": "originais/02/capturas/02-exemplo-aberto.png",
+    "aula": "02",
+    "passo": "Exemplo Moagem aberto",
+    "instante_s": 15.71,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-selecionado.webp",
+    "original": "originais/02/capturas/02-selecionado.png",
+    "aula": "02",
+    "passo": "Todos os blocos selecionados por retângulo com Shift",
+    "instante_s": 27.58,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-vazio.webp",
+    "original": "originais/02/capturas/02-vazio.png",
+    "aula": "02",
+    "passo": "Fluxograma vazio",
+    "instante_s": 28.88,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-projeto.webp",
+    "original": "originais/02/capturas/02-projeto.png",
+    "aula": "02",
+    "passo": "Painel Projeto com o nome alterado",
+    "instante_s": 43.45,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-biblioteca.webp",
+    "original": "originais/02/capturas/02-biblioteca.png",
+    "aula": "02",
+    "passo": "Biblioteca de equipamentos até Fluxo e personalizados",
+    "instante_s": 50,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-empilhados.webp",
+    "original": "originais/02/capturas/02-empilhados.png",
+    "aula": "02",
+    "passo": "Misturador e divisor inseridos, quase sobrepostos",
+    "instante_s": 52.61,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-separados.webp",
+    "original": "originais/02/capturas/02-separados.png",
+    "aula": "02",
+    "passo": "Divisor arrastado para a direita",
+    "instante_s": 55.31,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-antes-ligar.webp",
+    "original": "originais/02/capturas/02-antes-ligar.png",
+    "aula": "02",
+    "passo": "Antes de ligar as portas",
+    "instante_s": 63.69,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-depois-ligar.webp",
+    "original": "originais/02/capturas/02-depois-ligar.png",
+    "aula": "02",
+    "passo": "Ligação concluída: linha entre product e feed",
+    "instante_s": 68.68,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-misturador.webp",
+    "original": "originais/02/capturas/02-misturador.png",
+    "aula": "02",
+    "passo": "Misturador selecionado: painel de Parâmetros",
+    "instante_s": 78.8,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-alim-first.webp",
+    "original": "originais/02/capturas/02-alim-first.png",
+    "aula": "02",
+    "passo": "Alimentação da porta first preenchida",
+    "instante_s": 94.55,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-alim-second.webp",
+    "original": "originais/02/capturas/02-alim-second.png",
+    "aula": "02",
+    "passo": "Alimentação da porta second preenchida",
+    "instante_s": 118.66,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-divisor.webp",
+    "original": "originais/02/capturas/02-divisor.png",
+    "aula": "02",
+    "passo": "Divisor selecionado: Fração para a 1ª saída = 0,5",
+    "instante_s": 120.52,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-fracao.webp",
+    "original": "originais/02/capturas/02-fracao.png",
+    "aula": "02",
+    "passo": "Fração para a 1ª saída = 0,3",
+    "instante_s": 122.53,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-resultado.webp",
+    "original": "originais/02/capturas/02-resultado.png",
+    "aula": "02",
+    "passo": "Resultado: 30 t/h e 70 t/h de sólidos nas saídas do divisor",
+    "instante_s": 144.23,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-sem-etiquetas.webp",
+    "original": "originais/02/capturas/02-sem-etiquetas.png",
+    "aula": "02",
+    "passo": "Etiquetas ocultas",
+    "instante_s": 160.23,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-com-etiquetas.webp",
+    "original": "originais/02/capturas/02-com-etiquetas.png",
+    "aula": "02",
+    "passo": "Etiquetas mostradas sobre as linhas",
+    "instante_s": 163.1,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-desfeito.webp",
+    "original": "originais/02/capturas/02-desfeito.png",
+    "aula": "02",
+    "passo": "Após Desfazer: aviso de resultados desatualizados",
+    "instante_s": 165.02,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-exercicio.webp",
+    "original": "originais/02/capturas/02-exercicio.png",
+    "aula": "02",
+    "passo": "Exercício: fração 0,5 gera 50 t/h em cada saída",
+    "instante_s": 188.36,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

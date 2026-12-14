@@ -1,0 +1,74 @@
+{
+  "lesson": "03",
+  "duration": 89.051,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 0.942,
+      "t1": 16.26717,
+      "text": "Vamos abrir as configurações do projeto. Abra o projeto da aula dois e clique no fundo do fluxograma. O painel Propriedades mostra o Projeto: nome, peneiras da análise granulométrica e minerais."
+    },
+    {
+      "id": "s02",
+      "t0": 16.771,
+      "t1": 32.607009000000005,
+      "text": "O campo Peneiras lista as aberturas em micrômetros, da maior para a menor, e o que passa na última é o fundo. Os minerais ficam um por linha, com nome e densidade em toneladas por metro cúbico."
+    },
+    {
+      "id": "s03",
+      "t0": 33.112,
+      "t1": 50.759166,
+      "text": "Vamos testar o efeito numa cópia. Acrescente a abertura trinta e oito ao fim da lista de peneiras. O aplicativo avisa que a malha foi alterada e que as alimentações foram redistribuídas, preservando a tonelagem total. Os resultados ficam desatualizados."
+    },
+    {
+      "id": "s04",
+      "t0": 51.257,
+      "t1": 64.58525399999999,
+      "text": "Agora clique no misturador. Em Parâmetros, o primeiro campo é o Número de entradas. Abaixo ficam as alimentações das portas first e second, já com sete faixas de tamanho."
+    },
+    {
+      "id": "s05",
+      "t0": 65.097,
+      "t1": 73.781263,
+      "text": "Troque o Número de entradas para três. O bloco ganha uma nova porta, chamada input três, ainda sem ligação."
+    },
+    {
+      "id": "s06",
+      "t0": 74.288,
+      "t1": 86.176617,
+      "text": "Para voltar ao projeto, clique de novo no fundo do fluxograma. O arquivo original continua intacto: nada disso o altera, porque trabalhamos numa cópia aberta na tela."
+    }
+  ],
+  "shots": [
+    {
+      "name": "03-aberto",
+      "label": "Projeto da aula 02 aberto",
+      "t": 2.212
+    },
+    {
+      "name": "03-projeto",
+      "label": "Painel Propriedades mostrando o Projeto",
+      "t": 3.547
+    },
+    {
+      "name": "03-malha",
+      "label": "Malha com a abertura 38 e o aviso de redistribuição",
+      "t": 35.882
+    },
+    {
+      "name": "03-misturador",
+      "label": "Misturador selecionado: Parâmetros e alimentações com sete faixas",
+      "t": 52.593
+    },
+    {
+      "name": "03-tres-entradas",
+      "label": "Misturador com três entradas: nova porta input_3",
+      "t": 68.381
+    },
+    {
+      "name": "03-volta-projeto",
+      "label": "De volta ao painel Projeto",
+      "t": 75.627
+    }
+  ]
+}

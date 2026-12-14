@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 03: Abrir configurações · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Painel Projeto (nome, malha de peneiras, minerais) e Parâmetros do equipamento; efeito das mudanças nos dados já preenchidos.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivo-inicial">Arquivo inicial</a></li><li><a href="#passos">Passos</a></li><li><a href="#resultado-esperado">Resultado esperado</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 03</span></li></ol></nav><article><p class="selo">Aula 03 · 3 min</p><h1>Abrir configurações</h1><p class="resumo">Painel Projeto (nome, malha de peneiras, minerais) e Parâmetros do equipamento; efeito das mudanças nos dados já preenchidos.</p><h2 id="objetivo">Objetivo</h2>
+<p>Abrir as configurações do <strong>Projeto</strong> (nome, malha de peneiras, minerais) e os <strong>Parâmetros</strong> de um equipamento, e entender o efeito de cada mudança sobre os dados já preenchidos.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../02/index.html">Aula 02</a>. O projeto <strong>02-solucao.json</strong> (abaixo) serve de ponto de partida.</li>
+</ul>
+<h2 id="arquivo-inicial">Arquivo inicial</h2>
+<p><strong>02-solucao.json</strong> (mistura e divisão). Abra com <strong>Abrir</strong>. Você trabalha sobre uma cópia aberta na tela: o arquivo em disco só muda se você clicar em <strong>Salvar</strong>.</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/03/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":0.942},{"id":"s02","t0":16.771},{"id":"s03","t0":33.112},{"id":"s04","t0":51.257},{"id":"s05","t0":65.097},{"id":"s06","t0":74.288}]'>
+<source src="../../media/03/video.mp4" type="video/mp4"><track kind="captions" src="../../media/03/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/03/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="0.94"><span class="tempo">0:00</span> Vamos abrir as configurações do projeto</button></li><li><button type="button" class="cap" data-t="16.77"><span class="tempo">0:16</span> O campo Peneiras lista as aberturas em micrômetros, da maior para a menor, e o que passa na última é o fundo</button></li><li><button type="button" class="cap" data-t="33.11"><span class="tempo">0:33</span> Vamos testar o efeito numa cópia</button></li><li><button type="button" class="cap" data-t="51.26"><span class="tempo">0:51</span> Agora clique no misturador</button></li><li><button type="button" class="cap" data-t="65.10"><span class="tempo">1:05</span> Troque o Número de entradas para três</button></li><li><button type="button" class="cap" data-t="74.29"><span class="tempo">1:14</span> Para voltar ao projeto, clique de novo no fundo do fluxograma</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="0.94"><span class="tempo">[0:00]</span></button> Vamos abrir as configurações do projeto. Abra o projeto da aula dois e clique no fundo do fluxograma. O painel Propriedades mostra o Projeto: nome, peneiras da análise granulométrica e minerais.</p><p><button type="button" class="cap" data-t="16.77"><span class="tempo">[0:16]</span></button> O campo Peneiras lista as aberturas em micrômetros, da maior para a menor, e o que passa na última é o fundo. Os minerais ficam um por linha, com nome e densidade em toneladas por metro cúbico.</p><p><button type="button" class="cap" data-t="33.11"><span class="tempo">[0:33]</span></button> Vamos testar o efeito numa cópia. Acrescente a abertura trinta e oito ao fim da lista de peneiras. O aplicativo avisa que a malha foi alterada e que as alimentações foram redistribuídas, preservando a tonelagem total. Os resultados ficam desatualizados.</p><p><button type="button" class="cap" data-t="51.26"><span class="tempo">[0:51]</span></button> Agora clique no misturador. Em Parâmetros, o primeiro campo é o Número de entradas. Abaixo ficam as alimentações das portas first e second, já com sete faixas de tamanho.</p><p><button type="button" class="cap" data-t="65.10"><span class="tempo">[1:05]</span></button> Troque o Número de entradas para três. O bloco ganha uma nova porta, chamada input três, ainda sem ligação.</p><p><button type="button" class="cap" data-t="74.29"><span class="tempo">[1:14]</span></button> Para voltar ao projeto, clique de novo no fundo do fluxograma. O arquivo original continua intacto: nada disso o altera, porque trabalhamos numa cópia aberta na tela.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Clique em <strong>Abrir</strong> e escolha <strong>02-solucao.json</strong>. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a></li>
+<li>Clique no <strong>fundo do fluxograma</strong>, em uma área vazia. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Sucesso:</em> o painel Propriedades mostra <strong>Projeto</strong>, com <strong>Nome</strong>, <strong>Peneiras da análise granulométrica</strong> e <strong>Minerais (espécies)</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/03/03-projeto.webp" class="zoom" data-caption="Sem nenhum bloco selecionado, Propriedades mostra o Projeto."><img loading="lazy" src="../../media/03/03-projeto.webp" width="1920" height="1080" alt="Painel Projeto. Sem nenhum bloco selecionado, Propriedades mostra o Projeto."></a><figcaption>Sem nenhum bloco selecionado, Propriedades mostra o Projeto. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Leia <strong>Peneiras da análise granulométrica</strong>: aberturas em µm, da maior para a menor, separadas por espaço; o que passa na última é o fundo. Em <strong>Minerais (espécies)</strong> há um mineral por linha: nome e densidade (t/m³), com Fe% e SiO₂% opcionais. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a></li>
+<li>Teste numa cópia: clique no campo de peneiras, vá ao fim da linha e acrescente <code> 38</code>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Sucesso:</em> aparece “Malha alterada: alimentações redistribuídas preservando a tonelagem total.” e os resultados ficam <strong>desatualizados</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/03/03-malha.webp" class="zoom" data-caption="A tonelagem total é preservada, mas a distribuição entre as faixas é refeita; é preciso simular de novo."><img loading="lazy" src="../../media/03/03-malha.webp" width="1920" height="1080" alt="Aviso de malha alterada. A tonelagem total é preservada, mas a distribuição entre as faixas é refeita; é preciso simular de novo."></a><figcaption>A tonelagem total é preservada, mas a distribuição entre as faixas é refeita; é preciso simular de novo. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li>Clique no <strong>misturador</strong>. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a> <em>Sucesso:</em> o painel mostra <strong>Parâmetros</strong> com <strong>Número de entradas</strong> e, abaixo, as alimentações das portas <strong>first</strong> e <strong>second</strong>, agora com sete faixas de tamanho (de “acima de 1.000” a “abaixo de 38”).</li>
+</ol>
+<figure class="shot"><a href="../../media/03/03-misturador.webp" class="zoom" data-caption="Parâmetros do misturador e alimentações com a nova malha."><img loading="lazy" src="../../media/03/03-misturador.webp" width="1920" height="1080" alt="Misturador selecionado. Parâmetros do misturador e alimentações com a nova malha."></a><figcaption>Parâmetros do misturador e alimentações com a nova malha. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="6">
+<li>Troque <strong>Número de entradas</strong> para <code>3</code>. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a> <em>Sucesso:</em> o bloco ganha a porta <strong>input_3</strong>, ainda sem ligação.</li>
+</ol>
+<figure class="shot"><a href="../../media/03/03-tres-entradas.webp" class="zoom" data-caption="Nova porta input_3 no bloco."><img loading="lazy" src="../../media/03/03-tres-entradas.webp" width="1920" height="1080" alt="Misturador com três entradas. Nova porta input_3 no bloco."></a><figcaption>Nova porta input_3 no bloco. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="7">
+<li>Clique de novo no fundo do fluxograma para <strong>voltar ao projeto</strong>. <a href="#video" class="seek" data-chapter="s06">▶ ver no vídeo</a></li>
+</ol>
+<h2 id="resultado-esperado">Resultado esperado</h2>
+<p>Você alternou entre o painel do projeto e o do equipamento, viu que mudar a malha redistribui as alimentações e que mudar o número de entradas cria portas novas.</p>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>Após o passo 4, as tabelas de alimentação ganham uma faixa (“38 a 63” e “abaixo de 38”).</li>
+<li>Após o passo 6, o bloco tem as portas first, second, input_3 e product.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Clicar sobre um bloco abre o equipamento, não o projeto.</strong> Para o projeto, clique em área vazia do fluxograma.</li>
+<li><strong>Aberturas inválidas não são aplicadas.</strong> Confira a dica abaixo do campo.</li>
+<li><strong>Resultados antigos na tela.</strong> Depois de mudar malha ou entradas, o aviso “Resultados desatualizados” pede nova simulação.</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Reabra <strong>02-solucao.json</strong> e confira que o <strong>Número de entradas</strong> do misturador volta a ser 2 e que as alimentações continuam com seis faixas.</p>
+<h2 id="solucao">Solução</h2>
+<p>Reabrir o arquivo restaura exatamente o projeto salvo. Use isso sempre que quiser descartar um teste.</p>
+<blockquote class="aviso">Esta aula não demonstra o que acontece ao <em>reduzir</em> o número de entradas com alimentações preenchidas em portas removidas. Teste sempre numa cópia.</blockquote><section class="downloads" aria-label="Arquivos da aula"><h2 id="arquivos">Arquivos para baixar</h2><ul><li><a href="../../projetos/02-solucao.json" download>02-solucao.json</a> — Projeto usado na aula (solução da aula 02)</li></ul></section><nav class="proxima" aria-label="Aulas vizinhas"><a href="../02/index.html">← Aula 02: Montar um fluxo</a><a href="../04/index.html">Próxima: aula 04 — Inserir alimentação →</a></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

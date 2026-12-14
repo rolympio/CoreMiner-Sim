@@ -1,0 +1,84 @@
+{
+  "lesson": "04",
+  "duration": 103.124,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 1.741,
+      "t1": 20.409844,
+      "text": "Abra o projeto inicial, com um misturador ainda sem alimentação. Clique no misturador e em Adicionar alimentação na porta first. Você pode digitar célula por célula, uma faixa de tamanho de cada vez, mas isso é trabalhoso quando há muitas faixas."
+    },
+    {
+      "id": "s02",
+      "t0": 20.975,
+      "t1": 39.133005,
+      "text": "Colar uma coluna copiada da planilha dentro de uma célula não funciona: o texto fica com espaços, a célula é marcada como inválida e o valor não é aplicado. Colar um único número funciona. Para tabelas inteiras, use a importação."
+    },
+    {
+      "id": "s03",
+      "t0": 39.678,
+      "t1": 59.97224,
+      "text": "Em Importar CSV ou Excel, escolha o arquivo zero quatro, alimentação, ponto csv. Ele tem o cabeçalho minério e seis linhas, da faixa mais grossa ao fundo, em toneladas por hora. A tabela é preenchida. A água não vem do arquivo: digite quarenta toneladas por hora."
+    },
+    {
+      "id": "s04",
+      "t0": 60.546,
+      "t1": 68.858744,
+      "text": "A porta second recebe o arquivo Excel, no mesmo formato. Depois digite sessenta toneladas por hora de água."
+    },
+    {
+      "id": "s05",
+      "t0": 69.429,
+      "t1": 86.565327,
+      "text": "Se o cabeçalho não tem o nome do mineral do projeto, o aplicativo recusa o arquivo e avisa: colunas ausentes no cabeçalho. Importe o arquivo de colunas erradas para ver o aviso, e corrija importando de novo o arquivo certo."
+    },
+    {
+      "id": "s06",
+      "t0": 87.134,
+      "t1": 97.954499,
+      "text": "Clique em Simular. O misturador soma as duas alimentações: duzentas toneladas por hora de sólidos e cem toneladas por hora de água."
+    }
+  ],
+  "shots": [
+    {
+      "name": "04-digitando",
+      "label": "Digitação célula a célula na alimentação first",
+      "t": 10.011
+    },
+    {
+      "name": "04-colar-coluna",
+      "label": "Coluna colada em uma célula: célula inválida, valor não aplicado",
+      "t": 23.727
+    },
+    {
+      "name": "04-colar-numero",
+      "label": "Um único número colado é aceito",
+      "t": 27.405
+    },
+    {
+      "name": "04-importou-csv",
+      "label": "Alimentação first preenchida pelo CSV; água digitada",
+      "t": 44.591
+    },
+    {
+      "name": "04-importou-xlsx",
+      "label": "Alimentação second preenchida pelo Excel; água digitada",
+      "t": 65.353
+    },
+    {
+      "name": "04-erro-colunas",
+      "label": "Aviso: Colunas ausentes no cabeçalho: minério",
+      "t": 70.843
+    },
+    {
+      "name": "04-corrigido",
+      "label": "Arquivo correto importado: aviso some",
+      "t": 74.247
+    },
+    {
+      "name": "04-resultado",
+      "label": "Produto do misturador: 200 t/h de sólidos e 100 t/h de água",
+      "t": 91.9
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+﻿Resumo e Avisos
+Campo;Valor
+Projeto;Mistura e divisão (aula 02)
+Data (UTC);2026-12-13T01:40:57+00:00
+Versão do CoreMiner;0.1.0
+Estado de validação;Modelo não calibrado nem validado em planta.
+Iterações do reciclo;0,0
+Erro de balanço global (t/h);0,0
+Equipamentos com valores de exemplo;Nenhum
+Aviso;Nenhum
+
+Correntes
+Corrente;Sólidos (t/h);Água (t/h);% sólidos;Densidade da polpa (t/m³);P80 (µm);minério (% nos sólidos);Fe (%);SiO₂ (%);Recuperação de Fe (%)
+alimentação → mixer-1 · first;60,0;90,0;40,0;1,4000000000000001;1000,0;100,0;;;
+alimentação → mixer-1 · second;40,0;60,0;40,0;1,4;707,1067811865477;100,0;;;
+mixer-1 · product;100,0;150,0;40,0;1,4;886,435126281122;100,0;;;
+splitter-1 · first (produto);30,0;45,0;40,0;1,4000000000000001;886,435126281122;100,0;;;
+splitter-1 · second (produto);70,0;105,0;40,0;1,4;886,435126281122;100,0;;;
+
+Passante (%)
+Abertura (µm);alimentação → mixer-1 · first;alimentação → mixer-1 · second;mixer-1 · product;splitter-1 · first (produto);splitter-1 · second (produto)
+1000,0;80,0;90,0;84,0;84,0;84,0
+500,0;55,00000000000001;70,0;61,0;61,0;61,0
+250,0;30,0;45,0;36,0;36,00000000000001;35,99999999999999
+125,0;13,333333333333334;25,0;18,0;18,000000000000004;17,999999999999996
+63,0;5,0;10,0;7,000000000000001;7,000000000000001;6,999999999999999
+
+Indicadores por Equipamento
+Equipamento;Indicador;Valor
+mixer-1;Erro de balanço (t/h);0,0
+splitter-1;Erro de balanço (t/h);0,0
+
+Parâmetros
+Equipamento;Tipo;Versão do modelo;SHA-256;Parâmetro;Valor
+mixer-1;core.mixer;1;;(padrão);
+splitter-1;core.splitter;1;;fraction_to_first;0,3
+

@@ -1,0 +1,52 @@
+[
+  {
+    "arquivo": "12-aberto.webp",
+    "original": "originais/12/capturas/12-aberto.png",
+    "aula": "12",
+    "passo": "Exemplo Pelotamento em circuito fechado",
+    "instante_s": 4.97,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "12-disco.webp",
+    "original": "originais/12/capturas/12-disco.png",
+    "aula": "12",
+    "passo": "Disco: tamanho característico e uniformidade",
+    "instante_s": 24.51,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "12-peneira.webp",
+    "original": "originais/12/capturas/12-peneira.png",
+    "aula": "12",
+    "passo": "Peneira de rolos: corte inferior e superior",
+    "instante_s": 46.53,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "12-simulado.webp",
+    "original": "originais/12/capturas/12-simulado.png",
+    "aula": "12",
+    "passo": "Resultado do circuito de pelotamento",
+    "instante_s": 63.16,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "12-correntes.webp",
+    "original": "originais/12/capturas/12-correntes.png",
+    "aula": "12",
+    "passo": "Correntes do circuito: bolas verdes, grossos, finos, retorno e produto",
+    "instante_s": 80.07,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

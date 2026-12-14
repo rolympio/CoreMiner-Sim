@@ -1,0 +1,82 @@
+[
+  {
+    "arquivo": "04-digitando.webp",
+    "original": "originais/04/capturas/04-digitando.png",
+    "aula": "04",
+    "passo": "Digitação célula a célula na alimentação first",
+    "instante_s": 10.01,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-colar-coluna.webp",
+    "original": "originais/04/capturas/04-colar-coluna.png",
+    "aula": "04",
+    "passo": "Coluna colada em uma célula: célula inválida, valor não aplicado",
+    "instante_s": 23.73,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-colar-numero.webp",
+    "original": "originais/04/capturas/04-colar-numero.png",
+    "aula": "04",
+    "passo": "Um único número colado é aceito",
+    "instante_s": 27.41,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-importou-csv.webp",
+    "original": "originais/04/capturas/04-importou-csv.png",
+    "aula": "04",
+    "passo": "Alimentação first preenchida pelo CSV; água digitada",
+    "instante_s": 44.59,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-importou-xlsx.webp",
+    "original": "originais/04/capturas/04-importou-xlsx.png",
+    "aula": "04",
+    "passo": "Alimentação second preenchida pelo Excel; água digitada",
+    "instante_s": 65.35,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-erro-colunas.webp",
+    "original": "originais/04/capturas/04-erro-colunas.png",
+    "aula": "04",
+    "passo": "Aviso: Colunas ausentes no cabeçalho: minério",
+    "instante_s": 70.84,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-corrigido.webp",
+    "original": "originais/04/capturas/04-corrigido.png",
+    "aula": "04",
+    "passo": "Arquivo correto importado: aviso some",
+    "instante_s": 74.25,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-resultado.webp",
+    "original": "originais/04/capturas/04-resultado.png",
+    "aula": "04",
+    "passo": "Produto do misturador: 200 t/h de sólidos e 100 t/h de água",
+    "instante_s": 91.9,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

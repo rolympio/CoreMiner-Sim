@@ -1,0 +1,72 @@
+[
+  {
+    "arquivo": "09-padrao.webp",
+    "original": "originais/09/capturas/09-padrao.png",
+    "aula": "09",
+    "passo": "Equipamento personalizado com saídas out_1 e out_2",
+    "instante_s": 8.6,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-saidas.webp",
+    "original": "originais/09/capturas/09-saidas.png",
+    "aula": "09",
+    "passo": "Saídas renomeadas para concentrado e rejeito",
+    "instante_s": 13.66,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-distribuicao.webp",
+    "original": "originais/09/capturas/09-distribuicao.png",
+    "aula": "09",
+    "passo": "Distribuição de minerais (0,8/0,2) e de água (0,3/0,7)",
+    "instante_s": 29.55,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-desenho.webp",
+    "original": "originais/09/capturas/09-desenho.png",
+    "aula": "09",
+    "passo": "Ícone magnético, cor amarela e portas invertidas",
+    "instante_s": 47.61,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-meus.webp",
+    "original": "originais/09/capturas/09-meus.png",
+    "aula": "09",
+    "passo": "Seção Meus equipamentos com o novo botão",
+    "instante_s": 65.79,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-resultado.webp",
+    "original": "originais/09/capturas/09-resultado.png",
+    "aula": "09",
+    "passo": "Saídas concentrado e rejeito: 80/12 e 20/28 t/h",
+    "instante_s": 97.16,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-recarregado.webp",
+    "original": "originais/09/capturas/09-recarregado.png",
+    "aula": "09",
+    "passo": "Após recarregar: exemplo no fluxograma e Meus equipamentos preservado",
+    "instante_s": 99.8,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

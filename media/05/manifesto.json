@@ -1,0 +1,92 @@
+[
+  {
+    "arquivo": "05-vazio.webp",
+    "original": "originais/05/capturas/05-vazio.png",
+    "aula": "05",
+    "passo": "Fluxograma vazio",
+    "instante_s": 8.52,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-empilhados.webp",
+    "original": "originais/05/capturas/05-empilhados.png",
+    "aula": "05",
+    "passo": "Quatro blocos inseridos",
+    "instante_s": 26.7,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-posicionados.webp",
+    "original": "originais/05/capturas/05-posicionados.png",
+    "aula": "05",
+    "passo": "Blocos posicionados",
+    "instante_s": 39.7,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-nomes.webp",
+    "original": "originais/05/capturas/05-nomes.png",
+    "aula": "05",
+    "passo": "Blocos com os nomes do exemplo",
+    "instante_s": 62.45,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-ligado-parcial.webp",
+    "original": "originais/05/capturas/05-ligado-parcial.png",
+    "aula": "05",
+    "passo": "Três ligações feitas",
+    "instante_s": 72.69,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-ligado.webp",
+    "original": "originais/05/capturas/05-ligado.png",
+    "aula": "05",
+    "passo": "Reciclo fechado: underflow do ciclone volta ao misturador",
+    "instante_s": 76.77,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-alimentacoes.webp",
+    "original": "originais/05/capturas/05-alimentacoes.png",
+    "aula": "05",
+    "passo": "Alimentações configuradas",
+    "instante_s": 106.17,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-simulado.webp",
+    "original": "originais/05/capturas/05-simulado.png",
+    "aula": "05",
+    "passo": "Simulação da montagem manual",
+    "instante_s": 110.79,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-exemplo.webp",
+    "original": "originais/05/capturas/05-exemplo.png",
+    "aula": "05",
+    "passo": "Exemplo salvo simulado: mesma tabela",
+    "instante_s": 137.44,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

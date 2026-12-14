@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:00.975 --> 00:00:03.157
+Esta é a primeira simulação.
+
+00:00:03.157 --> 00:00:07.989
+Com o aplicativo já aberto no navegador, você vê quatro áreas:
+
+00:00:07.989 --> 00:00:16.950
+a lista de Equipamentos, à esquerda; o Fluxograma, no centro; as Propriedades, à direita; e os Resultados, embaixo.
+
+00:00:17.462 --> 00:00:22.741
+No topo, abra o seletor Abrir exemplo e escolha Moagem.
+
+00:00:22.741 --> 00:00:24.852
+É um circuito fechado:
+
+00:00:24.852 --> 00:00:30.419
+um moinho de bolas, uma caixa, um ciclone e um misturador.
+
+00:00:30.917 --> 00:00:32.489
+Clique em Simular.
+
+00:00:32.489 --> 00:00:47.078
+Depois do cálculo, o painel de resultados informa que o reciclo convergiu em doze iterações, com carga circulante de duzentos e quarenta e nove vírgula seis por cento.
+
+00:00:47.590 --> 00:00:50.689
+Na tabela, cada linha é uma corrente.
+
+00:00:50.689 --> 00:01:01.661
+O overflow do ciclone, por exemplo, leva cem toneladas por hora de sólidos, com P oitenta de cento e seis vírgula sete micrômetros.
+
+00:01:02.168 --> 00:01:04.379
+Os avisos aparecem em amarelo:
+
+00:01:04.379 --> 00:01:12.044
+o modelo não foi calibrado nem validado em planta, e ainda há valores de exemplo no moinho e no ciclone.
+
+00:01:12.044 --> 00:01:15.728
+Eles lembram que estes números são demonstrativos.
+

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 04: Inserir alimentação · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Preencha a alimentação digitando e importando CSV ou Excel; veja o que a colagem aceita e como corrigir um arquivo com cabeçalho errado.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivo-inicial">Arquivo inicial</a></li><li><a href="#formato-dos-arquivos-de-alimentacao">Formato dos arquivos de alimentação</a></li><li><a href="#passos">Passos</a></li><li><a href="#resultado-esperado">Resultado esperado</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#erros-comuns-todos-reproduzidos">Erros comuns (todos reproduzidos)</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 04</span></li></ol></nav><article><p class="selo">Aula 04 · 3 min</p><h1>Inserir alimentação</h1><p class="resumo">Preencha a alimentação digitando e importando CSV ou Excel; veja o que a colagem aceita e como corrigir um arquivo com cabeçalho errado.</p><h2 id="objetivo">Objetivo</h2>
+<p>Alimentar um bloco com sólidos por faixa de tamanho e água, de três maneiras — digitação, colagem e importação de arquivo — e corrigir um arquivo que o aplicativo recusa.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../02/index.html">Aula 02</a> (alimentações e malha). A malha do projeto tem 5 peneiras, ou seja, <strong>6 faixas</strong> de tamanho (acima de 1.000 µm até abaixo de 63 µm) e um mineral, <strong>minério</strong>.</li>
+</ul>
+<h2 id="arquivo-inicial">Arquivo inicial</h2>
+<p><strong>04-inicial.json</strong>: um <em>Misturador ideal</em> sem nenhuma alimentação. Abra com <strong>Abrir</strong>.</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/04/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":1.741},{"id":"s02","t0":20.975},{"id":"s03","t0":39.678},{"id":"s04","t0":60.546},{"id":"s05","t0":69.429},{"id":"s06","t0":87.134}]'>
+<source src="../../media/04/video.mp4" type="video/mp4"><track kind="captions" src="../../media/04/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/04/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="1.74"><span class="tempo">0:01</span> Abra o projeto inicial, com um misturador ainda sem alimentação</button></li><li><button type="button" class="cap" data-t="20.98"><span class="tempo">0:20</span> Colar uma coluna copiada da planilha dentro de uma célula não funciona</button></li><li><button type="button" class="cap" data-t="39.68"><span class="tempo">0:39</span> Em Importar CSV ou Excel, escolha o arquivo zero quatro, alimentação, ponto csv</button></li><li><button type="button" class="cap" data-t="60.55"><span class="tempo">1:00</span> A porta second recebe o arquivo Excel, no mesmo formato</button></li><li><button type="button" class="cap" data-t="69.43"><span class="tempo">1:09</span> Se o cabeçalho não tem o nome do mineral do projeto, o aplicativo recusa o arquivo e avisa</button></li><li><button type="button" class="cap" data-t="87.13"><span class="tempo">1:27</span> Clique em Simular</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="1.74"><span class="tempo">[0:01]</span></button> Abra o projeto inicial, com um misturador ainda sem alimentação. Clique no misturador e em Adicionar alimentação na porta first. Você pode digitar célula por célula, uma faixa de tamanho de cada vez, mas isso é trabalhoso quando há muitas faixas.</p><p><button type="button" class="cap" data-t="20.98"><span class="tempo">[0:20]</span></button> Colar uma coluna copiada da planilha dentro de uma célula não funciona: o texto fica com espaços, a célula é marcada como inválida e o valor não é aplicado. Colar um único número funciona. Para tabelas inteiras, use a importação.</p><p><button type="button" class="cap" data-t="39.68"><span class="tempo">[0:39]</span></button> Em Importar CSV ou Excel, escolha o arquivo zero quatro, alimentação, ponto csv. Ele tem o cabeçalho minério e seis linhas, da faixa mais grossa ao fundo, em toneladas por hora. A tabela é preenchida. A água não vem do arquivo: digite quarenta toneladas por hora.</p><p><button type="button" class="cap" data-t="60.55"><span class="tempo">[1:00]</span></button> A porta second recebe o arquivo Excel, no mesmo formato. Depois digite sessenta toneladas por hora de água.</p><p><button type="button" class="cap" data-t="69.43"><span class="tempo">[1:09]</span></button> Se o cabeçalho não tem o nome do mineral do projeto, o aplicativo recusa o arquivo e avisa: colunas ausentes no cabeçalho. Importe o arquivo de colunas erradas para ver o aviso, e corrija importando de novo o arquivo certo.</p><p><button type="button" class="cap" data-t="87.13"><span class="tempo">[1:27]</span></button> Clique em Simular. O misturador soma as duas alimentações: duzentas toneladas por hora de sólidos e cem toneladas por hora de água.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="formato-dos-arquivos-de-alimentacao">Formato dos arquivos de alimentação</h2>
+<ul>
+<li>Primeira linha: cabeçalho com o <strong>nome de cada mineral do projeto</strong> (aqui, <code>minério</code>).</li>
+<li>Depois, <strong>uma linha por faixa de tamanho</strong>, da mais grossa para o fundo, em <strong>t/h</strong> (6 linhas aqui).</li>
+<li>Aceita CSV (separador vírgula, ponto e vírgula ou tabulação; decimal com vírgula ou ponto) e Excel <code>.xlsx</code> (primeira aba). Limite de 2 MB e 200 linhas.</li>
+<li>A <strong>água não vem do arquivo</strong>: é digitada no campo <strong>Água</strong> da alimentação.</li>
+</ul>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Clique em <strong>Abrir</strong> e escolha <strong>04-inicial.json</strong>. Clique no misturador e em <strong>Adicionar alimentação na porta first</strong>. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a></li>
+<li><strong>Digitar:</strong> clique numa célula de <strong>Sólidos por tamanho e mineral</strong> e digite o valor (por exemplo <code>20</code> e <code>25</code> nas duas primeiras faixas). <em>Sucesso:</em> o valor vale assim que é digitado. Serve para poucas faixas.</li>
+</ol>
+<figure class="shot"><a href="../../media/04/04-digitando.webp" class="zoom" data-caption="Cada célula é uma faixa de tamanho; o valor vale ao digitar."><img loading="lazy" src="../../media/04/04-digitando.webp" width="1920" height="1080" alt="Digitação célula a célula. Cada célula é uma faixa de tamanho; o valor vale ao digitar."></a><figcaption>Cada célula é uma faixa de tamanho; o valor vale ao digitar. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li><strong>Colar:</strong> copie uma coluna da planilha e cole numa célula. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Resultado observado:</em> o texto colado vira <code>20 25 20 15 12 8</code> dentro de <strong>uma</strong> célula, que fica marcada como inválida e <strong>não aplica</strong> o valor. Colar um <strong>único número</strong> funciona. Portanto, <strong>a colagem de uma coluna inteira não é suportada</strong>: use a importação.</li>
+</ol>
+<figure class="shot"><a href="../../media/04/04-colar-coluna.webp" class="zoom" data-caption="A célula recebe o texto inteiro e é marcada como inválida; o valor anterior permanece."><img loading="lazy" src="../../media/04/04-colar-coluna.webp" width="1920" height="1080" alt="Coluna colada: célula inválida. A célula recebe o texto inteiro e é marcada como inválida; o valor anterior permanece."></a><figcaption>A célula recebe o texto inteiro e é marcada como inválida; o valor anterior permanece. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="4">
+<li><strong>Importar CSV:</strong> em <strong>Alimentação na porta first</strong>, use <strong>Importar CSV ou Excel</strong> e escolha <strong>04-alimentacao.csv</strong>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Sucesso:</em> as seis faixas viram <code>20, 25, 20, 15, 12, 8</code>.</li>
+<li>Digite <code>40</code> em <strong>Água</strong>. <em>Por quê:</em> a água não vem do arquivo.</li>
+</ol>
+<figure class="shot"><a href="../../media/04/04-importou-csv.webp" class="zoom" data-caption="Valores vindos do CSV; a água foi digitada à parte."><img loading="lazy" src="../../media/04/04-importou-csv.webp" width="1920" height="1080" alt="Alimentação importada do CSV. Valores vindos do CSV; a água foi digitada à parte."></a><figcaption>Valores vindos do CSV; a água foi digitada à parte. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="6">
+<li>Clique em <strong>Adicionar alimentação na porta second</strong>, importe <strong>04-alimentacao.xlsx</strong> (<code>10, 10, 20, 20, 20, 20</code>) e digite <code>60</code> em <strong>Água</strong>. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a></li>
+</ol>
+<figure class="shot"><a href="../../media/04/04-importou-xlsx.webp" class="zoom" data-caption="Mesmo formato, arquivo Excel."><img loading="lazy" src="../../media/04/04-importou-xlsx.webp" width="1920" height="1080" alt="Alimentação importada do Excel. Mesmo formato, arquivo Excel."></a><figcaption>Mesmo formato, arquivo Excel. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="7">
+<li><strong>Provocar o erro:</strong> importe <strong>04-colunas-erradas.csv</strong> na porta <strong>first</strong>. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a> <em>Sucesso (do erro):</em> aparece, em vermelho, <strong>“Colunas ausentes no cabeçalho: minério”</strong> e os valores anteriores ficam intactos. A causa é o cabeçalho <code>mineral</code> em vez de <code>minério</code>.</li>
+</ol>
+<figure class="shot"><a href="../../media/04/04-erro-colunas.webp" class="zoom" data-caption="O cabeçalho precisa ter exatamente o nome do mineral do projeto."><img loading="lazy" src="../../media/04/04-erro-colunas.webp" width="1920" height="1080" alt="Aviso de cabeçalho incorreto. O cabeçalho precisa ter exatamente o nome do mineral do projeto."></a><figcaption>O cabeçalho precisa ter exatamente o nome do mineral do projeto. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="8">
+<li><strong>Corrigir:</strong> importe de novo o arquivo certo (<strong>04-alimentacao.csv</strong>). <em>Sucesso:</em> o aviso some.</li>
+<li>Clique em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s06">▶ ver no vídeo</a></li>
+</ol>
+<h2 id="resultado-esperado">Resultado esperado</h2>
+<div class="tabela"><table><thead><tr><th scope="col">Corrente</th><th scope="col">Sólidos (t/h)</th><th scope="col">Água (t/h)</th></tr></thead><tbody><tr><th scope="row">alimentação → mixer-1 · first</th><td>100,00</td><td>40,00</td></tr><tr><th scope="row">alimentação → mixer-1 · second</th><td>100,00</td><td>60,00</td></tr><tr><th scope="row">mixer-1 · product</th><td>200,00</td><td>100,00</td></tr></tbody></table></div>
+<figure class="shot"><a href="../../media/04/04-resultado.webp" class="zoom" data-caption="Misturador: 200 t/h de sólidos e 100 t/h de água."><img loading="lazy" src="../../media/04/04-resultado.webp" width="1920" height="1080" alt="Resultado. Misturador: 200 t/h de sólidos e 100 t/h de água."></a><figcaption>Misturador: 200 t/h de sólidos e 100 t/h de água. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>A soma de cada coluna de arquivo é 100 t/h (20+25+20+15+12+8 e 10+10+20+20+20+20).</li>
+<li>O produto do misturador é a soma das duas alimentações.</li>
+</ul>
+<h2 id="erros-comuns-todos-reproduzidos">Erros comuns (todos reproduzidos)</h2>
+<ul>
+<li><strong>“Colunas ausentes no cabeçalho: minério”</strong> — o cabeçalho não tem o nome do mineral. Corrija a primeira linha do arquivo.</li>
+<li><strong>“Esperadas 6 linhas de classes, encontradas 5”</strong> — o arquivo tem menos (ou mais) linhas que o número de faixas. Use o arquivo <strong>04-faltam-classes.csv</strong> para ver.</li>
+<li><strong>“Há célula vazia ou não numérica na tabela”</strong> — há texto ou célula vazia nos valores.</li>
+<li><strong>Colar uma coluna numa célula</strong> não preenche a tabela (veja o passo 3).</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Reimporte <strong>04-alimentacao.xlsx</strong> na porta <strong>first</strong> (trocando o CSV) e simule. Antes de simular, preveja os sólidos em <strong>mixer-1 · product</strong>.</p>
+<h2 id="solucao">Solução</h2>
+<p>Com as duas portas em <code>10, 10, 20, 20, 20, 20</code>, o produto tem 200,00 t/h de sólidos. A água continua em 40 + 60 = 100 t/h, porque não vem do arquivo.</p>
+<blockquote class="aviso">O seletor de arquivos do sistema operacional não aparece na gravação (o arquivo é entregue ao campo diretamente). Os valores são didáticos, não validação em planta.</blockquote><section class="downloads" aria-label="Arquivos da aula"><h2 id="arquivos">Arquivos para baixar</h2><ul><li><a href="../../projetos/04-inicial.json" download>04-inicial.json</a> — Projeto inicial (um misturador sem alimentação)</li><li><a href="../../projetos/04-solucao.json" download>04-solucao.json</a> — Solução (alimentações importadas e águas digitadas)</li><li><a href="../../projetos/04-alimentacao.csv" download>04-alimentacao.csv</a> — CSV de exemplo: cabeçalho &quot;minério&quot;, 6 linhas (t/h)</li><li><a href="../../projetos/04-alimentacao.xlsx" download>04-alimentacao.xlsx</a> — Excel de exemplo, mesmo formato</li><li><a href="../../projetos/04-colunas-erradas.csv" download>04-colunas-erradas.csv</a> — CSV com cabeçalho errado (provoca o aviso)</li><li><a href="../../projetos/04-faltam-classes.csv" download>04-faltam-classes.csv</a> — CSV com 5 linhas em vez de 6 (provoca o aviso)</li></ul></section><nav class="proxima" aria-label="Aulas vizinhas"><a href="../03/index.html">← Aula 03: Abrir configurações</a><a href="../05/index.html">Próxima: aula 05 — Moagem em circuito fechado →</a></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

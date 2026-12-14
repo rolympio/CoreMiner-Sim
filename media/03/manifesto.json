@@ -1,0 +1,62 @@
+[
+  {
+    "arquivo": "03-aberto.webp",
+    "original": "originais/03/capturas/03-aberto.png",
+    "aula": "03",
+    "passo": "Projeto da aula 02 aberto",
+    "instante_s": 2.21,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-projeto.webp",
+    "original": "originais/03/capturas/03-projeto.png",
+    "aula": "03",
+    "passo": "Painel Propriedades mostrando o Projeto",
+    "instante_s": 3.55,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-malha.webp",
+    "original": "originais/03/capturas/03-malha.png",
+    "aula": "03",
+    "passo": "Malha com a abertura 38 e o aviso de redistribuição",
+    "instante_s": 35.88,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-misturador.webp",
+    "original": "originais/03/capturas/03-misturador.png",
+    "aula": "03",
+    "passo": "Misturador selecionado: Parâmetros e alimentações com sete faixas",
+    "instante_s": 52.59,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-tres-entradas.webp",
+    "original": "originais/03/capturas/03-tres-entradas.png",
+    "aula": "03",
+    "passo": "Misturador com três entradas: nova porta input_3",
+    "instante_s": 68.38,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-volta-projeto.webp",
+    "original": "originais/03/capturas/03-volta-projeto.png",
+    "aula": "03",
+    "passo": "De volta ao painel Projeto",
+    "instante_s": 75.63,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

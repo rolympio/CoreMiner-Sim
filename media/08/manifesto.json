@@ -1,0 +1,72 @@
+[
+  {
+    "arquivo": "08-ciclone.webp",
+    "original": "originais/08/capturas/08-ciclone.png",
+    "aula": "08",
+    "passo": "Hidrociclone (Plitt) selecionado: parâmetros e fatores F1–F4 em 1",
+    "instante_s": 5.11,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-calibrar.webp",
+    "original": "originais/08/capturas/08-calibrar.png",
+    "aula": "08",
+    "passo": "Bloco Calibrar F1–F4",
+    "instante_s": 6.84,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-medido.webp",
+    "original": "originais/08/capturas/08-medido.png",
+    "aula": "08",
+    "passo": "Passante medida (sintética) digitada para a saída underflow",
+    "instante_s": 27.81,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-calibrado.webp",
+    "original": "originais/08/capturas/08-calibrado.png",
+    "aula": "08",
+    "passo": "Aviso de calibração com desvio RMS antes e depois",
+    "instante_s": 74.39,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-fatores.webp",
+    "original": "originais/08/capturas/08-fatores.png",
+    "aula": "08",
+    "passo": "Fatores F1–F4 após a calibração",
+    "instante_s": 75.39,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-medido-simulado.webp",
+    "original": "originais/08/capturas/08-medido-simulado.png",
+    "aula": "08",
+    "passo": "Passante: quadrados medidos sobre a curva simulada do underflow",
+    "instante_s": 105.45,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-limites.webp",
+    "original": "originais/08/capturas/08-limites.png",
+    "aula": "08",
+    "passo": "Resultado final da aula (limites no texto)",
+    "instante_s": 117.7,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

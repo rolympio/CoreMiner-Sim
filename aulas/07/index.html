@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 07: Comparar cenários · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Guarde o caso base, altere uma variável com unidade e compare os produtos lado a lado.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivo-inicial">Arquivo inicial</a></li><li><a href="#passos">Passos</a></li><li><a href="#resultado-esperado">Resultado esperado</a></li><li><a href="#o-que-mudou-com-os-numeros-da-gravacao">O que mudou (com os números da gravação)</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 07</span></li></ol></nav><article><p class="selo">Aula 07 · 2 min</p><h1>Comparar cenários</h1><p class="resumo">Guarde o caso base, altere uma variável com unidade e compare os produtos lado a lado.</p><h2 id="objetivo">Objetivo</h2>
+<p>Guardar o resultado atual como <strong>cenário</strong>, mudar <strong>uma</strong> variável e comparar os produtos na tabela <strong>Produtos por cenário</strong>.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../06/index.html">Aula 06</a>.</li>
+</ul>
+<h2 id="arquivo-inicial">Arquivo inicial</h2>
+<p>O exemplo <strong>Moagem</strong> (abre por padrão).</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/07/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":1.845},{"id":"s02","t0":18.387},{"id":"s03","t0":30.29},{"id":"s04","t0":59.543},{"id":"s05","t0":71.062}]'>
+<source src="../../media/07/video.mp4" type="video/mp4"><track kind="captions" src="../../media/07/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/07/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="1.84"><span class="tempo">0:01</span> Para comparar cenários, simule primeiro o caso base</button></li><li><button type="button" class="cap" data-t="18.39"><span class="tempo">0:18</span> Agora altere só uma variável</button></li><li><button type="button" class="cap" data-t="30.29"><span class="tempo">0:30</span> A tabela Produtos por cenário mostra, lado a lado, o overflow do ciclone no cenário um e no atual</button></li><li><button type="button" class="cap" data-t="59.54"><span class="tempo">0:59</span> No gráfico de passante, o tracejado mostra o cenário guardado, e a linha cheia mostra o atual</button></li><li><button type="button" class="cap" data-t="71.06"><span class="tempo">1:11</span> Limpar cenários remove os guardados</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="1.84"><span class="tempo">[0:01]</span></button> Para comparar cenários, simule primeiro o caso base. No exemplo Moagem, o tamanho de corte do ciclone é cento e vinte e cinco micrômetros. Clique em Guardar cenário: o caso fica gravado como cenário um.</p><p><button type="button" class="cap" data-t="18.39"><span class="tempo">[0:18]</span></button> Agora altere só uma variável. Clique no ciclone, troque o tamanho de corte para cem micrômetros, mantendo todo o resto, e clique em Simular.</p><p><button type="button" class="cap" data-t="30.29"><span class="tempo">[0:30]</span></button> A tabela Produtos por cenário mostra, lado a lado, o overflow do ciclone no cenário um e no atual. Os sólidos continuam em cem toneladas por hora, porque a alimentação não mudou. Já o P oitenta caiu de cento e seis vírgula sete para oitenta e oito vírgula cinco micrômetros: um corte mais fino dá um produto mais fino.</p><p><button type="button" class="cap" data-t="59.54"><span class="tempo">[0:59]</span></button> No gráfico de passante, o tracejado mostra o cenário guardado, e a linha cheia mostra o atual. A comparação vale para cada corrente produto do circuito.</p><p><button type="button" class="cap" data-t="71.06"><span class="tempo">[1:11]</span></button> Limpar cenários remove os guardados. Eles existem só na tela: não são gravados no arquivo do projeto quando você clica em Salvar.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Clique em <strong>Simular</strong> e depois em <strong>Guardar cenário</strong>. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Sucesso:</em> aparece o botão <strong>Limpar cenários</strong>; o caso base fica guardado como <strong>cenário 1</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/07/07-guardado.webp" class="zoom" data-caption="Depois de guardar, o botão Limpar cenários aparece."><img loading="lazy" src="../../media/07/07-guardado.webp" width="1920" height="1080" alt="Cenário guardado. Depois de guardar, o botão Limpar cenários aparece."></a><figcaption>Depois de guardar, o botão Limpar cenários aparece. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="2">
+<li>Clique no <strong>ciclone</strong> e troque <strong>Tamanho de corte (d50c)</strong> de <code>125</code> para <code>100</code> (µm), sem mexer em mais nada. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Por quê:</em> uma única variável alterada permite atribuir a diferença a ela.</li>
+<li>Clique em <strong>Simular</strong>.</li>
+<li>Role até a tabela <strong>Produtos por cenário</strong>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Sucesso:</em> linhas “cenário 1 · ciclone · overflow” e “atual · ciclone · overflow”.</li>
+</ol>
+<figure class="shot"><a href="../../media/07/07-cenarios.webp" class="zoom" data-caption="Cenário guardado e cenário atual lado a lado."><img loading="lazy" src="../../media/07/07-cenarios.webp" width="1920" height="1080" alt="Produtos por cenário. Cenário guardado e cenário atual lado a lado."></a><figcaption>Cenário guardado e cenário atual lado a lado. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li>No gráfico <strong>Passante acumulado</strong>, o <strong>tracejado</strong> é o cenário guardado e a linha cheia é o atual. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a></li>
+</ol>
+<figure class="shot"><a href="../../media/07/07-grafico.webp" class="zoom" data-caption="Tracejado: cenários guardados."><img loading="lazy" src="../../media/07/07-grafico.webp" width="1920" height="1080" alt="Gráfico com cenário tracejado. Tracejado: cenários guardados."></a><figcaption>Tracejado: cenários guardados. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="6">
+<li>Clique em <strong>Limpar cenários</strong> para remover os guardados. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a></li>
+</ol>
+<figure class="shot"><a href="../../media/07/07-limpo.webp" class="zoom" data-caption="A tabela Produtos por cenário desaparece."><img loading="lazy" src="../../media/07/07-limpo.webp" width="1920" height="1080" alt="Cenários removidos. A tabela Produtos por cenário desaparece."></a><figcaption>A tabela Produtos por cenário desaparece. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="resultado-esperado">Resultado esperado</h2>
+<div class="tabela"><table><thead><tr><th scope="col">Linha</th><th scope="col">Sólidos (t/h)</th><th scope="col">P80 (µm)</th></tr></thead><tbody><tr><th scope="row">cenário 1 · ciclone · overflow</th><td>100,00</td><td>106,7</td></tr><tr><th scope="row">atual · ciclone · overflow</th><td>100,00</td><td>88,5</td></tr></tbody></table></div>
+<h2 id="o-que-mudou-com-os-numeros-da-gravacao">O que mudou (com os números da gravação)</h2>
+<ul>
+<li>Os <strong>sólidos</strong> do overflow ficam em 100,00 t/h: a alimentação não mudou.</li>
+<li>O <strong>P80</strong> do overflow caiu de 106,7 para 88,5 µm: com d50c menor, o produto é mais fino.</li>
+<li>(Aula 06) a carga circulante, mostrada no cabeçalho dos resultados, passa de 249,6% para 288,1%; ela <strong>não</strong> aparece na tabela de cenários.</li>
+</ul>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>A tabela de cenários lista só correntes de <strong>produto</strong> (saídas sem destino).</li>
+<li>Os cenários <strong>não são gravados</strong> ao clicar em <strong>Salvar</strong>: o arquivo exportado nesta aula não contém cenários (conferido na gravação). Abrir outro exemplo também os descarta.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Alterar duas variáveis de uma vez</strong> e atribuir a diferença a só uma delas.</li>
+<li><strong>Esquecer de simular</strong> depois da alteração: a tabela “atual” ainda mostraria o cálculo antigo (aviso de resultados desatualizados).</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Guarde o cenário atual (d50c = 100) e altere <strong>Nitidez do corte</strong> de 2 para 3. Simule e compare o P80 do overflow nos três pontos (cenário 1, cenário 2 e atual).</p>
+<h2 id="solucao">Solução</h2>
+<p>Cada <strong>Guardar cenário</strong> cria um novo (“cenário 2”, “cenário 3”…); a tabela mostra todos mais o “atual”. Esta aula <strong>não gravou</strong> o resultado numérico desse exercício.</p>
+<blockquote class="aviso">Valores de exemplo, sem validação em planta.</blockquote><nav class="proxima" aria-label="Aulas vizinhas"><a href="../06/index.html">← Aula 06: Interpretar resultados</a><a href="../08/index.html">Próxima: aula 08 — Medições e Plitt →</a></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

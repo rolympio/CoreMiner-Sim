@@ -1,0 +1,62 @@
+WEBVTT
+
+00:00:01.741 --> 00:00:06.638
+Abra o projeto inicial, com um misturador ainda sem alimentação.
+
+00:00:06.638 --> 00:00:11.458
+Clique no misturador e em Adicionar alimentação na porta first.
+
+00:00:11.458 --> 00:00:20.410
+Você pode digitar célula por célula, uma faixa de tamanho de cada vez, mas isso é trabalhoso quando há muitas faixas.
+
+00:00:20.975 --> 00:00:26.680
+Colar uma coluna copiada da planilha dentro de uma célula não funciona:
+
+00:00:26.680 --> 00:00:33.428
+o texto fica com espaços, a célula é marcada como inválida e o valor não é aplicado.
+
+00:00:33.428 --> 00:00:35.919
+Colar um único número funciona.
+
+00:00:35.919 --> 00:00:39.133
+Para tabelas inteiras, use a importação.
+
+00:00:39.678 --> 00:00:45.946
+Em Importar CSV ou Excel, escolha o arquivo zero quatro, alimentação, ponto csv.
+
+00:00:45.946 --> 00:00:53.469
+Ele tem o cabeçalho minério e seis linhas, da faixa mais grossa ao fundo, em toneladas por hora.
+
+00:00:53.469 --> 00:00:55.193
+A tabela é preenchida.
+
+00:00:55.193 --> 00:00:57.230
+A água não vem do arquivo:
+
+00:00:57.230 --> 00:00:59.972
+digite quarenta toneladas por hora.
+
+00:01:00.546 --> 00:01:04.938
+A porta second recebe o arquivo Excel, no mesmo formato.
+
+00:01:04.938 --> 00:01:08.859
+Depois digite sessenta toneladas por hora de água.
+
+00:01:09.429 --> 00:01:16.485
+Se o cabeçalho não tem o nome do mineral do projeto, o aplicativo recusa o arquivo e avisa:
+
+00:01:16.485 --> 00:01:18.811
+colunas ausentes no cabeçalho.
+
+00:01:18.811 --> 00:01:26.565
+Importe o arquivo de colunas erradas para ver o aviso, e corrija importando de novo o arquivo certo.
+
+00:01:27.134 --> 00:01:28.644
+Clique em Simular.
+
+00:01:28.644 --> 00:01:31.915
+O misturador soma as duas alimentações:
+
+00:01:31.915 --> 00:01:37.954
+duzentas toneladas por hora de sólidos e cem toneladas por hora de água.
+

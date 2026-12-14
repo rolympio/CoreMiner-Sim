@@ -1,0 +1,79 @@
+{
+  "lesson": "09",
+  "duration": 121.842,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 1.753,
+      "t1": 20.700483,
+      "text": "Para criar um bloco seu, insira o Equipamento personalizado, que fica no fim da lista, em Fluxo e personalizados, e clique nele. No campo Nomes das saídas, digite um nome por linha: concentrado e rejeito. Cada nome cria uma porta."
+    },
+    {
+      "id": "s02",
+      "t0": 21.283,
+      "t1": 41.85588,
+      "text": "Defina a distribuição dos minerais: oitenta por cento para o concentrado e vinte por cento para o rejeito, como frações, zero vírgula oito e zero vírgula dois. A distribuição da água é de zero vírgula três e zero vírgula sete. Cada coluna precisa somar um."
+    },
+    {
+      "id": "s03",
+      "t0": 42.424,
+      "t1": 57.099011,
+      "text": "Abra Desenho e meus equipamentos. Troque o ícone para Magnético, a cor para amarelo e marque Inverter, entradas à direita. A porta feed vai para a direita e as saídas, concentrado e rejeito, ficam à esquerda."
+    },
+    {
+      "id": "s04",
+      "t0": 57.661,
+      "t1": 73.82208800000001,
+      "text": "Em Guardar como meu equipamento, dê um nome, por exemplo Separador magnético demo, e clique em Guardar. Ele aparece na seção Meus equipamentos, no topo da lista, e vale só neste navegador."
+    },
+    {
+      "id": "s05",
+      "t0": 74.42,
+      "t1": 87.423175,
+      "text": "Para provar, clique no novo botão em Meus equipamentos e ligue uma alimentação de cem toneladas por hora. Simule: as saídas aparecem com os nomes que você escolheu."
+    },
+    {
+      "id": "s06",
+      "t0": 97.721,
+      "t1": 113.835649,
+      "text": "Ao recarregar a página, o projeto volta ao exemplo, mas o equipamento guardado continua na lista. O que persiste são os seus equipamentos, no armazenamento do navegador; o fluxograma só persiste se você clicar em Salvar."
+    }
+  ],
+  "shots": [
+    {
+      "name": "09-padrao",
+      "label": "Equipamento personalizado com saídas out_1 e out_2",
+      "t": 8.602
+    },
+    {
+      "name": "09-saidas",
+      "label": "Saídas renomeadas para concentrado e rejeito",
+      "t": 13.656
+    },
+    {
+      "name": "09-distribuicao",
+      "label": "Distribuição de minerais (0,8/0,2) e de água (0,3/0,7)",
+      "t": 29.548
+    },
+    {
+      "name": "09-desenho",
+      "label": "Ícone magnético, cor amarela e portas invertidas",
+      "t": 47.614
+    },
+    {
+      "name": "09-meus",
+      "label": "Seção Meus equipamentos com o novo botão",
+      "t": 65.788
+    },
+    {
+      "name": "09-resultado",
+      "label": "Saídas concentrado e rejeito: 80/12 e 20/28 t/h",
+      "t": 97.16
+    },
+    {
+      "name": "09-recarregado",
+      "label": "Após recarregar: exemplo no fluxograma e Meus equipamentos preservado",
+      "t": 99.8
+    }
+  ]
+}

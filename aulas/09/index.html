@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 09: Personalizar blocos · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Crie um equipamento com saídas nomeadas, mude ícone, cor e posição das portas, guarde em Meus equipamentos e veja o que persiste ao recarregar.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivo-inicial">Arquivo inicial</a></li><li><a href="#passos">Passos</a></li><li><a href="#resultado-esperado">Resultado esperado</a></li><li><a href="#o-que-persiste-ao-recarregar">O que persiste ao recarregar</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 09</span></li></ol></nav><article><p class="selo">Aula 09 · 3 min</p><h1>Personalizar blocos</h1><p class="resumo">Crie um equipamento com saídas nomeadas, mude ícone, cor e posição das portas, guarde em Meus equipamentos e veja o que persiste ao recarregar.</p><h2 id="objetivo">Objetivo</h2>
+<p>Criar um separador próprio com <strong>saídas nomeadas</strong>, mudar seu desenho (ícone, cor, lado das portas), guardá-lo em <strong>Meus equipamentos</strong> e saber <strong>o que persiste</strong> ao recarregar a página.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../02/index.html">Aula 02</a> e <a href="../04/index.html">aula 04</a>.</li>
+</ul>
+<h2 id="arquivo-inicial">Arquivo inicial</h2>
+<p>Nenhum: o exemplo de Moagem é limpo no primeiro passo.</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/09/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":1.753},{"id":"s02","t0":21.283},{"id":"s03","t0":42.424},{"id":"s04","t0":57.661},{"id":"s05","t0":74.42},{"id":"s06","t0":97.721}]'>
+<source src="../../media/09/video.mp4" type="video/mp4"><track kind="captions" src="../../media/09/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/09/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="1.75"><span class="tempo">0:01</span> Para criar um bloco seu, insira o Equipamento personalizado, que fica no fim da lista, em Fluxo e personalizados, e clique nele</button></li><li><button type="button" class="cap" data-t="21.28"><span class="tempo">0:21</span> Defina a distribuição dos minerais</button></li><li><button type="button" class="cap" data-t="42.42"><span class="tempo">0:42</span> Abra Desenho e meus equipamentos</button></li><li><button type="button" class="cap" data-t="57.66"><span class="tempo">0:57</span> Em Guardar como meu equipamento, dê um nome, por exemplo Separador magnético demo, e clique em Guardar</button></li><li><button type="button" class="cap" data-t="74.42"><span class="tempo">1:14</span> Para provar, clique no novo botão em Meus equipamentos e ligue uma alimentação de cem toneladas por hora</button></li><li><button type="button" class="cap" data-t="97.72"><span class="tempo">1:37</span> Ao recarregar a página, o projeto volta ao exemplo, mas o equipamento guardado continua na lista</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="1.75"><span class="tempo">[0:01]</span></button> Para criar um bloco seu, insira o Equipamento personalizado, que fica no fim da lista, em Fluxo e personalizados, e clique nele. No campo Nomes das saídas, digite um nome por linha: concentrado e rejeito. Cada nome cria uma porta.</p><p><button type="button" class="cap" data-t="21.28"><span class="tempo">[0:21]</span></button> Defina a distribuição dos minerais: oitenta por cento para o concentrado e vinte por cento para o rejeito, como frações, zero vírgula oito e zero vírgula dois. A distribuição da água é de zero vírgula três e zero vírgula sete. Cada coluna precisa somar um.</p><p><button type="button" class="cap" data-t="42.42"><span class="tempo">[0:42]</span></button> Abra Desenho e meus equipamentos. Troque o ícone para Magnético, a cor para amarelo e marque Inverter, entradas à direita. A porta feed vai para a direita e as saídas, concentrado e rejeito, ficam à esquerda.</p><p><button type="button" class="cap" data-t="57.66"><span class="tempo">[0:57]</span></button> Em Guardar como meu equipamento, dê um nome, por exemplo Separador magnético demo, e clique em Guardar. Ele aparece na seção Meus equipamentos, no topo da lista, e vale só neste navegador.</p><p><button type="button" class="cap" data-t="74.42"><span class="tempo">[1:14]</span></button> Para provar, clique no novo botão em Meus equipamentos e ligue uma alimentação de cem toneladas por hora. Simule: as saídas aparecem com os nomes que você escolheu.</p><p><button type="button" class="cap" data-t="97.72"><span class="tempo">[1:37]</span></button> Ao recarregar a página, o projeto volta ao exemplo, mas o equipamento guardado continua na lista. O que persiste são os seus equipamentos, no armazenamento do navegador; o fluxograma só persiste se você clicar em Salvar.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Limpe o fluxograma (Shift + arrastar, <strong>Delete</strong>). Na lista <strong>Equipamentos</strong>, seção <strong>Fluxo e personalizados</strong>, clique em <strong>Equipamento personalizado</strong>. Selecione o bloco (<code>separator-1</code>). <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Sucesso:</em> o bloco tem as saídas <strong>out_1</strong> e <strong>out_2</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/09/09-padrao.webp" class="zoom" data-caption="Saídas padrão out_1 e out_2."><img loading="lazy" src="../../media/09/09-padrao.webp" width="1920" height="1080" alt="Equipamento personalizado padrão. Saídas padrão out_1 e out_2."></a><figcaption>Saídas padrão out_1 e out_2. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="2">
+<li>Em <strong>Nomes das saídas</strong>, substitua o texto por <code>concentrado</code> e <code>rejeito</code> (um por linha). <em>Sucesso:</em> o bloco passa a ter as portas <strong>concentrado</strong> e <strong>rejeito</strong> (“cada nome cria uma porta”, até 8).</li>
+</ol>
+<figure class="shot"><a href="../../media/09/09-saidas.webp" class="zoom" data-caption="Portas concentrado e rejeito."><img loading="lazy" src="../../media/09/09-saidas.webp" width="1920" height="1080" alt="Saídas nomeadas. Portas concentrado e rejeito."></a><figcaption>Portas concentrado e rejeito. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Em <strong>Distribuição dos minerais</strong>, digite <code>0,8</code> em <strong>concentrado</strong> e <code>0,2</code> em <strong>rejeito</strong> (coluna “todos”: vale para todos os minerais). Em <strong>Distribuição da água</strong>, digite <code>0,3</code> e <code>0,7</code>. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Por quê:</em> cada coluna deve somar 1.</li>
+</ol>
+<figure class="shot"><a href="../../media/09/09-distribuicao.webp" class="zoom" data-caption="Minerais 80/20% e água 30/70%."><img loading="lazy" src="../../media/09/09-distribuicao.webp" width="1920" height="1080" alt="Distribuições. Minerais 80/20% e água 30/70%."></a><figcaption>Minerais 80/20% e água 30/70%. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="4">
+<li>Abra <strong>Desenho e meus equipamentos</strong>. Em <strong>Ícone</strong>, escolha <strong>Magnético</strong>; em <strong>Cor</strong>, amarelo (<code>#ffc857</code>); marque <strong>Inverter (entradas à direita)</strong>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Sucesso:</em> a porta <strong>feed</strong> vai para a direita e <strong>concentrado</strong> e <strong>rejeito</strong> ficam à esquerda.</li>
+</ol>
+<figure class="shot"><a href="../../media/09/09-desenho.webp" class="zoom" data-caption="Ícone magnético, cor amarela, portas invertidas."><img loading="lazy" src="../../media/09/09-desenho.webp" width="1920" height="1080" alt="Desenho alterado. Ícone magnético, cor amarela, portas invertidas."></a><figcaption>Ícone magnético, cor amarela, portas invertidas. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li>Em <strong>Guardar como meu equipamento</strong>, digite <code>Separador magnético demo</code> e clique em <strong>Guardar</strong>. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a> <em>Sucesso:</em> a mensagem “&quot;Separador magnético demo&quot; guardado em Meus equipamentos (neste navegador).” e uma seção <strong>Meus equipamentos</strong> no topo da lista (com botão <strong>×</strong> para remover).</li>
+</ol>
+<figure class="shot"><a href="../../media/09/09-meus.webp" class="zoom" data-caption="O equipamento guardado aparece no topo da paleta."><img loading="lazy" src="../../media/09/09-meus.webp" width="1920" height="1080" alt="Seção Meus equipamentos. O equipamento guardado aparece no topo da paleta."></a><figcaption>O equipamento guardado aparece no topo da paleta. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="6">
+<li>Limpe o fluxograma, clique em <strong>Separador magnético demo</strong> (em <strong>Meus equipamentos</strong>), adicione a alimentação na porta <strong>feed</strong> (<code>20, 25, 20, 15, 12, 8</code> e água <code>40</code>) e clique em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a> <em>Sucesso:</em> as saídas aparecem com <strong>os nomes escolhidos</strong>.</li>
+</ol>
+<figure class="shot"><a href="../../media/09/09-resultado.webp" class="zoom" data-caption="concentrado: 80,00 t/h de sólidos e 12,00 t/h de água; rejeito: 20,00 e 28,00."><img loading="lazy" src="../../media/09/09-resultado.webp" width="1920" height="1080" alt="Resultado do equipamento próprio. concentrado: 80,00 t/h de sólidos e 12,00 t/h de água; rejeito: 20,00 e 28,00."></a><figcaption>concentrado: 80,00 t/h de sólidos e 12,00 t/h de água; rejeito: 20,00 e 28,00. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="7">
+<li><strong>Recarregue a página</strong> (F5). <a href="#video" class="seek" data-chapter="s06">▶ ver no vídeo</a> <em>Resultado observado:</em> o fluxograma volta ao <strong>exemplo</strong> (4 blocos), mas <strong>Meus equipamentos</strong> continua na lista.</li>
+</ol>
+<figure class="shot"><a href="../../media/09/09-recarregado.webp" class="zoom" data-caption="O projeto não persiste; os equipamentos guardados, sim."><img loading="lazy" src="../../media/09/09-recarregado.webp" width="1920" height="1080" alt="Após recarregar. O projeto não persiste; os equipamentos guardados, sim."></a><figcaption>O projeto não persiste; os equipamentos guardados, sim. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="resultado-esperado">Resultado esperado</h2>
+<div class="tabela"><table><thead><tr><th scope="col">Corrente</th><th scope="col">Sólidos (t/h)</th><th scope="col">Água (t/h)</th></tr></thead><tbody><tr><th scope="row">alimentação → feed</th><td>100,00</td><td>40,00</td></tr><tr><th scope="row">… · concentrado (produto)</th><td>80,00</td><td>12,00</td></tr><tr><th scope="row">… · rejeito (produto)</th><td>20,00</td><td>28,00</td></tr></tbody></table></div>
+<h2 id="o-que-persiste-ao-recarregar">O que persiste ao recarregar</h2>
+<div class="tabela"><table><thead><tr><th scope="col">Item</th><th scope="col">Persiste?</th></tr></thead><tbody><tr><th scope="row"><strong>Meus equipamentos</strong> (nome, tipo, parâmetros, ícone, cor, lado das portas)</th><td><strong>Sim</strong>, no armazenamento do navegador (<code>localStorage</code>): só neste navegador e neste computador</td></tr><tr><th scope="row">Fluxograma e alimentações</th><td><strong>Não</strong>: use <strong>Salvar</strong> (JSON)</td></tr><tr><th scope="row">Cenários e resultados</th><td><strong>Não</strong></td></tr></tbody></table></div>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>Concentrado + rejeito = 100,00 t/h de sólidos e 40,00 t/h de água (conservação).</li>
+<li>As portas do bloco mudam de lado ao inverter, sem perder as ligações já feitas.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Duas saídas com o mesmo nome</strong> (ou nenhuma): o campo mostra “Valor inválido: não aplicado.” e a lista anterior permanece (reproduzido).</li>
+<li><strong>Colunas que não somam 1:</strong> ao simular, aparece “separator-1: parâmetros: Value error, Cada espécie (coluna) deve somar 1 entre as saídas” (reproduzido com apenas <code>0,8</code> em out_1).</li>
+<li><strong>Esperar que o equipamento guardado vá junto no arquivo do projeto para outro computador.</strong> Os tipos usados vão no JSON; a seção <strong>Meus equipamentos</strong> não.</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Guarde uma segunda versão com três saídas (<code>concentrado</code>, <code>misto</code>, <code>rejeito</code>). Que distribuição de minerais você precisa informar para a simulação ser válida?</p>
+<h2 id="solucao">Solução</h2>
+<p>Três linhas em <strong>Distribuição dos minerais</strong> e três em <strong>Distribuição da água</strong>, e cada coluna somando 1 (por exemplo, 0,6 / 0,3 / 0,1).</p>
+<blockquote class="aviso">Valores didáticos. Este bloco é um separador por frações fixas: <strong>não</strong> modela o processo físico.</blockquote><nav class="proxima" aria-label="Aulas vizinhas"><a href="../08/index.html">← Aula 08: Medições e Plitt</a><a href="../10/index.html">Próxima: aula 10 — Salvar, reabrir e exportar →</a></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

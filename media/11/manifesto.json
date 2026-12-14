@@ -1,0 +1,62 @@
+[
+  {
+    "arquivo": "11-aberto.webp",
+    "original": "originais/11/capturas/11-aberto.png",
+    "aula": "11",
+    "passo": "Exemplo Minério de ferro: britagem e concentração",
+    "instante_s": 5.41,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-entrada.webp",
+    "original": "originais/11/capturas/11-entrada.png",
+    "aula": "11",
+    "passo": "Bloco entrada com a alimentação",
+    "instante_s": 7.08,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-simulado.webp",
+    "original": "originais/11/capturas/11-simulado.png",
+    "aula": "11",
+    "passo": "Resultado: reciclo da peneira com 59,4% de carga circulante",
+    "instante_s": 26.05,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-concentrado.webp",
+    "original": "originais/11/capturas/11-concentrado.png",
+    "aula": "11",
+    "passo": "filtro · underflow (produto): concentrado final",
+    "instante_s": 43.69,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-hematita.webp",
+    "original": "originais/11/capturas/11-hematita.png",
+    "aula": "11",
+    "passo": "Linhas da alimentação e do concentrado com % de hematita",
+    "instante_s": 61.54,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-recuperacoes.webp",
+    "original": "originais/11/capturas/11-recuperacoes.png",
+    "aula": "11",
+    "passo": "Coluna Recuperação Fe (%) nas quatro correntes de produto",
+    "instante_s": 93.41,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

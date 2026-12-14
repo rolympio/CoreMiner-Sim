@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:01.876 --> 00:00:03.932
+Abra o exemplo Pelotamento.
+
+00:00:03.932 --> 00:00:06.140
+O circuito tem quatro blocos:
+
+00:00:06.140 --> 00:00:13.830
+um misturador de retorno, o alimentador, o disco de pelotamento e a peneira de rolos com dois cortes.
+
+00:00:13.830 --> 00:00:21.520
+A alimentação é de cem toneladas por hora de sólidos, com zero vírgula seis por cento de aglomerante.
+
+00:00:22.080 --> 00:00:23.314
+Clique no disco.
+
+00:00:23.314 --> 00:00:35.499
+Seus parâmetros são o tamanho característico da pelota, que é o tamanho abaixo do qual está sessenta e três por cento da massa, e a uniformidade dos tamanhos.
+
+00:00:35.499 --> 00:00:38.738
+O modelo apenas declara essa distribuição:
+
+00:00:38.738 --> 00:00:43.442
+ele não prevê o crescimento das pelotas, nem inclui a queima.
+
+00:00:44.011 --> 00:00:45.393
+Clique na peneira.
+
+00:00:45.393 --> 00:00:53.687
+O corte inferior devolve as pelotas pequenas como finos, e o corte superior devolve as grandes como grossos.
+
+00:00:53.687 --> 00:00:57.757
+Só as pelotas entre os dois cortes saem como produto.
+
+00:00:58.314 --> 00:00:59.835
+Clique em Simular.
+
+00:00:59.835 --> 00:01:08.202
+O reciclo convergiu em três iterações, com carga circulante de vinte e oito vírgula nove por cento.
+
+00:01:08.202 --> 00:01:17.076
+O produto da peneira sai com cem toneladas por hora e P oitenta de um vírgula trinta e cinco centímetros.
+
+00:01:17.650 --> 00:01:19.126
+Siga as correntes.
+
+00:01:19.126 --> 00:01:27.246
+As bolas verdes saem do disco com cento e vinte e oito vírgula noventa e quatro toneladas por hora.
+
+00:01:27.246 --> 00:01:37.334
+A peneira devolve dez vírgula vinte e cinco de grossos e dezoito vírgula sessenta e nove de finos, que voltam como retorno:
+
+00:01:37.334 --> 00:01:42.009
+vinte e oito vírgula noventa e quatro toneladas por hora.
+
+00:01:42.009 --> 00:01:45.700
+O resto, cem toneladas por hora, é o produto.
+

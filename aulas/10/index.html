@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 10: Salvar, reabrir e exportar · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Salve o projeto em JSON, reabra e simule de novo, e exporte os resultados em Excel e CSV, sabendo o que cada formato preserva.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#passos">Passos</a></li><li><a href="#o-que-cada-formato-preserva-arquivos-abertos-e-conferidos">O que cada formato preserva (arquivos abertos e conferidos)</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 10</span></li></ol></nav><article><p class="selo">Aula 10 · 2 min</p><h1>Salvar, reabrir e exportar</h1><p class="resumo">Salve o projeto em JSON, reabra e simule de novo, e exporte os resultados em Excel e CSV, sabendo o que cada formato preserva.</p><h2 id="objetivo">Objetivo</h2>
+<p>Guardar o projeto, reabri-lo e conferir que o resultado é o mesmo; exportar os resultados em Excel e CSV e saber o que cada arquivo contém.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../02/index.html">Aula 02</a>. Projeto de partida: <strong>02-solucao.json</strong>.</li>
+</ul>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/10/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":2.126},{"id":"s02","t0":20.849},{"id":"s03","t0":37.849},{"id":"s04","t0":51.377},{"id":"s05","t0":67.402}]'>
+<source src="../../media/10/video.mp4" type="video/mp4"><track kind="captions" src="../../media/10/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/10/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="2.13"><span class="tempo">0:02</span> Para guardar o trabalho, clique em Salvar</button></li><li><button type="button" class="cap" data-t="20.85"><span class="tempo">0:20</span> Para reabrir, clique em Abrir e escolha o arquivo</button></li><li><button type="button" class="cap" data-t="37.85"><span class="tempo">0:37</span> O botão Excel gera uma planilha com cinco abas</button></li><li><button type="button" class="cap" data-t="51.38"><span class="tempo">0:51</span> O botão C S V gera um único arquivo de texto, com as mesmas seções uma depois da outra, separador ponto e vírgula e vírgula decimal</button></li><li><button type="button" class="cap" data-t="67.40"><span class="tempo">1:07</span> Qual formato usar? O J S O N preserva o projeto e serve para reabrir</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="2.13"><span class="tempo">[0:02]</span></button> Para guardar o trabalho, clique em Salvar. O navegador baixa um arquivo J S O N com o projeto inteiro: blocos, posições, ligações, parâmetros, alimentações e dados medidos. Ele não guarda resultados nem cenários.</p><p><button type="button" class="cap" data-t="20.85"><span class="tempo">[0:20]</span></button> Para reabrir, clique em Abrir e escolha o arquivo. O fluxograma volta como estava. Clique em Simular e os resultados voltam iguais: trinta e setenta toneladas por hora de sólidos nas saídas do divisor.</p><p><button type="button" class="cap" data-t="37.85"><span class="tempo">[0:37]</span></button> O botão Excel gera uma planilha com cinco abas: Resumo e Avisos, Correntes, Passante, Indicadores por Equipamento e Parâmetros. Clique em Excel.</p><p><button type="button" class="cap" data-t="51.38"><span class="tempo">[0:51]</span></button> O botão C S V gera um único arquivo de texto, com as mesmas seções uma depois da outra, separador ponto e vírgula e vírgula decimal. Clique em C S V.</p><p><button type="button" class="cap" data-t="67.40"><span class="tempo">[1:07]</span></button> Qual formato usar? O J S O N preserva o projeto e serve para reabrir. Excel e C S V preservam os resultados e os parâmetros, para relatórios, mas não permitem reconstruir o fluxograma: não têm posições nem ligações.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Abra <strong>02-solucao.json</strong> (<strong>Abrir</strong>) e clique em <strong>Simular</strong>. Clique em <strong>Salvar</strong>. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Sucesso:</em> o navegador baixa <code>Mistura e divisão aula 02.json</code> (o nome do projeto, sem pontuação).</li>
+</ol>
+<figure class="shot"><a href="../../media/10/10-salvo.webp" class="zoom" data-caption="O arquivo JSON é gerado pelo navegador; o diálogo de download do sistema não aparece na gravação."><img loading="lazy" src="../../media/10/10-salvo.webp" width="1920" height="1080" alt="Salvar baixa o JSON. O arquivo JSON é gerado pelo navegador; o diálogo de download do sistema não aparece na gravação."></a><figcaption>O arquivo JSON é gerado pelo navegador; o diálogo de download do sistema não aparece na gravação. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="2">
+<li>Recarregue a página (o app volta ao exemplo), clique em <strong>Abrir</strong> e escolha o arquivo salvo. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Sucesso:</em> o nome do projeto e o fluxograma voltam; <strong>os resultados não voltam</strong> (precisam de nova simulação).</li>
+</ol>
+<figure class="shot"><a href="../../media/10/10-reaberto.webp" class="zoom" data-caption="O projeto volta sem a tabela de resultados."><img loading="lazy" src="../../media/10/10-reaberto.webp" width="1920" height="1080" alt="Arquivo reaberto. O projeto volta sem a tabela de resultados."></a><figcaption>O projeto volta sem a tabela de resultados. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Clique em <strong>Simular</strong>. <em>Sucesso:</em> sólidos de 30,00 e 70,00 t/h nas saídas do divisor, como antes.</li>
+</ol>
+<figure class="shot"><a href="../../media/10/10-resultados-iguais.webp" class="zoom" data-caption="Mesmos números após salvar, reabrir e simular."><img loading="lazy" src="../../media/10/10-resultados-iguais.webp" width="1920" height="1080" alt="Resultados iguais. Mesmos números após salvar, reabrir e simular."></a><figcaption>Mesmos números após salvar, reabrir e simular. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="4">
+<li>Clique em <strong>Excel</strong>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Sucesso:</em> o navegador baixa <code>Mistura e divisão aula 02.xlsx</code>.</li>
+</ol>
+<figure class="shot"><a href="../../media/10/10-excel.webp" class="zoom" data-caption="Botão Excel clicado."><img loading="lazy" src="../../media/10/10-excel.webp" width="1920" height="1080" alt="Excel exportado. Botão Excel clicado."></a><figcaption>Botão Excel clicado. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li>Clique em <strong>CSV</strong>. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a> <em>Sucesso:</em> o navegador baixa <code>Mistura e divisão aula 02.csv</code>.</li>
+</ol>
+<figure class="shot"><a href="../../media/10/10-csv.webp" class="zoom" data-caption="Botão CSV clicado."><img loading="lazy" src="../../media/10/10-csv.webp" width="1920" height="1080" alt="CSV exportado. Botão CSV clicado."></a><figcaption>Botão CSV clicado. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="o-que-cada-formato-preserva-arquivos-abertos-e-conferidos">O que cada formato preserva (arquivos abertos e conferidos)</h2>
+<div class="tabela"><table><thead><tr><th scope="col">Formato</th><th scope="col">Contém</th><th scope="col">Não contém</th></tr></thead><tbody><tr><th scope="row"><strong>JSON</strong> (Salvar)</th><td>nome, malha de peneiras, minerais, cada bloco (tipo, parâmetros, posição, aparência, versão do modelo), ligações, alimentações e dados medidos</td><td>resultados e cenários</td></tr><tr><th scope="row"><strong>Excel</strong> (.xlsx)</th><td>5 abas: <strong>Resumo e Avisos</strong> (projeto, data UTC, versão do CoreMiner, estado de validação, iterações, erro de balanço, avisos), <strong>Correntes</strong> (sólidos, água, % sólidos, densidade, P80, % por mineral, Fe, SiO₂, recuperação), <strong>Passante (%)</strong> (por abertura e corrente), <strong>Indicadores por Equipamento</strong> e <strong>Parâmetros</strong> (tipo, versão do modelo, parâmetro, valor)</td><td>posições e ligações; não reabre no aplicativo</td></tr><tr><th scope="row"><strong>CSV</strong></th><td>as mesmas seções, uma após a outra, num único arquivo (separador <code>;</code>, decimal com vírgula)</td><td>idem</td></tr></tbody></table></div>
+<p>Valores do exemplo no Excel: <strong>Correntes</strong> tem 5 linhas (as duas alimentações, o produto do misturador e as duas saídas do divisor) e as saídas do divisor têm 30 e 70 t/h de sólidos.</p>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>O projeto reaberto simula com os mesmos números (conferido na gravação).</li>
+<li>O Excel foi aberto por script (openpyxl) e o CSV lido como texto: abas, linhas e valores conferem com a tabela da tela.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Esperar que o Excel reabra o fluxograma.</strong> Não reabre: use o JSON.</li>
+<li><strong>Abrir o CSV no Excel e ver tudo numa coluna.</strong> O separador é <code>;</code> e o decimal é vírgula; importe como “delimitado por ponto e vírgula”.</li>
+<li><strong>Perder os resultados ao reabrir.</strong> Eles não são salvos no JSON: simule de novo.</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Salve o projeto com a fração do divisor em 0,3, mude para 0,5, salve de novo com outro nome e reabra o primeiro. Qual fração aparece?</p>
+<h2 id="solucao">Solução</h2>
+<p>0,3: o JSON guarda os parâmetros do momento do <strong>Salvar</strong>.</p>
+<blockquote class="aviso">Valores didáticos, sem validação em planta.</blockquote><section class="downloads" aria-label="Arquivos da aula"><h2 id="arquivos">Arquivos para baixar</h2><ul><li><a href="../../projetos/02-solucao.json" download>02-solucao.json</a> — Projeto usado na aula</li><li><a href="../../projetos/10-exportado.xlsx" download>10-exportado.xlsx</a> — Excel exportado nesta aula</li><li><a href="../../projetos/10-exportado.csv" download>10-exportado.csv</a> — CSV exportado nesta aula</li></ul></section><nav class="proxima" aria-label="Aulas vizinhas"><a href="../09/index.html">← Aula 09: Personalizar blocos</a><a href="../11/index.html">Próxima: aula 11 — Minério de ferro →</a></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

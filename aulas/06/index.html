@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 06: Interpretar resultados · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Leia vazões, granulometria, indicadores e erro de balanço; altere um parâmetro, veja o aviso de desatualizado e simule de novo.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#arquivo-inicial">Arquivo inicial</a></li><li><a href="#passos">Passos</a></li><li><a href="#resultado-esperado">Resultado esperado</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#convergencia-numerica-validacao-em-planta">Convergência numérica ≠ validação em planta</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 06</span></li></ol></nav><article><p class="selo">Aula 06 · 3 min</p><h1>Interpretar resultados</h1><p class="resumo">Leia vazões, granulometria, indicadores e erro de balanço; altere um parâmetro, veja o aviso de desatualizado e simule de novo.</p><h2 id="objetivo">Objetivo</h2>
+<p>Ler cada parte do painel <strong>Resultados</strong> do exemplo de moagem e distinguir <strong>convergência numérica</strong> de <strong>validação em planta</strong>.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li><a href="../01/index.html">Aula 01</a> (simular o exemplo).</li>
+</ul>
+<h2 id="arquivo-inicial">Arquivo inicial</h2>
+<p>O exemplo <strong>Moagem</strong> (abre por padrão).</p>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/06/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":1.83},{"id":"s02","t0":16.141},{"id":"s03","t0":38.161},{"id":"s04","t0":61.795},{"id":"s05","t0":77.939},{"id":"s06","t0":102.796}]'>
+<source src="../../media/06/video.mp4" type="video/mp4"><track kind="captions" src="../../media/06/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/06/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="1.83"><span class="tempo">0:01</span> Leia os resultados de cima para baixo</button></li><li><button type="button" class="cap" data-t="16.14"><span class="tempo">0:16</span> A tabela traz uma corrente por linha</button></li><li><button type="button" class="cap" data-t="38.16"><span class="tempo">0:38</span> Abaixo, o gráfico de passante acumulado mostra a granulometria</button></li><li><button type="button" class="cap" data-t="61.80"><span class="tempo">1:01</span> Clique no ciclone e troque o Tamanho de corte, d cinquenta c, de cento e vinte e cinco para cem micrômetros</button></li><li><button type="button" class="cap" data-t="77.94"><span class="tempo">1:17</span> Clique em Simular</button></li><li><button type="button" class="cap" data-t="102.80"><span class="tempo">1:42</span> Convergência numérica significa que o cálculo fechou o reciclo e o balanço de massa fecha</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="1.83"><span class="tempo">[0:01]</span></button> Leia os resultados de cima para baixo. Depois de Simular, a primeira linha informa o tipo de circuito, quantas iterações o reciclo levou, o erro de balanço global e a carga circulante.</p><p><button type="button" class="cap" data-t="16.14"><span class="tempo">[0:16]</span></button> A tabela traz uma corrente por linha: sólidos e água em toneladas por hora, percentual de sólidos, densidade da polpa e P oitenta. O overflow do ciclone sai com cem toneladas por hora de sólidos e P oitenta de cento e seis vírgula sete micrômetros.</p><p><button type="button" class="cap" data-t="38.16"><span class="tempo">[0:38]</span></button> Abaixo, o gráfico de passante acumulado mostra a granulometria. Marque outras correntes, como o underflow do ciclone, para compará-las. Mais abaixo ficam os indicadores de cada equipamento: o ciclone tem d cinquenta efetivo de cento e dois vírgula nove micrômetros, e cada bloco mostra seu erro de balanço.</p><p><button type="button" class="cap" data-t="61.80"><span class="tempo">[1:01]</span></button> Clique no ciclone e troque o Tamanho de corte, d cinquenta c, de cento e vinte e cinco para cem micrômetros. O aviso de resultados desatualizados aparece: a tabela ainda mostra o cálculo antigo.</p><p><button type="button" class="cap" data-t="77.94"><span class="tempo">[1:17]</span></button> Clique em Simular. A carga circulante sobe de duzentos e quarenta e nove vírgula seis para duzentos e oitenta e oito vírgula um por cento, e o P oitenta do overflow cai de cento e seis vírgula sete para oitenta e oito vírgula cinco micrômetros. O aviso de valores de exemplo agora cita só o moinho.</p><p><button type="button" class="cap" data-t="102.80"><span class="tempo">[1:42]</span></button> Convergência numérica significa que o cálculo fechou o reciclo e o balanço de massa fecha. Isso não prova que a planta se comporta assim: para isso é preciso comparar com dados medidos, tema da aula oito.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Clique em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Sucesso:</em> a primeira linha diz “Reciclo convergido em 12 iterações. Erro de balanço global: 2.2e-9 t/h. Carga circulante (ciclone): 249,6%.”</li>
+</ol>
+<figure class="shot"><a href="../../media/06/06-cabecalho.webp" class="zoom" data-caption="Tipo de circuito, iterações, erro de balanço global e carga circulante."><img loading="lazy" src="../../media/06/06-cabecalho.webp" width="1920" height="1080" alt="Cabeçalho dos resultados. Tipo de circuito, iterações, erro de balanço global e carga circulante."></a><figcaption>Tipo de circuito, iterações, erro de balanço global e carga circulante. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="2">
+<li>Na tabela, leia <strong>ciclone · overflow (produto)</strong>. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Sucesso:</em> 100,00 t/h de sólidos, 240,00 t/h de água, 29,4% de sólidos, densidade da polpa 1,266 t/m³ e P80 de 106,7 µm.</li>
+</ol>
+<figure class="shot"><a href="../../media/06/06-tabela.webp" class="zoom" data-caption="Uma corrente por linha; P80 é a abertura pela qual passam 80% da massa."><img loading="lazy" src="../../media/06/06-tabela.webp" width="1920" height="1080" alt="Tabela de correntes. Uma corrente por linha; P80 é a abertura pela qual passam 80% da massa."></a><figcaption>Uma corrente por linha; P80 é a abertura pela qual passam 80% da massa. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Abaixo, no gráfico <strong>Passante acumulado</strong>, marque <strong>ciclone · underflow</strong> na legenda para compará-lo ao overflow. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a></li>
+</ol>
+<figure class="shot"><a href="../../media/06/06-passante.webp" class="zoom" data-caption="Curvas acumuladas; a escala horizontal é logarítmica."><img loading="lazy" src="../../media/06/06-passante.webp" width="1920" height="1080" alt="Gráfico de passante. Curvas acumuladas; a escala horizontal é logarítmica."></a><figcaption>Curvas acumuladas; a escala horizontal é logarítmica. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="4">
+<li>Role até <strong>Equipamentos: indicadores e erro de balanço</strong>. <em>Sucesso:</em> para o ciclone aparecem d50c (125,0 µm), d50 efetivo (102,9 µm), nitidez, água ao underflow, % de sólidos e Cv no underflow, além do <strong>Erro de balanço (t/h)</strong> de cada bloco (≈ 0).</li>
+</ol>
+<figure class="shot"><a href="../../media/06/06-indicadores.webp" class="zoom" data-caption="Indicadores específicos de cada modelo e erro de balanço por bloco."><img loading="lazy" src="../../media/06/06-indicadores.webp" width="1920" height="1080" alt="Indicadores por equipamento. Indicadores específicos de cada modelo e erro de balanço por bloco."></a><figcaption>Indicadores específicos de cada modelo e erro de balanço por bloco. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li>Clique no <strong>ciclone</strong> e troque <strong>Tamanho de corte (d50c)</strong> de <code>125</code> para <code>100</code> (µm). <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a> <em>Sucesso:</em> aparece <strong>“Resultados desatualizados: simule novamente.”</strong>; a tabela ainda mostra o cálculo antigo.</li>
+</ol>
+<figure class="shot"><a href="../../media/06/06-desatualizado.webp" class="zoom" data-caption="O aviso indica que os parâmetros mudaram desde a última simulação."><img loading="lazy" src="../../media/06/06-desatualizado.webp" width="1920" height="1080" alt="Aviso de resultados desatualizados. O aviso indica que os parâmetros mudaram desde a última simulação."></a><figcaption>O aviso indica que os parâmetros mudaram desde a última simulação. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="6">
+<li>Clique em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a> <em>Sucesso:</em> carga circulante <strong>288,1%</strong>, P80 do overflow <strong>88,5 µm</strong>, 11 iterações e o aviso passa a citar só o moinho (“Ainda com valores de exemplo: moinho.”), porque você editou o ciclone.</li>
+</ol>
+<figure class="shot"><a href="../../media/06/06-novo-resultado.webp" class="zoom" data-caption="Com corte mais fino, o produto é mais fino e recircula mais material."><img loading="lazy" src="../../media/06/06-novo-resultado.webp" width="1920" height="1080" alt="Novo resultado. Com corte mais fino, o produto é mais fino e recircula mais material."></a><figcaption>Com corte mais fino, o produto é mais fino e recircula mais material. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="7">
+<li>Role até <strong>Convergência do reciclo</strong>. <a href="#video" class="seek" data-chapter="s06">▶ ver no vídeo</a></li>
+</ol>
+<figure class="shot"><a href="../../media/06/06-convergencia.webp" class="zoom" data-caption="Resíduo por iteração; termina abaixo da tolerância."><img loading="lazy" src="../../media/06/06-convergencia.webp" width="1920" height="1080" alt="Convergência do reciclo. Resíduo por iteração; termina abaixo da tolerância."></a><figcaption>Resíduo por iteração; termina abaixo da tolerância. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="resultado-esperado">Resultado esperado</h2>
+<div class="tabela"><table><thead><tr><th scope="col">Grandeza</th><th scope="col">d50c = 125 µm</th><th scope="col">d50c = 100 µm</th></tr></thead><tbody><tr><th scope="row">Carga circulante</th><td>249,6%</td><td>288,1%</td></tr><tr><th scope="row">P80 do overflow</th><td>106,7 µm</td><td>88,5 µm</td></tr><tr><th scope="row">Iterações do reciclo</th><td>12</td><td>11</td></tr><tr><th scope="row">Sólidos no overflow</th><td>100,00 t/h</td><td>100,00 t/h</td></tr></tbody></table></div>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>Os sólidos do overflow não mudam (a alimentação é a mesma); só a distribuição de tamanhos e a recirculação mudam.</li>
+<li>O erro de balanço global e os erros por bloco ficam próximos de zero em ambos os casos.</li>
+</ul>
+<h2 id="convergencia-numerica-validacao-em-planta">Convergência numérica ≠ validação em planta</h2>
+<p>O aviso <strong>“Modelo não calibrado nem validado em planta”</strong> aparece sempre. Convergir significa que o cálculo fechou o reciclo e o balanço de massa fecha; não prova que a planta se comporte assim. Para isso, compare com dados medidos (aula 08).</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Ler a tabela antiga como atual.</strong> Depois de mudar qualquer parâmetro, só vale o que vier após <strong>Simular</strong>.</li>
+<li><strong>Confundir d50c com d50 efetivo.</strong> O primeiro é o parâmetro do modelo; o segundo é o corte resultante (aqui 102,9 µm para d50c = 125 µm).</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Volte o <strong>Tamanho de corte (d50c)</strong> para <code>125</code> e simule. Confira se a carga circulante retorna a 249,6%. Depois mude a <strong>Nitidez do corte</strong> de 2 para 3 e descreva o efeito no P80 do overflow.</p>
+<h2 id="solucao">Solução</h2>
+<p>O primeiro caso reproduz 249,6% e 106,7 µm. Para a nitidez, simule e compare; esta aula <strong>não gravou</strong> esse segundo caso.</p>
+<blockquote class="aviso">Valores de exemplo, sem validação em planta.</blockquote><nav class="proxima" aria-label="Aulas vizinhas"><a href="../05/index.html">← Aula 05: Moagem em circuito fechado</a><a href="../07/index.html">Próxima: aula 07 — Comparar cenários →</a></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

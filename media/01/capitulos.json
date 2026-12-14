@@ -1,0 +1,63 @@
+{
+  "lesson": "01",
+  "duration": 78.898,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 0.975,
+      "t1": 16.950329,
+      "text": "Esta é a primeira simulação. Com o aplicativo já aberto no navegador, você vê quatro áreas: a lista de Equipamentos, à esquerda; o Fluxograma, no centro; as Propriedades, à direita; e os Resultados, embaixo."
+    },
+    {
+      "id": "s02",
+      "t0": 17.462,
+      "t1": 30.418734999999998,
+      "text": "No topo, abra o seletor Abrir exemplo e escolha Moagem. É um circuito fechado: um moinho de bolas, uma caixa, um ciclone e um misturador."
+    },
+    {
+      "id": "s03",
+      "t0": 30.917,
+      "t1": 47.078088,
+      "text": "Clique em Simular. Depois do cálculo, o painel de resultados informa que o reciclo convergiu em doze iterações, com carga circulante de duzentos e quarenta e nove vírgula seis por cento."
+    },
+    {
+      "id": "s04",
+      "t0": 47.59,
+      "t1": 61.661293,
+      "text": "Na tabela, cada linha é uma corrente. O overflow do ciclone, por exemplo, leva cem toneladas por hora de sólidos, com P oitenta de cento e seis vírgula sete micrômetros."
+    },
+    {
+      "id": "s05",
+      "t0": 62.168,
+      "t1": 75.728454,
+      "text": "Os avisos aparecem em amarelo: o modelo não foi calibrado nem validado em planta, e ainda há valores de exemplo no moinho e no ciclone. Eles lembram que estes números são demonstrativos."
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-inicio",
+      "label": "Tela inicial do aplicativo com o exemplo de moagem",
+      "t": 1.035
+    },
+    {
+      "name": "01-exemplo",
+      "label": "Exemplo Moagem: moinho, caixa, ciclone e misturador",
+      "t": 20.168
+    },
+    {
+      "name": "01-simulado",
+      "label": "Resultado: reciclo convergido e carga circulante",
+      "t": 36.115
+    },
+    {
+      "name": "01-corrente",
+      "label": "Linha ciclone · overflow (produto) na tabela de correntes",
+      "t": 51.238
+    },
+    {
+      "name": "01-avisos",
+      "label": "Avisos em amarelo: modelo não validado e valores de exemplo",
+      "t": 64.801
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:02.126 --> 00:00:05.775
+Para guardar o trabalho, clique em Salvar.
+
+00:00:05.775 --> 00:00:10.901
+O navegador baixa um arquivo J S O N com o projeto inteiro:
+
+00:00:10.901 --> 00:00:16.896
+blocos, posições, ligações, parâmetros, alimentações e dados medidos.
+
+00:00:16.896 --> 00:00:20.284
+Ele não guarda resultados nem cenários.
+
+00:00:20.849 --> 00:00:25.000
+Para reabrir, clique em Abrir e escolha o arquivo.
+
+00:00:25.000 --> 00:00:27.574
+O fluxograma volta como estava.
+
+00:00:27.574 --> 00:00:31.560
+Clique em Simular e os resultados voltam iguais:
+
+00:00:31.560 --> 00:00:37.289
+trinta e setenta toneladas por hora de sólidos nas saídas do divisor.
+
+00:00:37.849 --> 00:00:42.137
+O botão Excel gera uma planilha com cinco abas:
+
+00:00:42.137 --> 00:00:49.346
+Resumo e Avisos, Correntes, Passante, Indicadores por Equipamento e Parâmetros.
+
+00:00:49.346 --> 00:00:50.806
+Clique em Excel.
+
+00:00:51.377 --> 00:01:05.170
+O botão C S V gera um único arquivo de texto, com as mesmas seções uma depois da outra, separador ponto e vírgula e vírgula decimal.
+
+00:01:05.170 --> 00:01:06.841
+Clique em C S V.
+
+00:01:07.402 --> 00:01:09.097
+Qual formato usar?
+
+00:01:09.097 --> 00:01:13.807
+O J S O N preserva o projeto e serve para reabrir.
+
+00:01:13.807 --> 00:01:24.545
+Excel e C S V preservam os resultados e os parâmetros, para relatórios, mas não permitem reconstruir o fluxograma:
+
+00:01:24.545 --> 00:01:27.371
+não têm posições nem ligações.
+

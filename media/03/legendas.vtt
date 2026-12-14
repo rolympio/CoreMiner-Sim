@@ -1,0 +1,56 @@
+WEBVTT
+
+00:00:00.942 --> 00:00:04.151
+Vamos abrir as configurações do projeto.
+
+00:00:04.151 --> 00:00:08.966
+Abra o projeto da aula dois e clique no fundo do fluxograma.
+
+00:00:08.966 --> 00:00:12.095
+O painel Propriedades mostra o Projeto:
+
+00:00:12.095 --> 00:00:16.267
+nome, peneiras da análise granulométrica e minerais.
+
+00:00:16.771 --> 00:00:25.761
+O campo Peneiras lista as aberturas em micrômetros, da maior para a menor, e o que passa na última é o fundo.
+
+00:00:25.761 --> 00:00:32.607
+Os minerais ficam um por linha, com nome e densidade em toneladas por metro cúbico.
+
+00:00:33.112 --> 00:00:35.441
+Vamos testar o efeito numa cópia.
+
+00:00:35.441 --> 00:00:39.959
+Acrescente a abertura trinta e oito ao fim da lista de peneiras.
+
+00:00:39.959 --> 00:00:48.289
+O aplicativo avisa que a malha foi alterada e que as alimentações foram redistribuídas, preservando a tonelagem total.
+
+00:00:48.289 --> 00:00:50.759
+Os resultados ficam desatualizados.
+
+00:00:51.257 --> 00:00:53.399
+Agora clique no misturador.
+
+00:00:53.399 --> 00:00:57.762
+Em Parâmetros, o primeiro campo é o Número de entradas.
+
+00:00:57.762 --> 00:01:04.585
+Abaixo ficam as alimentações das portas first e second, já com sete faixas de tamanho.
+
+00:01:05.097 --> 00:01:08.210
+Troque o Número de entradas para três.
+
+00:01:08.210 --> 00:01:13.781
+O bloco ganha uma nova porta, chamada input três, ainda sem ligação.
+
+00:01:14.288 --> 00:01:18.782
+Para voltar ao projeto, clique de novo no fundo do fluxograma.
+
+00:01:18.782 --> 00:01:21.392
+O arquivo original continua intacto:
+
+00:01:21.392 --> 00:01:26.177
+nada disso o altera, porque trabalhamos numa cópia aberta na tela.
+

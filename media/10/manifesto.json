@@ -1,0 +1,62 @@
+[
+  {
+    "arquivo": "10-salvo.webp",
+    "original": "originais/10/capturas/10-salvo.png",
+    "aula": "10",
+    "passo": "Salvar baixa o JSON do projeto: Mistura e divisão aula 02.json",
+    "instante_s": 8.14,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-reaberto.webp",
+    "original": "originais/10/capturas/10-reaberto.png",
+    "aula": "10",
+    "passo": "Arquivo reaberto: projeto de volta, sem resultados",
+    "instante_s": 25.42,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-resultados-iguais.webp",
+    "original": "originais/10/capturas/10-resultados-iguais.png",
+    "aula": "10",
+    "passo": "Resultados iguais após reabrir e simular",
+    "instante_s": 28.75,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-excel.webp",
+    "original": "originais/10/capturas/10-excel.png",
+    "aula": "10",
+    "passo": "Botão Excel clicado: o navegador baixa a planilha",
+    "instante_s": 39.59,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-csv.webp",
+    "original": "originais/10/capturas/10-csv.png",
+    "aula": "10",
+    "passo": "Botão CSV clicado: o navegador baixa o arquivo de texto",
+    "instante_s": 53.09,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-fim.webp",
+    "original": "originais/10/capturas/10-fim.png",
+    "aula": "10",
+    "passo": "Resumo",
+    "instante_s": 69.12,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  }
+]

@@ -1,0 +1,63 @@
+{
+  "lesson": "12",
+  "duration": 118.956,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 1.876,
+      "t1": 21.520082000000002,
+      "text": "Abra o exemplo Pelotamento. O circuito tem quatro blocos: um misturador de retorno, o alimentador, o disco de pelotamento e a peneira de rolos com dois cortes. A alimentação é de cem toneladas por hora de sólidos, com zero vírgula seis por cento de aglomerante."
+    },
+    {
+      "id": "s02",
+      "t0": 22.08,
+      "t1": 43.442358,
+      "text": "Clique no disco. Seus parâmetros são o tamanho característico da pelota, que é o tamanho abaixo do qual está sessenta e três por cento da massa, e a uniformidade dos tamanhos. O modelo apenas declara essa distribuição: ele não prevê o crescimento das pelotas, nem inclui a queima."
+    },
+    {
+      "id": "s03",
+      "t0": 44.011,
+      "t1": 57.757213,
+      "text": "Clique na peneira. O corte inferior devolve as pelotas pequenas como finos, e o corte superior devolve as grandes como grossos. Só as pelotas entre os dois cortes saem como produto."
+    },
+    {
+      "id": "s04",
+      "t0": 58.314,
+      "t1": 77.075723,
+      "text": "Clique em Simular. O reciclo convergiu em três iterações, com carga circulante de vinte e oito vírgula nove por cento. O produto da peneira sai com cem toneladas por hora e P oitenta de um vírgula trinta e cinco centímetros."
+    },
+    {
+      "id": "s05",
+      "t0": 77.65,
+      "t1": 105.69970500000001,
+      "text": "Siga as correntes. As bolas verdes saem do disco com cento e vinte e oito vírgula noventa e quatro toneladas por hora. A peneira devolve dez vírgula vinte e cinco de grossos e dezoito vírgula sessenta e nove de finos, que voltam como retorno: vinte e oito vírgula noventa e quatro toneladas por hora. O resto, cem toneladas por hora, é o produto."
+    }
+  ],
+  "shots": [
+    {
+      "name": "12-aberto",
+      "label": "Exemplo Pelotamento em circuito fechado",
+      "t": 4.974
+    },
+    {
+      "name": "12-disco",
+      "label": "Disco: tamanho característico e uniformidade",
+      "t": 24.507
+    },
+    {
+      "name": "12-peneira",
+      "label": "Peneira de rolos: corte inferior e superior",
+      "t": 46.529
+    },
+    {
+      "name": "12-simulado",
+      "label": "Resultado do circuito de pelotamento",
+      "t": 63.165
+    },
+    {
+      "name": "12-correntes",
+      "label": "Correntes do circuito: bolas verdes, grossos, finos, retorno e produto",
+      "t": 80.067
+    }
+  ]
+}

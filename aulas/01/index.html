@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 01: Primeira simulação · Central de Ajuda do CoreMiner Sim</title>
+<meta name="description" content="Conheça as quatro áreas da tela, abra o exemplo de Moagem, simule e localize uma corrente e os avisos.">
+<link rel="icon" href="../../assets/favicon.ico">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+<a class="marca" href="../../index.html"><img src="../../assets/favicon.ico" alt="" width="28" height="28"> <span>CoreMiner Sim <small>Central de Ajuda</small></span></a>
+<nav class="menu" aria-label="Principal"><a href="../../index.html">Início</a><a href="../../aulas/index.html">Aulas</a><a href="../../catalogo/index.html">Catálogo</a><a href="../../diagnostico/index.html">Diagnóstico</a><a href="../../glossario/index.html">Glossário</a></nav>
+<form class="busca" role="search" action="#" onsubmit="return false"><label class="so-leitor" for="q">Buscar na ajuda</label><input id="q" type="search" placeholder="Buscar (ex.: divisor, passante)" autocomplete="off"><ul id="resultados" class="resultados" hidden></ul></form>
+</div></header>
+<div class="corpo com-toc">
+<aside class="toc" aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#video">Vídeo</a></li><li><a href="#objetivo">Objetivo</a></li><li><a href="#pre-requisitos">Pré-requisitos</a></li><li><a href="#como-iniciar-o-programa">Como iniciar o programa</a></li><li><a href="#passos">Passos</a></li><li><a href="#resultado-esperado">Resultado esperado</a></li><li><a href="#verificacao">Verificação</a></li><li><a href="#erros-comuns">Erros comuns</a></li><li><a href="#exercicio">Exercício</a></li><li><a href="#solucao">Solução</a></li><li><a href="#arquivos">Arquivos</a></li></ol></aside>
+<main id="conteudo" tabindex="-1"><nav class="trilha" aria-label="Trilha de navegação"><ol><li><a href="../../index.html">Início</a></li><li><a href="../index.html">Aulas</a></li><li><span aria-current="page">Aula 01</span></li></ol></nav><article><p class="selo">Aula 01 · 2 min</p><h1>Primeira simulação</h1><p class="resumo">Conheça as quatro áreas da tela, abra o exemplo de Moagem, simule e localize uma corrente e os avisos.</p><h2 id="objetivo">Objetivo</h2>
+<p>Abrir o exemplo <strong>Moagem</strong>, clicar em <strong>Simular</strong> e encontrar, nos resultados, uma corrente e os avisos do modelo.</p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<ul>
+<li>O CoreMiner Sim em execução (veja abaixo). Nenhum conhecimento de código.</li>
+</ul>
+<h2 id="como-iniciar-o-programa">Como iniciar o programa</h2>
+<ul>
+<li><strong>Windows, instalador:</strong> o projeto gera o instalador <code>CoreMinerSim-Setup-&lt;versão&gt;.exe</code> (assistente em português, atalhos no menu Iniciar e, opcionalmente, na área de trabalho). Baixe-o na <a href="https://github.com/rolympio/CoreMiner-Sim/releases/latest">página da versão</a> (seção Assets).</li>
+<li><strong>Windows, executável:</strong> a pasta <code>dist/CoreMinerSim</code>, gerada pelo projeto, contém <code>CoreMinerSim.exe</code>. Execute-o: abre-se uma janela preta (feche-a para encerrar) e o navegador abre em <code>http://127.0.0.1:8000</code>. O executável não é assinado, então o Windows ou o antivírus podem pedir liberação.</li>
+<li><strong>Aplicação já iniciada:</strong> se alguém já iniciou o programa, abra no navegador o endereço que ele indicou (<code>http://127.0.0.1:8000</code> no executável; <code>http://127.0.0.1:5173</code> no modo de desenvolvimento).</li>
+</ul>
+<section class="video" id="video" aria-label="Vídeo da aula">
+<video controls preload="none" playsinline poster="../../media/01/capa.webp" width="1920" height="1080" data-chapters='[{"id":"s01","t0":0.975},{"id":"s02","t0":17.462},{"id":"s03","t0":30.917},{"id":"s04","t0":47.59},{"id":"s05","t0":62.168}]'>
+<source src="../../media/01/video.mp4" type="video/mp4"><track kind="captions" src="../../media/01/legendas.vtt" srclang="pt-BR" label="Português (Brasil)" default>
+Seu navegador não reproduz vídeo. <a href="../../media/01/video.mp4">Baixar o vídeo</a>.</video>
+<details class="caps" open><summary>Capítulos</summary><ol><li><button type="button" class="cap" data-t="0.97"><span class="tempo">0:00</span> Esta é a primeira simulação</button></li><li><button type="button" class="cap" data-t="17.46"><span class="tempo">0:17</span> No topo, abra o seletor Abrir exemplo e escolha Moagem</button></li><li><button type="button" class="cap" data-t="30.92"><span class="tempo">0:30</span> Clique em Simular</button></li><li><button type="button" class="cap" data-t="47.59"><span class="tempo">0:47</span> Na tabela, cada linha é uma corrente</button></li><li><button type="button" class="cap" data-t="62.17"><span class="tempo">1:02</span> Os avisos aparecem em amarelo</button></li></ol></details>
+<details class="transcricao"><summary>Transcrição com marcações de tempo</summary><p><button type="button" class="cap" data-t="0.97"><span class="tempo">[0:00]</span></button> Esta é a primeira simulação. Com o aplicativo já aberto no navegador, você vê quatro áreas: a lista de Equipamentos, à esquerda; o Fluxograma, no centro; as Propriedades, à direita; e os Resultados, embaixo.</p><p><button type="button" class="cap" data-t="17.46"><span class="tempo">[0:17]</span></button> No topo, abra o seletor Abrir exemplo e escolha Moagem. É um circuito fechado: um moinho de bolas, uma caixa, um ciclone e um misturador.</p><p><button type="button" class="cap" data-t="30.92"><span class="tempo">[0:30]</span></button> Clique em Simular. Depois do cálculo, o painel de resultados informa que o reciclo convergiu em doze iterações, com carga circulante de duzentos e quarenta e nove vírgula seis por cento.</p><p><button type="button" class="cap" data-t="47.59"><span class="tempo">[0:47]</span></button> Na tabela, cada linha é uma corrente. O overflow do ciclone, por exemplo, leva cem toneladas por hora de sólidos, com P oitenta de cento e seis vírgula sete micrômetros.</p><p><button type="button" class="cap" data-t="62.17"><span class="tempo">[1:02]</span></button> Os avisos aparecem em amarelo: o modelo não foi calibrado nem validado em planta, e ainda há valores de exemplo no moinho e no ciclone. Eles lembram que estes números são demonstrativos.</p></details>
+<p class="nota-video">Gravação real do aplicativo em execução. A narração é sintética (voz gerada).</p></section>
+<h2 id="passos">Passos</h2>
+<ol start="1">
+<li>Observe as quatro áreas: <strong>Equipamentos</strong> (esquerda), <strong>Fluxograma</strong> (centro), <strong>Propriedades</strong> (direita) e <strong>Resultados</strong> (embaixo). <a href="#video" class="seek" data-chapter="s01">▶ ver no vídeo</a> <em>Sucesso:</em> você identifica cada área.</li>
+</ol>
+<figure class="shot"><a href="../../media/01/01-inicio.webp" class="zoom" data-caption="Equipamentos à esquerda, Fluxograma ao centro, Propriedades à direita, Resultados embaixo."><img loading="lazy" src="../../media/01/01-inicio.webp" width="1920" height="1080" alt="Tela inicial com as quatro áreas. Equipamentos à esquerda, Fluxograma ao centro, Propriedades à direita, Resultados embaixo."></a><figcaption>Equipamentos à esquerda, Fluxograma ao centro, Propriedades à direita, Resultados embaixo. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="2">
+<li>No topo, abra <strong>Abrir exemplo…</strong> e escolha <strong>Moagem</strong>. <a href="#video" class="seek" data-chapter="s02">▶ ver no vídeo</a> <em>Sucesso:</em> o fluxograma mostra os blocos <strong>moinho</strong>, <strong>caixa</strong>, <strong>ciclone</strong> e <strong>misturador</strong>, e o nome do projeto é “Moagem em circuito fechado (demonstrativo)”.</li>
+</ol>
+<figure class="shot"><a href="../../media/01/01-exemplo.webp" class="zoom" data-caption="Circuito fechado: moinho de bolas, caixa, ciclone e misturador."><img loading="lazy" src="../../media/01/01-exemplo.webp" width="1920" height="1080" alt="Exemplo de moagem aberto. Circuito fechado: moinho de bolas, caixa, ciclone e misturador."></a><figcaption>Circuito fechado: moinho de bolas, caixa, ciclone e misturador. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="3">
+<li>Clique em <strong>Simular</strong>. <a href="#video" class="seek" data-chapter="s03">▶ ver no vídeo</a> <em>Sucesso:</em> aparece “Reciclo convergido em 12 iterações”, o erro de balanço global e a carga circulante do ciclone (249,6%).</li>
+</ol>
+<figure class="shot"><a href="../../media/01/01-simulado.webp" class="zoom" data-caption="Mensagem de convergência e tabela de correntes."><img loading="lazy" src="../../media/01/01-simulado.webp" width="1920" height="1080" alt="Resultado da simulação do exemplo. Mensagem de convergência e tabela de correntes."></a><figcaption>Mensagem de convergência e tabela de correntes. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="4">
+<li>Na tabela de correntes, localize a linha <strong>ciclone · overflow (produto)</strong>. <a href="#video" class="seek" data-chapter="s04">▶ ver no vídeo</a> <em>Sucesso:</em> 100,00 t/h de sólidos, 240,00 t/h de água, 29,4% de sólidos e P80 de 106,7 µm.</li>
+</ol>
+<figure class="shot"><a href="../../media/01/01-corrente.webp" class="zoom" data-caption="Cada linha da tabela é uma corrente; as colunas trazem vazões, % de sólidos, densidade e P80."><img loading="lazy" src="../../media/01/01-corrente.webp" width="1920" height="1080" alt="Linha do overflow do ciclone. Cada linha da tabela é uma corrente; as colunas trazem vazões, % de sólidos, densidade e P80."></a><figcaption>Cada linha da tabela é uma corrente; as colunas trazem vazões, % de sólidos, densidade e P80. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<ol start="5">
+<li>Leia os avisos em amarelo. <a href="#video" class="seek" data-chapter="s05">▶ ver no vídeo</a> <em>Sucesso:</em> você encontra “Modelo não calibrado nem validado em planta.” e “Ainda com valores de exemplo: moinho, ciclone.”</li>
+</ol>
+<figure class="shot"><a href="../../media/01/01-avisos.webp" class="zoom" data-caption="Os avisos lembram que os parâmetros do exemplo são demonstrativos."><img loading="lazy" src="../../media/01/01-avisos.webp" width="1920" height="1080" alt="Avisos do modelo. Os avisos lembram que os parâmetros do exemplo são demonstrativos."></a><figcaption>Os avisos lembram que os parâmetros do exemplo são demonstrativos. <span class="ampliar">(clique para ampliar)</span></figcaption></figure>
+<h2 id="resultado-esperado">Resultado esperado</h2>
+<p>Uma simulação convergida do circuito fechado de moagem, com as correntes listadas e os avisos visíveis.</p>
+<h2 id="verificacao">Verificação</h2>
+<ul>
+<li>A frase “Reciclo convergido em 12 iterações. Erro de balanço global: … t/h. Carga circulante (ciclone): 249,6%.” aparece acima da tabela.</li>
+<li>O erro de balanço global é da ordem de 1e-9 t/h: isso mostra convergência numérica do cálculo, <strong>não</strong> validação em planta.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>“Clique em Simular para ver as correntes.”</strong> continua na tela: a simulação ainda não foi pedida.</li>
+<li><strong>O navegador não abre a página:</strong> confirme que o programa (ou o servidor de desenvolvimento) está em execução e use o endereço exato, com a porta.</li>
+</ul>
+<h2 id="exercicio">Exercício</h2>
+<p>Localize a linha <strong>alimentação → misturador · first</strong> e anote os sólidos (t/h). Depois responda: de onde vem a carga circulante de 249,6%?</p>
+<h2 id="solucao">Solução</h2>
+<p>A alimentação nova do circuito é de 100,00 t/h de sólidos. A carga circulante é o <strong>underflow do ciclone</strong> (249,63 t/h de sólidos) que volta ao misturador; 249,63 / 100,00 = 249,6%.</p>
+<blockquote class="aviso">Os valores do exemplo são demonstrativos; não representam validação em planta.</blockquote><nav class="proxima" aria-label="Aulas vizinhas"><span></span><a href="../02/index.html">Próxima: aula 02 — Montar um fluxo →</a></nav></article></main>
+</div>
+<footer class="rodape"><p>Central de ajuda gerada em 2026-12-12 sobre a versão <code>c9b6833</code> do CoreMiner Sim (repositório local; este commit ainda não foi publicado no GitHub). Os parâmetros dos exemplos são didáticos: <strong>não são validação em planta</strong>.</p><p><a href="#" onclick="window.print();return false">Imprimir esta página</a></p></footer>
+<dialog id="lightbox" aria-label="Imagem ampliada"><form method="dialog"><button class="fechar" aria-label="Fechar imagem">Fechar ✕</button></form><img alt=""><p></p></dialog>
+<script src="../../assets/app.js" defer></script>
+</body></html>

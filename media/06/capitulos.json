@@ -1,0 +1,79 @@
+{
+  "lesson": "06",
+  "duration": 128.268,
+  "chapters": [
+    {
+      "id": "s01",
+      "t0": 1.83,
+      "t1": 15.576213,
+      "text": "Leia os resultados de cima para baixo. Depois de Simular, a primeira linha informa o tipo de circuito, quantas iterações o reciclo levou, o erro de balanço global e a carga circulante."
+    },
+    {
+      "id": "s02",
+      "t0": 16.141,
+      "t1": 37.596238,
+      "text": "A tabela traz uma corrente por linha: sólidos e água em toneladas por hora, percentual de sólidos, densidade da polpa e P oitenta. O overflow do ciclone sai com cem toneladas por hora de sólidos e P oitenta de cento e seis vírgula sete micrômetros."
+    },
+    {
+      "id": "s03",
+      "t0": 38.161,
+      "t1": 61.241635,
+      "text": "Abaixo, o gráfico de passante acumulado mostra a granulometria. Marque outras correntes, como o underflow do ciclone, para compará-las. Mais abaixo ficam os indicadores de cada equipamento: o ciclone tem d cinquenta efetivo de cento e dois vírgula nove micrômetros, e cada bloco mostra seu erro de balanço."
+    },
+    {
+      "id": "s04",
+      "t0": 61.795,
+      "t1": 77.35237000000001,
+      "text": "Clique no ciclone e troque o Tamanho de corte, d cinquenta c, de cento e vinte e cinco para cem micrômetros. O aviso de resultados desatualizados aparece: a tabela ainda mostra o cálculo antigo."
+    },
+    {
+      "id": "s05",
+      "t0": 77.939,
+      "t1": 102.22707299999999,
+      "text": "Clique em Simular. A carga circulante sobe de duzentos e quarenta e nove vírgula seis para duzentos e oitenta e oito vírgula um por cento, e o P oitenta do overflow cai de cento e seis vírgula sete para oitenta e oito vírgula cinco micrômetros. O aviso de valores de exemplo agora cita só o moinho."
+    },
+    {
+      "id": "s06",
+      "t0": 102.796,
+      "t1": 118.864209,
+      "text": "Convergência numérica significa que o cálculo fechou o reciclo e o balanço de massa fecha. Isso não prova que a planta se comporta assim: para isso é preciso comparar com dados medidos, tema da aula oito."
+    }
+  ],
+  "shots": [
+    {
+      "name": "06-cabecalho",
+      "label": "Primeira linha dos resultados: iterações, erro de balanço e carga circulante",
+      "t": 7.898
+    },
+    {
+      "name": "06-tabela",
+      "label": "Tabela de correntes: overflow do ciclone",
+      "t": 20.793
+    },
+    {
+      "name": "06-passante",
+      "label": "Gráfico de passante acumulado com overflow e underflow do ciclone",
+      "t": 39.939
+    },
+    {
+      "name": "06-indicadores",
+      "label": "Indicadores por equipamento: d50 efetivo do ciclone e erros de balanço",
+      "t": 43.194
+    },
+    {
+      "name": "06-desatualizado",
+      "label": "Aviso de resultados desatualizados após alterar o d50c",
+      "t": 66.424
+    },
+    {
+      "name": "06-novo-resultado",
+      "label": "Após simular de novo: carga circulante 288,1% e P80 do overflow 88,5 µm",
+      "t": 81.565
+    },
+    {
+      "name": "06-convergencia",
+      "label": "Gráfico de convergência do reciclo",
+      "t": 104.235
+    }
+  ]
+}
