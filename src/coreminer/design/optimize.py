@@ -32,7 +32,7 @@ from coreminer.project import PortRef, Project, SimulationResult, simulate
 from coreminer.solver.fixed_point import ConvergenceError
 
 # Restrições de viabilidade e faixas de busca. Origem D (hipóteses de engenharia, sem fonte).
-# O limite de carga circulante é DesignRequest.max_circulating_load_percent (padrão 400%).
+# O limite de carga circulante vem de DesignRequest (padrão 400%, origem D).
 MAX_GLOBAL_RESIDUAL_TPH = 1e-6
 CYCLONE_FEED_SOLIDS_PERCENT = (30.0, 60.0)
 POWER_RANGE_BOND = (0.3, 3.0)  # múltiplos da potência de Bond, se não houver limite pedido
@@ -54,7 +54,7 @@ def experimental_notes(request: DesignRequest) -> list[str]:
         "Moinho Herbst-Fuerstenau: cinética de exemplo (se1, ζ1, ζ2, β, γ, φ5), origem D, "
         "não calibrada para este minério.",
         "Ciclone de partição: nitidez 2 e 20% da água ao underflow, origem D.",
-        f"Carga circulante máxima {request.max_circulating_load_percent:.0f}% "
+        f"Carga circulante máxima {request.effective_max_circulating_load_percent:.0f}% "
         f"({request.circulating_load_limit_origin()}).",
         f"Sólidos na alimentação do ciclone entre {CYCLONE_FEED_SOLIDS_PERCENT[0]:.0f}% e "
         f"{CYCLONE_FEED_SOLIDS_PERCENT[1]:.0f}%: limites de projeto, origem D.",
@@ -77,8 +77,8 @@ def p80_band_note(request: DesignRequest, achieved_p80_um: float) -> str:
 
 def cap_notes(
     circulating_load_percent: float,
-    limit: float = MAX_CIRCULATING_LOAD_PERCENT,
-    origin: str = "hipótese, origem D",
+    limit: float,
+    origin: str,
 ) -> list[str]:
     """Aviso quando o limite de carga circulante é a restrição ativa."""
     if circulating_load_percent < 0.95 * limit:
@@ -124,7 +124,7 @@ def _check(
         return "P80 do overflow não mensurável na malha de peneiras"
     if result.global_residual_tph > MAX_GLOBAL_RESIDUAL_TPH:
         return f"resíduo de massa {result.global_residual_tph:.1e} t/h acima da tolerância"
-    if load > (cap := request.max_circulating_load_percent):
+    if load > (cap := request.effective_max_circulating_load_percent):
         origin = request.circulating_load_limit_origin()
         return f"carga circulante {load:.0f}% {CAP_EXCEEDED} de {cap:.0f}% ({origin})"
     if pct is not None and dilution_water_tph(request, feed_tph, pct) < 0:
@@ -340,7 +340,7 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
         ):
             spread.append(point)
     failures: list[str] = []
-    limit = request.max_circulating_load_percent
+    limit = request.effective_max_circulating_load_percent
     origin = request.circulating_load_limit_origin()
     capped_kw: list[float] = []  # pontos mais baratos descartados pelo limite de carga
     budget = _Budget(request.max_confirm_simulations)

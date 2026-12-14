@@ -111,12 +111,8 @@ def calc_memory(request: DesignRequest, result: DesignResult) -> dict[str, Any]:
         "tolerances": {
             "p80_relative": request.p80_tolerance,
             "global_residual_tph": optimize.MAX_GLOBAL_RESIDUAL_TPH,
-            "max_circulating_load_percent": request.max_circulating_load_percent,
-            "max_circulating_load_source": (
-                "definido pelo usuário"
-                if "max_circulating_load_percent" in request.model_fields_set
-                else "padrão (hipótese, origem D)"
-            ),
+            "max_circulating_load_percent": request.effective_max_circulating_load_percent,
+            "max_circulating_load_source": request.circulating_load_limit_origin(),
             "cyclone_feed_solids_percent": list(optimize.CYCLONE_FEED_SOLIDS_PERCENT),
             "cyclone_pressure_kpa": list(optimize.PRESSURE_BAND_KPA),
             "max_cut_corrections": optimize.MAX_CORRECTIONS,

@@ -14,6 +14,9 @@ DataOrigin = Literal["A", "B", "C", "D", "E"]
 
 # Padrão do limite de carga circulante (hipótese de engenharia, origem D, sem fonte).
 MAX_CIRCULATING_LOAD_PERCENT = 400.0
+# Origem do limite, igual em mensagens, premissas e memória de cálculo.
+LOAD_LIMIT_DEFAULT_ORIGIN = "hipótese, origem D"
+LOAD_LIMIT_USER_ORIGIN = "definido pelo usuário"
 
 
 class _Model(BaseModel):
@@ -41,15 +44,23 @@ class DesignRequest(_Model):
     # sem ele o pior caso inviável chega a ~336 simulações; o caso típico usa menos de 20.
     max_confirm_simulations: int = Field(default=120, ge=1, le=10000)
     # Carga circulante MÁXIMA aceita (sólidos do underflow / sólidos da alimentação nova, %).
-    # Padrão 400%: hipótese de projeto, origem D. O teto de 2000% (5× o padrão) só barra erro
-    # de digitação (ex.: 4000 por 400); não é dado de literatura.
-    max_circulating_load_percent: float = Field(default=MAX_CIRCULATING_LOAD_PERCENT, gt=0, le=2000)
+    # None (ou ausente) = padrão de 400%, hipótese de projeto, origem D; qualquer número, até
+    # 400, é valor do usuário. A informação fica no valor (sobrevive a ida e volta em JSON).
+    # O teto de 2000% (5× o padrão) só barra erro de digitação; não é dado de literatura.
+    max_circulating_load_percent: float | None = Field(default=None, gt=0, le=2000)
+
+    @property
+    def effective_max_circulating_load_percent(self) -> float:
+        """Limite de carga circulante em uso: o informado ou o padrão."""
+        if self.max_circulating_load_percent is None:
+            return MAX_CIRCULATING_LOAD_PERCENT
+        return self.max_circulating_load_percent
 
     def circulating_load_limit_origin(self) -> str:
         """Origem do limite de carga circulante: hipótese D (padrão) ou valor do usuário."""
-        if "max_circulating_load_percent" in self.model_fields_set:
-            return "definido pelo usuário"
-        return "hipótese, origem D"
+        if self.max_circulating_load_percent is None:
+            return LOAD_LIMIT_DEFAULT_ORIGIN
+        return LOAD_LIMIT_USER_ORIGIN
 
     @model_validator(mode="after")
     def _consistent(self) -> "DesignRequest":

@@ -149,8 +149,10 @@ def test_point_over_circulating_load_cap_is_rejected() -> None:
 
 def test_active_cap_note_when_load_near_limit() -> None:
     cap = optimize.MAX_CIRCULATING_LOAD_PERCENT
-    assert optimize.cap_notes(0.5 * cap) == []
-    assert any("Restrição ativa" in n for n in optimize.cap_notes(0.97 * cap))
+    assert optimize.cap_notes(0.5 * cap, cap, "hipótese, origem D") == []
+    assert any(
+        "Restrição ativa" in n for n in optimize.cap_notes(0.97 * cap, cap, "hipótese, origem D")
+    )
     result = _designed()
     assert result.circulating_load_percent is not None
     # Neste caso o limite é a restrição ativa: o ponto mais barato (922 kW) passa de 400% com

@@ -191,7 +191,7 @@ def test_memory_records_circulating_load_limit_source() -> None:
     result = DesignResult(status="infeasible")
     default = calc_memory(_request(), result)["tolerances"]
     assert default["max_circulating_load_percent"] == optimize.MAX_CIRCULATING_LOAD_PERCENT
-    assert default["max_circulating_load_source"] == "padrão (hipótese, origem D)"
+    assert default["max_circulating_load_source"] == "hipótese, origem D"
     custom = calc_memory(_request(max_circulating_load_percent=600.0), result)["tolerances"]
     assert custom["max_circulating_load_percent"] == 600.0
     assert custom["max_circulating_load_source"] == "definido pelo usuário"
@@ -201,3 +201,21 @@ def test_memory_states_dirty_scope() -> None:
     scope = calc_memory(_request(), DesignResult(status="infeasible"))["software"]["dirty_scope"]
     assert "src/coreminer" in scope
     assert "pyproject.toml" in scope
+
+
+def test_load_limit_origin_survives_json_round_trip() -> None:
+    # Sem o campo (ou null): padrão 400%, origem D, mesmo depois de ida e volta em JSON.
+    # Qualquer número, até 400, é valor do usuário.
+    result = DesignResult(status="infeasible")
+    limit = optimize.MAX_CIRCULATING_LOAD_PERCENT
+    for request, origin in (
+        (_request(), "hipótese, origem D"),
+        (_request(max_circulating_load_percent=None), "hipótese, origem D"),
+        (_request(max_circulating_load_percent=limit), "definido pelo usuário"),
+    ):
+        again = DesignRequest.model_validate_json(request.model_dump_json())
+        assert again.circulating_load_limit_origin() == origin
+        assert again.effective_max_circulating_load_percent == limit
+        tolerances = calc_memory(again, result)["tolerances"]
+        assert tolerances["max_circulating_load_percent"] == limit
+        assert tolerances["max_circulating_load_source"] == origin
