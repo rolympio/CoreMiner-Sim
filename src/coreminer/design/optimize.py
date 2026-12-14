@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from math import log
+from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -16,6 +17,7 @@ from coreminer.design.circuit import (
     with_battery,
 )
 from coreminer.design.cyclone import size_cyclone_battery
+from coreminer.design.diagnose import Reason, diagnose
 from coreminer.design.energy import bond_specific_energy_kwh_t, feed_f80_um
 from coreminer.design.schema import CycloneDesign, DesignRequest, DesignResult
 from coreminer.project import PortRef, Project, SimulationResult, simulate
@@ -103,9 +105,13 @@ def _check(
     return _Point(power, d50, pct or 0.0, p80, load, result)
 
 
-def _evaluate(request: DesignRequest, power: float, d50: float, pct: float) -> _Point | None:
+def _evaluate(
+    request: DesignRequest, power: float, d50: float, pct: float, rejected: list[str] | None = None
+) -> _Point | None:
     # Sem diluição: o balanço de sólidos (P80, carga) não depende da água neste circuito.
     point = _check(request, grinding_project(request, power, d50, 0.0), power, d50, pct)
+    if isinstance(point, str) and rejected is not None:
+        rejected.append(point)
     return point if isinstance(point, _Point) else None
 
 
@@ -207,9 +213,10 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
     """
     f80 = feed_f80_um(request)
     if f80 is None:
+        return DesignResult(status="infeasible", diagnosis=diagnose(request, Reason.FEED_OFF_GRID))
+    if request.target_p80_um < min(request.apertures_um):  # P80 não mensurável na malha
         return DesignResult(
-            status="infeasible",
-            diagnosis=["F80 da alimentação não mensurável na malha de peneiras informada."],
+            status="infeasible", diagnosis=diagnose(request, Reason.TARGET_BELOW_GRID)
         )
     bond = bond_specific_energy_kwh_t(request.bond_wi_kwh_t.value, f80, request.target_p80_um)
     if f80 <= request.target_p80_um:
@@ -228,13 +235,17 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
         CYCLONE_FEED_SOLIDS_PERCENT,
     ]
     feasible: list[_Point] = []
+    rejected: list[str] = []  # motivos dos pontos da busca descartados
+    closest: list[_Point] = []  # o ponto avaliado com P80 mais perto do alvo
     worst = hi / fresh_tph  # qualquer ponto fora da tolerância custa mais que um dentro
 
     def objective(x: NDArray[np.float64], /) -> float:
-        point = _evaluate(request, *map(float, x))
+        point = _evaluate(request, float(x[0]), float(x[1]), float(x[2]), rejected)
         if point is None:
             return 10 * worst + 1e3
         error = abs(point.p80_um / target - 1)
+        if not closest or error < abs(closest[0].p80_um / target - 1):
+            closest[:] = [point]
         if error <= request.p80_tolerance:
             feasible.append(point)
             return point.power_kw / fresh_tph
@@ -288,15 +299,33 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
             bond_check_kwh_t=bond,
             experimental=EXPERIMENTAL + cap_notes(final.circulating_load_percent) + capped,
         )
+    best = closest[0] if closest else None
+    facts: dict[str, Any] = {
+        "best_p80_um": best.p80_um if best else None,
+        "details": failures,
+        "max_load_percent": MAX_CIRCULATING_LOAD_PERCENT,
+        "limit_kw": hi,
+        "needed_kw": bond_kw,
+    }
+    if not spread:  # nenhum ponto da busca dentro da tolerância
+        at_top = best is not None and best.p80_um > target and best.power_kw >= 0.95 * hi
+        if rejected and all("convergiu" in r for r in rejected):
+            reason = Reason.NO_CONVERGENCE
+        elif request.max_mill_power_kw and (at_top or bond_kw > hi):
+            reason = Reason.POWER_LIMIT
+        elif at_top:
+            reason = Reason.SPEC_UNREACHABLE
+        else:
+            reason = Reason.SEARCH_BUDGET
+    elif all("convergiu" in f for f in failures):
+        reason = Reason.NO_CONVERGENCE
+    elif capped_kw:
+        reason = Reason.SPEC_UNREACHABLE
+    else:
+        reason = Reason.CYCLONE_OUT_OF_RANGE
     return DesignResult(
         status="infeasible",
         bond_check_kwh_t=bond,
         experimental=EXPERIMENTAL,
-        diagnosis=[
-            f"Nenhum ponto atingiu P80 {target:g} µm ± {100 * request.p80_tolerance:g}% com "
-            f"potência até {hi:.0f} kW, carga circulante até "
-            f"{MAX_CIRCULATING_LOAD_PERCENT:.0f}% e simulação convergida, na busca ou na "
-            "confirmação com a bateria de hidrociclones Plitt.",
-            *failures,
-        ],
+        diagnosis=diagnose(request, reason, **facts),
     )
