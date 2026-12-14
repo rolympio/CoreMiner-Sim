@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Vamos abrir as configurações do projeto. Abra o projeto da aula dois e clique no fundo do fluxograma. O painel Propriedades mostra o Projeto: nome, peneiras da análise granulométrica e minerais."},
+ {"id":"s02","texto":"O campo Peneiras lista as aberturas em micrômetros, da maior para a menor, e o que passa na última é o fundo. Os minerais ficam um por linha, com nome e densidade em toneladas por metro cúbico."},
+ {"id":"s03","texto":"Vamos testar o efeito numa cópia. Acrescente a abertura trinta e oito ao fim da lista de peneiras. O aplicativo avisa que a malha foi alterada e que as alimentações foram redistribuídas, preservando a tonelagem total. Os resultados ficam desatualizados."},
+ {"id":"s04","texto":"Agora clique no misturador. Em Parâmetros, o primeiro campo é o Número de entradas. Abaixo ficam as alimentações das portas first e second, já com sete faixas de tamanho."},
+ {"id":"s05","texto":"Troque o Número de entradas para três. O bloco ganha uma nova porta, chamada input três, ainda sem ligação."},
+ {"id":"s06","texto":"Para voltar ao projeto, clique de novo no fundo do fluxograma. O arquivo original continua intacto: nada disso o altera, porque trabalhamos numa cópia aberta na tela."}
+]

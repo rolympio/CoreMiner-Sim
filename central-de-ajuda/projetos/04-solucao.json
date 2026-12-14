@@ -1,0 +1,94 @@
+{
+  "format_version": 1,
+  "name": "Alimentação por arquivo (aula 04)",
+  "apertures_um": [
+    1000,
+    500,
+    250,
+    125,
+    63
+  ],
+  "species": [
+    {
+      "id": "minério",
+      "density_t_m3": 3.5,
+      "fe_percent": null,
+      "sio2_percent": null
+    }
+  ],
+  "units": [
+    {
+      "id": "mixer-1",
+      "type": "core.mixer",
+      "params": {},
+      "position": {
+        "x": 80,
+        "y": 40
+      },
+      "appearance": {
+        "icon": "",
+        "color": "",
+        "flipped": false
+      },
+      "model_version": "1"
+    }
+  ],
+  "connections": [],
+  "feeds": [
+    {
+      "target": {
+        "unit": "mixer-1",
+        "port": "first"
+      },
+      "solids_tph": [
+        [
+          20
+        ],
+        [
+          25
+        ],
+        [
+          20
+        ],
+        [
+          15
+        ],
+        [
+          12
+        ],
+        [
+          8
+        ]
+      ],
+      "water_tph": 40
+    },
+    {
+      "target": {
+        "unit": "mixer-1",
+        "port": "second"
+      },
+      "solids_tph": [
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          20
+        ],
+        [
+          20
+        ],
+        [
+          20
+        ],
+        [
+          20
+        ]
+      ],
+      "water_tph": 60
+    }
+  ],
+  "measurements": []
+}

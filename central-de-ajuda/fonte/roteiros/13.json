@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Abra o exemplo de moagem e clique em Planilha-modelo. O programa gera um arquivo Excel já ajustado ao seu projeto, com os minerais, as faixas de tamanho e os valores atuais."},
+ {"id":"s02","texto":"Na aba Alimentação há um bloco para cada alimentação, com as faixas de tamanho nas linhas e os minerais nas colunas. A aba Dados medidos traz uma coluna para cada saída: deixe em branco o que você não mediu. Preencha só as células amarelas, e não insira nem apague linhas ou colunas."},
+ {"id":"s03","texto":"Salve a planilha e clique em Importar dados. Escolha o arquivo preenchido. Antes de aplicar, o programa mostra a conferência: os sólidos e a água antes e depois, as medidas que entram e os avisos. Nada foi alterado ainda."},
+ {"id":"s04","texto":"Clique em Importar. Os valores entram no projeto. Simule para ver o efeito. Se não gostou, Desfazer volta ao estado anterior."},
+ {"id":"s05","texto":"Se alguém inserir uma linha na planilha, o programa recusa o arquivo e indica a célula do problema. Gere uma nova planilha-modelo, ou corrija a planilha, e importe de novo."}
+]

@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Para guardar o trabalho, clique em Salvar. O navegador baixa um arquivo J S O N com o projeto inteiro: blocos, posições, ligações, parâmetros, alimentações e dados medidos. Ele não guarda resultados nem cenários."},
+ {"id":"s02","texto":"Para reabrir, clique em Abrir e escolha o arquivo. O fluxograma volta como estava. Clique em Simular e os resultados voltam iguais: trinta e setenta toneladas por hora de sólidos nas saídas do divisor."},
+ {"id":"s03","texto":"O botão Excel gera uma planilha com cinco abas: Resumo e Avisos, Correntes, Passante, Indicadores por Equipamento e Parâmetros. Clique em Excel."},
+ {"id":"s04","texto":"O botão C S V gera um único arquivo de texto, com as mesmas seções uma depois da outra, separador ponto e vírgula e vírgula decimal. Clique em C S V."},
+ {"id":"s05","texto":"Qual formato usar? O J S O N preserva o projeto e serve para reabrir. Excel e C S V preservam os resultados e os parâmetros, para relatórios, mas não permitem reconstruir o fluxograma: não têm posições nem ligações."}
+]
