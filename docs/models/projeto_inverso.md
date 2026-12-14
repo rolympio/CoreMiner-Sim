@@ -38,6 +38,9 @@ $$
 - **O que não foi verificado:**
   - a página 402 de Mular & Jergensen, o capítulo de Rowland e qualquer exemplo resolvido da fonte primária;
   - um livro-texto acessível com a equação e exemplo (Wills & Finch, 8ª ed., cap. 7, ou a eq. 7.63 citada pelo ScienceDirect).
+- **Livro consultado sem a equação:** Sbárbaro, D.; del Villar, R. (eds.), *Advanced Control and Supervision of Mineral Processing Plants*, série Advances in Industrial Control, Springer, Londres, 2010 (ISBN 978-1-84996-105-9; e-ISBN 978-1-84996-106-6).
+  - O livro não traz a equação de Bond/Rowland para moinho de bolas nem um exemplo resolvido de potência.
+  - O cap. 5 (D. Sbárbaro), eq. 5.22, p. 223, cita apenas o modelo empírico de Austin para moinho SAG, Mp = k·D^2,5·L·(1 − A·J)·f(φ)·(…). Os parâmetros k e A são experimentais e não têm valor no texto, por isso o modelo não serve aqui.
 - Em lugar do exemplo da fonte, o teste usa o cálculo manual independente abaixo. O dono do projeto pode fornecer depois a página do livro-texto para que esse teste passe a usar o exemplo da fonte.
 
 ### Simplificações e hipóteses
