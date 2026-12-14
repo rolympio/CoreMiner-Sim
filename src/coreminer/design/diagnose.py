@@ -70,7 +70,8 @@ def diagnose(request: DesignRequest, reason: Reason, **facts: Any) -> list[str]:
         case Reason.SPEC_UNREACHABLE:
             lines = [
                 f"Restrição ativa: P80 {target:g} µm ± {tol:g}% com carga circulante "
-                f"até {facts['max_load_percent']:.0f}% (hipótese, origem D); {_best(facts)}. "
+                f"até {facts['max_load_percent']:.0f}% "
+                f"({request.circulating_load_limit_origin()}); {_best(facts)}. "
                 "Poderia ser relaxado: aumentar a tolerância de P80, o P80 alvo ou o limite "
                 "de carga circulante."
             ]

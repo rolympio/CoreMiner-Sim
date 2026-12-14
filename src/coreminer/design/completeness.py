@@ -12,11 +12,11 @@ MIN_CLASSES = 8  # abaixo disso a distribuição granulométrica da alimentaçã
 def completeness_report(request: DesignRequest) -> tuple[list[str], list[str]]:
     """(faltantes, premissas assumidas). Cada faltante diz a classe de necessidade e o efeito."""
     # Importação tardia: optimize importa este módulo para preencher DesignResult.
-    from coreminer.design.optimize import EXPERIMENTAL
+    from coreminer.design.optimize import experimental_notes
 
     missing: list[str] = []
     origin = request.bond_wi_kwh_t.origin
-    assumed = list(EXPERIMENTAL)
+    assumed = experimental_notes(request)
     if origin != "A":
         need = "indispensável" if origin in ("D", "E") else "desejável"
         missing.append(

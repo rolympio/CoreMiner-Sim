@@ -3,9 +3,11 @@ from functools import cache
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 import coreminer.design.optimize as optimize
 from coreminer.design.circuit import build_grinding_project
+from coreminer.design.completeness import completeness_report
 from coreminer.design.energy import bond_specific_energy_kwh_t, feed_f80_um
 from coreminer.design.optimize import design_grinding
 from coreminer.design.schema import DesignRequest, DesignResult, Sourced
@@ -230,3 +232,55 @@ def test_cheapest_candidate_confirmed_first(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(optimize, "_confirm", spy)
     design_grinding(_request(), **FAST)
     assert powers[0] < refined[0]
+
+
+def test_circulating_load_limit_is_configurable() -> None:
+    # Corte 80 µm a 2000 kW dá ~350% de carga circulante: cai com limite 300, passa com 600.
+    rejected: list[str] = []
+    low = _request(max_circulating_load_percent=300.0)
+    assert optimize._evaluate(low, 2000.0, 80.0, 45.0, rejected) is None
+    assert "limite de carga circulante de 300% (definido pelo usuário)" in rejected[0]
+    high = _request(max_circulating_load_percent=600.0)
+    point = optimize._evaluate(high, 2000.0, 80.0, 45.0)
+    assert point is not None
+    assert 300.0 < point.circulating_load_percent <= 600.0
+    # Padrão: a mensagem traz o limite padrão como hipótese de origem D (1500 kW, ~540%).
+    rejected.clear()
+    assert optimize._evaluate(_request(), 1500.0, 80.0, 45.0, rejected) is None
+    limit = optimize.MAX_CIRCULATING_LOAD_PERCENT
+    assert f"limite de carga circulante de {limit:.0f}% (hipótese, origem D)" in rejected[0]
+
+
+def test_active_cap_note_prints_configured_limit() -> None:
+    notes = optimize.cap_notes(580.0, 600.0, "definido pelo usuário")
+    assert any("no limite de 600% (definido pelo usuário)" in n for n in notes)
+    assert optimize.cap_notes(500.0, 600.0, "definido pelo usuário") == []
+
+
+def test_diagnosis_prints_configured_limit() -> None:
+    result = design_grinding(
+        _request(p80_tolerance=1e-5, max_circulating_load_percent=600.0), **FAST
+    )
+    assert result.status == "infeasible"
+    text = " ".join(result.diagnosis)
+    assert "até 600% (definido pelo usuário)" in text
+    assert "carga circulante acima de 600%" in text
+    assert "400%" not in text
+
+
+@pytest.mark.parametrize("value", [0.0, -10.0, 2000.1])
+def test_circulating_load_limit_validation(value: float) -> None:
+    with pytest.raises(ValidationError):
+        _request(max_circulating_load_percent=value)
+
+
+def test_circulating_load_limit_origin_in_assumptions() -> None:
+    _, default = completeness_report(_request())
+    limit = optimize.MAX_CIRCULATING_LOAD_PERCENT
+    assert any(f"Carga circulante máxima {limit:.0f}% (hipótese, origem D)" in a for a in default)
+    _, custom = completeness_report(_request(max_circulating_load_percent=600.0))
+    line = next(a for a in custom if "Carga circulante máxima" in a)
+    assert "600%" in line
+    assert "definido pelo usuário" in line
+    assert "origem D" not in line
+    assert _request(max_circulating_load_percent=2000.0).max_circulating_load_percent == 2000.0

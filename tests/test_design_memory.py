@@ -185,3 +185,19 @@ def test_default_budget_meets_target_for_several_seeds() -> None:
     for seed in (0, 1, 2):
         request = _request(seed=seed)
         _within_tolerance(request, design_grinding(request))
+
+
+def test_memory_records_circulating_load_limit_source() -> None:
+    result = DesignResult(status="infeasible")
+    default = calc_memory(_request(), result)["tolerances"]
+    assert default["max_circulating_load_percent"] == optimize.MAX_CIRCULATING_LOAD_PERCENT
+    assert default["max_circulating_load_source"] == "padrão (hipótese, origem D)"
+    custom = calc_memory(_request(max_circulating_load_percent=600.0), result)["tolerances"]
+    assert custom["max_circulating_load_percent"] == 600.0
+    assert custom["max_circulating_load_source"] == "definido pelo usuário"
+
+
+def test_memory_states_dirty_scope() -> None:
+    scope = calc_memory(_request(), DesignResult(status="infeasible"))["software"]["dirty_scope"]
+    assert "src/coreminer" in scope
+    assert "pyproject.toml" in scope

@@ -92,3 +92,7 @@ Entradas: D = 4,0 m, L = 6,0 m, J = 0,35, φ_c = 0,75, ρ_b = 7,8 t/m³.
 2. O número de moinhos é n = ⌈P / P(D_máx)⌉, com D_máx = 6,0 m (hipótese D).
 3. `diameter_m` e `length_m` são de cada moinho. `absorbed_power_kw` é a potência total dos n moinhos.
 4. O resultado é **experimental**. A constante `coreminer.design.mill.EXPERIMENTAL` traz o texto que as etapas seguintes acrescentam a `DesignResult.experimental`.
+
+## Limite de carga circulante (`max_circulating_load_percent`)
+
+A carga circulante é a razão, em %, entre os sólidos do underflow do ciclone e os sólidos da alimentação nova. O projeto a trata como um **limite máximo**: rejeita qualquer ponto acima dele. O padrão é 400 %, uma hipótese de projeto (origem D) sem fonte de literatura. O usuário pode trocá-lo na requisição: o valor precisa ser maior que 0 e no máximo 2000 %, um teto que só barra erro de digitação. Quando o valor vem do usuário, o resultado, o diagnóstico e a memória de cálculo o mostram como "definido pelo usuário", e não como origem D.

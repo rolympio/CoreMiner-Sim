@@ -12,6 +12,9 @@ from coreminer.sizing import SizeGrid
 # A medido, B comparável, C literatura, D hipótese, E desconhecido.
 DataOrigin = Literal["A", "B", "C", "D", "E"]
 
+# Padrão do limite de carga circulante (hipótese de engenharia, origem D, sem fonte).
+MAX_CIRCULATING_LOAD_PERCENT = 400.0
+
 
 class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -37,6 +40,16 @@ class DesignRequest(_Model):
     # Limite de simulações da confirmação com a bateria Plitt (parâmetro numérico, não físico):
     # sem ele o pior caso inviável chega a ~336 simulações; o caso típico usa menos de 20.
     max_confirm_simulations: int = Field(default=120, ge=1, le=10000)
+    # Carga circulante MÁXIMA aceita (sólidos do underflow / sólidos da alimentação nova, %).
+    # Padrão 400%: hipótese de projeto, origem D. O teto de 2000% (5× o padrão) só barra erro
+    # de digitação (ex.: 4000 por 400); não é dado de literatura.
+    max_circulating_load_percent: float = Field(default=MAX_CIRCULATING_LOAD_PERCENT, gt=0, le=2000)
+
+    def circulating_load_limit_origin(self) -> str:
+        """Origem do limite de carga circulante: hipótese D (padrão) ou valor do usuário."""
+        if "max_circulating_load_percent" in self.model_fields_set:
+            return "definido pelo usuário"
+        return "hipótese, origem D"
 
     @model_validator(mode="after")
     def _consistent(self) -> "DesignRequest":

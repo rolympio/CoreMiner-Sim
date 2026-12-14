@@ -82,7 +82,7 @@ def test_rejected_points_never_get_retry_advice() -> None:
     text = " ".join(result.diagnosis)
     assert "Restrição ativa: P80 150 µm ± 0.001%" in text
     assert "melhor P80 obtido 150." in text
-    assert "carga circulante acima de 400%" in text
+    assert f"carga circulante acima de {optimize.MAX_CIRCULATING_LOAD_PERCENT:.0f}%" in text
     assert "popsize" not in text
 
 
@@ -139,9 +139,10 @@ def test_no_convergence_anywhere(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_spec_unreachable_reports_best_p80_and_does_not_mutate() -> None:
     request = _request()
     before = request.model_dump()
-    lines = diagnose(request, Reason.SPEC_UNREACHABLE, best_p80_um=187.3, max_load_percent=400.0)
+    limit = optimize.MAX_CIRCULATING_LOAD_PERCENT
+    lines = diagnose(request, Reason.SPEC_UNREACHABLE, best_p80_um=187.3, max_load_percent=limit)
     text = " ".join(lines)
     assert "187.3" in text
     assert "150" in text
-    assert "400%" in text
+    assert f"{limit:.0f}% (hipótese, origem D)" in text
     assert request.model_dump() == before

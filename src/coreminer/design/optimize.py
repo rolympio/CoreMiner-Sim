@@ -20,12 +20,19 @@ from coreminer.design.completeness import completeness_report
 from coreminer.design.cyclone import size_cyclone_battery
 from coreminer.design.diagnose import Reason, diagnose
 from coreminer.design.energy import bond_specific_energy_kwh_t, feed_f80_um
-from coreminer.design.schema import CycloneDesign, DesignRequest, DesignResult
+from coreminer.design.schema import (
+    MAX_CIRCULATING_LOAD_PERCENT as MAX_CIRCULATING_LOAD_PERCENT,  # padrão, reexportado
+)
+from coreminer.design.schema import (
+    CycloneDesign,
+    DesignRequest,
+    DesignResult,
+)
 from coreminer.project import PortRef, Project, SimulationResult, simulate
 from coreminer.solver.fixed_point import ConvergenceError
 
 # Restrições de viabilidade e faixas de busca. Origem D (hipóteses de engenharia, sem fonte).
-MAX_CIRCULATING_LOAD_PERCENT = 400.0
+# O limite de carga circulante é DesignRequest.max_circulating_load_percent (padrão 400%).
 MAX_GLOBAL_RESIDUAL_TPH = 1e-6
 CYCLONE_FEED_SOLIDS_PERCENT = (30.0, 60.0)
 POWER_RANGE_BOND = (0.3, 3.0)  # múltiplos da potência de Bond, se não houver limite pedido
@@ -37,21 +44,25 @@ PRESSURE_BAND_KPA = (50.0, 150.0)
 MAX_CORRECTIONS = 8
 CORRECTION_STEP = (0.7, 1.5)
 MAX_CONFIRM_CANDIDATES = 6
-CAP_EXCEEDED = f"acima do limite de {MAX_CIRCULATING_LOAD_PERCENT:.0f}% (origem D)"
+CAP_EXCEEDED = "acima do limite de carga circulante"  # marca as rejeições por esse limite
 CONFIRM_CAP_HIT = "limite de simulações da confirmação atingido"
 
-EXPERIMENTAL = [
-    "Moinho Herbst-Fuerstenau: cinética de exemplo (se1, ζ1, ζ2, β, γ, φ5), origem D, "
-    "não calibrada para este minério.",
-    "Ciclone de partição: nitidez 2 e 20% da água ao underflow, origem D.",
-    f"Carga circulante máxima {MAX_CIRCULATING_LOAD_PERCENT:.0f}% e sólidos na alimentação "
-    f"do ciclone entre {CYCLONE_FEED_SOLIDS_PERCENT[0]:.0f}% e "
-    f"{CYCLONE_FEED_SOLIDS_PERCENT[1]:.0f}%: limites de projeto, origem D.",
-    "Busca com o ciclone de partição; o projeto final troca-o pela bateria Plitt e é "
-    "re-simulado. A água de diluição supõe 20% de água ao underflow: com Plitt o % de "
-    "sólidos real na alimentação do ciclone difere (ver o projeto).",
-    mill.EXPERIMENTAL,
-]
+
+def experimental_notes(request: DesignRequest) -> list[str]:
+    """Premissas do projeto; o limite de carga circulante só é origem D se for o padrão."""
+    return [
+        "Moinho Herbst-Fuerstenau: cinética de exemplo (se1, ζ1, ζ2, β, γ, φ5), origem D, "
+        "não calibrada para este minério.",
+        "Ciclone de partição: nitidez 2 e 20% da água ao underflow, origem D.",
+        f"Carga circulante máxima {request.max_circulating_load_percent:.0f}% "
+        f"({request.circulating_load_limit_origin()}).",
+        f"Sólidos na alimentação do ciclone entre {CYCLONE_FEED_SOLIDS_PERCENT[0]:.0f}% e "
+        f"{CYCLONE_FEED_SOLIDS_PERCENT[1]:.0f}%: limites de projeto, origem D.",
+        "Busca com o ciclone de partição; o projeto final troca-o pela bateria Plitt e é "
+        "re-simulado. A água de diluição supõe 20% de água ao underflow: com Plitt o % de "
+        "sólidos real na alimentação do ciclone difere (ver o projeto).",
+        mill.EXPERIMENTAL,
+    ]
 
 
 def p80_band_note(request: DesignRequest, achieved_p80_um: float) -> str:
@@ -64,14 +75,17 @@ def p80_band_note(request: DesignRequest, achieved_p80_um: float) -> str:
     )
 
 
-def cap_notes(circulating_load_percent: float) -> list[str]:
-    """Aviso quando o limite de carga circulante (origem D) é a restrição ativa."""
-    if circulating_load_percent < 0.95 * MAX_CIRCULATING_LOAD_PERCENT:
+def cap_notes(
+    circulating_load_percent: float,
+    limit: float = MAX_CIRCULATING_LOAD_PERCENT,
+    origin: str = "hipótese, origem D",
+) -> list[str]:
+    """Aviso quando o limite de carga circulante é a restrição ativa."""
+    if circulating_load_percent < 0.95 * limit:
         return []
     return [
         f"Restrição ativa: carga circulante {circulating_load_percent:.0f}% no limite de "
-        f"{MAX_CIRCULATING_LOAD_PERCENT:.0f}% (hipótese, origem D). A energia específica "
-        "depende desse limite."
+        f"{limit:.0f}% ({origin}). A energia específica depende desse limite."
     ]
 
 
@@ -110,8 +124,9 @@ def _check(
         return "P80 do overflow não mensurável na malha de peneiras"
     if result.global_residual_tph > MAX_GLOBAL_RESIDUAL_TPH:
         return f"resíduo de massa {result.global_residual_tph:.1e} t/h acima da tolerância"
-    if load > MAX_CIRCULATING_LOAD_PERCENT:
-        return f"carga circulante {load:.0f}% {CAP_EXCEEDED}"
+    if load > (cap := request.max_circulating_load_percent):
+        origin = request.circulating_load_limit_origin()
+        return f"carga circulante {load:.0f}% {CAP_EXCEEDED} de {cap:.0f}% ({origin})"
     if pct is not None and dilution_water_tph(request, feed_tph, pct) < 0:
         return f"{pct:.0f}% de sólidos no ciclone exige menos água do que a alimentação traz"
     return _Point(power, d50, pct or 0.0, p80, load, result)
@@ -222,7 +237,7 @@ def _confirm(
     )
 
 
-def _summary(rejected: list[str]) -> list[str]:
+def _summary(rejected: list[str], limit: float) -> list[str]:
     """Quantos pontos da busca caíram por convergência, carga circulante ou outro motivo."""
     if not rejected:
         return []
@@ -230,7 +245,7 @@ def _summary(rejected: list[str]) -> list[str]:
     cap = sum(CAP_EXCEEDED in r for r in rejected)
     return [
         f"Pontos da busca descartados: {len(rejected)} ({conv} sem convergir, {cap} por carga "
-        f"circulante acima de {MAX_CIRCULATING_LOAD_PERCENT:.0f}%, "
+        f"circulante acima de {limit:.0f}%, "
         f"{len(rejected) - conv - cap} por outros motivos)."
     ]
 
@@ -325,6 +340,8 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
         ):
             spread.append(point)
     failures: list[str] = []
+    limit = request.max_circulating_load_percent
+    origin = request.circulating_load_limit_origin()
     capped_kw: list[float] = []  # pontos mais baratos descartados pelo limite de carga
     budget = _Budget(request.max_confirm_simulations)
     search["max_confirm_simulations"] = request.max_confirm_simulations
@@ -349,8 +366,8 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
         # Só conta como descartada a potência em que todos os % falharam (não a do resultado).
         capped = [
             f"Restrição ativa na confirmação com Plitt: o ponto de {kw:.0f} kW passou do "
-            f"limite de carga circulante de {MAX_CIRCULATING_LOAD_PERCENT:.0f}% (hipótese, "
-            "origem D). A energia específica depende desse limite."
+            f"limite de carga circulante de {limit:.0f}% ({origin}). A energia específica "
+            "depende desse limite."
             for kw in [kw for kw in capped_kw if kw != point.power_kw][:1]  # o mais barato
         ]
         feed = next(
@@ -367,9 +384,9 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
             specific_energy_kwh_t=final.power_kw / fresh_tph,
             bond_check_kwh_t=bond,
             experimental=[
-                *EXPERIMENTAL,
+                *experimental_notes(request),
                 p80_band_note(request, final.p80_um),
-                *cap_notes(final.circulating_load_percent),
+                *cap_notes(final.circulating_load_percent, limit, origin),
                 *capped,
             ],
             search=search,
@@ -377,8 +394,8 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
     best = closest[0] if closest else None
     facts: dict[str, Any] = {
         "best_p80_um": best.p80_um if best else None,
-        "details": [*_summary(rejected), *failures],
-        "max_load_percent": MAX_CIRCULATING_LOAD_PERCENT,
+        "details": [*_summary(rejected, limit), *failures],
+        "max_load_percent": limit,
         "limit_kw": hi,
         "needed_kw": bond_kw,
     }
@@ -403,7 +420,7 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
     return DesignResult(
         status="infeasible",
         bond_check_kwh_t=bond,
-        experimental=EXPERIMENTAL,
+        experimental=experimental_notes(request),
         diagnosis=diagnose(request, reason, **facts),
         search=search,
     )
