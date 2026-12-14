@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Abra o projeto da aula oito: um hidrociclone Plitt isolado, com alimentação de vinte toneladas por hora de sólidos e cinquenta de água. Clique no ciclone. Os fatores de calibração, F um a F quatro, valem um, que é o padrão."},
+ {"id":"s02","texto":"Abra Dados medidos, para comparar. No campo Medido na saída underflow, digite a passante acumulada, um valor para cada peneira, da maior para a menor: setenta e nove vírgula quatro, cinquenta e três vírgula sete, trinta e três vírgula um, dezessete vírgula seis e cinco vírgula três por cento. Atenção: estes dados são sintéticos, gerados por um modelo com fatores conhecidos, e servem só para demonstrar."},
+ {"id":"s03","texto":"Em Calibrar F um a F quatro, informe a fração de água ao underflow medida: zero vírgula vinte e dois. A pressão é opcional e fica vazia. Clique em Calibrar."},
+ {"id":"s04","texto":"O aviso mostra o desvio RMS no underflow antes e depois da calibração, em pontos percentuais: de cerca de um vírgula dois para cerca de zero vírgula zero três. Os fatores passam a F um perto de um vírgula quatro, F dois perto de zero vírgula nove e F três perto de um vírgula um."},
+ {"id":"s05","texto":"Clique em Simular. Os quadrados no gráfico de passante são a medição, e a curva do underflow passa por cima deles: é o Medido contra simulado. O que sobra de diferença é o desvio RMS."},
+ {"id":"s06","texto":"Cuidado com os limites. A calibração usa um único conjunto de dados, e aqui eles são sintéticos. Ela só vale para ciclones parecidos e na faixa de vazão medida. A Bateria de hidrociclones Plitt tem o mesmo botão Calibrar e um campo para o número de unidades iguais em paralelo; neste vídeo usamos um ciclone individual."}
+]

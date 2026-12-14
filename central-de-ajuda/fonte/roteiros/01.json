@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Esta é a primeira simulação. Com o aplicativo já aberto no navegador, você vê quatro áreas: a lista de Equipamentos, à esquerda; o Fluxograma, no centro; as Propriedades, à direita; e os Resultados, embaixo."},
+ {"id":"s02","texto":"No topo, abra o seletor Abrir exemplo e escolha Moagem. É um circuito fechado: um moinho de bolas, uma caixa, um ciclone e um misturador."},
+ {"id":"s03","texto":"Clique em Simular. Depois do cálculo, o painel de resultados informa que o reciclo convergiu em doze iterações, com carga circulante de duzentos e quarenta e nove vírgula seis por cento."},
+ {"id":"s04","texto":"Na tabela, cada linha é uma corrente. O overflow do ciclone, por exemplo, leva cem toneladas por hora de sólidos, com P oitenta de cento e seis vírgula sete micrômetros."},
+ {"id":"s05","texto":"Os avisos aparecem em amarelo: o modelo não foi calibrado nem validado em planta, e ainda há valores de exemplo no moinho e no ciclone. Eles lembram que estes números são demonstrativos."}
+]

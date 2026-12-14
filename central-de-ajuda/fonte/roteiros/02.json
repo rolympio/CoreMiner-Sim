@@ -1,0 +1,14 @@
+[
+ {"id":"s01","texto":"Vamos misturar duas alimentações e conferir quanto sai por cada ramo. Este é o fluxo pronto: um misturador, um divisor e as correntes já calculadas."},
+ {"id":"s02","texto":"Agora vamos montar tudo do zero. Primeiro, abra o exemplo de Moagem e clique em Salvar, para guardar uma cópia antes de alterar qualquer coisa."},
+ {"id":"s03","texto":"Para limpar o exemplo, segure Shift e arraste um retângulo sobre todo o fluxograma. Com os blocos selecionados, pressione Delete. O fluxograma fica vazio."},
+ {"id":"s04","texto":"Clique no fundo do fluxograma: o painel da direita mostra o projeto. Troque o nome para Mistura e divisão, para não confundir com o exemplo."},
+ {"id":"s05","texto":"Na lista de equipamentos, clique em Misturador ideal e depois em Divisor ideal. Cada clique insere um bloco, e os dois nascem quase empilhados. Arraste o divisor para a direita, deixando espaço para a ligação."},
+ {"id":"s06","texto":"Para ligar, pressione a bolinha product, na saída do misturador, arraste até a bolinha feed do divisor e solte. A linha que fica entre os dois blocos confirma a conexão."},
+ {"id":"s07","texto":"Clique no misturador. No painel, o Número de entradas é dois. Clique em Adicionar alimentação na porta first e digite os sólidos por faixa de tamanho: doze, quinze, quinze, dez, cinco e três toneladas por hora, somando sessenta. A água é noventa toneladas por hora. Cada valor vale assim que você digita."},
+ {"id":"s08","texto":"Faça o mesmo na porta second: quatro, oito, dez, oito, seis e quatro toneladas por hora, somando quarenta, com sessenta toneladas por hora de água."},
+ {"id":"s09","texto":"Clique no divisor. O campo Fração para a primeira saída vale zero vírgula cinco por padrão. Digite zero vírgula três: isso envia trinta por cento da alimentação para a saída first."},
+ {"id":"s10","texto":"Clique em Simular. A tabela mostra cem toneladas por hora de sólidos saindo do misturador, trinta na primeira saída do divisor e setenta na segunda. A água segue a mesma proporção: quarenta e cinco e cento e cinco toneladas por hora. O erro de balanço é zero."},
+ {"id":"s11","texto":"As etiquetas aparecem sobre as linhas depois de simular. Ocultar etiquetas as esconde, e Mostrar etiquetas as traz de volta. Desfazer reverte a última alteração, e o aviso de resultados desatualizados aparece. Refazer a reaplica."},
+ {"id":"s12","texto":"Exercício: volte a fração para zero vírgula cinco e preveja as vazões antes de simular. Devem sair cinquenta toneladas por hora de sólidos em cada ramo. O projeto inicial e a solução estão disponíveis para baixar nesta página."}
+]

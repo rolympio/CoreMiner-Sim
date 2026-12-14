@@ -1,0 +1,6 @@
+entrega/
+dist/
+midia/
+originais/
+node_modules/
+*.log

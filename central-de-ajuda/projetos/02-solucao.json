@@ -1,0 +1,122 @@
+{
+  "format_version": 1,
+  "name": "Mistura e divisão (aula 02)",
+  "apertures_um": [
+    1000,
+    500,
+    250,
+    125,
+    63
+  ],
+  "species": [
+    {
+      "id": "minério",
+      "density_t_m3": 3.5,
+      "fe_percent": null,
+      "sio2_percent": null
+    }
+  ],
+  "units": [
+    {
+      "id": "mixer-1",
+      "type": "core.mixer",
+      "params": {},
+      "position": {
+        "x": 80,
+        "y": 40
+      },
+      "appearance": {
+        "icon": "",
+        "color": "",
+        "flipped": false
+      },
+      "model_version": "1"
+    },
+    {
+      "id": "splitter-1",
+      "type": "core.splitter",
+      "params": {
+        "fraction_to_first": 0.3
+      },
+      "position": {
+        "x": 561.0665236051501,
+        "y": 99.93347639484978
+      },
+      "appearance": {
+        "icon": "",
+        "color": "",
+        "flipped": false
+      },
+      "model_version": "1"
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "unit": "mixer-1",
+        "port": "product"
+      },
+      "target": {
+        "unit": "splitter-1",
+        "port": "feed"
+      }
+    }
+  ],
+  "feeds": [
+    {
+      "target": {
+        "unit": "mixer-1",
+        "port": "first"
+      },
+      "solids_tph": [
+        [
+          12
+        ],
+        [
+          15
+        ],
+        [
+          15
+        ],
+        [
+          10
+        ],
+        [
+          5
+        ],
+        [
+          3
+        ]
+      ],
+      "water_tph": 90
+    },
+    {
+      "target": {
+        "unit": "mixer-1",
+        "port": "second"
+      },
+      "solids_tph": [
+        [
+          4
+        ],
+        [
+          8
+        ],
+        [
+          10
+        ],
+        [
+          8
+        ],
+        [
+          6
+        ],
+        [
+          4
+        ]
+      ],
+      "water_tph": 60
+    }
+  ],
+  "measurements": []
+}

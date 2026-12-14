@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Leia os resultados de cima para baixo. Depois de Simular, a primeira linha informa o tipo de circuito, quantas iterações o reciclo levou, o erro de balanço global e a carga circulante."},
+ {"id":"s02","texto":"A tabela traz uma corrente por linha: sólidos e água em toneladas por hora, percentual de sólidos, densidade da polpa e P oitenta. O overflow do ciclone sai com cem toneladas por hora de sólidos e P oitenta de cento e seis vírgula sete micrômetros."},
+ {"id":"s03","texto":"Abaixo, o gráfico de passante acumulado mostra a granulometria. Marque outras correntes, como o underflow do ciclone, para compará-las. Mais abaixo ficam os indicadores de cada equipamento: o ciclone tem d cinquenta efetivo de cento e dois vírgula nove micrômetros, e cada bloco mostra seu erro de balanço."},
+ {"id":"s04","texto":"Clique no ciclone e troque o Tamanho de corte, d cinquenta c, de cento e vinte e cinco para cem micrômetros. O aviso de resultados desatualizados aparece: a tabela ainda mostra o cálculo antigo."},
+ {"id":"s05","texto":"Clique em Simular. A carga circulante sobe de duzentos e quarenta e nove vírgula seis para duzentos e oitenta e oito vírgula um por cento, e o P oitenta do overflow cai de cento e seis vírgula sete para oitenta e oito vírgula cinco micrômetros. O aviso de valores de exemplo agora cita só o moinho."},
+ {"id":"s06","texto":"Convergência numérica significa que o cálculo fechou o reciclo e o balanço de massa fecha. Isso não prova que a planta se comporta assim: para isso é preciso comparar com dados medidos, tema da aula oito."}
+]

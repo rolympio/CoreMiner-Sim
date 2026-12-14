@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Para comparar cenários, simule primeiro o caso base. No exemplo Moagem, o tamanho de corte do ciclone é cento e vinte e cinco micrômetros. Clique em Guardar cenário: o caso fica gravado como cenário um."},
+ {"id":"s02","texto":"Agora altere só uma variável. Clique no ciclone, troque o tamanho de corte para cem micrômetros, mantendo todo o resto, e clique em Simular."},
+ {"id":"s03","texto":"A tabela Produtos por cenário mostra, lado a lado, o overflow do ciclone no cenário um e no atual. Os sólidos continuam em cem toneladas por hora, porque a alimentação não mudou. Já o P oitenta caiu de cento e seis vírgula sete para oitenta e oito vírgula cinco micrômetros: um corte mais fino dá um produto mais fino."},
+ {"id":"s04","texto":"No gráfico de passante, o tracejado mostra o cenário guardado, e a linha cheia mostra o atual. A comparação vale para cada corrente produto do circuito."},
+ {"id":"s05","texto":"Limpar cenários remove os guardados. Eles existem só na tela: não são gravados no arquivo do projeto quando você clica em Salvar."}
+]

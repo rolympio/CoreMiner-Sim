@@ -1,0 +1,44 @@
+<h1>Solução de problemas</h1>
+<p>Mensagens reais do aplicativo, cada uma reproduzida na versão usada por esta ajuda (data e commit no rodapé). Para cada uma: o que a causa, como corrigir e como confirmar.</p>
+<section id="entrada-sem-alimentacao"><h2>“Cada entrada precisa de exatamente uma conexão ou alimentação. Falta em: mixer-1.first, mixer-1.second.”</h2>
+<p><strong>Causa reproduzida:</strong> o misturador não tinha ligação nem alimentação nas portas <code>first</code> e <code>second</code> (removemos as duas alimentações e clicamos em <strong>Simular</strong>).</p>
+<p><strong>Correção:</strong> selecione o bloco e clique em <strong>Adicionar alimentação na porta first</strong> (e <strong>…second</strong>), ou ligue a saída de outro bloco à porta. Cada porta aceita <em>uma</em> ligação ou alimentação.</p>
+<p><strong>Confirmação:</strong> ao simular de novo, a tabela de correntes aparece em vez da mensagem em vermelho.</p></section>
+<section id="fracao-fora-da-faixa"><h2>“splitter-1: fraction_to_first: Input should be less than or equal to 1”</h2>
+<p><strong>Causa reproduzida:</strong> <strong>Fração para a 1ª saída</strong> foi preenchida com <code>1,5</code>. O campo aceita o texto, mas o núcleo rejeita a simulação porque a fração deve estar entre 0 e 1.</p>
+<p><strong>Correção:</strong> digite um valor de 0 a 1 (por exemplo, <code>0,3</code> = 30%).</p>
+<p><strong>Confirmação:</strong> <strong>Simular</strong> volta a produzir a tabela, com a divisão esperada.</p></section>
+<section id="valor-invalido"><h2>“Valor inválido: não aplicado.”</h2>
+<p><strong>Causa reproduzida:</strong> texto que não é número (por exemplo, <code>abc</code>) em um campo numérico. O valor anterior continua valendo.</p>
+<p><strong>Correção:</strong> digite um número; a vírgula decimal (<code>0,3</code>) e o ponto (<code>0.3</code>) são aceitos.</p>
+<p><strong>Confirmação:</strong> a mensagem volta a ser a dica normal do campo.</p></section>
+<section id="resultados-desatualizados"><h2>“Resultados desatualizados: simule novamente.”</h2>
+<p><strong>Causa reproduzida:</strong> qualquer mudança nos parâmetros, na malha ou nas alimentações depois da última simulação (também acontece após <strong>Desfazer</strong>).</p>
+<p><strong>Correção:</strong> clique em <strong>Simular</strong>.</p>
+<p><strong>Confirmação:</strong> o aviso some e a tabela reflete os parâmetros atuais.</p></section>
+<section id="nucleo-indisponivel"><h2>“Núcleo indisponível. Inicie a API e recarregue a página.”</h2>
+<p><strong>Causa reproduzida:</strong> o navegador não conseguiu falar com a API (bloqueamos as chamadas <code>/api</code> e clicamos em <strong>Simular</strong>).</p>
+<p><strong>Correção:</strong> no executável, confira se a janela preta ainda está aberta; em desenvolvimento, inicie <code>uv run --locked uvicorn coreminer.api:app</code>. Depois recarregue a página.</p>
+<p><strong>Confirmação:</strong> <code>/api/health</code> responde <code>{"status":"ok"}</code> e <strong>Simular</strong> funciona.</p></section>
+<section id="malha-alterada"><h2>“Malha alterada: alimentações redistribuídas preservando a tonelagem total.”</h2>
+<p>Não é um erro: aparece depois de editar as <strong>Peneiras</strong> do projeto. A tonelagem total é preservada, mas a distribuição entre faixas é refeita. Simule de novo e confira as alimentações (veja a <a href="../aulas/03/index.html">aula 03</a>).</p></section>
+<section id="blocos-fora-da-tela"><h2>Blocos inseridos não aparecem na tela</h2>
+<p><strong>Causa reproduzida:</strong> arrastar o retângulo de seleção (Shift + arrastar) pela borda inferior do fluxograma desloca a vista; os blocos novos, inseridos em posição fixa, ficam fora da área visível.</p>
+<p><strong>Correção:</strong> use o botão de ajustar à tela (ícone no canto inferior esquerdo do fluxograma, rótulo “Fit View”).</p>
+<p><strong>Confirmação:</strong> os blocos voltam à área visível.</p></section>
+<section id="importacao"><h2>Importação de CSV/Excel: “Colunas ausentes no cabeçalho”, “Esperadas 6 linhas…”, “Há célula vazia…”</h2>
+<p><strong>Mensagens reproduzidas</strong> (aula 04): <em>“Colunas ausentes no cabeçalho: minério”</em> (cabeçalho com outro nome), <em>“Esperadas 6 linhas de classes, encontradas 5”</em> (arquivo com menos linhas que faixas) e <em>“Há célula vazia ou não numérica na tabela”</em> (texto ou vazio nos valores).</p>
+<p><strong>Correção:</strong> primeira linha com o nome exato de cada mineral do projeto; uma linha por faixa, da mais grossa ao fundo, só com números (t/h).</p>
+<p><strong>Confirmação:</strong> ao importar o arquivo certo, o aviso some e a tabela é preenchida. Arquivos de teste na <a href="../aulas/04/index.html">aula 04</a>.</p></section>
+<section id="abrir-invalido"><h2>“Não foi possível abrir: o arquivo não é um JSON válido.”</h2>
+<p><strong>Causa reproduzida:</strong> o botão <strong>Abrir</strong> espera o JSON salvo pelo aplicativo; um CSV foi escolhido no lugar.</p>
+<p><strong>Correção:</strong> abra um arquivo gerado por <strong>Salvar</strong>. CSV e Excel só entram como <em>alimentação</em>, pelo campo <strong>Importar CSV ou Excel</strong> de cada porta.</p>
+<p><strong>Confirmação:</strong> o projeto abre e o nome aparece no cabeçalho (<a href="../aulas/10/index.html">aula 10</a>).</p></section>
+<section id="calibrar"><h2>“ciclone: informe a passante medida no underflow, um valor por abertura”</h2>
+<p><strong>Causa reproduzida:</strong> clique em <strong>Calibrar</strong> sem ter digitado a passante em <strong>Dados medidos → Medido na saída underflow</strong>. Digitar um número de valores diferente do de peneiras mostra “Valor inválido: não aplicado.”</p>
+<p><strong>Correção:</strong> digite um valor por peneira, da maior para a menor (<a href="../aulas/08/index.html">aula 08</a>).</p>
+<p><strong>Confirmação:</strong> aparece “Calibrado. Desvio RMS no underflow: … pontos %”.</p></section>
+<section id="soma-colunas"><h2>“separator-1: parâmetros: Value error, Cada espécie (coluna) deve somar 1 entre as saídas”</h2>
+<p><strong>Causa reproduzida:</strong> equipamento personalizado com a distribuição dos minerais de uma saída em 0,8 e a outra em 0,5 (coluna soma ≠ 1).</p>
+<p><strong>Correção:</strong> ajuste as frações para somarem 1 em cada coluna, e o mesmo para a água (<a href="../aulas/09/index.html">aula 09</a>).</p>
+<p><strong>Confirmação:</strong> <strong>Simular</strong> produz as saídas com os nomes escolhidos.</p></section>

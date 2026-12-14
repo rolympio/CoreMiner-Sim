@@ -1,0 +1,9 @@
+[
+ {"id":"s01","texto":"Vamos reconstruir o circuito fechado de moagem, bloco por bloco, e depois comparar com o exemplo salvo. Comece limpando o fluxograma: segure Shift, arraste um retângulo sobre tudo e pressione Delete."},
+ {"id":"s02","texto":"Insira quatro blocos pela lista de equipamentos: Misturador ideal, Moinho de bolas P B M, outro Misturador ideal e Hidrociclone, curva de partição. Arraste cada bloco para uma posição própria."},
+ {"id":"s03","texto":"Dê a cada bloco o nome do exemplo. Selecione o bloco, digite o nome no campo Nome tag e clique em Renomear: misturador, moinho, caixa e ciclone."},
+ {"id":"s04","texto":"Agora ligue as portas. Product do misturador vai à feed do moinho. Product do moinho vai à first da caixa. Product da caixa vai à feed do ciclone. E o underflow do ciclone volta à second do misturador, fechando o reciclo."},
+ {"id":"s05","texto":"Alimente a porta first do misturador com cem toneladas por hora de sólidos nas seis faixas: vinte, vinte e cinco, vinte, quinze, doze e oito, com quarenta de água. Na porta second da caixa entra só água: duzentas toneladas por hora."},
+ {"id":"s06","texto":"Clique em Simular. O reciclo convergiu em doze iterações, com carga circulante de duzentos e quarenta e nove vírgula seis por cento. No gráfico Convergência do reciclo, o resíduo cai a cada iteração, até dois vírgula dois vezes dez elevado a menos nove toneladas por hora."},
+ {"id":"s07","texto":"Para comparar, abra o exemplo Moagem e simule. As correntes são idênticas, porque os blocos usam os mesmos valores de exemplo, e por isso o aviso de valores de exemplo continua. Convergir é um resultado numérico: não é validação em planta."}
+]

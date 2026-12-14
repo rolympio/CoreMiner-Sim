@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Abra o projeto inicial, com um misturador ainda sem alimentação. Clique no misturador e em Adicionar alimentação na porta first. Você pode digitar célula por célula, uma faixa de tamanho de cada vez, mas isso é trabalhoso quando há muitas faixas."},
+ {"id":"s02","texto":"Colar uma coluna copiada da planilha dentro de uma célula não funciona: o texto fica com espaços, a célula é marcada como inválida e o valor não é aplicado. Colar um único número funciona. Para tabelas inteiras, use a importação."},
+ {"id":"s03","texto":"Em Importar CSV ou Excel, escolha o arquivo zero quatro, alimentação, ponto csv. Ele tem o cabeçalho minério e seis linhas, da faixa mais grossa ao fundo, em toneladas por hora. A tabela é preenchida. A água não vem do arquivo: digite quarenta toneladas por hora."},
+ {"id":"s04","texto":"A porta second recebe o arquivo Excel, no mesmo formato. Depois digite sessenta toneladas por hora de água."},
+ {"id":"s05","texto":"Se o cabeçalho não tem o nome do mineral do projeto, o aplicativo recusa o arquivo e avisa: colunas ausentes no cabeçalho. Importe o arquivo de colunas erradas para ver o aviso, e corrija importando de novo o arquivo certo."},
+ {"id":"s06","texto":"Clique em Simular. O misturador soma as duas alimentações: duzentas toneladas por hora de sólidos e cem toneladas por hora de água."}
+]

@@ -1,0 +1,1452 @@
+[
+  {
+    "arquivo": "01-inicio.webp",
+    "original": "originais/01/capturas/01-inicio.png",
+    "aula": "01",
+    "passo": "Tela inicial do aplicativo com o exemplo de moagem",
+    "instante_s": 1.03,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "01-exemplo.webp",
+    "original": "originais/01/capturas/01-exemplo.png",
+    "aula": "01",
+    "passo": "Exemplo Moagem: moinho, caixa, ciclone e misturador",
+    "instante_s": 20.17,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "01-simulado.webp",
+    "original": "originais/01/capturas/01-simulado.png",
+    "aula": "01",
+    "passo": "Resultado: reciclo convergido e carga circulante",
+    "instante_s": 36.12,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "01-corrente.webp",
+    "original": "originais/01/capturas/01-corrente.png",
+    "aula": "01",
+    "passo": "Linha ciclone · overflow (produto) na tabela de correntes",
+    "instante_s": 51.24,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "01-avisos.webp",
+    "original": "originais/01/capturas/01-avisos.png",
+    "aula": "01",
+    "passo": "Avisos em amarelo: modelo não validado e valores de exemplo",
+    "instante_s": 64.8,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "01",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 75.7,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/01/video/page@8e178d6d0c5e5e7a615ddebddbe3fdda.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "01",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "01",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "02-pronto.webp",
+    "original": "originais/02/capturas/02-pronto.png",
+    "aula": "02",
+    "passo": "Fluxo pronto: misturador, divisor e correntes calculadas",
+    "instante_s": 5.05,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-exemplo-aberto.webp",
+    "original": "originais/02/capturas/02-exemplo-aberto.png",
+    "aula": "02",
+    "passo": "Exemplo Moagem aberto",
+    "instante_s": 15.71,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-selecionado.webp",
+    "original": "originais/02/capturas/02-selecionado.png",
+    "aula": "02",
+    "passo": "Todos os blocos selecionados por retângulo com Shift",
+    "instante_s": 27.58,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-vazio.webp",
+    "original": "originais/02/capturas/02-vazio.png",
+    "aula": "02",
+    "passo": "Fluxograma vazio",
+    "instante_s": 28.88,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-projeto.webp",
+    "original": "originais/02/capturas/02-projeto.png",
+    "aula": "02",
+    "passo": "Painel Projeto com o nome alterado",
+    "instante_s": 43.45,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-biblioteca.webp",
+    "original": "originais/02/capturas/02-biblioteca.png",
+    "aula": "02",
+    "passo": "Biblioteca de equipamentos até Fluxo e personalizados",
+    "instante_s": 50,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-empilhados.webp",
+    "original": "originais/02/capturas/02-empilhados.png",
+    "aula": "02",
+    "passo": "Misturador e divisor inseridos, quase sobrepostos",
+    "instante_s": 52.61,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-separados.webp",
+    "original": "originais/02/capturas/02-separados.png",
+    "aula": "02",
+    "passo": "Divisor arrastado para a direita",
+    "instante_s": 55.31,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-antes-ligar.webp",
+    "original": "originais/02/capturas/02-antes-ligar.png",
+    "aula": "02",
+    "passo": "Antes de ligar as portas",
+    "instante_s": 63.69,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-depois-ligar.webp",
+    "original": "originais/02/capturas/02-depois-ligar.png",
+    "aula": "02",
+    "passo": "Ligação concluída: linha entre product e feed",
+    "instante_s": 68.68,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-misturador.webp",
+    "original": "originais/02/capturas/02-misturador.png",
+    "aula": "02",
+    "passo": "Misturador selecionado: painel de Parâmetros",
+    "instante_s": 78.8,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-alim-first.webp",
+    "original": "originais/02/capturas/02-alim-first.png",
+    "aula": "02",
+    "passo": "Alimentação da porta first preenchida",
+    "instante_s": 94.55,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-alim-second.webp",
+    "original": "originais/02/capturas/02-alim-second.png",
+    "aula": "02",
+    "passo": "Alimentação da porta second preenchida",
+    "instante_s": 118.66,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-divisor.webp",
+    "original": "originais/02/capturas/02-divisor.png",
+    "aula": "02",
+    "passo": "Divisor selecionado: Fração para a 1ª saída = 0,5",
+    "instante_s": 120.52,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-fracao.webp",
+    "original": "originais/02/capturas/02-fracao.png",
+    "aula": "02",
+    "passo": "Fração para a 1ª saída = 0,3",
+    "instante_s": 122.53,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-resultado.webp",
+    "original": "originais/02/capturas/02-resultado.png",
+    "aula": "02",
+    "passo": "Resultado: 30 t/h e 70 t/h de sólidos nas saídas do divisor",
+    "instante_s": 144.23,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-sem-etiquetas.webp",
+    "original": "originais/02/capturas/02-sem-etiquetas.png",
+    "aula": "02",
+    "passo": "Etiquetas ocultas",
+    "instante_s": 160.23,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-com-etiquetas.webp",
+    "original": "originais/02/capturas/02-com-etiquetas.png",
+    "aula": "02",
+    "passo": "Etiquetas mostradas sobre as linhas",
+    "instante_s": 163.1,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-desfeito.webp",
+    "original": "originais/02/capturas/02-desfeito.png",
+    "aula": "02",
+    "passo": "Após Desfazer: aviso de resultados desatualizados",
+    "instante_s": 165.02,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "02-exercicio.webp",
+    "original": "originais/02/capturas/02-exercicio.png",
+    "aula": "02",
+    "passo": "Exercício: fração 0,5 gera 50 t/h em cada saída",
+    "instante_s": 188.36,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "02",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 195.5,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/02/video/page@7361e67ec60fafe8b26e579b357ae480.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "02",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "02",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "03-aberto.webp",
+    "original": "originais/03/capturas/03-aberto.png",
+    "aula": "03",
+    "passo": "Projeto da aula 02 aberto",
+    "instante_s": 2.21,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-projeto.webp",
+    "original": "originais/03/capturas/03-projeto.png",
+    "aula": "03",
+    "passo": "Painel Propriedades mostrando o Projeto",
+    "instante_s": 3.55,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-malha.webp",
+    "original": "originais/03/capturas/03-malha.png",
+    "aula": "03",
+    "passo": "Malha com a abertura 38 e o aviso de redistribuição",
+    "instante_s": 35.88,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-misturador.webp",
+    "original": "originais/03/capturas/03-misturador.png",
+    "aula": "03",
+    "passo": "Misturador selecionado: Parâmetros e alimentações com sete faixas",
+    "instante_s": 52.59,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-tres-entradas.webp",
+    "original": "originais/03/capturas/03-tres-entradas.png",
+    "aula": "03",
+    "passo": "Misturador com três entradas: nova porta input_3",
+    "instante_s": 68.38,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "03-volta-projeto.webp",
+    "original": "originais/03/capturas/03-volta-projeto.png",
+    "aula": "03",
+    "passo": "De volta ao painel Projeto",
+    "instante_s": 75.63,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "03",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 86.2,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/03/video/page@444ac0834ba48564e022f61a35d42dd5.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "03",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "03",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "04-digitando.webp",
+    "original": "originais/04/capturas/04-digitando.png",
+    "aula": "04",
+    "passo": "Digitação célula a célula na alimentação first",
+    "instante_s": 10.01,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-colar-coluna.webp",
+    "original": "originais/04/capturas/04-colar-coluna.png",
+    "aula": "04",
+    "passo": "Coluna colada em uma célula: célula inválida, valor não aplicado",
+    "instante_s": 23.73,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-colar-numero.webp",
+    "original": "originais/04/capturas/04-colar-numero.png",
+    "aula": "04",
+    "passo": "Um único número colado é aceito",
+    "instante_s": 27.41,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-importou-csv.webp",
+    "original": "originais/04/capturas/04-importou-csv.png",
+    "aula": "04",
+    "passo": "Alimentação first preenchida pelo CSV; água digitada",
+    "instante_s": 44.59,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-importou-xlsx.webp",
+    "original": "originais/04/capturas/04-importou-xlsx.png",
+    "aula": "04",
+    "passo": "Alimentação second preenchida pelo Excel; água digitada",
+    "instante_s": 65.35,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-erro-colunas.webp",
+    "original": "originais/04/capturas/04-erro-colunas.png",
+    "aula": "04",
+    "passo": "Aviso: Colunas ausentes no cabeçalho: minério",
+    "instante_s": 70.84,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-corrigido.webp",
+    "original": "originais/04/capturas/04-corrigido.png",
+    "aula": "04",
+    "passo": "Arquivo correto importado: aviso some",
+    "instante_s": 74.25,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "04-resultado.webp",
+    "original": "originais/04/capturas/04-resultado.png",
+    "aula": "04",
+    "passo": "Produto do misturador: 200 t/h de sólidos e 100 t/h de água",
+    "instante_s": 91.9,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "04",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 98,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/04/video/page@debf306fbe8508a49be19b4a2dfc82b9.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "04",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "04",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "05-vazio.webp",
+    "original": "originais/05/capturas/05-vazio.png",
+    "aula": "05",
+    "passo": "Fluxograma vazio",
+    "instante_s": 8.52,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-empilhados.webp",
+    "original": "originais/05/capturas/05-empilhados.png",
+    "aula": "05",
+    "passo": "Quatro blocos inseridos",
+    "instante_s": 26.7,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-posicionados.webp",
+    "original": "originais/05/capturas/05-posicionados.png",
+    "aula": "05",
+    "passo": "Blocos posicionados",
+    "instante_s": 39.7,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-nomes.webp",
+    "original": "originais/05/capturas/05-nomes.png",
+    "aula": "05",
+    "passo": "Blocos com os nomes do exemplo",
+    "instante_s": 62.45,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-ligado-parcial.webp",
+    "original": "originais/05/capturas/05-ligado-parcial.png",
+    "aula": "05",
+    "passo": "Três ligações feitas",
+    "instante_s": 72.69,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-ligado.webp",
+    "original": "originais/05/capturas/05-ligado.png",
+    "aula": "05",
+    "passo": "Reciclo fechado: underflow do ciclone volta ao misturador",
+    "instante_s": 76.77,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-alimentacoes.webp",
+    "original": "originais/05/capturas/05-alimentacoes.png",
+    "aula": "05",
+    "passo": "Alimentações configuradas",
+    "instante_s": 106.17,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-simulado.webp",
+    "original": "originais/05/capturas/05-simulado.png",
+    "aula": "05",
+    "passo": "Simulação da montagem manual",
+    "instante_s": 110.79,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "05-exemplo.webp",
+    "original": "originais/05/capturas/05-exemplo.png",
+    "aula": "05",
+    "passo": "Exemplo salvo simulado: mesma tabela",
+    "instante_s": 137.44,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "05",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 149.8,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/05/video/page@164a8d1e60e3c2011e176d9240ff26cb.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "05",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "05",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "06-cabecalho.webp",
+    "original": "originais/06/capturas/06-cabecalho.png",
+    "aula": "06",
+    "passo": "Primeira linha dos resultados: iterações, erro de balanço e carga circulante",
+    "instante_s": 7.9,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-tabela.webp",
+    "original": "originais/06/capturas/06-tabela.png",
+    "aula": "06",
+    "passo": "Tabela de correntes: overflow do ciclone",
+    "instante_s": 20.79,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-passante.webp",
+    "original": "originais/06/capturas/06-passante.png",
+    "aula": "06",
+    "passo": "Gráfico de passante acumulado com overflow e underflow do ciclone",
+    "instante_s": 39.94,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-indicadores.webp",
+    "original": "originais/06/capturas/06-indicadores.png",
+    "aula": "06",
+    "passo": "Indicadores por equipamento: d50 efetivo do ciclone e erros de balanço",
+    "instante_s": 43.19,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-desatualizado.webp",
+    "original": "originais/06/capturas/06-desatualizado.png",
+    "aula": "06",
+    "passo": "Aviso de resultados desatualizados após alterar o d50c",
+    "instante_s": 66.42,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-novo-resultado.webp",
+    "original": "originais/06/capturas/06-novo-resultado.png",
+    "aula": "06",
+    "passo": "Após simular de novo: carga circulante 288,1% e P80 do overflow 88,5 µm",
+    "instante_s": 81.56,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "06-convergencia.webp",
+    "original": "originais/06/capturas/06-convergencia.png",
+    "aula": "06",
+    "passo": "Gráfico de convergência do reciclo",
+    "instante_s": 104.23,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "06",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 118.9,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/06/video/page@fee6a9a76b0c73ae277ba1f18f43d5bc.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "06",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "06",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "07-guardado.webp",
+    "original": "originais/07/capturas/07-guardado.png",
+    "aula": "07",
+    "passo": "Cenário guardado: aparece Limpar cenários",
+    "instante_s": 8.94,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "07-cenarios.webp",
+    "original": "originais/07/capturas/07-cenarios.png",
+    "aula": "07",
+    "passo": "Produtos por cenário: cenário 1 e atual lado a lado",
+    "instante_s": 32.77,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "07-grafico.webp",
+    "original": "originais/07/capturas/07-grafico.png",
+    "aula": "07",
+    "passo": "Gráfico de passante: tracejado é o cenário guardado",
+    "instante_s": 62.27,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "07-limpo.webp",
+    "original": "originais/07/capturas/07-limpo.png",
+    "aula": "07",
+    "passo": "Cenários removidos",
+    "instante_s": 75.77,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "07",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 80.9,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/07/video/page@69610bd85d4783fd90b56e16b1ba4fae.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "07",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "07",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "08-ciclone.webp",
+    "original": "originais/08/capturas/08-ciclone.png",
+    "aula": "08",
+    "passo": "Hidrociclone (Plitt) selecionado: parâmetros e fatores F1–F4 em 1",
+    "instante_s": 5.11,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-calibrar.webp",
+    "original": "originais/08/capturas/08-calibrar.png",
+    "aula": "08",
+    "passo": "Bloco Calibrar F1–F4",
+    "instante_s": 6.84,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-medido.webp",
+    "original": "originais/08/capturas/08-medido.png",
+    "aula": "08",
+    "passo": "Passante medida (sintética) digitada para a saída underflow",
+    "instante_s": 27.81,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-calibrado.webp",
+    "original": "originais/08/capturas/08-calibrado.png",
+    "aula": "08",
+    "passo": "Aviso de calibração com desvio RMS antes e depois",
+    "instante_s": 74.39,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-fatores.webp",
+    "original": "originais/08/capturas/08-fatores.png",
+    "aula": "08",
+    "passo": "Fatores F1–F4 após a calibração",
+    "instante_s": 75.39,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-medido-simulado.webp",
+    "original": "originais/08/capturas/08-medido-simulado.png",
+    "aula": "08",
+    "passo": "Passante: quadrados medidos sobre a curva simulada do underflow",
+    "instante_s": 105.45,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "08-limites.webp",
+    "original": "originais/08/capturas/08-limites.png",
+    "aula": "08",
+    "passo": "Resultado final da aula (limites no texto)",
+    "instante_s": 117.7,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "08",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 140.8,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/08/video/page@82616f0e379063dd6e4f9515a8e6187c.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "08",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "08",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "09-padrao.webp",
+    "original": "originais/09/capturas/09-padrao.png",
+    "aula": "09",
+    "passo": "Equipamento personalizado com saídas out_1 e out_2",
+    "instante_s": 8.6,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-saidas.webp",
+    "original": "originais/09/capturas/09-saidas.png",
+    "aula": "09",
+    "passo": "Saídas renomeadas para concentrado e rejeito",
+    "instante_s": 13.66,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-distribuicao.webp",
+    "original": "originais/09/capturas/09-distribuicao.png",
+    "aula": "09",
+    "passo": "Distribuição de minerais (0,8/0,2) e de água (0,3/0,7)",
+    "instante_s": 29.55,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-desenho.webp",
+    "original": "originais/09/capturas/09-desenho.png",
+    "aula": "09",
+    "passo": "Ícone magnético, cor amarela e portas invertidas",
+    "instante_s": 47.61,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-meus.webp",
+    "original": "originais/09/capturas/09-meus.png",
+    "aula": "09",
+    "passo": "Seção Meus equipamentos com o novo botão",
+    "instante_s": 65.79,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-resultado.webp",
+    "original": "originais/09/capturas/09-resultado.png",
+    "aula": "09",
+    "passo": "Saídas concentrado e rejeito: 80/12 e 20/28 t/h",
+    "instante_s": 97.16,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "09-recarregado.webp",
+    "original": "originais/09/capturas/09-recarregado.png",
+    "aula": "09",
+    "passo": "Após recarregar: exemplo no fluxograma e Meus equipamentos preservado",
+    "instante_s": 99.8,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "09",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 113.8,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/09/video/page@497453f12a59c7459fc37b0a5e31b371.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "09",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "09",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "10-salvo.webp",
+    "original": "originais/10/capturas/10-salvo.png",
+    "aula": "10",
+    "passo": "Salvar baixa o JSON do projeto: Mistura e divisão aula 02.json",
+    "instante_s": 8.14,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-reaberto.webp",
+    "original": "originais/10/capturas/10-reaberto.png",
+    "aula": "10",
+    "passo": "Arquivo reaberto: projeto de volta, sem resultados",
+    "instante_s": 25.42,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-resultados-iguais.webp",
+    "original": "originais/10/capturas/10-resultados-iguais.png",
+    "aula": "10",
+    "passo": "Resultados iguais após reabrir e simular",
+    "instante_s": 28.75,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-excel.webp",
+    "original": "originais/10/capturas/10-excel.png",
+    "aula": "10",
+    "passo": "Botão Excel clicado: o navegador baixa a planilha",
+    "instante_s": 39.59,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-csv.webp",
+    "original": "originais/10/capturas/10-csv.png",
+    "aula": "10",
+    "passo": "Botão CSV clicado: o navegador baixa o arquivo de texto",
+    "instante_s": 53.09,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "10-fim.webp",
+    "original": "originais/10/capturas/10-fim.png",
+    "aula": "10",
+    "passo": "Resumo",
+    "instante_s": 69.12,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "10",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 87.4,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/10/video/page@a4731668f37a77590e7cb14518ef907c.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "10",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "10",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "11-aberto.webp",
+    "original": "originais/11/capturas/11-aberto.png",
+    "aula": "11",
+    "passo": "Exemplo Minério de ferro: britagem e concentração",
+    "instante_s": 5.41,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-entrada.webp",
+    "original": "originais/11/capturas/11-entrada.png",
+    "aula": "11",
+    "passo": "Bloco entrada com a alimentação",
+    "instante_s": 7.08,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-simulado.webp",
+    "original": "originais/11/capturas/11-simulado.png",
+    "aula": "11",
+    "passo": "Resultado: reciclo da peneira com 59,4% de carga circulante",
+    "instante_s": 26.05,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-concentrado.webp",
+    "original": "originais/11/capturas/11-concentrado.png",
+    "aula": "11",
+    "passo": "filtro · underflow (produto): concentrado final",
+    "instante_s": 43.69,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-hematita.webp",
+    "original": "originais/11/capturas/11-hematita.png",
+    "aula": "11",
+    "passo": "Linhas da alimentação e do concentrado com % de hematita",
+    "instante_s": 61.54,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "11-recuperacoes.webp",
+    "original": "originais/11/capturas/11-recuperacoes.png",
+    "aula": "11",
+    "passo": "Coluna Recuperação Fe (%) nas quatro correntes de produto",
+    "instante_s": 93.41,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "11",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 115.4,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/11/video/page@1696e1ba0d65621e8bd7edc7654af47f.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "11",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "11",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "12-aberto.webp",
+    "original": "originais/12/capturas/12-aberto.png",
+    "aula": "12",
+    "passo": "Exemplo Pelotamento em circuito fechado",
+    "instante_s": 4.97,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "12-disco.webp",
+    "original": "originais/12/capturas/12-disco.png",
+    "aula": "12",
+    "passo": "Disco: tamanho característico e uniformidade",
+    "instante_s": 24.51,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "12-peneira.webp",
+    "original": "originais/12/capturas/12-peneira.png",
+    "aula": "12",
+    "passo": "Peneira de rolos: corte inferior e superior",
+    "instante_s": 46.53,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "12-simulado.webp",
+    "original": "originais/12/capturas/12-simulado.png",
+    "aula": "12",
+    "passo": "Resultado do circuito de pelotamento",
+    "instante_s": 63.16,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "12-correntes.webp",
+    "original": "originais/12/capturas/12-correntes.png",
+    "aula": "12",
+    "passo": "Correntes do circuito: bolas verdes, grossos, finos, retorno e produto",
+    "instante_s": 80.07,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "12",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 105.7,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/12/video/page@84c145464a382f72550c1b9ea631e5e2.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "12",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "12",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "13-exemplo.webp",
+    "original": "originais/13/capturas/13-exemplo.png",
+    "aula": "13",
+    "passo": "Exemplo de moagem aberto",
+    "instante_s": 7.24,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-planilha-modelo-botao.webp",
+    "original": "originais/13/capturas/13-planilha-modelo-botao.png",
+    "aula": "13",
+    "passo": "Botão Planilha-modelo clicado: o arquivo é baixado",
+    "instante_s": 10.6,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-planilha-aberta.webp",
+    "original": "originais/13/capturas/13-planilha-aberta.png",
+    "aula": "13",
+    "passo": "Conteúdo da planilha-modelo: abas Alimentação e Dados medidos, células amarelas",
+    "instante_s": 18.29,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-conferencia.webp",
+    "original": "originais/13/capturas/13-conferencia.png",
+    "aula": "13",
+    "passo": "Tela de conferência: antes e depois, medidas e avisos; nada foi alterado ainda",
+    "instante_s": 45.29,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-importado.webp",
+    "original": "originais/13/capturas/13-importado.png",
+    "aula": "13",
+    "passo": "Dados importados; o aviso lembra que Desfazer volta ao estado anterior",
+    "instante_s": 65.3,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-simulado.webp",
+    "original": "originais/13/capturas/13-simulado.png",
+    "aula": "13",
+    "passo": "Simulação com a alimentação importada",
+    "instante_s": 69.41,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-desfeito.webp",
+    "original": "originais/13/capturas/13-desfeito.png",
+    "aula": "13",
+    "passo": "Desfazer: o projeto volta ao estado anterior à importação",
+    "instante_s": 73.57,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "13-erro-linha.webp",
+    "original": "originais/13/capturas/13-erro-linha.png",
+    "aula": "13",
+    "passo": "Planilha com linha inserida: o programa recusa e indica a célula",
+    "instante_s": 76.91,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "13",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 87.4,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/13/video/page@0e93e37e4e41dd3a4ad033a4855011fc.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "13",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "13",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/02-exercicio-0_5.json",
+    "aula": "02",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/02-inicial.json",
+    "aula": "02",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/02-solucao.json",
+    "aula": "02",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/04-alimentacao.csv",
+    "aula": "04",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/04-alimentacao.xlsx",
+    "aula": "04",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/04-celula-invalida.csv",
+    "aula": "04",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/04-colunas-erradas.csv",
+    "aula": "04",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/04-faltam-classes.csv",
+    "aula": "04",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/04-inicial.json",
+    "aula": "04",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/04-solucao.json",
+    "aula": "04",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/08-inicial.json",
+    "aula": "08",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/08-medicao-sintetica.json",
+    "aula": "08",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/10-exportado.csv",
+    "aula": "10",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/10-exportado.xlsx",
+    "aula": "10",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/13-planilha-linha-inserida.xlsx",
+    "aula": "13",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/13-planilha-modelo.xlsx",
+    "aula": "13",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/13-planilha-preenchida.xlsx",
+    "aula": "13",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  }
+]

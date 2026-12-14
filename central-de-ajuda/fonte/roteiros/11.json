@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Abra o exemplo Minério de ferro. A alimentação, de trezentas toneladas por hora de sólidos, entra no bloco entrada: sessenta por cento de hematita e quarenta por cento de quartzo, com teor de ferro de quarenta e um vírgula nove por cento."},
+ {"id":"s02","texto":"Clique em Simular. O circuito tem uma peneira com britador em circuito fechado, depois moinho, espiral, flotação e filtro. A carga circulante da peneira é de cinquenta e nove vírgula quatro por cento."},
+ {"id":"s03","texto":"Os produtos finais são as correntes marcadas como produto: o rejeito da espiral, a espuma da flotação e as duas saídas do filtro. O concentrado final é o underflow do filtro: cento e cinquenta e três vírgula sete toneladas por hora, com sessenta e oito vírgula oito por cento de ferro."},
+ {"id":"s04","texto":"Siga a hematita. A alimentação traz cento e oitenta toneladas por hora, sessenta por cento de trezentos. No underflow do filtro saem cento e cinquenta e três vírgula sete toneladas por hora, com noventa e oito vírgula quatro por cento de hematita: cerca de cento e cinquenta e uma toneladas por hora. A recuperação é cento e cinquenta e um dividido por cento e oitenta: oitenta e quatro por cento."},
+ {"id":"s05","texto":"A coluna Recuperação de ferro confirma: oitenta e quatro por cento no concentrado final, dez vírgula cinco por cento no rejeito da espiral, cinco vírgula um na espuma da flotação e zero vírgula quatro no overflow do filtro. Somam cem por cento."}
+]

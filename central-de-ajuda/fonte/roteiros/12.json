@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Abra o exemplo Pelotamento. O circuito tem quatro blocos: um misturador de retorno, o alimentador, o disco de pelotamento e a peneira de rolos com dois cortes. A alimentação é de cem toneladas por hora de sólidos, com zero vírgula seis por cento de aglomerante."},
+ {"id":"s02","texto":"Clique no disco. Seus parâmetros são o tamanho característico da pelota, que é o tamanho abaixo do qual está sessenta e três por cento da massa, e a uniformidade dos tamanhos. O modelo apenas declara essa distribuição: ele não prevê o crescimento das pelotas, nem inclui a queima."},
+ {"id":"s03","texto":"Clique na peneira. O corte inferior devolve as pelotas pequenas como finos, e o corte superior devolve as grandes como grossos. Só as pelotas entre os dois cortes saem como produto."},
+ {"id":"s04","texto":"Clique em Simular. O reciclo convergiu em três iterações, com carga circulante de vinte e oito vírgula nove por cento. O produto da peneira sai com cem toneladas por hora e P oitenta de um vírgula trinta e cinco centímetros."},
+ {"id":"s05","texto":"Siga as correntes. As bolas verdes saem do disco com cento e vinte e oito vírgula noventa e quatro toneladas por hora. A peneira devolve dez vírgula vinte e cinco de grossos e dezoito vírgula sessenta e nove de finos, que voltam como retorno: vinte e oito vírgula noventa e quatro toneladas por hora. O resto, cem toneladas por hora, é o produto."}
+]

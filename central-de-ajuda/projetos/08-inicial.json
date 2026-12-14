@@ -1,0 +1,73 @@
+{
+  "format_version": 1,
+  "name": "Calibração do ciclone Plitt (aula 08)",
+  "apertures_um": [
+    1000.0,
+    500.0,
+    250.0,
+    125.0,
+    63.0
+  ],
+  "species": [
+    {
+      "id": "minério",
+      "density_t_m3": 3.5,
+      "fe_percent": null,
+      "sio2_percent": null
+    }
+  ],
+  "units": [
+    {
+      "id": "ciclone",
+      "type": "grinding.plitt_cyclone",
+      "params": {
+        "cyclone_cm": 25,
+        "inlet_cm": 6,
+        "vortex_cm": 8,
+        "apex_cm": 5,
+        "free_vortex_cm": 60
+      },
+      "position": {
+        "x": 300,
+        "y": 120
+      },
+      "appearance": {
+        "icon": "",
+        "color": "",
+        "flipped": false
+      },
+      "model_version": "2"
+    }
+  ],
+  "connections": [],
+  "feeds": [
+    {
+      "target": {
+        "unit": "ciclone",
+        "port": "feed"
+      },
+      "solids_tph": [
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          4
+        ],
+        [
+          3
+        ],
+        [
+          2.4
+        ],
+        [
+          1.6
+        ]
+      ],
+      "water_tph": 50.0
+    }
+  ],
+  "measurements": []
+}
