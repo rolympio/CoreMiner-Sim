@@ -3,7 +3,7 @@
 
 #define MyAppName "CoreMiner-Sim"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.2.0"
+  #define MyAppVersion "0.3.0"
 #endif
 #define MyAppPublisher "CoreMiner-Sim"
 #define MyAppURL "https://github.com/rolympio/CoreMiner-Sim"

@@ -802,10 +802,12 @@ export function App() {
             key={mapSource.view.sheet}
             project={project}
             view={mapSource.view}
+            error={error}
             onSheet={(sheet) => void inspectSheet(mapSource.base64, sheet)}
             onPreview={(m) => void previewMapped(m)}
             onCancel={() => {
               setMapSource(null);
+              setError('');
             }}
           />
         )}

@@ -93,7 +93,7 @@ ${aside}
 
 // ---------- Aulas ----------
 function parseLesson(file) {
-  const raw = fs.readFileSync(file, 'utf8');
+  const raw = fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
   const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   return { meta: JSON.parse(m[1]), body: m[2] };
 }
