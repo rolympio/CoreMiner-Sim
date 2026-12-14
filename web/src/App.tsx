@@ -13,6 +13,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api/client';
 import * as history from './history';
 import { EquipmentIcon, grouped } from './icons';
+import { ImportDialog } from './ImportDialog';
+import { applyImport, fileToBase64, type ImportPreview } from './importData';
 import { ProjectSettings, UnitInspector } from './Inspector';
 import { loadTemplates, saveTemplates, type Template } from './library';
 import {
@@ -90,6 +92,8 @@ export function App() {
   const [revision, setRevision] = useState(0); // recria o painel de propriedades
   const [canvas, setCanvas] = useState(0); // recria o fluxograma: só ao abrir outro projeto
   const fileInput = useRef<HTMLInputElement>(null);
+  const sheetInput = useRef<HTMLInputElement>(null);
+  const [pendingImport, setPendingImport] = useState<ImportPreview | null>(null);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [showEdgeLabels, setShowEdgeLabels] = useState(true);
   const past = useRef(history.start(''));
@@ -221,11 +225,11 @@ export function App() {
     }
   };
 
-  const download = (blob: Blob, extension: string) => {
+  const download = (blob: Blob, extension: string, name = settings.name) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${settings.name.replace(/[^\p{L}\p{N} _-]/gu, '') || 'projeto'}.${extension}`;
+    link.download = `${name.replace(/[^\p{L}\p{N} _-]/gu, '') || 'projeto'}.${extension}`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -242,6 +246,41 @@ export function App() {
     } catch {
       setError(OFFLINE);
     }
+  };
+
+  const downloadTemplate = async () => {
+    try {
+      const { data, error: body } = await api.POST('/api/template', {
+        body: project,
+        parseAs: 'blob',
+      });
+      if (data) download(data, 'xlsx', `planilha-modelo ${settings.name}`);
+      else setError(problem(body).message);
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
+  const previewImport = async (file: File) => {
+    try {
+      const { data, error: body } = await api.POST('/api/import/template', {
+        body: { project, file_base64: await fileToBase64(file) },
+      });
+      if (data) {
+        setError('');
+        setPendingImport(data);
+      } else setError(problem(body).message);
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
+  const confirmImport = () => {
+    if (!pendingImport) return;
+    setNodes((list) => applyImport(list, pendingImport));
+    setRevision((r) => r + 1);
+    setNotice('Dados importados. Simule para ver o efeito; Desfazer volta ao estado anterior.');
+    setPendingImport(null);
   };
 
   const addTemplate = (template: Template) => {
@@ -510,6 +549,12 @@ export function App() {
         <button type="button" onClick={save}>
           <Save aria-hidden size={16} /> Salvar
         </button>
+        <button type="button" onClick={() => void downloadTemplate()}>
+          Planilha-modelo
+        </button>
+        <button type="button" onClick={() => sheetInput.current?.click()}>
+          Importar dados
+        </button>
         <button type="button" onClick={() => void exportAs('xlsx')}>
           Excel
         </button>
@@ -548,6 +593,18 @@ export function App() {
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) void open(file);
+            event.target.value = '';
+          }}
+        />
+        <input
+          ref={sheetInput}
+          type="file"
+          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          hidden
+          aria-label="Planilha preenchida"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void previewImport(file);
             event.target.value = '';
           }}
         />
@@ -691,6 +748,16 @@ export function App() {
           </p>
         )}
         {notice && <p role="status">{notice}</p>}
+        {pendingImport && (
+          <ImportDialog
+            preview={pendingImport}
+            nodes={nodes}
+            onConfirm={confirmImport}
+            onCancel={() => {
+              setPendingImport(null);
+            }}
+          />
+        )}
         {run ? (
           <Results
             result={run.result}
