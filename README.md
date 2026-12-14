@@ -10,7 +10,7 @@ Simulador de processos minerais em regime permanente: núcleo em Python e interf
 > Na página que abrir, role até **Assets** e clique em **`CoreMinerSim-Setup-<versão>.exe`**.
 
 > ### **[📖 Manual e videoaulas (Central de Ajuda)](https://rolympio.github.io/CoreMiner-Sim/)**
-> 12 aulas curtas em vídeo, com texto, glossário e exemplos, da primeira simulação à pelotização.
+> 13 aulas curtas em vídeo, com texto, glossário e exemplos, da primeira simulação à pelotização e à importação de planilhas Excel.
 
 **Passo a passo**
 
