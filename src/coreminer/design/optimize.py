@@ -28,6 +28,7 @@ from coreminer.design.schema import (
     DesignRequest,
     DesignResult,
 )
+from coreminer.design.search import DETERMINISTIC, evaluation_budget, run_search
 from coreminer.project import PortRef, Project, SimulationResult, simulate
 from coreminer.solver.fixed_point import ConvergenceError
 
@@ -44,8 +45,14 @@ PRESSURE_BAND_KPA = (50.0, 150.0)
 MAX_CORRECTIONS = 8
 CORRECTION_STEP = (0.7, 1.5)
 MAX_CONFIRM_CANDIDATES = 6
+N_VARIABLES = 3  # potência, d50c, % de sólidos na alimentação do ciclone
 CAP_EXCEEDED = "acima do limite de carga circulante"  # marca as rejeições por esse limite
 CONFIRM_CAP_HIT = "limite de simulações da confirmação atingido"
+BAYESIAN_NOTE = (
+    "Busca bayesiana (processo gaussiano + melhoria esperada) implementada neste projeto, sem "
+    "biblioteca de referência: método experimental. A viabilidade continua decidida pela "
+    "simulação e pela confirmação com Plitt."
+)
 
 
 def experimental_notes(request: DesignRequest) -> list[str]:
@@ -62,6 +69,7 @@ def experimental_notes(request: DesignRequest) -> list[str]:
         "re-simulado. A água de diluição supõe 20% de água ao underflow: com Plitt o % de "
         "sólidos real na alimentação do ciclone difere (ver o projeto).",
         mill.EXPERIMENTAL,
+        *([BAYESIAN_NOTE] if request.search_method == "bayesian" else []),
     ]
 
 
@@ -262,7 +270,16 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
     result = _design(request, popsize=popsize, maxiter=maxiter)
     missing, assumed = completeness_report(request)
     extra = [a for a in assumed if a not in result.experimental]
-    search: dict[str, Any] = {"seed": request.seed, "popsize": popsize, "maxiter": maxiter}
+    method = request.search_method
+    search: dict[str, Any] = {
+        "search_method": method,
+        "deterministic": method in DETERMINISTIC,
+        "seed": request.seed,
+        "seed_used": method not in DETERMINISTIC,
+        "popsize": popsize,
+        "maxiter": maxiter,
+        "evaluation_budget": evaluation_budget(popsize, maxiter, N_VARIABLES),
+    }
     search |= result.search
     return result.model_copy(
         update={
@@ -278,8 +295,9 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
 
     A busca usa o ciclone de partição; cada ponto viável, do mais barato ao mais caro, é
     confirmado trocando-o pela bateria Plitt dimensionada (`_confirm`). O primeiro que passa
-    é o resultado. `popsize` e `maxiter` vão para differential_evolution; os testes usam
-    valores menores para rodar rápido.
+    é o resultado. `popsize` e `maxiter` vão para differential_evolution; os outros métodos
+    (`request.search_method`) recebem o mesmo número nominal de avaliações,
+    popsize·3·(maxiter + 1). Os testes usam valores menores para rodar rápido.
     """
     f80 = feed_f80_um(request)
     if f80 is None:
@@ -313,7 +331,10 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
     closest: list[_Point] = []  # o ponto avaliado com P80 mais perto do alvo
     worst = hi / fresh_tph  # qualquer ponto fora da tolerância custa mais que um dentro
 
+    evaluations = [0]
+
     def objective(x: NDArray[np.float64], /) -> float:
+        evaluations[0] += 1
         point = _evaluate(request, float(x[0]), float(x[1]), float(x[2]), rejected)
         if point is None:
             return 10 * worst + 1e3
@@ -325,9 +346,14 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
             return point.power_kw / fresh_tph
         return worst + 1e3 * error  # penalidade só guia a busca; nunca vira solução
 
-    differential_evolution(
-        objective, bounds, seed=request.seed, polish=False, popsize=popsize, maxiter=maxiter
-    )
+    if request.search_method == "differential_evolution":
+        differential_evolution(
+            objective, bounds, seed=request.seed, polish=False, popsize=popsize, maxiter=maxiter
+        )
+    else:
+        cap = evaluation_budget(popsize, maxiter, N_VARIABLES)
+        run_search(request.search_method, objective, bounds, seed=request.seed, budget=cap)
+    search["evaluations"] = evaluations[0]
     candidates = sorted(feasible, key=lambda p: p.power_kw)
     if candidates and (refined := _refine(request, candidates[0], power_bounds)):
         candidates = sorted([refined, *candidates], key=lambda p: p.power_kw)

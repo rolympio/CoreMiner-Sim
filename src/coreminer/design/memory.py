@@ -6,7 +6,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
-from coreminer.design import cyclone, optimize
+from coreminer.design import cyclone, optimize, search
 from coreminer.design.schema import DesignRequest, DesignResult
 from coreminer.equipment import load_equipment_types
 
@@ -105,7 +105,10 @@ def calc_memory(request: DesignRequest, result: DesignResult) -> dict[str, Any]:
         },
         "solver": {
             "simulation": "coreminer.project.simulate (reciclo por ponto fixo de Wegstein)",
-            "search": "scipy.optimize.differential_evolution (polish=False)",
+            "search": search.DESCRIPTIONS[request.search_method],
+            "search_seed": "ignorada (método determinístico)"
+            if request.search_method in search.DETERMINISTIC
+            else f"{request.seed} (método estocástico)",
             "refinement": "scipy.optimize.brentq na potência (xtol 1e-3 kW)",
         },
         "tolerances": {

@@ -11,6 +11,8 @@ from coreminer.sizing import SizeGrid
 
 # A medido, B comparável, C literatura, D hipótese, E desconhecido.
 DataOrigin = Literal["A", "B", "C", "D", "E"]
+# Método de busca global (docs/models/metodos_de_busca.md).
+SearchMethod = Literal["differential_evolution", "direct", "shgo", "dual_annealing", "bayesian"]
 
 # Padrão do limite de carga circulante (hipótese de engenharia, origem D, sem fonte).
 MAX_CIRCULATING_LOAD_PERCENT = 400.0
@@ -39,7 +41,8 @@ class DesignRequest(_Model):
     target_p80_um: float = Field(gt=0)
     p80_tolerance: float = Field(default=0.02, gt=0, lt=1)
     max_mill_power_kw: float | None = Field(default=None, gt=0)
-    seed: int = 0
+    seed: int = 0  # só os métodos estocásticos a usam; direct e shgo a ignoram
+    search_method: SearchMethod = "differential_evolution"
     # Limite de simulações da confirmação com a bateria Plitt (parâmetro numérico, não físico):
     # sem ele o pior caso inviável chega a ~336 simulações; o caso típico usa menos de 20.
     max_confirm_simulations: int = Field(default=120, ge=1, le=10000)

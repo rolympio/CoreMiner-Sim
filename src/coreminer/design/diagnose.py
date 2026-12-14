@@ -7,6 +7,7 @@ from enum import Enum
 from typing import Any
 
 from coreminer.design.schema import DesignRequest
+from coreminer.design.search import DETERMINISTIC
 
 
 class Reason(Enum):
@@ -32,6 +33,7 @@ def _best(facts: dict[str, Any]) -> str:
 def diagnose(request: DesignRequest, reason: Reason, **facts: Any) -> list[str]:
     """Mensagens em português para um projeto inviável. `facts` traz os números do motivo."""
     target, tol = request.target_p80_um, 100 * request.p80_tolerance
+    method = request.search_method
     lines: list[str]
     match reason:
         case Reason.TARGET_BELOW_GRID:
@@ -73,14 +75,20 @@ def diagnose(request: DesignRequest, reason: Reason, **facts: Any) -> list[str]:
                 f"até {facts['max_load_percent']:.0f}% "
                 f"({request.circulating_load_limit_origin()}); {_best(facts)}. "
                 "Poderia ser relaxado: aumentar a tolerância de P80, o P80 alvo ou o limite "
-                "de carga circulante."
+                f"de carga circulante (busca: {method})."
             ]
         case Reason.SEARCH_BUDGET:
+            seed = (
+                "a semente não muda este método (determinístico)"
+                if method in DETERMINISTIC
+                else "outra semente"
+            )
             lines = [
-                f"A busca não encontrou ponto viável ({_best(facts)}; alvo {target:g} µm "
-                f"± {tol:g}%), mas isso não prova inviabilidade física: o orçamento da "
-                "busca (popsize/maxiter) pode ter sido pequeno. Um popsize ou maxiter maior, "
-                "ou outra semente, pode achar solução."
+                f"A busca ({method}) não encontrou ponto viável ({_best(facts)}; alvo "
+                f"{target:g} µm ± {tol:g}%), mas isso não prova inviabilidade física: o "
+                "orçamento da busca (popsize/maxiter) pode ter sido pequeno. Um popsize ou "
+                f"maxiter maior, {seed}, ou outro método de busca (search_method; ver "
+                "docs/models/metodos_de_busca.md) pode achar solução."
             ]
         case Reason.CONFIRM_CAP:
             lines = [

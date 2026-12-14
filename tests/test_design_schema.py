@@ -26,6 +26,14 @@ def test_valid_request_defaults() -> None:
     assert r.max_mill_power_kw is None
 
 
+def test_search_method_default_and_choices() -> None:
+    assert DesignRequest.model_validate(_request()).search_method == "differential_evolution"
+    chosen = DesignRequest.model_validate(_request(search_method="bayesian"))
+    assert chosen.search_method == "bayesian"
+    with pytest.raises(ValidationError, match="search_method"):
+        DesignRequest.model_validate(_request(search_method="nelder_mead"))
+
+
 def test_accepts_two_apertures() -> None:
     r = DesignRequest.model_validate(
         _request(apertures_um=[500.0, 250.0], feed_solids_tph=[[1.0], [2.0], [3.0]])
