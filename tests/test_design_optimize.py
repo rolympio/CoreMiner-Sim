@@ -150,7 +150,7 @@ def test_active_cap_note_when_load_near_limit() -> None:
     assert any("Restrição ativa" in n for n in optimize.cap_notes(0.97 * cap))
     result = _designed()
     assert result.circulating_load_percent is not None
-    # Com a bateria Plitt no projeto final a carga sai do limite (~250%); o aviso acompanha a
-    # carga do resultado, presente se e só se ela estiver a 95% do limite ou mais.
-    near_cap = result.circulating_load_percent >= 0.95 * cap
-    assert any("Restrição ativa" in text for text in result.experimental) == near_cap
+    # Neste caso o limite é a restrição ativa: o ponto mais barato (922 kW) passa de 400% com
+    # a bateria Plitt e o resultado fica num ponto mais caro (~252%), então o aviso aparece.
+    assert result.circulating_load_percent < 0.95 * cap
+    assert any("Restrição ativa na confirmação" in text for text in result.experimental)

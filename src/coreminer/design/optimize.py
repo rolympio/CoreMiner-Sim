@@ -34,6 +34,7 @@ PRESSURE_BAND_KPA = (50.0, 150.0)
 MAX_CORRECTIONS = 8
 CORRECTION_STEP = (0.7, 1.5)
 MAX_CONFIRM_CANDIDATES = 6
+CAP_EXCEEDED = f"acima do limite de {MAX_CIRCULATING_LOAD_PERCENT:.0f}% (origem D)"
 
 EXPERIMENTAL = [
     "Moinho Herbst-Fuerstenau: cinética de exemplo (se1, ζ1, ζ2, β, γ, φ5), origem D, "
@@ -78,32 +79,34 @@ def _stream_tph(result: SimulationResult, unit: str, port: str) -> tuple[float, 
 
 def _check(
     request: DesignRequest, project: Project, power: float, d50: float, pct: float | None
-) -> _Point | None:
-    """Simula; None se não convergir ou violar residual, carga circulante ou diluição.
+) -> _Point | str:
+    """Simula; o motivo, se não convergir ou violar residual, carga circulante ou diluição.
 
     `pct` None pula a conferência da diluição (projeto final, que já tem a água).
     """
     try:
         result = simulate(project)
-    except (ConvergenceError, ValueError):  # UnitError é ValueError
-        return None
+    except (ConvergenceError, ValueError) as error:  # UnitError é ValueError
+        return f"a simulação não convergiu ({error})"
     _, p80 = _stream_tph(result, "ciclone", "overflow")
     under, _ = _stream_tph(result, "ciclone", "underflow")
     feed_tph, _ = _stream_tph(result, "caixa", "product")
     load = 100 * under / sum(map(sum, request.feed_solids_tph))
-    if (
-        p80 is None
-        or result.global_residual_tph > MAX_GLOBAL_RESIDUAL_TPH
-        or load > MAX_CIRCULATING_LOAD_PERCENT
-        or (pct is not None and dilution_water_tph(request, feed_tph, pct) < 0)
-    ):
-        return None
+    if p80 is None:
+        return "P80 do overflow não mensurável na malha de peneiras"
+    if result.global_residual_tph > MAX_GLOBAL_RESIDUAL_TPH:
+        return f"resíduo de massa {result.global_residual_tph:.1e} t/h acima da tolerância"
+    if load > MAX_CIRCULATING_LOAD_PERCENT:
+        return f"carga circulante {load:.0f}% {CAP_EXCEEDED}"
+    if pct is not None and dilution_water_tph(request, feed_tph, pct) < 0:
+        return f"{pct:.0f}% de sólidos no ciclone exige menos água do que a alimentação traz"
     return _Point(power, d50, pct or 0.0, p80, load, result)
 
 
 def _evaluate(request: DesignRequest, power: float, d50: float, pct: float) -> _Point | None:
     # Sem diluição: o balanço de sólidos (P80, carga) não depende da água neste circuito.
-    return _check(request, grinding_project(request, power, d50, 0.0), power, d50, pct)
+    point = _check(request, grinding_project(request, power, d50, 0.0), power, d50, pct)
+    return point if isinstance(point, _Point) else None
 
 
 def _in_tolerance(request: DesignRequest, p80_um: float) -> bool:
@@ -155,11 +158,8 @@ def _confirm(request: DesignRequest, power: float, d50c: float, pct: float) -> _
             return str(error)
         project = with_battery(base, cyclones)
         point = _check(request, project, power, target, None)
-        if point is None:
-            return (
-                "a simulação com a bateria Plitt não convergiu ou violou o resíduo de massa ou "
-                f"a carga circulante máxima de {MAX_CIRCULATING_LOAD_PERCENT:.0f}%"
-            )
+        if isinstance(point, str):
+            return f"com a bateria Plitt, {point}"
         shown = point.sim.unit_indicators["ciclone"]
         pressure = shown["Pressão (kPa)"]
         in_band = PRESSURE_BAND_KPA[0] <= pressure <= PRESSURE_BAND_KPA[1]
@@ -255,6 +255,7 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
         ):
             spread.append(point)
     failures: list[str] = []
+    capped_kw: list[float] = []  # pontos mais baratos descartados pelo limite de carga
     for point, pct in (
         (p, x) for p in spread[:MAX_CONFIRM_CANDIDATES] for x in _percents(p.solids_percent)
     ):
@@ -263,11 +264,19 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
         except (ConvergenceError, ValueError) as error:  # simulações reais de dimensionamento
             confirmed = str(error)
         if isinstance(confirmed, str):
+            if CAP_EXCEEDED in confirmed:
+                capped_kw.append(point.power_kw)
             failures.append(
                 f"{point.power_kw:.0f} kW, {pct:.0f}% de sólidos no ciclone: {confirmed}"
             )
             continue
         final = confirmed.point
+        capped = [
+            f"Restrição ativa na confirmação com Plitt: o ponto de {kw:.0f} kW passou do "
+            f"limite de carga circulante de {MAX_CIRCULATING_LOAD_PERCENT:.0f}% (hipótese, "
+            "origem D). A energia específica depende desse limite."
+            for kw in capped_kw[:1]  # candidatos em ordem de potência: o mais barato
+        ]
         return DesignResult(
             status="ok",
             mill=mill.size_mill(final.power_kw),
@@ -277,7 +286,7 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
             circulating_load_percent=final.circulating_load_percent,
             specific_energy_kwh_t=final.power_kw / fresh_tph,
             bond_check_kwh_t=bond,
-            experimental=EXPERIMENTAL + cap_notes(final.circulating_load_percent),
+            experimental=EXPERIMENTAL + cap_notes(final.circulating_load_percent) + capped,
         )
     return DesignResult(
         status="infeasible",
