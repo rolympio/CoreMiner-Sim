@@ -35,6 +35,9 @@ REFERENCES = [
 ]
 
 
+PACKAGE_DIR = Path(__file__).resolve().parents[1]  # src/coreminer
+
+
 def software_version() -> str | None:
     try:
         return version("coreminer")
@@ -42,15 +45,15 @@ def software_version() -> str | None:
         return None
 
 
-def git_commit() -> str | None:
-    """Commit do código em uso; None fora de um checkout git ou sem o git instalado."""
+def _git(*args: str) -> str | None:
+    """Saída de um comando git na pasta do pacote; None se o git faltar ou falhar."""
     git = shutil.which("git")
     if git is None:
         return None
     try:
-        done = subprocess.run(  # noqa: S603 (argumentos fixos)
-            [git, "rev-parse", "HEAD"],
-            cwd=Path(__file__).parent,
+        done = subprocess.run(  # noqa: S603 (argumentos fixos, sem shell)
+            [git, *args],
+            cwd=PACKAGE_DIR,
             capture_output=True,
             text=True,
             timeout=5,
@@ -58,18 +61,42 @@ def git_commit() -> str | None:
         )
     except (OSError, subprocess.SubprocessError):
         return None
-    if done.returncode != 0:
-        return None
-    return done.stdout.strip() or None
+    return done.stdout if done.returncode == 0 else None
+
+
+def git_state() -> dict[str, Any]:
+    """Commit e alterações locais do código em uso; None (com nota) quando desconhecidos.
+
+    Só vale se o pacote estiver versionado no repositório encontrado: um pacote instalado
+    dentro de outro checkout (num .venv, por exemplo) não tem o commit desse checkout.
+    """
+    unknown: dict[str, Any] = {"commit": None, "dirty": None}
+    top = _git("rev-parse", "--show-toplevel")
+    if top is None:
+        return unknown | {"note": "commit desconhecido: fora de um checkout git ou sem o git"}
+    inside = PACKAGE_DIR.is_relative_to(Path(top.strip()).resolve())
+    if not inside or not _git("ls-files", "--", "__init__.py"):
+        return unknown | {
+            "note": "commit desconhecido: o pacote em uso está fora do repositório git "
+            f"encontrado ({top.strip()}) ou não é versionado nele"
+        }
+    commit = _git("rev-parse", "HEAD")
+    status = _git("status", "--porcelain", "--", ".")  # só a pasta do pacote
+    return {
+        "commit": (commit or "").strip() or None,
+        "dirty": None if status is None else bool(status.strip()),
+        "note": None,
+    }
 
 
 def calc_memory(request: DesignRequest, result: DesignResult) -> dict[str, Any]:
     """Versões, solver, tolerâncias, busca, equações e referências do resultado (JSON)."""
     types = load_equipment_types()
     units = result.project.units if result.project else []
+    achieved, target = result.achieved_p80_um, request.target_p80_um
     return {
         "status": result.status,
-        "software": {"name": "coreminer", "version": software_version(), "commit": git_commit()},
+        "software": {"name": "coreminer", "version": software_version(), **git_state()},
         "solver": {
             "simulation": "coreminer.project.simulate (reciclo por ponto fixo de Wegstein)",
             "search": "scipy.optimize.differential_evolution (polish=False)",
@@ -82,6 +109,13 @@ def calc_memory(request: DesignRequest, result: DesignResult) -> dict[str, Any]:
             "cyclone_feed_solids_percent": list(optimize.CYCLONE_FEED_SOLIDS_PERCENT),
             "cyclone_pressure_kpa": list(optimize.PRESSURE_BAND_KPA),
             "max_cut_corrections": optimize.MAX_CORRECTIONS,
+        },
+        "p80": {
+            "target_um": request.target_p80_um,
+            "achieved_um": achieved,
+            "deviation_percent": None if achieved is None else 100 * (achieved / target - 1),
+            "tolerance_percent": 100 * request.p80_tolerance,
+            "note": "O P80 aceito pode estar em qualquer ponto da faixa de ±tolerância do alvo.",
         },
         "optimizer": result.search,
         "models": {

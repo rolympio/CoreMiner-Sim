@@ -2,12 +2,14 @@ import json
 import shutil
 import subprocess
 from functools import cache
+from pathlib import Path
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 import coreminer.design.optimize as optimize
-from coreminer.design.memory import calc_memory, git_commit
+from coreminer.design.memory import PACKAGE_DIR, calc_memory, git_state
 from coreminer.design.optimize import design_grinding
 from coreminer.design.schema import DesignRequest, DesignResult, Sourced
 from coreminer.equipment import load_equipment_types
@@ -91,9 +93,89 @@ def test_commit_is_none_without_git(monkeypatch: pytest.MonkeyPatch) -> None:
         raise FileNotFoundError("git")
 
     monkeypatch.setattr(subprocess, "run", failing)
-    assert git_commit() is None
+    state = git_state()
+    assert state["commit"] is None
+    assert state["dirty"] is None
+    assert state["note"]
     monkeypatch.setattr(shutil, "which", lambda name: None)
-    assert git_commit() is None
+    assert git_state()["commit"] is None
+
+
+def _fake_git(monkeypatch: pytest.MonkeyPatch, *, top: str, status: str | None) -> list[list[str]]:
+    """git falso: show-toplevel devolve `top`; status devolve `status` (None = falha)."""
+    calls: list[list[str]] = []
+
+    def run(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append(args)
+        assert "shell" not in kwargs
+        assert kwargs["timeout"] > 0
+        sub = args[1:]
+        if sub[:2] == ["rev-parse", "--show-toplevel"]:
+            return subprocess.CompletedProcess(args, 0, top + "\n", "")
+        if sub[:2] == ["rev-parse", "HEAD"]:
+            return subprocess.CompletedProcess(args, 0, "abc123\n", "")
+        if sub[:1] == ["status"]:
+            if status is None:
+                return subprocess.CompletedProcess(args, 128, "", "erro")
+            return subprocess.CompletedProcess(args, 0, status, "")
+        if sub[:1] == ["ls-files"]:
+            return subprocess.CompletedProcess(args, 0, "__init__.py\n", "")
+        raise AssertionError(args)
+
+    monkeypatch.setattr(shutil, "which", lambda name: "git")
+    monkeypatch.setattr(subprocess, "run", run)
+    return calls
+
+
+def test_git_dirty_true_false_or_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
+    top = str(PACKAGE_DIR.parents[1])
+    _fake_git(monkeypatch, top=top, status="")
+    assert git_state() == {"commit": "abc123", "dirty": False, "note": None}
+    _fake_git(monkeypatch, top=top, status=" M design/memory.py\n")
+    assert git_state() == {"commit": "abc123", "dirty": True, "note": None}
+    _fake_git(monkeypatch, top=top, status=None)
+    assert git_state() == {"commit": "abc123", "dirty": None, "note": None}
+
+
+def test_git_state_unknown_when_package_outside_repo(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls = _fake_git(monkeypatch, top=str(tmp_path), status="")
+    state = git_state()
+    assert state["commit"] is None
+    assert state["dirty"] is None
+    assert "fora do repositório" in state["note"]
+    assert not any(c[1:3] == ["rev-parse", "HEAD"] for c in calls)
+
+
+def test_memory_records_git_state() -> None:
+    software = calc_memory(_request(), _run(0))["software"]
+    assert {"commit", "dirty", "note"} <= set(software)
+
+
+def test_result_states_p80_tolerance_band() -> None:
+    # O otimizador aceita qualquer P80 dentro de ±tolerância; o resultado deve dizer isso.
+    request = _request()
+    result = _run(0)
+    assert result.achieved_p80_um is not None
+    deviation = 100 * (result.achieved_p80_um / request.target_p80_um - 1)
+    lines = [t for t in result.experimental if "faixa de tolerância" in t]
+    assert len(lines) == 1
+    assert f"{result.achieved_p80_um:.1f} µm" in lines[0]
+    assert f"{request.target_p80_um:g} µm" in lines[0]
+    assert f"{deviation:+.1f}%" in lines[0]
+    assert "±2%" in lines[0]
+    p80 = calc_memory(request, result)["p80"]
+    assert p80["target_um"] == request.target_p80_um
+    assert p80["achieved_um"] == result.achieved_p80_um
+    assert p80["deviation_percent"] == pytest.approx(deviation)
+    assert p80["tolerance_percent"] == pytest.approx(2.0)
+
+
+def test_max_confirm_simulations_has_upper_bound() -> None:
+    assert _request(max_confirm_simulations=10000).max_confirm_simulations == 10000
+    with pytest.raises(ValidationError):
+        _request(max_confirm_simulations=10001)
 
 
 @pytest.mark.slow

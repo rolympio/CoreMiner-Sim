@@ -54,6 +54,16 @@ EXPERIMENTAL = [
 ]
 
 
+def p80_band_note(request: DesignRequest, achieved_p80_um: float) -> str:
+    """O P80 aceito pode estar em qualquer ponto da faixa de tolerância; o projeto não o centra."""
+    target = request.target_p80_um
+    return (
+        f"P80 obtido {achieved_p80_um:.1f} µm para o alvo de {target:g} µm (desvio "
+        f"{100 * (achieved_p80_um / target - 1):+.1f}%). O projeto aceita qualquer P80 na faixa "
+        f"de tolerância de ±{100 * request.p80_tolerance:g}% do alvo; não o centra no alvo."
+    )
+
+
 def cap_notes(circulating_load_percent: float) -> list[str]:
     """Aviso quando o limite de carga circulante (origem D) é a restrição ativa."""
     if circulating_load_percent < 0.95 * MAX_CIRCULATING_LOAD_PERCENT:
@@ -356,7 +366,12 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
             cyclone_feed_solids_percent=feed.solids_percent,
             specific_energy_kwh_t=final.power_kw / fresh_tph,
             bond_check_kwh_t=bond,
-            experimental=EXPERIMENTAL + cap_notes(final.circulating_load_percent) + capped,
+            experimental=[
+                *EXPERIMENTAL,
+                p80_band_note(request, final.p80_um),
+                *cap_notes(final.circulating_load_percent),
+                *capped,
+            ],
             search=search,
         )
     best = closest[0] if closest else None

@@ -36,7 +36,7 @@ class DesignRequest(_Model):
     seed: int = 0
     # Limite de simulações da confirmação com a bateria Plitt (parâmetro numérico, não físico):
     # sem ele o pior caso inviável chega a ~336 simulações; o caso típico usa menos de 20.
-    max_confirm_simulations: int = Field(default=120, ge=1)
+    max_confirm_simulations: int = Field(default=120, ge=1, le=10000)
 
     @model_validator(mode="after")
     def _consistent(self) -> "DesignRequest":
