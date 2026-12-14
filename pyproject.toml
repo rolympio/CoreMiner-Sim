@@ -80,6 +80,7 @@ build-backend = "uv_build"
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
+extend-exclude = ["central-de-ajuda"]  # scripts auxiliares de conteúdo, fora do produto
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "S", "PT", "RUF"]
