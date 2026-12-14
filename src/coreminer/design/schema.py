@@ -1,0 +1,87 @@
+"""Esquemas de requisição e resultado do projeto inverso de moagem."""
+
+from math import isfinite
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from coreminer.equipments.cyclones import PlittCycloneParams
+from coreminer.project import Project, SpeciesSpec
+from coreminer.sizing import SizeGrid
+
+# A medido, B comparável, C literatura, D hipótese, E desconhecido.
+DataOrigin = Literal["A", "B", "C", "D", "E"]
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class Sourced[T](_Model):
+    """Valor com a classe de origem do dado; a origem é obrigatória."""
+
+    value: T
+    origin: DataOrigin
+
+
+class DesignRequest(_Model):
+    apertures_um: list[float]
+    species: list[SpeciesSpec] = Field(min_length=1)
+    feed_solids_tph: list[list[float]]  # [classe][espécie]
+    feed_solids_percent: float = Field(gt=0, lt=100)
+    bond_wi_kwh_t: Sourced[float]
+    target_p80_um: float = Field(gt=0)
+    p80_tolerance: float = Field(default=0.02, gt=0, lt=1)
+    max_mill_power_kw: float | None = Field(default=None, gt=0)
+    seed: int = 0
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "DesignRequest":
+        grid = SizeGrid(tuple(self.apertures_um))  # ValueError vira erro de validação
+        if len(self.feed_solids_tph) != grid.n_classes:
+            raise ValueError(
+                f"Alimentação: {grid.n_classes} linhas (aberturas + 1), "
+                f"recebidas {len(self.feed_solids_tph)}"
+            )
+        if any(len(row) != len(self.species) for row in self.feed_solids_tph):
+            raise ValueError(f"Alimentação: uma coluna por espécie ({len(self.species)})")
+        values = [v for row in self.feed_solids_tph for v in row]
+        if not all(isfinite(v) and v >= 0 for v in values):
+            raise ValueError("Alimentação: valores finitos e não negativos")
+        if sum(values) <= 0:
+            raise ValueError("Alimentação total de sólidos deve ser maior que zero")
+        if self.bond_wi_kwh_t.value <= 0:
+            raise ValueError("Bond Wi deve ser maior que zero")
+        return self
+
+
+class MillDesign(_Model):
+    diameter_m: float = Field(gt=0)
+    length_m: float = Field(gt=0)
+    absorbed_power_kw: float = Field(gt=0)
+    ball_filling: float = Field(gt=0, lt=1)
+    critical_speed_fraction: float = Field(gt=0, lt=1)
+    n_mills: int = Field(default=1, ge=1)
+
+
+class CycloneDesign(_Model):
+    n_units: int = Field(ge=1)
+    n_spare: int = Field(default=0, ge=0)
+    params: PlittCycloneParams
+    pressure_kpa: float = Field(gt=0)
+    d50c_um: float = Field(gt=0)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class DesignResult(_Model):
+    status: Literal["ok", "no_grinding_needed", "infeasible"]
+    mill: MillDesign | None = None
+    cyclones: CycloneDesign | None = None
+    project: Project | None = None
+    achieved_p80_um: float | None = None
+    circulating_load_percent: float | None = None
+    specific_energy_kwh_t: float | None = None
+    bond_check_kwh_t: float | None = None
+    diagnosis: list[str] = Field(default_factory=list)
+    missing_data: list[str] = Field(default_factory=list)
+    experimental: list[str] = Field(default_factory=list)
