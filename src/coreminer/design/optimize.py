@@ -16,6 +16,7 @@ from coreminer.design.circuit import (
     grinding_project,
     with_battery,
 )
+from coreminer.design.completeness import completeness_report
 from coreminer.design.cyclone import size_cyclone_battery
 from coreminer.design.diagnose import Reason, diagnose
 from coreminer.design.energy import bond_specific_energy_kwh_t, feed_f80_um
@@ -217,6 +218,16 @@ def _percents(chosen: float) -> list[float]:
 
 
 def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 25) -> DesignResult:
+    """Projeto de moagem (ver `_design`) com dados faltantes e premissas em todo resultado."""
+    result = _design(request, popsize=popsize, maxiter=maxiter)
+    missing, assumed = completeness_report(request)
+    extra = [a for a in assumed if a not in result.experimental]
+    return result.model_copy(
+        update={"missing_data": missing, "experimental": result.experimental + extra}
+    )
+
+
+def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResult:
     """Menor energia específica com P80 do overflow no alvo (restrição dura).
 
     A busca usa o ciclone de partição; cada ponto viável, do mais barato ao mais caro, é
