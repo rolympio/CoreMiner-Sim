@@ -1,5 +1,6 @@
 """API HTTP local. Camada fina: o cálculo fica no núcleo, nunca aqui."""
 
+import base64
 from importlib.metadata import version
 from typing import Annotated, Any, Literal
 
@@ -17,6 +18,7 @@ from coreminer.project import SUPPORTED_FORMAT_VERSION, Project, SimulationResul
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
 from coreminer.spreadsheet import MAX_BYTES, read_feed_table, to_csv, to_xlsx
+from coreminer.template import ImportPreview, build_template, read_template
 from coreminer.user_models import (
     init_models_dir_from_env,
     load_errors,
@@ -165,6 +167,29 @@ def import_feed(
     data: Annotated[bytes, Body(media_type="application/octet-stream", max_length=MAX_BYTES)],
 ) -> list[list[float]]:
     return read_feed_table(data, species, n_classes)
+
+
+class TemplateImport(BaseModel):
+    project: Project
+    file_base64: str = Field(max_length=MAX_BYTES * 4 // 3 + 16)
+
+
+@app.post("/api/template", response_class=Response)
+def template(project: Project) -> Response:
+    media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    disposition = 'attachment; filename="planilha-modelo-coreminer.xlsx"'
+    return Response(
+        build_template(project), media_type=media, headers={"content-disposition": disposition}
+    )
+
+
+@app.post("/api/import/template")
+def import_template(request: TemplateImport) -> ImportPreview:
+    try:
+        data = base64.b64decode(request.file_base64, validate=True)
+    except ValueError:
+        raise ValueError("Arquivo Excel inválido") from None
+    return read_template(data, request.project)
 
 
 class CalibrationRequest(BaseModel):
