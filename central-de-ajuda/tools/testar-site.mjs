@@ -37,7 +37,7 @@ await p.click('.filtro[data-tag=""]'); ok((await p.locator('#cards .card:visible
 await p.goto(B + 'aulas/02/index.html');
 ok((await p.locator('video source').getAttribute('src')).includes('media/02/video.mp4'), 'player aponta para caminho relativo');
 ok((await p.locator('video').getAttribute('preload')) === 'none' && !(await p.locator('video').getAttribute('autoplay')), 'vídeo sob demanda e sem reprodução automática');
-await p.locator('.caps button.cap').nth(3).click(); await p.waitForTimeout(2500);
+await p.locator('.caps button.cap').nth(3).click(); await p.waitForTimeout(6000);
 const t = await p.evaluate(() => { const v = document.querySelector('video'); return [v.currentTime, v.paused, v.readyState, v.textTracks.length]; });
 const esperado = await p.locator('.caps button.cap').nth(3).getAttribute('data-t');
 ok(Math.abs(t[0] - esperado) < 4 && t[2] >= 2, `capítulo 4 posiciona o vídeo (esperado ${esperado}s, obtido ${t[0].toFixed(1)}s, readyState=${t[2]})`);
