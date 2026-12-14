@@ -196,6 +196,19 @@ def _confirm(request: DesignRequest, power: float, d50c: float, pct: float) -> _
     )
 
 
+def _summary(rejected: list[str]) -> list[str]:
+    """Quantos pontos da busca caíram por convergência, carga circulante ou outro motivo."""
+    if not rejected:
+        return []
+    conv = sum("convergiu" in r for r in rejected)
+    cap = sum(CAP_EXCEEDED in r for r in rejected)
+    return [
+        f"Pontos da busca descartados: {len(rejected)} ({conv} sem convergir, {cap} por carga "
+        f"circulante acima de {MAX_CIRCULATING_LOAD_PERCENT:.0f}%, "
+        f"{len(rejected) - conv - cap} por outros motivos)."
+    ]
+
+
 def _percents(chosen: float) -> list[float]:
     """% de sólidos no ciclone: o da busca primeiro, depois a faixa do mais denso ao mais
     diluído (com Plitt, polpa diluída pede ciclones maiores e a pressão cai)."""
@@ -302,7 +315,7 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
     best = closest[0] if closest else None
     facts: dict[str, Any] = {
         "best_p80_um": best.p80_um if best else None,
-        "details": failures,
+        "details": [*_summary(rejected), *failures],
         "max_load_percent": MAX_CIRCULATING_LOAD_PERCENT,
         "limit_kw": hi,
         "needed_kw": bond_kw,
@@ -313,9 +326,9 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
             reason = Reason.NO_CONVERGENCE
         elif request.max_mill_power_kw and (at_top or bond_kw > hi):
             reason = Reason.POWER_LIMIT
-        elif at_top:
+        elif at_top or rejected:  # pontos rejeitados por motivo físico/de especificação
             reason = Reason.SPEC_UNREACHABLE
-        else:
+        else:  # nada rejeitado e nada no alvo: só então repetir a busca pode ajudar
             reason = Reason.SEARCH_BUDGET
     elif all("convergiu" in f for f in failures):
         reason = Reason.NO_CONVERGENCE

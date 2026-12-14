@@ -24,7 +24,7 @@ def _best(facts: dict[str, Any]) -> str:
     return (
         "nenhum ponto avaliado teve P80 mensurável"
         if best is None
-        else (f"melhor P80 obtido {best:.1f} µm")
+        else (f"melhor P80 obtido {best:.3f} µm")
     )
 
 
