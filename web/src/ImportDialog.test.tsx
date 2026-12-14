@@ -29,7 +29,7 @@ const preview: ImportPreview = {
     },
   ],
   measurements: [],
-  warnings: ['A alimentação x tem soma zero de sólidos.'],
+  warnings: ['A alimentação x está vazia (sólidos e água em zero).'],
 };
 
 test('mostra antes e depois e os avisos, sem alterar nada', () => {
@@ -37,7 +37,7 @@ test('mostra antes e depois e os avisos, sem alterar nada', () => {
   expect(screen.getByRole('dialog', { name: 'Conferir antes de importar' })).toBeTruthy();
   expect(screen.getByText('3 → 7')).toBeTruthy();
   expect(screen.getByText('5 → 7')).toBeTruthy();
-  expect(screen.getByRole('alert').textContent).toContain('soma zero');
+  expect(screen.getByRole('alert').textContent).toContain('está vazia');
 });
 
 test('Cancelar não importa; Importar confirma', () => {

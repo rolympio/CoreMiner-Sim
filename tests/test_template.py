@@ -52,8 +52,8 @@ def test_roundtrip_returns_same_numbers() -> None:
         assert got.water_tph == want.water_tph
     assert [m.source for m in preview.measurements] == [m.source for m in project.measurements]
     assert preview.measurements[0].passing_percent == project.measurements[0].passing_percent
-    # a segunda alimentação do exemplo é só água: o aviso de soma zero é legítimo
-    assert preview.warnings == ["A alimentação caixa.second tem soma zero de sólidos."]
+    # a segunda alimentação do exemplo é só água (válido): sem aviso
+    assert preview.warnings == []
 
 
 def test_edited_cell_is_read_back() -> None:
@@ -136,14 +136,14 @@ def test_zero_feed_and_non_monotonic_passing_warn() -> None:
     project = example_project()
     book = open_book(build_template(project))
     sheet = book["Alimentação"]
-    for row in range(3, 3 + len(project.apertures_um) + 1):
+    for row in range(3, 3 + len(project.apertures_um) + 2):  # classes e a linha da água
         sheet.cell(row=row, column=2, value=0)
     measured = book["Dados medidos"]
     col = next(c.column for c in measured[1] if c.value == "ciclone.underflow")
     for i, v in enumerate([50, 60, 40, 80, 90]):
         measured.cell(row=2 + i, column=col, value=v)
     warnings = read_template(save(book), project).warnings
-    assert any("soma zero" in w for w in warnings)
+    assert any("vazia" in w for w in warnings)
     assert any("passante" in w for w in warnings)
 
 

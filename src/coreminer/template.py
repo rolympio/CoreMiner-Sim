@@ -343,8 +343,8 @@ def read_template(data: bytes, project: Project) -> ImportPreview:
             )
         water = _num(feed_rows, FEED_SHEET, water_row, 2, minimum=0)
         total = sum(sum(r) for r in solids)
-        if total == 0:
-            warnings.append(f"A alimentação {_key(target)} tem soma zero de sólidos.")
+        if total == 0 and water == 0:
+            warnings.append(f"A alimentação {_key(target)} está vazia (sólidos e água em zero).")
         feeds.append(
             FeedPreview(target=target, solids_tph=solids, water_tph=water, total_solids_tph=total)
         )
