@@ -11,6 +11,7 @@ Simulador de processos minerais em regime permanente: núcleo em Python e interf
 
 > ### **[📖 Manual e videoaulas (Central de Ajuda)](https://rolympio.github.io/CoreMiner-Sim/)**
 > 14 aulas curtas em vídeo, com texto, glossário e exemplos, da primeira simulação à pelotização e à importação de planilhas Excel.
+>
 > As aulas também estão no [canal do YouTube](https://www.youtube.com/@rolympio1/playlists), em playlists.
 
 **Passo a passo**
