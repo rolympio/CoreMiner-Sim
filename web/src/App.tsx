@@ -14,6 +14,7 @@ import { api } from './api/client';
 import * as history from './history';
 import { EquipmentIcon, grouped } from './icons';
 import { ImportDialog } from './ImportDialog';
+import { MappingDialog, type Mapping, type SheetView } from './MappingDialog';
 import { applyImport, fileToBase64, type ImportPreview } from './importData';
 import { ProjectSettings, UnitInspector } from './Inspector';
 import { loadTemplates, saveTemplates, type Template } from './library';
@@ -93,6 +94,7 @@ export function App() {
   const [canvas, setCanvas] = useState(0); // recria o fluxograma: só ao abrir outro projeto
   const fileInput = useRef<HTMLInputElement>(null);
   const sheetInput = useRef<HTMLInputElement>(null);
+  const mapInput = useRef<HTMLInputElement>(null);
   const [pendingImport, setPendingImport] = useState<ImportPreview | null>(null);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [showEdgeLabels, setShowEdgeLabels] = useState(true);
@@ -256,6 +258,38 @@ export function App() {
       });
       if (data) download(data, 'xlsx', `planilha-modelo ${settings.name}`);
       else setError(problem(body).message);
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
+  const [mapSource, setMapSource] = useState<{ base64: string; view: SheetView } | null>(null);
+
+  const inspectSheet = async (base64: string, sheet?: string) => {
+    try {
+      const { data, error: body } = await api.POST('/api/import/inspect', {
+        body: { project, file_base64: base64, ...(sheet ? { sheet } : {}) },
+      });
+      if (data) {
+        setError('');
+        setMapSource({ base64, view: data });
+      } else setError(problem(body).message);
+    } catch {
+      setError(OFFLINE);
+    }
+  };
+
+  const previewMapped = async (mapping: Mapping) => {
+    if (!mapSource) return;
+    try {
+      const { data, error: body } = await api.POST('/api/import/mapped', {
+        body: { project, file_base64: mapSource.base64, mapping },
+      });
+      if (data) {
+        setError('');
+        setMapSource(null);
+        setPendingImport(data);
+      } else setError(problem(body).message);
     } catch {
       setError(OFFLINE);
     }
@@ -555,6 +589,9 @@ export function App() {
         <button type="button" onClick={() => sheetInput.current?.click()}>
           Importar dados
         </button>
+        <button type="button" onClick={() => mapInput.current?.click()}>
+          Minha planilha
+        </button>
         <button type="button" onClick={() => void exportAs('xlsx')}>
           Excel
         </button>
@@ -605,6 +642,18 @@ export function App() {
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) void previewImport(file);
+            event.target.value = '';
+          }}
+        />
+        <input
+          ref={mapInput}
+          type="file"
+          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          hidden
+          aria-label="Planilha do laboratório"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void fileToBase64(file).then((b) => inspectSheet(b));
             event.target.value = '';
           }}
         />
@@ -748,6 +797,18 @@ export function App() {
           </p>
         )}
         {notice && <p role="status">{notice}</p>}
+        {mapSource && (
+          <MappingDialog
+            key={mapSource.view.sheet}
+            project={project}
+            view={mapSource.view}
+            onSheet={(sheet) => void inspectSheet(mapSource.base64, sheet)}
+            onPreview={(m) => void previewMapped(m)}
+            onCancel={() => {
+              setMapSource(null);
+            }}
+          />
+        )}
         {pendingImport && (
           <ImportDialog
             preview={pendingImport}

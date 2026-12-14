@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from coreminer.calibration import calibrate_cyclone
 from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
+from coreminer.mapping import Mapping, SheetView, inspect_sheet, read_mapped
 from coreminer.project import SUPPORTED_FORMAT_VERSION, Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
@@ -185,11 +186,36 @@ def template(project: Project) -> Response:
 
 @app.post("/api/import/template")
 def import_template(request: TemplateImport) -> ImportPreview:
+    return read_template(_decode(request.file_base64), request.project)
+
+
+def _decode(file_base64: str) -> bytes:
     try:
-        data = base64.b64decode(request.file_base64, validate=True)
+        return base64.b64decode(file_base64, validate=True)
     except ValueError:
         raise ValueError("Arquivo Excel inválido") from None
-    return read_template(data, request.project)
+
+
+class InspectRequest(BaseModel):
+    project: Project
+    file_base64: str = Field(max_length=MAX_BYTES * 4 // 3 + 16)
+    sheet: str | None = None
+
+
+class MappedImport(BaseModel):
+    project: Project
+    file_base64: str = Field(max_length=MAX_BYTES * 4 // 3 + 16)
+    mapping: Mapping
+
+
+@app.post("/api/import/inspect")
+def import_inspect(request: InspectRequest) -> SheetView:
+    return inspect_sheet(_decode(request.file_base64), request.project, request.sheet)
+
+
+@app.post("/api/import/mapped")
+def import_mapped(request: MappedImport) -> ImportPreview:
+    return read_mapped(_decode(request.file_base64), request.project, request.mapping)
 
 
 class CalibrationRequest(BaseModel):

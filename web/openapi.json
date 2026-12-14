@@ -451,6 +451,82 @@
         }
       }
     },
+    "/api/import/inspect": {
+      "post": {
+        "summary": "Import Inspect",
+        "operationId": "import_inspect_api_import_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/import/mapped": {
+      "post": {
+        "summary": "Import Mapped",
+        "operationId": "import_mapped_api_import_mapped_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MappedImport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/calibrate/plitt": {
       "post": {
         "summary": "Calibrate",
@@ -800,6 +876,115 @@
         ],
         "title": "ImportPreview"
       },
+      "InspectRequest": {
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "file_base64": {
+            "type": "string",
+            "maxLength": 2666682,
+            "title": "File Base64"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project",
+          "file_base64"
+        ],
+        "title": "InspectRequest"
+      },
+      "MappedImport": {
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "file_base64": {
+            "type": "string",
+            "maxLength": 2666682,
+            "title": "File Base64"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/Mapping"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project",
+          "file_base64",
+          "mapping"
+        ],
+        "title": "MappedImport"
+      },
+      "Mapping": {
+        "properties": {
+          "sheet": {
+            "type": "string",
+            "title": "Sheet"
+          },
+          "first_row": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "First Row"
+          },
+          "target": {
+            "$ref": "#/components/schemas/PortRef"
+          },
+          "columns": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "minProperties": 1,
+            "title": "Columns"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tph",
+              "percent"
+            ],
+            "title": "Kind",
+            "default": "tph"
+          },
+          "total_tph": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Total Tph",
+            "default": 0
+          },
+          "water_tph": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Water Tph",
+            "default": 0
+          },
+          "fine_first": {
+            "type": "boolean",
+            "title": "Fine First",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "sheet",
+          "first_row",
+          "target",
+          "columns"
+        ],
+        "title": "Mapping"
+      },
       "Measurement": {
         "properties": {
           "source": {
@@ -955,6 +1140,58 @@
           "feeds"
         ],
         "title": "Project"
+      },
+      "SheetView": {
+        "properties": {
+          "sheets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sheets"
+          },
+          "sheet": {
+            "type": "string",
+            "title": "Sheet"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "header_row": {
+            "type": "integer",
+            "title": "Header Row"
+          },
+          "columns": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Columns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sheets",
+          "sheet",
+          "rows",
+          "header_row",
+          "columns"
+        ],
+        "title": "SheetView"
       },
       "SimulationError": {
         "properties": {
