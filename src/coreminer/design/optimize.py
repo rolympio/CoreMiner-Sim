@@ -222,8 +222,14 @@ def design_grinding(request: DesignRequest, *, popsize: int = 8, maxiter: int = 
     result = _design(request, popsize=popsize, maxiter=maxiter)
     missing, assumed = completeness_report(request)
     extra = [a for a in assumed if a not in result.experimental]
+    search: dict[str, Any] = {"seed": request.seed, "popsize": popsize, "maxiter": maxiter}
+    search |= result.search
     return result.model_copy(
-        update={"missing_data": missing, "experimental": result.experimental + extra}
+        update={
+            "missing_data": missing,
+            "experimental": result.experimental + extra,
+            "search": search,
+        }
     )
 
 
@@ -258,6 +264,10 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
         (D50C_RANGE_TARGET[0] * target, D50C_RANGE_TARGET[1] * target),
         CYCLONE_FEED_SOLIDS_PERCENT,
     ]
+    names = ("power_kw", "d50c_um", "cyclone_feed_solids_percent")
+    search: dict[str, Any] = {
+        "bounds": {n: [float(lo), float(up)] for n, (lo, up) in zip(names, bounds, strict=True)}
+    }
     feasible: list[_Point] = []
     rejected: list[str] = []  # motivos dos pontos da busca descartados
     closest: list[_Point] = []  # o ponto avaliado com P80 mais perto do alvo
@@ -322,6 +332,7 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
             specific_energy_kwh_t=final.power_kw / fresh_tph,
             bond_check_kwh_t=bond,
             experimental=EXPERIMENTAL + cap_notes(final.circulating_load_percent) + capped,
+            search=search,
         )
     best = closest[0] if closest else None
     facts: dict[str, Any] = {
@@ -352,4 +363,5 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
         bond_check_kwh_t=bond,
         experimental=EXPERIMENTAL,
         diagnosis=diagnose(request, reason, **facts),
+        search=search,
     )

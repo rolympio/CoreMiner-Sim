@@ -1,7 +1,7 @@
 """Esquemas de requisição e resultado do projeto inverso de moagem."""
 
 from math import isfinite
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -85,3 +85,5 @@ class DesignResult(_Model):
     diagnosis: list[str] = Field(default_factory=list)
     missing_data: list[str] = Field(default_factory=list)
     experimental: list[str] = Field(default_factory=list)
+    # Configuração da busca para a memória de cálculo: semente, popsize, maxiter, faixas.
+    search: dict[str, Any] = Field(default_factory=dict)
