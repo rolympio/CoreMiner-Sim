@@ -38,8 +38,4 @@ def completeness_report(request: DesignRequest) -> tuple[list[str], list[str]]:
             f"Distribuição granulométrica completa da alimentação (desejável): só há "
             f"{len(request.apertures_um) + 1} classes; o F80 é interpolado entre elas."
         )
-    missing.append(
-        "Densidade real do minério por espécie (pode ser estimado): usada no balanço de "
-        "polpa e na água de diluição."
-    )
     return missing, assumed

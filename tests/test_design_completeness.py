@@ -1,5 +1,7 @@
 from typing import Any
 
+import pytest
+
 from coreminer.design.completeness import completeness_report
 from coreminer.design.optimize import design_grinding
 from coreminer.design.schema import DesignRequest, Sourced
@@ -39,9 +41,20 @@ def test_measured_wi_not_flagged() -> None:
     assert not any("Bond" in m for m in missing)
 
 
-def test_design_result_carries_missing_data_without_duplicates() -> None:
-    for changes in ({}, {"target_p80_um": 1500.0}):  # ok e no_grinding_needed
-        result = design_grinding(_request("E", **changes), **FAST)
-        assert any("Índice de trabalho de Bond" in m for m in result.missing_data)
-        assert any("preliminar" in e for e in result.experimental)
-        assert len(result.experimental) == len(set(result.experimental))
+@pytest.mark.parametrize(
+    ("status", "changes"),
+    [
+        ("ok", {}),
+        ("no_grinding_needed", {"target_p80_um": 1500.0}),
+        ("infeasible", {"target_p80_um": 30.0}),  # abaixo da menor abertura (63 µm): rejeição cedo
+    ],
+)
+def test_design_result_carries_missing_data_without_duplicates(
+    status: str, changes: dict[str, Any]
+) -> None:
+    result = design_grinding(_request("E", **changes), **FAST)
+    assert result.status == status
+    assert any("Índice de trabalho de Bond" in m for m in result.missing_data)
+    assert any("cinética" in e and "origem D" in e for e in result.experimental)
+    assert any("preliminar" in e for e in result.experimental)
+    assert len(result.experimental) == len(set(result.experimental))
