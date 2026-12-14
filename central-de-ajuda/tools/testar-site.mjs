@@ -7,7 +7,7 @@ import { ROOT } from './lib.mjs';
 const srv = servir(8099);
 const AULAS = fs.readdirSync(path.join(ROOT, 'fonte', 'aulas')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, 2)).sort();
 const NL = String.fromCharCode(10);
-const meta = (id) => { const raw = fs.readFileSync(path.join(ROOT, 'fonte', 'aulas', id + '.md'), 'utf8'); return JSON.parse(raw.slice(4, raw.indexOf(NL + '---' + NL, 4))); };
+const meta = (id) => { const raw = fs.readFileSync(path.join(ROOT, 'fonte', 'aulas', id + '.md'), 'utf8').replaceAll('\r\n', NL); return JSON.parse(raw.slice(4, raw.indexOf(NL + '---' + NL, 4))); };
 const comTag = (tag) => AULAS.filter((id) => meta(id).tags.includes(tag)).length;
 const B = 'http://127.0.0.1:8099/ajuda/central/';
 let falhas = 0;

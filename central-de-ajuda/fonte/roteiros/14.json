@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Sua planilha não segue o nosso modelo? Sem problema. Abra o exemplo de minério de ferro e clique em Minha planilha. Escolha o arquivo do laboratório. O programa mostra as primeiras linhas e sugere as colunas pelo nome do cabeçalho."},
+ {"id":"s02","texto":"Confira a sugestão: a primeira linha de dados, a alimentação de destino e a coluna de cada mineral. Aqui o quartzo está na coluna B e a hematita na C, fora de ordem, e o programa acertou. Informe a água, em toneladas por hora, e diga se os valores estão em toneladas por hora ou em porcentagem do total."},
+ {"id":"s03","texto":"Clique em Conferir. É a mesma tela de conferência de antes: os sólidos e a água, antes e depois, e os avisos. Nada foi alterado ainda."},
+ {"id":"s04","texto":"Clique em Importar e depois em Simular. Se não gostou, Desfazer volta ao estado anterior."},
+ {"id":"s05","texto":"Se uma célula tiver texto no lugar de número, o programa não importa e indica a célula, aqui a B8. Corrija a planilha e tente de novo. Para não repetir o trabalho, dê um nome ao mapeamento, como Laboratório X, e salve: nas próximas planilhas, basta escolhê-lo na lista."}
+]

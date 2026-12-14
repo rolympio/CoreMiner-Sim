@@ -1331,6 +1331,123 @@
     "direitos": "material próprio"
   },
   {
+    "arquivo": "14-planilha-lab.webp",
+    "original": "originais/14/capturas/14-planilha-lab.png",
+    "aula": "14",
+    "passo": "Planilha do laboratório: título, cabeçalho na linha 3 e colunas em outra ordem",
+    "instante_s": 6.33,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "14-mapeamento.webp",
+    "original": "originais/14/capturas/14-mapeamento.png",
+    "aula": "14",
+    "passo": "Assistente Minha planilha: primeiras linhas e colunas sugeridas pelo cabeçalho",
+    "instante_s": 11.26,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "14-colunas.webp",
+    "original": "originais/14/capturas/14-colunas.png",
+    "aula": "14",
+    "passo": "Colunas conferidas: quartzo em B, hematita em C; água informada",
+    "instante_s": 22.9,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "14-conferencia.webp",
+    "original": "originais/14/capturas/14-conferencia.png",
+    "aula": "14",
+    "passo": "Tela de conferência da planilha do laboratório; nada foi alterado ainda",
+    "instante_s": 43.88,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "14-importado.webp",
+    "original": "originais/14/capturas/14-importado.png",
+    "aula": "14",
+    "passo": "Dados do laboratório importados",
+    "instante_s": 57.11,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "14-simulado.webp",
+    "original": "originais/14/capturas/14-simulado.png",
+    "aula": "14",
+    "passo": "Simulação com a alimentação do laboratório",
+    "instante_s": 61.41,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "14-desfeito.webp",
+    "original": "originais/14/capturas/14-desfeito.png",
+    "aula": "14",
+    "passo": "Desfazer devolve o projeto ao estado anterior",
+    "instante_s": 65.97,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "14-erro-celula.webp",
+    "original": "originais/14/capturas/14-erro-celula.png",
+    "aula": "14",
+    "passo": "Célula com texto: o programa indica a aba e a célula",
+    "instante_s": 73.8,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "14-salvar-mapeamento.webp",
+    "original": "originais/14/capturas/14-salvar-mapeamento.png",
+    "aula": "14",
+    "passo": "Mapeamento salvo com nome para reaproveitar",
+    "instante_s": 82.29,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "14",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 87.4,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/14/video/page@f6f16d1a2333e66c24cf326dadb4fe4a.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "14",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "14",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
     "arquivo": "projetos/02-exercicio-0_5.json",
     "aula": "02",
     "passo": "projeto de exercício",
@@ -1445,6 +1562,20 @@
   {
     "arquivo": "projetos/13-planilha-preenchida.xlsx",
     "aula": "13",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/14-planilha-defeito.xlsx",
+    "aula": "14",
+    "passo": "projeto de exercício",
+    "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "projetos/14-planilha-laboratorio.xlsx",
+    "aula": "14",
     "passo": "projeto de exercício",
     "origem": "gerado pela própria interface (Salvar) e reaberto e simulado em tools/verificar-02.mjs",
     "direitos": "material próprio"

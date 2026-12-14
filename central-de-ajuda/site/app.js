@@ -11,7 +11,7 @@ q?.addEventListener('input', async () => {
   const terms = norm(q.value).split(/\s+/).filter((x) => x.length > 1);
   if (!terms.length) { box.hidden = true; return; }
   await load();
-  const hits = index.filter((e) => terms.every((t) => e.n.includes(t))).map((e) => ({ e, s: terms.reduce((a, t) => a + (e.nt.includes(t) ? 5 : 0) + 1, 0) })).sort((a, b) => b.s - a.s).slice(0, 8);
+  const hits = index.filter((e) => terms.every((t) => e.n.includes(t))).map((e) => ({ e, s: terms.reduce((a, t) => a + (e.nt.includes(t) ? 5 : 0) + 1, 0) })).sort((a, b) => b.s - a.s).slice(0, 12);
   box.innerHTML = hits.length ? hits.map(({ e }) => `<li><a href="${root}${e.url}">${e.title}<small></small></a></li>`).join('') : '<li><span style="padding:.5rem .6rem;display:block">Nada encontrado.</span></li>';
   hits.forEach(({ e }, i) => { box.querySelectorAll('small')[i].textContent = snippet(e, terms); });
   box.hidden = false;

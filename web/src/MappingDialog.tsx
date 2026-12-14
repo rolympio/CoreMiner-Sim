@@ -25,7 +25,9 @@ export function MappingDialog({
   onSheet,
   onPreview,
   onCancel,
+  error = '',
 }: {
+  error?: string;
   project: Project;
   view: SheetView;
   onSheet: (sheet: string) => void;
@@ -236,6 +238,11 @@ export function MappingDialog({
             Salvar mapeamento
           </button>
         </fieldset>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
         <div className="modal-actions">
           <button type="button" onClick={onCancel}>
             Cancelar
