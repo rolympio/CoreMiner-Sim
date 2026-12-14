@@ -110,3 +110,19 @@ prévios, avisos (números fora de faixa, soma ≠ 100 %, classes fora de ordem)
 - Canal e responsável pelo recebimento, se houver envio ao suporte.
 - Política de sobrescrever dados calibrados (recomendado: sempre avisar).
 - Provedor de nuvem inicial para a chave própria e texto final de privacidade.
+
+## 10. Estado da etapa 1 (implementada na branch `feat/importacao-excel`)
+
+Feito: núcleo de leitura e validação (`src/coreminer/template.py`), `POST /api/template`, `POST /api/import/template`,
+botões **Planilha-modelo** e **Importar dados** e a tela **Conferir antes de importar** (antes → depois, medidas, avisos;
+Cancelar não altera nada; a importação é um único passo de Desfazer). Aula 13 da Central de Ajuda.
+
+Diferenças em relação ao desenho acima:
+
+- A planilha-modelo sai **preenchida com os valores atuais do projeto** (não há valores de exemplo em cinza), o que permite
+  exportar, editar e reimportar.
+- Não há aba editável de malhas: mudar as aberturas redimensiona todas as alimentações. As aberturas aparecem só como
+  rótulos; se o projeto mudar espécies ou malhas depois de gerar a planilha, a importação é recusada com a explicação.
+- O arquivo vai à API em base64 dentro de um JSON junto com o projeto (sem dependência de upload multipart).
+- O aviso de alimentação vazia só aparece quando sólidos **e** água estão em zero (alimentação só de água é válida).
+- Aba "Equipamentos" (etapa 3), assistente de mapeamento (etapa 2) e ajuda por IA (etapa 4) **não** foram feitos.
