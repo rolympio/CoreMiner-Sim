@@ -1,3 +1,4 @@
+import dataclasses
 from functools import cache
 from typing import Any
 
@@ -154,3 +155,78 @@ def test_active_cap_note_when_load_near_limit() -> None:
     # a bateria Plitt e o resultado fica num ponto mais caro (~252%), então o aviso aparece.
     assert result.circulating_load_percent < 0.95 * cap
     assert any("Restrição ativa na confirmação" in text for text in result.experimental)
+
+
+def _is_battery(project: Project) -> bool:
+    return any(u.type == "classification.cyclone_battery" for u in project.units)
+
+
+def test_confirmation_stops_at_simulation_cap(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Toda simulação com a bateria Plitt falha: sem limite, a varredura de confirmação tenta
+    # cada candidato e cada % de sólidos; com limite 3, para na terceira simulação.
+    calls = {"battery": 0}
+
+    def battery_fails(project: Project) -> SimulationResult:
+        if _is_battery(project):
+            calls["battery"] += 1
+            raise ConvergenceError("falha da bateria (teste)")
+        return simulate(project)
+
+    monkeypatch.setattr(optimize, "simulate", battery_fails)
+    result = design_grinding(_request(), **FAST)
+    assert result.status == "infeasible"
+    assert calls["battery"] > 3
+    calls["battery"] = 0
+    result = design_grinding(_request(max_confirm_simulations=3), **FAST)
+    assert calls["battery"] == 3
+    assert result.status == "infeasible"
+    assert "limite de 3 simulações" in result.diagnosis[0]
+    assert result.search["confirm_simulations"] == 3
+
+
+def test_reports_final_cyclone_feed_solids_percent() -> None:
+    result = _designed()
+    feed = _stream(simulate(_project(result)), "caixa", "product")
+    assert feed.solids_percent is not None
+    assert result.cyclone_feed_solids_percent == pytest.approx(feed.solids_percent)
+
+
+def test_cap_note_only_when_every_percent_failed(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A semente 1 confirma o primeiro candidato no segundo % de sólidos (60%). A primeira
+    # tentativa vira falha por carga circulante: a mesma potência passa no % seguinte, então
+    # nenhum ponto foi descartado pelo limite e não há nota de restrição ativa.
+    real = optimize._confirm
+    first: list[tuple[Any, ...]] = []
+
+    def cap_then_ok(request: DesignRequest, *args: Any, **kwargs: Any) -> Any:
+        if not first:
+            first.append(args)
+            return f"com a bateria Plitt, carga circulante 450% {optimize.CAP_EXCEEDED}"
+        return real(request, *args, **kwargs)
+
+    monkeypatch.setattr(optimize, "_confirm", cap_then_ok)
+    result = design_grinding(_request(seed=1), **FAST)
+    assert result.status == "ok", result.diagnosis
+    assert result.mill is not None
+    assert result.mill.absorbed_power_kw == pytest.approx(first[0][0])
+    assert not any("Restrição ativa na confirmação" in text for text in result.experimental)
+
+
+def test_cheapest_candidate_confirmed_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    # O refino pode devolver potência maior que a do melhor ponto da busca; a confirmação
+    # começa pela menor potência mesmo assim.
+    powers: list[float] = []
+    refined: list[float] = []
+
+    def costly_refine(request: DesignRequest, best: Any, bounds: Any) -> Any:
+        refined.append(1.2 * best.power_kw)
+        return dataclasses.replace(best, power_kw=refined[0])
+
+    def spy(request: DesignRequest, power: float, *args: Any, **kwargs: Any) -> str:
+        powers.append(power)
+        return "falha (teste)"
+
+    monkeypatch.setattr(optimize, "_refine", costly_refine)
+    monkeypatch.setattr(optimize, "_confirm", spy)
+    design_grinding(_request(), **FAST)
+    assert powers[0] < refined[0]

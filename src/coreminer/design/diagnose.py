@@ -17,6 +17,7 @@ class Reason(Enum):
     CYCLONE_OUT_OF_RANGE = "cyclone_out_of_range"
     SPEC_UNREACHABLE = "spec_unreachable"
     SEARCH_BUDGET = "search_budget"
+    CONFIRM_CAP = "confirm_cap"
 
 
 def _best(facts: dict[str, Any]) -> str:
@@ -79,5 +80,12 @@ def diagnose(request: DesignRequest, reason: Reason, **facts: Any) -> list[str]:
                 f"± {tol:g}%), mas isso não prova inviabilidade física: o orçamento da "
                 "busca (popsize/maxiter) pode ter sido pequeno. Um popsize ou maxiter maior, "
                 "ou outra semente, pode achar solução."
+            ]
+        case Reason.CONFIRM_CAP:
+            lines = [
+                "A confirmação com a bateria Plitt parou no limite de "
+                f"{request.max_confirm_simulations} simulações sem projeto viável; isso não "
+                "prova inviabilidade física. Poderia ser relaxado: aumentar "
+                "max_confirm_simulations (mais tempo de cálculo)."
             ]
     return [*lines, *facts.get("details", [])]

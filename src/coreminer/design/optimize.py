@@ -38,6 +38,7 @@ MAX_CORRECTIONS = 8
 CORRECTION_STEP = (0.7, 1.5)
 MAX_CONFIRM_CANDIDATES = 6
 CAP_EXCEEDED = f"acima do limite de {MAX_CIRCULATING_LOAD_PERCENT:.0f}% (origem D)"
+CONFIRM_CAP_HIT = "limite de simulações da confirmação atingido"
 
 EXPERIMENTAL = [
     "Moinho Herbst-Fuerstenau: cinética de exemplo (se1, ζ1, ζ2, β, γ, φ5), origem D, "
@@ -148,12 +149,23 @@ class _Confirmed:
     point: _Point
 
 
-def _confirm(request: DesignRequest, power: float, d50c: float, pct: float) -> _Confirmed | str:
+@dataclass
+class _Budget:
+    """Simulações restantes da confirmação (`DesignRequest.max_confirm_simulations`)."""
+
+    left: int
+
+
+def _confirm(
+    request: DesignRequest, power: float, d50c: float, pct: float, budget: _Budget
+) -> _Confirmed | str:
     """Bateria Plitt no lugar do ciclone de partição, com correção do d50c alvo.
 
     A bateria é redimensionada sobre a alimentação do ciclone da última simulação, e o alvo
     é corrigido multiplicativamente: primeiro P80 alvo / P80, depois pela secante em escala
     log (o P80 responde menos que proporcionalmente ao corte). Devolve o motivo se falhar.
+    Cada simulação com a bateria gasta uma unidade de `budget`; esgotado, devolve o motivo.
+    (Cada uma vem com uma solução auxiliar da alimentação, e cada chamada com mais duas.)
     """
     base = build_grinding_project(request, power, d50c, pct)
     feed = cyclone_feed(base)
@@ -163,6 +175,9 @@ def _confirm(request: DesignRequest, power: float, d50c: float, pct: float) -> _
             cyclones = size_cyclone_battery(feed, target, pressure_band_kpa=PRESSURE_BAND_KPA)
         except ValueError as error:
             return str(error)
+        if budget.left <= 0:
+            return CONFIRM_CAP_HIT
+        budget.left -= 1
         project = with_battery(base, cyclones)
         point = _check(request, project, power, target, None)
         if isinstance(point, str):
@@ -290,7 +305,7 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
     )
     candidates = sorted(feasible, key=lambda p: p.power_kw)
     if candidates and (refined := _refine(request, candidates[0], power_bounds)):
-        candidates.insert(0, refined)
+        candidates = sorted([refined, *candidates], key=lambda p: p.power_kw)
     # Com Plitt a água ao underflow sobe e a carga circulante também: pontos de mais potência
     # (produto mais fino) podem caber no limite. Potências espaçadas de 5% ou mais.
     spread: list[_Point] = []
@@ -301,27 +316,36 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
             spread.append(point)
     failures: list[str] = []
     capped_kw: list[float] = []  # pontos mais baratos descartados pelo limite de carga
+    budget = _Budget(request.max_confirm_simulations)
+    search["max_confirm_simulations"] = request.max_confirm_simulations
     for point, pct in (
         (p, x) for p in spread[:MAX_CONFIRM_CANDIDATES] for x in _percents(p.solids_percent)
     ):
         try:
-            confirmed = _confirm(request, point.power_kw, point.d50c_um, pct)
+            confirmed = _confirm(request, point.power_kw, point.d50c_um, pct, budget)
         except (ConvergenceError, ValueError) as error:  # simulações reais de dimensionamento
             confirmed = str(error)
+        search["confirm_simulations"] = request.max_confirm_simulations - budget.left
         if isinstance(confirmed, str):
             if CAP_EXCEEDED in confirmed:
                 capped_kw.append(point.power_kw)
             failures.append(
                 f"{point.power_kw:.0f} kW, {pct:.0f}% de sólidos no ciclone: {confirmed}"
             )
+            if confirmed == CONFIRM_CAP_HIT:
+                break
             continue
         final = confirmed.point
+        # Só conta como descartada a potência em que todos os % falharam (não a do resultado).
         capped = [
             f"Restrição ativa na confirmação com Plitt: o ponto de {kw:.0f} kW passou do "
             f"limite de carga circulante de {MAX_CIRCULATING_LOAD_PERCENT:.0f}% (hipótese, "
             "origem D). A energia específica depende desse limite."
-            for kw in capped_kw[:1]  # candidatos em ordem de potência: o mais barato
+            for kw in [kw for kw in capped_kw if kw != point.power_kw][:1]  # o mais barato
         ]
+        feed = next(
+            s for s in final.sim.streams if s.source == PortRef(unit="caixa", port="product")
+        )
         return DesignResult(
             status="ok",
             mill=mill.size_mill(final.power_kw),
@@ -329,6 +353,7 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
             project=confirmed.project,
             achieved_p80_um=final.p80_um,
             circulating_load_percent=final.circulating_load_percent,
+            cyclone_feed_solids_percent=feed.solids_percent,
             specific_energy_kwh_t=final.power_kw / fresh_tph,
             bond_check_kwh_t=bond,
             experimental=EXPERIMENTAL + cap_notes(final.circulating_load_percent) + capped,
@@ -352,6 +377,8 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
             reason = Reason.SPEC_UNREACHABLE
         else:  # nada rejeitado e nada no alvo: só então repetir a busca pode ajudar
             reason = Reason.SEARCH_BUDGET
+    elif failures[-1].endswith(CONFIRM_CAP_HIT):  # a varredura parou no limite
+        reason = Reason.CONFIRM_CAP
     elif all("convergiu" in f for f in failures):
         reason = Reason.NO_CONVERGENCE
     elif capped_kw:

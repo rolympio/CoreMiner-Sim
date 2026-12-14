@@ -34,6 +34,9 @@ class DesignRequest(_Model):
     p80_tolerance: float = Field(default=0.02, gt=0, lt=1)
     max_mill_power_kw: float | None = Field(default=None, gt=0)
     seed: int = 0
+    # Limite de simulações da confirmação com a bateria Plitt (parâmetro numérico, não físico):
+    # sem ele o pior caso inviável chega a ~336 simulações; o caso típico usa menos de 20.
+    max_confirm_simulations: int = Field(default=120, ge=1)
 
     @model_validator(mode="after")
     def _consistent(self) -> "DesignRequest":
@@ -80,6 +83,7 @@ class DesignResult(_Model):
     project: Project | None = None
     achieved_p80_um: float | None = None
     circulating_load_percent: float | None = None
+    cyclone_feed_solids_percent: float | None = None  # na simulação final, com Plitt
     specific_energy_kwh_t: float | None = None
     bond_check_kwh_t: float | None = None
     diagnosis: list[str] = Field(default_factory=list)

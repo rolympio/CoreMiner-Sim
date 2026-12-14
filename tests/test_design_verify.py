@@ -76,7 +76,8 @@ def test_correction_loop_converges(monkeypatch: pytest.MonkeyPatch) -> None:
         return size_cyclone_battery(feed, target_d50c_um, **kwargs)
 
     monkeypatch.setattr(optimize, "size_cyclone_battery", spy)
-    confirmed = optimize._confirm(request, 1100.0, 130.0, 60.0)
+    budget = optimize._Budget(optimize.MAX_CORRECTIONS)
+    confirmed = optimize._confirm(request, 1100.0, 130.0, 60.0, budget)
     assert not isinstance(confirmed, str), confirmed
     assert 1 < len(targets) <= optimize.MAX_CORRECTIONS
     assert targets[-1] > targets[0]  # P80 fino demais: o corte sobe
