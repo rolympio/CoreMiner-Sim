@@ -113,3 +113,21 @@ def test_result_defaults_empty() -> None:
     r = DesignResult(status="infeasible")
     assert r.mill is None
     assert (r.diagnosis, r.missing_data, r.experimental) == ([], [], [])
+
+
+def test_rejects_more_apertures_than_project_allows() -> None:
+    apertures = [1000.0 / 1.05**i for i in range(101)]  # decrescentes; Project aceita 100
+    feed = [[1.0]] * 102
+    with pytest.raises(ValidationError, match="no máximo 100 aberturas"):
+        DesignRequest.model_validate(_request(apertures_um=apertures, feed_solids_tph=feed))
+    ok = DesignRequest.model_validate(
+        _request(apertures_um=apertures[:100], feed_solids_tph=feed[:101])
+    )
+    assert len(ok.apertures_um) == 100
+
+
+def test_rejects_more_species_than_project_allows() -> None:
+    species = [{"id": f"e{i}", "density_t_m3": 3.0} for i in range(51)]
+    feed = [[1.0] * 51] * 4
+    with pytest.raises(ValidationError, match="no máximo 50 espécies"):
+        DesignRequest.model_validate(_request(species=species, feed_solids_tph=feed))

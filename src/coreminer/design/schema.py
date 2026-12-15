@@ -19,6 +19,9 @@ MAX_CIRCULATING_LOAD_PERCENT = 400.0
 # Origem do limite, igual em mensagens, premissas e memória de cálculo.
 LOAD_LIMIT_DEFAULT_ORIGIN = "hipótese, origem D"
 LOAD_LIMIT_USER_ORIGIN = "definido pelo usuário"
+# Mesmos limites de Project (apertures_um e species), para o projeto gerado sempre abrir.
+MAX_APERTURES = 100
+MAX_SPECIES = 50
 
 
 class _Model(BaseModel):
@@ -67,6 +70,15 @@ class DesignRequest(_Model):
 
     @model_validator(mode="after")
     def _consistent(self) -> "DesignRequest":
+        # Antes da malha; com as aberturas limitadas, as linhas da alimentação também ficam.
+        if len(self.apertures_um) > MAX_APERTURES:
+            raise ValueError(
+                f"Malha: no máximo {MAX_APERTURES} aberturas (recebidas {len(self.apertures_um)})"
+            )
+        if len(self.species) > MAX_SPECIES:
+            raise ValueError(
+                f"Espécies: no máximo {MAX_SPECIES} espécies (recebidas {len(self.species)})"
+            )
         grid = SizeGrid(tuple(self.apertures_um))  # ValueError vira erro de validação
         if len(self.feed_solids_tph) != grid.n_classes:
             raise ValueError(

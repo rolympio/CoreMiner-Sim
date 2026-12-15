@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 import coreminer.api as api
 from coreminer.api import app
+from coreminer.design import search
 from coreminer.design.optimize import design_grinding
 
 client = TestClient(app, base_url="http://127.0.0.1")
@@ -55,8 +56,16 @@ def test_design_endpoint_returns_project_that_simulates() -> None:
 )
 def test_design_endpoint_rejects_invalid_request(changes: dict[str, Any]) -> None:
     response = client.post("/api/design/grinding", json=_body(**changes))
-    assert response.status_code in (400, 422)
-    assert "detail" in response.json() or "message" in response.json()
+    assert response.status_code == 422
+    assert "detail" in response.json()
+
+
+def test_design_endpoint_rejects_too_many_apertures_in_portuguese() -> None:
+    apertures = [1000.0 / 1.05**i for i in range(101)]
+    body = _body(apertures_um=apertures, feed_solids_tph=[[1.0]] * 102)
+    response = client.post("/api/design/grinding", json=body)
+    assert response.status_code == 422
+    assert "no máximo 100 aberturas" in response.text
 
 
 def test_design_endpoint_reports_infeasible_with_diagnosis() -> None:
@@ -83,7 +92,8 @@ def test_design_endpoint_memory_has_seed_method_and_tolerances() -> None:
     )
     memory = response.json()["memory"]
     assert memory["tolerances"]["p80_relative"] == 0.03
-    assert "direct" in str(memory["solver"]["search"]).lower() or memory["solver"]["search"]
+    assert memory["optimizer"]["search_method"] == "direct"
+    assert memory["solver"]["search"] == search.DESCRIPTIONS["direct"]
     assert memory["solver"]["search_seed"].startswith("ignorada")  # direct é determinístico
     stochastic = client.post("/api/design/grinding", json=_body(target_p80_um=1500.0, seed=7))
     assert stochastic.json()["memory"]["solver"]["search_seed"].startswith("7")
