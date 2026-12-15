@@ -100,3 +100,7 @@ A carga circulante é a razão, em %, entre os sólidos do underflow do ciclone 
 ## Método de busca (`search_method`)
 
 A busca do ponto de operação pode usar cinco métodos: `differential_evolution` (padrão), `direct`, `shgo`, `dual_annealing` e `bayesian` (experimental). Todos têm o mesmo orçamento de simulações, popsize × 3 × (maxiter + 1). `direct` e `shgo` são determinísticos e ignoram a semente. O que cada método faz, quando escolher cada um e um benchmark medido estão em [Métodos de busca](metodos_de_busca.md).
+
+## Endpoint da API
+
+`POST /api/design/grinding` recebe um `DesignRequest` e devolve o `DesignResult` mais `memory` (a memória de cálculo). A chamada é síncrona e pode levar de segundos a minutos conforme o `search_method` (o `bayesian` é o mais lento). Nesta etapa não há cancelamento nem indicação de progresso. Requisição inválida volta com o formato de erro dos demais endpoints (422 de validação do FastAPI). Projeto inviável ou sem necessidade de moagem volta com 200, `project` nulo e o motivo em `status` e `diagnosis`.
