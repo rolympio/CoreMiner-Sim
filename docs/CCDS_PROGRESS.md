@@ -16,7 +16,7 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 | # | Critério | Situação |
 |---|---|---|
 | 1 | P80 alvo atingido na simulação | Atendido no caso sintético (150,4 µm para 150 µm, tolerância 2 %). |
-| 2 | Potência confere com Bond à mão | A potência do moinho confere com o cálculo manual da Eq. (6) de Austin (1415,75 kW) e com três moinhos publicados (−0,9 % a −9,3 %). A energia de Bond confere com o cálculo manual (10,8 e 6,003 kWh/t). A energia do projeto vem do modelo HF e ficou 1,77 vezes a de Bond (faixa de sanidade 0,5 a 2,0). |
+| 2 | Potência confere com Bond à mão | **Parcial.** A potência do moinho confere com o cálculo manual da Eq. (6) de Austin (1415,75 kW) e com três moinhos publicados (−0,9 % a −9,3 %). A energia de Bond confere com o cálculo manual (10,8 e 6,003 kWh/t). A energia do projeto vem do modelo HF e ficou 1,77 vezes a de Bond (faixa de sanidade 0,5 a 2,0). |
 | 3 | Inviabilidade com diagnóstico | Atendido (malha, potência, convergência, ciclone, especificação, orçamento, limite da confirmação). |
 | 4 | Dados incompletos listados com origem | Atendido (Wi de origem D/E "indispensável" e resultado preliminar; B/C "desejável"). |
 | 5 | Reprodutibilidade | Atendido: mesma entrada e semente dão resultado idêntico; `direct` e `shgo` ignoram a semente. |
@@ -62,14 +62,14 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 ## Testes (medidos em 2026-12-15, nesta máquina)
 
 - `uv run pytest -q`: 406 passaram, 3 desmarcados (`slow`), cobertura 95 %, 85 s.
-- `uv run pytest -m slow -q --no-cov`: 3 passaram em 38,5 s (três sementes no orçamento padrão 26,6 s; `shgo` no orçamento padrão 7,4 s; `direct` com duas sementes 2,9 s).
+- `uv run pytest -m slow -q --no-cov`: 3 passaram em 38,5 s (tempos desta execução; a tabela de métodos de busca foi medida em outra carga da máquina e é cerca de 3 vezes mais lenta; três sementes no orçamento padrão 26,6 s; `shgo` no orçamento padrão 7,4 s; `direct` com duas sementes 2,9 s).
 - `ruff check`, `ruff format --check` e `mypy` (estrito) limpos.
 - Web: ESLint e Prettier limpos; Vitest 47 passaram; build ok.
 - Linha de base em c9b92be: pytest 241 passaram; vitest 33 passaram.
 
 ## Problemas
 
-- Nenhum em aberto que bloqueie. Pontos menores registrados para depois: a mensagem de diagnóstico por limite de potência pode citar uma estimativa de Bond acima do limite pedido; o caso de orçamento curto puro com pontos rejeitados é rotulado como especificação inalcançável (sem conselho de repetir a busca).
+- Nenhum em aberto que bloqueie. Pontos menores registrados para depois: o diagnóstico de limite de potência pode aparecer mesmo quando a estimativa de Bond cabe abaixo do limite pedido; o caso de orçamento curto puro com pontos rejeitados é rotulado como especificação inalcançável (sem conselho de repetir a busca).
 
 ## Próximas ações
 

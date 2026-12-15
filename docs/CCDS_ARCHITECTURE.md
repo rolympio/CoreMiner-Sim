@@ -25,7 +25,7 @@ Escopo: um circuito fechado de moagem (moinho de bolas, caixa de bomba, bateria 
 
 ## Fluxo de um projeto
 
-1. **Requisição.** `DesignRequest` valida a entrada. Erros de forma, valores não finitos ou listas acima dos limites voltam como erro de validação, em português.
+1. **Requisição.** `DesignRequest` valida a entrada. As verificações do modelo (forma da alimentação, valores não finitos, listas acima dos limites) dão mensagem em português; erros de tipo e de faixa de cada campo (por exemplo P80 alvo ≤ 0 ou método desconhecido) usam o texto padrão do pydantic, em inglês.
 2. **Recusas imediatas.** Se o F80 não for mensurável, ou se o P80 alvo estiver abaixo da menor abertura, o resultado é `infeasible` com diagnóstico, sem simular. Se a alimentação já for mais fina que o alvo, o resultado é `no_grinding_needed`.
 3. **Busca.** O método escolhido varia três variáveis: potência do moinho, corte d50c do ciclone de partição e % de sólidos na alimentação do ciclone. Cada avaliação simula o circuito com o **ciclone de partição**. Pontos que não convergem, que violam o resíduo de massa ou que passam do limite de carga circulante são descartados com o motivo. O objetivo é a energia específica, com o P80 dentro da tolerância como restrição dura (penalidade só guia a busca).
 4. **Refino.** Com o corte fixo, `brentq` ajusta a potência para levar o P80 ao alvo.
