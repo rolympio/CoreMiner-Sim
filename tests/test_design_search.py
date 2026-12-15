@@ -5,9 +5,11 @@ from typing import Any
 
 import numpy as np
 import pytest
+import scipy.linalg
 from numpy.typing import NDArray
 
 import coreminer.design.optimize as optimize
+from coreminer.design import search
 from coreminer.design.diagnose import Reason, diagnose
 from coreminer.design.memory import calc_memory
 from coreminer.design.optimize import design_grinding
@@ -166,6 +168,49 @@ def test_search_budget_diagnosis_names_method_and_suggests_another(
     assert "direct" in text
     assert "outro método" in text
     assert "outra semente" not in text  # direct ignora a semente
+    # Pela requisição o orçamento não muda: o texto não pode prometer o contrário.
+    assert "fixo no padrão de 624 avaliações" in text
+    assert "Um popsize ou maxiter maior" not in text
+
+
+def test_search_budget_diagnosis_for_stochastic_method_offers_seed() -> None:
+    request = _request(search_method="bayesian")
+    text = " ".join(diagnose(request, Reason.SEARCH_BUDGET, best_p80_um=170.0))
+    assert "(bayesian)" in text
+    assert "outra semente" in text
+    assert "fixo no padrão de 624 avaliações" in text
+
+
+def _gp_data() -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    rng = np.random.default_rng(0)
+    x = rng.random((6, 3))
+    return x, np.sin(x.sum(axis=1))
+
+
+def test_gp_falls_back_to_larger_jitter(monkeypatch: pytest.MonkeyPatch) -> None:
+    real = scipy.linalg.cho_factor
+
+    def fragile(k: NDArray[np.float64], **kwargs: Any) -> Any:
+        if k[0, 0] - 1.0 < 1e-3:  # só a diagonal reforçada passa
+            raise np.linalg.LinAlgError("matriz não positiva definida (teste)")
+        return real(k, **kwargs)
+
+    monkeypatch.setattr(search, "cho_factor", fragile)
+    x, y = _gp_data()
+    mu, sd = search._GP(x, y).predict(x[:2])
+    assert np.all(np.isfinite(mu))
+    assert np.all(sd > 0)
+
+
+def test_gp_reports_clear_error_when_no_factorization_works(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def broken(k: NDArray[np.float64], **kwargs: Any) -> Any:
+        raise np.linalg.LinAlgError("sempre falha (teste)")
+
+    monkeypatch.setattr(search, "cho_factor", broken)
+    with pytest.raises(ValueError, match="processo gaussiano"):
+        search._GP(*_gp_data())
 
 
 def test_spec_unreachable_diagnosis_names_method() -> None:

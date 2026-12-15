@@ -79,16 +79,17 @@ def diagnose(request: DesignRequest, reason: Reason, **facts: Any) -> list[str]:
             ]
         case Reason.SEARCH_BUDGET:
             seed = (
-                "a semente não muda este método (determinístico)"
+                " (a semente não muda este método, que é determinístico)"
                 if method in DETERMINISTIC
-                else "outra semente"
+                else ", ou repetir com outra semente"
             )
             lines = [
                 f"A busca ({method}) não encontrou ponto viável ({_best(facts)}; alvo "
                 f"{target:g} µm ± {tol:g}%), mas isso não prova inviabilidade física: o "
-                "orçamento da busca (popsize/maxiter) pode ter sido pequeno. Um popsize ou "
-                f"maxiter maior, {seed}, ou outro método de busca (search_method; ver "
-                "docs/models/metodos_de_busca.md) pode achar solução."
+                "orçamento da busca pode ter sido pequeno. Pela requisição (e pela API) ele é "
+                "fixo no padrão de 624 avaliações; só muda chamando design_grinding "
+                "diretamente (popsize/maxiter). Na prática: tentar outro método de busca "
+                f"(search_method; ver docs/models/metodos_de_busca.md){seed}."
             ]
         case Reason.CONFIRM_CAP:
             lines = [

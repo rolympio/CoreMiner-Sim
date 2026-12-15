@@ -36,7 +36,8 @@ DESCRIPTIONS: dict[str, str] = {
 }
 # Busca bayesiana: parâmetros numéricos, não físicos.
 BAYES_LENGTH_SCALES = (0.05, 0.1, 0.2, 0.35, 0.6, 1.0)  # no cubo unitário; escolhida por máxima
-BAYES_NUGGET = 1e-6  # verossimilhança a cada iteração
+# verossimilhança a cada iteração. Reforço da diagonal: 1e-6, e maiores só se a fatoração falhar.
+BAYES_NUGGETS = (1e-6, 1e-4, 1e-2)
 BAYES_CANDIDATES = 2000  # sorteados no cubo, mais um quarto em volta do melhor ponto
 
 
@@ -115,16 +116,25 @@ class _GP:
     def __init__(self, x: NDArray[np.float64], y: NDArray[np.float64]) -> None:
         self.x = x
         best = -np.inf
-        for scale in BAYES_LENGTH_SCALES:
-            k = _matern52(x, x, scale) + BAYES_NUGGET * np.eye(len(x))
-            try:
-                factor = cho_factor(k, lower=True)
-            except np.linalg.LinAlgError:
-                continue
-            alpha = cho_solve(factor, y)
-            loglik = -0.5 * y @ alpha - np.log(np.diag(factor[0])).sum()
-            if loglik > best:
-                best, self.scale, self.factor, self.alpha = loglik, scale, factor, alpha
+        # Pontos quase repetidos tornam a matriz singular: reforça a diagonal antes de desistir.
+        for nugget in BAYES_NUGGETS:
+            for scale in BAYES_LENGTH_SCALES:
+                k = _matern52(x, x, scale) + nugget * np.eye(len(x))
+                try:
+                    factor = cho_factor(k, lower=True)
+                except np.linalg.LinAlgError:
+                    continue
+                alpha = cho_solve(factor, y)
+                loglik = -0.5 * y @ alpha - np.log(np.diag(factor[0])).sum()
+                if loglik > best:
+                    best, self.scale, self.factor, self.alpha = loglik, scale, factor, alpha
+            if best > -np.inf:
+                return
+        raise ValueError(
+            "Busca bayesiana: o processo gaussiano não pôde ser ajustado (matriz de covariância "
+            f"não fatorável mesmo com reforço de diagonal até {BAYES_NUGGETS[-1]:g}). Use outro "
+            "método de busca."
+        )
 
     def predict(self, u: NDArray[np.float64]) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
         k = _matern52(u, self.x, self.scale)

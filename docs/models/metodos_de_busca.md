@@ -35,6 +35,7 @@ Todos os métodos recebem o mesmo orçamento de avaliações da busca, para que 
 **N = popsize × 3 × (maxiter + 1)**
 
 - `popsize` e `maxiter` são os argumentos de `design_grinding`. O padrão (8 e 25) dá **N = 624** simulações; os testes rápidos usam 5 e 8, que dão **N = 135**.
+- **Hoje o orçamento é fixo em 624 avaliações quando se usa a API/requisição; só chamando `design_grinding` diretamente (`popsize`/`maxiter`) ele muda. Por isso, para quem usa a requisição, a alternativa real a "mais orçamento" é trocar de método.**
 - Esse N é o número máximo de avaliações da `differential_evolution` sem polimento, como diz a documentação da SciPy: `(maxiter + 1) * popsize * N`, com N = 3 variáveis.
 - Para os outros quatro métodos, o orçamento é **cumprido à força**: a avaliação de número N + 1 interrompe a busca. Isso é preciso porque o DIRECT e o SHGO, se dependerem só das próprias opções (`maxfun`, `maxfev`), passam do limite. Num teste, o SHGO gastou 233 avaliações quando lhe pedimos 40.
 - A `differential_evolution` pode parar antes de N, quando a população converge (critério `tol` da SciPy).
@@ -51,7 +52,7 @@ Todos os métodos recebem o mesmo orçamento de avaliações da busca, para que 
 - **Semente.** Usa `seed`. Com a mesma semente, o resultado se repete; com outra, pode mudar.
 - **Custo.** Até N avaliações (624 no padrão).
 - **Quando escolher.** Quase sempre. É a escolha segura.
-- **Como ajustar.** Aumente `popsize` (população maior, exploração mais larga) ou `maxiter` (mais gerações). Se o resultado mudar muito com a semente, o orçamento está curto.
+- **Como ajustar.** Aumente `popsize` (população maior, exploração mais larga) ou `maxiter` (mais gerações). Se o resultado mudar muito com a semente, o orçamento está curto. Atenção: pela API/requisição o orçamento é fixo em 624 avaliações; só chamando `design_grinding` diretamente (`popsize`/`maxiter`) ele muda; pela requisição, a alternativa é trocar de método.
 
 ### 4.2 `direct` (DIRECT)
 
@@ -61,7 +62,7 @@ Todos os métodos recebem o mesmo orçamento de avaliações da busca, para que 
 - **Semente.** **Ignora** a semente.
 - **Custo.** Até N avaliações.
 - **Quando escolher.** Quando você quer um resultado reprodutível sem discutir sementes, por exemplo num relatório ou numa auditoria.
-- **Como ajustar.** Só pelo orçamento (`popsize`, `maxiter`).
+- **Como ajustar.** Só pelo orçamento (pela API/requisição o orçamento é fixo em 624 avaliações; só chamando `design_grinding` diretamente (`popsize`/`maxiter`) ele muda).
 - **Riscos conhecidos.** A variante DIRECT_L pode se fixar numa região cedo. A documentação da SciPy recomenda `locally_biased=False` para problemas com muitos mínimos locais. Essa opção não está exposta aqui.
 
 ### 4.3 `shgo` (Simplicial Homology Global Optimization)
@@ -73,7 +74,7 @@ Todos os métodos recebem o mesmo orçamento de avaliações da busca, para que 
 - **Semente.** **Ignora** a semente.
 - **Custo.** Até N avaliações. Pode terminar antes, se considerar que convergiu.
 - **Quando escolher.** Quando quer um resultado determinístico e pode pagar o orçamento padrão inteiro.
-- **Como ajustar.** Só pelo orçamento.
+- **Como ajustar.** Só pelo orçamento (pela API/requisição o orçamento é fixo em 624 avaliações; só chamando `design_grinding` diretamente (`popsize`/`maxiter`) ele muda).
 
 ### 4.4 `dual_annealing` (recozimento duplo)
 
@@ -84,7 +85,7 @@ Todos os métodos recebem o mesmo orçamento de avaliações da busca, para que 
 - **Semente.** Usa `seed` (passada como `rng` à SciPy).
 - **Custo.** Até N avaliações.
 - **Quando escolher.** Como segunda opinião estocástica ao lado da `differential_evolution`.
-- **Como ajustar.** Pelo orçamento e pela semente.
+- **Como ajustar.** Pela semente; e pelo orçamento só onde for possível (pela API/requisição o orçamento é fixo em 624 avaliações; só chamando `design_grinding` diretamente (`popsize`/`maxiter`) ele muda).
 
 ### 4.5 `bayesian` (otimização bayesiana) — experimental
 
@@ -97,15 +98,15 @@ Todos os métodos recebem o mesmo orçamento de avaliações da busca, para que 
   - a cada passo, a melhoria esperada é avaliada em 2000 pontos sorteados mais 500 em volta do melhor ponto, e o melhor candidato é polido com L-BFGS-B.
 
   Antes do ajuste, os valores passam por `log1p` relativo à mediana. Sem isso, as penalidades dos pontos inviáveis (milhares de vezes maiores) dominariam o modelo.
-- **Pontos fortes.** Usa poucas simulações. Numa função de teste suave (quadrática em 3 variáveis), achou o mínimo com menos de 0,01 % de erro da faixa em 40 avaliações; há um teste para isso. É o método indicado quando cada simulação é muito cara.
+- **Pontos fortes (em tese, não confirmados aqui).** A ideia do método é gastar poucas simulações, escolhendo cada uma pelo modelo. Numa função de teste suave (quadrática em 3 variáveis), com 40 avaliações, o teste exige valor < 10⁻³ e cada variável a menos de 4 % da sua faixa do mínimo; numa medição, o erro ficou em cerca de 0,01 % da faixa. **Neste benchmark ele não se mostrou melhor:** com 135 avaliações foi o pior em energia média (10,85 a 12,67 kWh/t, média 11,92, contra 10,61 da `differential_evolution` e 10,80 do `dual_annealing`) e cerca de 2 vezes mais lento que os outros; com 624, ficou no meio em energia e cerca de 8 vezes mais lento. A hipótese de que ele compensa quando cada simulação é muito cara **não foi testada** aqui: só houve o simulador deste caso, de cerca de 0,06 s por simulação.
 - **Pontos fracos.**
   - A conta do modelo cresce com o cubo do número de pontos. Com centenas de pontos, o próprio método passa a custar mais que as simulações.
   - O processo gaussiano supõe uma função contínua, e esta tem paredes (inviabilidade); a transformação `log1p` só atenua isso.
   - **É experimental:** não foi comparado com uma biblioteca de referência. Quando escolhido, o resultado traz essa nota na lista `experimental`.
 - **Semente.** Usa `seed` (hipercubo latino e candidatos sorteados).
 - **Custo.** Até N avaliações, mais o tempo do modelo (ver o benchmark).
-- **Quando escolher.** Para explorar com orçamento pequeno, ou quando a simulação for muito mais cara que a deste caso. Não como escolha padrão.
-- **Como ajustar.** Pelo orçamento e pela semente. Os parâmetros internos são constantes em `coreminer/design/search.py`.
+- **Quando escolher.** Por ora, só para experimentar ou comparar. Não como escolha padrão, nem como atalho para orçamento pequeno: neste caso, com orçamento pequeno, foi o pior em média.
+- **Como ajustar.** Pela semente; e pelo orçamento só onde for possível (pela API/requisição o orçamento é fixo em 624 avaliações; só chamando `design_grinding` diretamente (`popsize`/`maxiter`) ele muda). Os parâmetros internos são constantes em `coreminer/design/search.py`.
 
 ### 4.6 Por que Powell, e por que sem limites, na busca local do SHGO e do dual annealing
 
@@ -136,10 +137,10 @@ Cada configuração foi medida uma vez, numa máquina, em 14/12/2026. O benchmar
 | Relatório ou auditoria que deve se repetir sem discutir semente | `direct` | Determinístico, sem parâmetros |
 | Determinístico com garantia teórica, podendo pagar o orçamento padrão | `shgo` | Determinístico; fraco com orçamento curto |
 | Segunda opinião estocástica | `dual_annealing` | Outro mecanismo de exploração |
-| Poucas simulações, ou simulação muito cara | `bayesian` | Escolhe cada ponto com um modelo; experimental |
-| A busca "não achou ponto viável" e o diagnóstico fala em orçamento | outro método, ou mais orçamento | Ver o diagnóstico SEARCH_BUDGET |
+| Experimentar a busca bayesiana | `bayesian` | Experimental; neste benchmark não foi melhor que os outros e foi o mais lento |
+| A busca "não achou ponto viável" e o diagnóstico fala em orçamento | outro método (pela API/requisição o orçamento é fixo em 624 avaliações) | Ver o diagnóstico SEARCH_BUDGET |
 
-Regra prática: se dois métodos diferentes chegam a energias parecidas, o resultado é confiável. Se divergirem muito, aumente o orçamento.
+Regra prática: se dois métodos diferentes chegam a energias parecidas, o resultado é confiável. Se divergirem muito, compare com um terceiro método; aumentar o orçamento só é possível chamando `design_grinding` diretamente (pela API/requisição o orçamento é fixo em 624 avaliações; só chamando `design_grinding` diretamente (`popsize`/`maxiter`) ele muda).
 
 ## 6. Determinismo e reprodutibilidade
 
@@ -155,9 +156,11 @@ Medido em 14/12/2026 com `uv run python scripts/bench_search_methods.py` (orçam
 - **Máquina:** Intel64 Family 6 Model 186 (Windows 11), Python 3.12.10, SciPy 1.18.1.
 - **Caso:** o mesmo dos testes. Alimentação de 100 t/h com F80 de 1000 µm, Wi de 12 kWh/t (origem D), P80 alvo de 150 µm ± 2 % e limite de carga circulante de 400 %.
 - **Rodadas:** os métodos estocásticos rodaram com as sementes 0, 1 e 2; o `direct` e o `shgo`, uma vez.
-- **Bond:** a estimativa de referência é 6,0 kWh/t. A energia do projeto é maior porque inclui o efeito do limite de carga circulante e da cinética de exemplo.
+- **Bond:** a estimativa de referência é 6,0 kWh/t. A energia do projeto é maior; a hipótese (não medida) é que a diferença venha do limite de carga circulante e da cinética de exemplo.
 
 **Os tempos dependem da máquina.** Servem só para comparar os métodos entre si.
+
+**As buscas locais do `shgo` e do `dual_annealing` foram ajustadas neste mesmo caso.** A escolha de Powell sem limites (seção 4.6) foi feita medindo aqui, então a posição desses dois métodos na tabela é otimista.
 
 **Orçamento padrão (624 avaliações)**
 
@@ -205,7 +208,7 @@ Medido em 14/12/2026 com `uv run python scripts/bench_search_methods.py` (orçam
   - O `shgo` **não achou projeto**: nenhum ponto da busca chegou à tolerância de P80 a tempo de ser confirmado.
   - Os outros acharam, mas com energias de 9,5 a 12,7 kWh/t, isto é, mais dispersas e em geral piores.
   - Orçamento curto só serve para testes.
-- **A busca bayesiana é cerca de 8 vezes mais lenta** com o orçamento padrão: 210 a 240 s, contra cerca de 30 s. O tempo extra é do próprio modelo (processo gaussiano refeito a cada ponto, com centenas de pontos), não das simulações. Com 135 avaliações, a diferença é de cerca de 2 vezes. A busca bayesiana só compensa se cada simulação for muito mais cara que os 0,06 s deste caso.
+- **A busca bayesiana é cerca de 8 vezes mais lenta** com o orçamento padrão: 210 a 240 s, contra cerca de 30 s. Numa medição separada (semente 0, 624 avaliações), as 625 simulações da busca e do refino somaram 26 s, de um total de 245 s; os outros 219 s são o modelo (processo gaussiano refeito a cada ponto, com centenas de pontos) e a confirmação com Plitt. Na `differential_evolution`, esse resto é de 2,6 s, de um total de 34,8 s. Com 135 avaliações, a diferença é de cerca de 2 vezes. Se ela compensaria com uma simulação muito mais cara não foi testado.
 - **O P80 obtido varia dentro da tolerância** (147,2 a 150,4 µm). O projeto aceita qualquer ponto da faixa de ±2 %, não o centra no alvo.
 - **Por que a energia menor coincide com carga circulante maior:** o ótimo fica perto do limite de carga circulante (ver a seção 1). Os resultados de energia mais baixa estão com 366 a 382 %.
 
@@ -215,7 +218,11 @@ Medido em 14/12/2026 com `uv run python scripts/bench_search_methods.py` (orçam
 - **Um caso só.** O benchmark é um único caso sintético: alimentação de 6 classes, Wi = 12 kWh/t de origem D e cinética de moinho de exemplo. Não foi validado com dados de planta. Outro minério ou outra malha pode inverter a ordem dos métodos.
 - **Poucas sementes.** Três sementes por método estocástico mostram a dispersão, mas não bastam para uma estatística.
 - **Tempos dependem da máquina.** Valem só para comparar os métodos entre si, na mesma máquina e na mesma rodada.
-- **Configuração fixa.** Os parâmetros internos de cada método são os padrões da SciPy, salvo a busca local Powell (SHGO e dual annealing) e os parâmetros da busca bayesiana. Nenhum foi ajustado para ganhar no benchmark.
+- **Ajuste no próprio caso.**
+  - Os parâmetros internos de cada método são os padrões da SciPy, exceto a busca local do SHGO e do dual annealing e os parâmetros da busca bayesiana.
+  - A busca local do SHGO e do dual annealing (Powell sem limites) foi escolhida medindo neste mesmo caso (seção 4.6). Por isso, a posição desses dois métodos no benchmark é otimista.
+  - Os parâmetros da busca bayesiana foram fixados na função de teste quadrática, não neste caso.
+- **Orçamento fixo pela API.** Pela requisição e pela API, o orçamento é sempre de 624 avaliações. Só chamando `design_grinding` diretamente (`popsize`/`maxiter`) ele muda.
 
 ## 9. Ideia futura (não implementada): eliminar a potência da busca
 
