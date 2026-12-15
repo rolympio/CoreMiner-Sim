@@ -12,6 +12,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from coreminer.calibration import calibrate_cyclone
+from coreminer.design.memory import calc_memory
+from coreminer.design.optimize import design_grinding
+from coreminer.design.schema import DesignRequest, DesignResult
 from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.mapping import Mapping, SheetView, inspect_sheet, read_mapped
@@ -150,6 +153,21 @@ def validate_project(project: Project) -> Project:
 @app.post("/api/simulate", responses={400: {"model": SimulationError}})
 def run_simulation(project: Project) -> SimulationResult:
     return simulate(project)
+
+
+class DesignResponse(DesignResult):
+    memory: dict[str, Any]
+
+
+@app.post("/api/design/grinding", responses={400: {"model": SimulationError}})
+def run_grinding_design(request: DesignRequest) -> DesignResponse:
+    """Projeta o circuito de moagem a partir da meta de P80.
+
+    A chamada é síncrona e pode levar de segundos a minutos conforme o `search_method`;
+    nesta etapa não há cancelamento nem progresso.
+    """
+    result = design_grinding(request)
+    return DesignResponse(**result.model_dump(), memory=calc_memory(request, result))
 
 
 @app.post("/api/export/{kind}", response_class=Response)

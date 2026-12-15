@@ -143,6 +143,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/design/grinding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Grinding Design
+         * @description Projeta o circuito de moagem a partir da meta de P80.
+         *
+         *     A chamada é síncrona e pode levar de segundos a minutos conforme o `search_method`;
+         *     nesta etapa não há cancelamento nem progresso.
+         */
+        post: operations["run_grinding_design_api_design_grinding_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/export/{kind}": {
         parameters: {
             query?: never;
@@ -318,6 +341,97 @@ export interface components {
             source: components["schemas"]["PortRef"];
             target: components["schemas"]["PortRef"];
         };
+        /** CycloneDesign */
+        CycloneDesign: {
+            /** N Units */
+            n_units: number;
+            /**
+             * N Spare
+             * @default 0
+             */
+            n_spare: number;
+            params: components["schemas"]["PlittCycloneParams"];
+            /** Pressure Kpa */
+            pressure_kpa: number;
+            /** D50C Um */
+            d50c_um: number;
+            /** Warnings */
+            warnings?: string[];
+        };
+        /** DesignRequest */
+        DesignRequest: {
+            /** Apertures Um */
+            apertures_um: number[];
+            /** Species */
+            species: components["schemas"]["SpeciesSpec"][];
+            /** Feed Solids Tph */
+            feed_solids_tph: number[][];
+            /** Feed Solids Percent */
+            feed_solids_percent: number;
+            bond_wi_kwh_t: components["schemas"]["Sourced_float_"];
+            /** Target P80 Um */
+            target_p80_um: number;
+            /**
+             * P80 Tolerance
+             * @default 0.02
+             */
+            p80_tolerance: number;
+            /** Max Mill Power Kw */
+            max_mill_power_kw?: number | null;
+            /**
+             * Seed
+             * @default 0
+             */
+            seed: number;
+            /**
+             * Search Method
+             * @default differential_evolution
+             * @enum {string}
+             */
+            search_method: "differential_evolution" | "direct" | "shgo" | "dual_annealing" | "bayesian";
+            /**
+             * Max Confirm Simulations
+             * @default 120
+             */
+            max_confirm_simulations: number;
+            /** Max Circulating Load Percent */
+            max_circulating_load_percent?: number | null;
+        };
+        /** DesignResponse */
+        DesignResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "no_grinding_needed" | "infeasible";
+            mill?: components["schemas"]["MillDesign"] | null;
+            cyclones?: components["schemas"]["CycloneDesign"] | null;
+            project?: components["schemas"]["Project"] | null;
+            /** Achieved P80 Um */
+            achieved_p80_um?: number | null;
+            /** Circulating Load Percent */
+            circulating_load_percent?: number | null;
+            /** Cyclone Feed Solids Percent */
+            cyclone_feed_solids_percent?: number | null;
+            /** Specific Energy Kwh T */
+            specific_energy_kwh_t?: number | null;
+            /** Bond Check Kwh T */
+            bond_check_kwh_t?: number | null;
+            /** Diagnosis */
+            diagnosis?: string[];
+            /** Missing Data */
+            missing_data?: string[];
+            /** Experimental */
+            experimental?: string[];
+            /** Search */
+            search?: {
+                [key: string]: unknown;
+            };
+            /** Memory */
+            memory: {
+                [key: string]: unknown;
+            };
+        };
         /** EquipmentType */
         EquipmentType: {
             /** Type */
@@ -442,6 +556,76 @@ export interface components {
             /** Passing Percent */
             passing_percent: number[];
         };
+        /** MillDesign */
+        MillDesign: {
+            /** Diameter M */
+            diameter_m: number;
+            /** Length M */
+            length_m: number;
+            /** Absorbed Power Kw */
+            absorbed_power_kw: number;
+            /** Ball Filling */
+            ball_filling: number;
+            /** Critical Speed Fraction */
+            critical_speed_fraction: number;
+            /**
+             * N Mills
+             * @default 1
+             */
+            n_mills: number;
+        };
+        /** PlittCycloneParams */
+        PlittCycloneParams: {
+            /**
+             * Cyclone Cm
+             * @description Diâmetro do ciclone (Dc)
+             */
+            cyclone_cm: number;
+            /**
+             * Inlet Cm
+             * @description Diâmetro da entrada (Di)
+             */
+            inlet_cm: number;
+            /**
+             * Vortex Cm
+             * @description Diâmetro do vortex finder (Do)
+             */
+            vortex_cm: number;
+            /**
+             * Apex Cm
+             * @description Diâmetro do ápex (Du)
+             */
+            apex_cm: number;
+            /**
+             * Free Vortex Cm
+             * @description Altura livre de vórtice (h)
+             */
+            free_vortex_cm: number;
+            /**
+             * D50 Factor
+             * @description Fator de calibração do corte (F1)
+             * @default 1
+             */
+            d50_factor: number;
+            /**
+             * Split Factor
+             * @description Fator de calibração da partição de fluxo (F2)
+             * @default 1
+             */
+            split_factor: number;
+            /**
+             * Sharpness Factor
+             * @description Fator de calibração da nitidez (F3)
+             * @default 1
+             */
+            sharpness_factor: number;
+            /**
+             * Pressure Factor
+             * @description Fator de calibração da queda de pressão (F4)
+             * @default 1
+             */
+            pressure_factor: number;
+        };
         /** PortRef */
         PortRef: {
             /** Unit */
@@ -548,6 +732,16 @@ export interface components {
              * @default []
              */
             example_units: string[];
+        };
+        /** Sourced[float] */
+        Sourced_float_: {
+            /** Value */
+            value: number;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "A" | "B" | "C" | "D" | "E";
         };
         /** SpeciesSpec */
         SpeciesSpec: {
@@ -860,6 +1054,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SimulationResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_grinding_design_api_design_grinding_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DesignRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignResponse"];
                 };
             };
             /** @description Bad Request */

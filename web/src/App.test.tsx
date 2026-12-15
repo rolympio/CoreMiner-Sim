@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, expect, test, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, expect, onTestFinished, test, vi } from 'vitest';
 import { App } from './App';
 
 const spec = {
@@ -48,6 +48,13 @@ beforeAll(() => {
       observe = vi.fn();
       unobserve = vi.fn();
       disconnect = vi.fn();
+    },
+  );
+  // Idem para DOMMatrixReadOnly, lido pelo React Flow ao medir nós posicionados (escala 1).
+  vi.stubGlobal(
+    'DOMMatrixReadOnly',
+    class {
+      m22 = 1;
     },
   );
 });
@@ -173,4 +180,85 @@ test('permite alternar correntes internas no PSD, exibe carga circulante e alter
   expect((internalBox as HTMLInputElement).checked).toBe(false);
   fireEvent.click(internalBox);
   expect((internalBox as HTMLInputElement).checked).toBe(true);
+});
+
+test('abre na aba de simulação e alterna as abas pelo teclado', async () => {
+  serve(() => Response.json({}));
+  render(<App />);
+  await screen.findByRole('button', { name: 'Divisor ideal' });
+  const sim = screen.getByRole('tab', { name: 'Process Simulation' });
+  const design = screen.getByRole('tab', { name: 'Circuit Design & Optimization' });
+  expect(sim.getAttribute('aria-selected')).toBe('true');
+  expect(screen.getByRole('tabpanel', { name: 'Process Simulation' })).toBeDefined();
+  fireEvent.keyDown(sim, { key: 'ArrowRight' });
+  expect(design.getAttribute('aria-selected')).toBe('true');
+  expect(document.activeElement).toBe(design);
+  expect(screen.getByRole('button', { name: 'Projetar' })).toBeDefined();
+  expect(screen.queryByRole('button', { name: 'Simular' })).toBeNull();
+});
+
+test('Ctrl+Z só desfaz na aba de simulação', async () => {
+  const placed = {
+    ...example,
+    measurements: [],
+    units: example.units.map((u) => ({ ...u, position: { x: 0, y: 0 } })),
+  };
+  vi.stubGlobal('fetch', (request: Request) => {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/api/equipment') return Promise.resolve(Response.json([spec]));
+    if (pathname === '/api/projects/example') return Promise.resolve(Response.json(placed));
+    return Promise.resolve(Response.json({}));
+  });
+  // Relógio falso: o histórico registra 400 ms após a mudança, sem depender da carga da máquina.
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const settle = () => act(() => vi.advanceTimersByTimeAsync(1000));
+  render(<App />);
+  await screen.findByDisplayValue('Exemplo');
+  await settle();
+  fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Outro' } });
+  await settle();
+  const undo = { key: 'z', ctrlKey: true };
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Circuit Design & Optimization' }));
+  expect(fireEvent.keyDown(document.body, undo)).toBe(true); // sem preventDefault
+  fireEvent.click(screen.getByRole('tab', { name: 'Process Simulation' }));
+  expect(screen.getByLabelText<HTMLInputElement>('Nome').value).toBe('Outro');
+
+  expect(fireEvent.keyDown(document.body, undo)).toBe(false);
+  expect(screen.getByLabelText<HTMLInputElement>('Nome').value).toBe('Exemplo');
+});
+
+test('Abrir na simulação carrega o projeto projetado sem simular', async () => {
+  const paths: string[] = [];
+  // Como o núcleo serializa: posição preenchida (padrão do Project).
+  const designed = {
+    ...example,
+    name: 'Projeto da moagem',
+    measurements: [],
+    units: example.units.map((u) => ({ ...u, position: { x: 0, y: 0 } })),
+  };
+  vi.stubGlobal('fetch', (request: Request) => {
+    const { pathname } = new URL(request.url);
+    paths.push(pathname);
+    if (pathname === '/api/equipment') return Promise.resolve(Response.json([spec]));
+    if (pathname === '/api/projects/example') return Promise.resolve(Response.json(example));
+    if (pathname === '/api/design/grinding') {
+      return Promise.resolve(
+        Response.json({ status: 'ok', project: designed, memory: {}, diagnosis: [] }),
+      );
+    }
+    return Promise.resolve(Response.json({}));
+  });
+  render(<App />);
+  await screen.findByRole('button', { name: 'Divisor ideal' });
+  fireEvent.click(screen.getByRole('tab', { name: 'Circuit Design & Optimization' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Projetar' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Abrir na simulação' }));
+  const sim = screen.getByRole('tab', { name: 'Process Simulation' });
+  expect(sim.getAttribute('aria-selected')).toBe('true');
+  expect(await screen.findByText('Projeto da moagem')).toBeDefined();
+  expect(paths).not.toContain('/api/simulate');
 });

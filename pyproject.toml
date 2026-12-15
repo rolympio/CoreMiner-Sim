@@ -98,7 +98,8 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=coreminer --cov-report=term-missing"
+addopts = "--cov=coreminer --cov-report=term-missing -m \"not slow\""
+markers = ["slow: orçamento padrão do otimizador (minutos); rodar com -m slow"]
 
 [dependency-groups]
 dev = [

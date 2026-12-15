@@ -1,4 +1,4 @@
-"""Abre o executável empacotado e confere interface, plugins e uma simulação."""
+"""Abre o executável empacotado e confere interface, plugins, uma simulação e um projeto."""
 
 import json
 import subprocess
@@ -25,15 +25,35 @@ def calcular(entradas, p):
 """
 
 
-def get(path: str, body: Any = None) -> bytes:
+# Caso sintético dos testes; `direct` passa pelas importações da busca (scipy.optimize e
+# scipy.stats.qmc) que só são usadas dentro dela. Leva de 10 a 30 s.
+DESIGN = {
+    "apertures_um": [1000.0, 500.0, 250.0, 125.0, 63.0],
+    "species": [{"id": "minério", "density_t_m3": 3.5}],
+    "feed_solids_tph": [[20.0], [25.0], [20.0], [15.0], [12.0], [8.0]],
+    "feed_solids_percent": 70.0,
+    "bond_wi_kwh_t": {"value": 12.0, "origin": "D"},
+    "target_p80_um": 150.0,
+    "search_method": "direct",
+}
+
+
+def get(path: str, body: Any = None, base: str = BASE, timeout: float = 30) -> bytes:
     request = urllib.request.Request(  # noqa: S310 - URL local fixa
-        BASE + path,
+        base + path,
         data=None if body is None else json.dumps(body).encode(),
         headers={"content-type": "application/json"},
     )
-    with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
         data: bytes = response.read()
     return data
+
+
+def check_design(base: str = BASE) -> None:
+    """Projeto inverso pela API: 200 com memória de cálculo (ok ou inviável)."""
+    design = json.loads(get("/api/design/grinding", DESIGN, base, timeout=300))
+    assert design["status"] in ("ok", "infeasible"), design
+    assert design["memory"]["request"]["search_method"] == "direct", design["memory"]
 
 
 def main() -> None:
@@ -63,6 +83,7 @@ def main() -> None:
         )
         result = json.loads(get("/api/simulate", project))
         assert result["global_residual_tph"] < 1e-5, result
+        check_design()
         print("executável OK")
     finally:
         process.kill()

@@ -263,6 +263,55 @@
         }
       }
     },
+    "/api/design/grinding": {
+      "post": {
+        "summary": "Run Grinding Design",
+        "description": "Projeta o circuito de moagem a partir da meta de P80.\n\nA chamada \u00e9 s\u00edncrona e pode levar de segundos a minutos conforme o `search_method`;\nnesta etapa n\u00e3o h\u00e1 cancelamento nem progresso.",
+        "operationId": "run_grinding_design_api_design_grinding_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/export/{kind}": {
       "post": {
         "summary": "Export",
@@ -694,6 +743,297 @@
         ],
         "title": "ConnectionSpec"
       },
+      "CycloneDesign": {
+        "properties": {
+          "n_units": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Units"
+          },
+          "n_spare": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Spare",
+            "default": 0
+          },
+          "params": {
+            "$ref": "#/components/schemas/PlittCycloneParams"
+          },
+          "pressure_kpa": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Pressure Kpa"
+          },
+          "d50c_um": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "D50C Um"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_units",
+          "params",
+          "pressure_kpa",
+          "d50c_um"
+        ],
+        "title": "CycloneDesign"
+      },
+      "DesignRequest": {
+        "properties": {
+          "apertures_um": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Apertures Um"
+          },
+          "species": {
+            "items": {
+              "$ref": "#/components/schemas/SpeciesSpec"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Species"
+          },
+          "feed_solids_tph": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Feed Solids Tph"
+          },
+          "feed_solids_percent": {
+            "type": "number",
+            "exclusiveMaximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Feed Solids Percent"
+          },
+          "bond_wi_kwh_t": {
+            "$ref": "#/components/schemas/Sourced_float_"
+          },
+          "target_p80_um": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Target P80 Um"
+          },
+          "p80_tolerance": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "P80 Tolerance",
+            "default": 0.02
+          },
+          "max_mill_power_kw": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Mill Power Kw"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Seed",
+            "default": 0
+          },
+          "search_method": {
+            "type": "string",
+            "enum": [
+              "differential_evolution",
+              "direct",
+              "shgo",
+              "dual_annealing",
+              "bayesian"
+            ],
+            "title": "Search Method",
+            "default": "differential_evolution"
+          },
+          "max_confirm_simulations": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Confirm Simulations",
+            "default": 120
+          },
+          "max_circulating_load_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 2000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Circulating Load Percent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "apertures_um",
+          "species",
+          "feed_solids_tph",
+          "feed_solids_percent",
+          "bond_wi_kwh_t",
+          "target_p80_um"
+        ],
+        "title": "DesignRequest"
+      },
+      "DesignResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_grinding_needed",
+              "infeasible"
+            ],
+            "title": "Status"
+          },
+          "mill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MillDesign"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cyclones": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CycloneDesign"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Project"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "achieved_p80_um": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achieved P80 Um"
+          },
+          "circulating_load_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Circulating Load Percent"
+          },
+          "cyclone_feed_solids_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cyclone Feed Solids Percent"
+          },
+          "specific_energy_kwh_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specific Energy Kwh T"
+          },
+          "bond_check_kwh_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bond Check Kwh T"
+          },
+          "diagnosis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diagnosis"
+          },
+          "missing_data": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Data"
+          },
+          "experimental": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Experimental"
+          },
+          "search": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Search"
+          },
+          "memory": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Memory"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "memory"
+        ],
+        "title": "DesignResponse"
+      },
       "EquipmentType": {
         "properties": {
           "type": {
@@ -1030,6 +1370,134 @@
         ],
         "title": "MeasurementPreview"
       },
+      "MillDesign": {
+        "properties": {
+          "diameter_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Diameter M"
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Length M"
+          },
+          "absorbed_power_kw": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Absorbed Power Kw"
+          },
+          "ball_filling": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Ball Filling"
+          },
+          "critical_speed_fraction": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Critical Speed Fraction"
+          },
+          "n_mills": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Mills",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "diameter_m",
+          "length_m",
+          "absorbed_power_kw",
+          "ball_filling",
+          "critical_speed_fraction"
+        ],
+        "title": "MillDesign"
+      },
+      "PlittCycloneParams": {
+        "properties": {
+          "cyclone_cm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Cyclone Cm",
+            "description": "Di\u00e2metro do ciclone (Dc)",
+            "unit": "cm"
+          },
+          "inlet_cm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Inlet Cm",
+            "description": "Di\u00e2metro da entrada (Di)",
+            "unit": "cm"
+          },
+          "vortex_cm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Vortex Cm",
+            "description": "Di\u00e2metro do vortex finder (Do)",
+            "unit": "cm"
+          },
+          "apex_cm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Apex Cm",
+            "description": "Di\u00e2metro do \u00e1pex (Du)",
+            "unit": "cm"
+          },
+          "free_vortex_cm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Free Vortex Cm",
+            "description": "Altura livre de v\u00f3rtice (h)",
+            "unit": "cm"
+          },
+          "d50_factor": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "D50 Factor",
+            "description": "Fator de calibra\u00e7\u00e3o do corte (F1)",
+            "default": 1.0,
+            "unit": "-"
+          },
+          "split_factor": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Split Factor",
+            "description": "Fator de calibra\u00e7\u00e3o da parti\u00e7\u00e3o de fluxo (F2)",
+            "default": 1.0,
+            "unit": "-"
+          },
+          "sharpness_factor": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Sharpness Factor",
+            "description": "Fator de calibra\u00e7\u00e3o da nitidez (F3)",
+            "default": 1.0,
+            "unit": "-"
+          },
+          "pressure_factor": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Pressure Factor",
+            "description": "Fator de calibra\u00e7\u00e3o da queda de press\u00e3o (F4)",
+            "default": 1.0,
+            "unit": "-"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cyclone_cm",
+          "inlet_cm",
+          "vortex_cm",
+          "apex_cm",
+          "free_vortex_cm"
+        ],
+        "title": "PlittCycloneParams"
+      },
       "PortRef": {
         "properties": {
           "unit": {
@@ -1293,6 +1761,32 @@
           "unit_residual_tph"
         ],
         "title": "SimulationResult"
+      },
+      "Sourced_float_": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "title": "Origin"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "origin"
+        ],
+        "title": "Sourced[float]"
       },
       "SpeciesSpec": {
         "properties": {
