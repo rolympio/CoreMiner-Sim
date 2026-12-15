@@ -138,7 +138,7 @@ test('mostra as tabelas do moinho e dos ciclones, P80 e listas', async () => {
   expect(within(battery).getByRole('row', { name: /Pressão.*85,2/ })).toBeTruthy();
   expect(screen.getByText(/\+1,00 %/)).toBeTruthy(); // 151,5 contra 150
   expect(screen.getByText('Pressão perto do limite usual.')).toBeTruthy();
-  const hypotheses = screen.getByRole('list', { name: 'Hipóteses e limites (origem D)' });
+  const hypotheses = screen.getByRole('list', { name: 'Hipóteses e limites' });
   expect(hypotheses.textContent).toContain('Enchimento de bolas 0,35');
   expect(screen.getByRole('list', { name: 'Dados que faltam' }).textContent).toContain('Cinética');
   expect(
@@ -195,6 +195,22 @@ test('Abrir na simulação entrega o projeto', async () => {
   run();
   fireEvent.click(await screen.findByRole('button', { name: 'Abrir na simulação' }));
   expect(onOpen).toHaveBeenCalledWith(project);
+  expect(
+    screen.getByText(
+      'O projeto substitui o atual na aba de simulação; Ctrl+Z na aba de simulação desfaz.',
+    ),
+  ).toBeTruthy();
+});
+
+test('linhas repetidas do servidor aparecem todas, sem aviso de chave', async () => {
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  serve(() => Response.json({ ...infeasible, diagnosis: ['Mesma linha.', 'Mesma linha.'] }));
+  render(<DesignStudio onOpen={vi.fn()} />);
+  run();
+  const why = await screen.findByRole('list', { name: 'Por que não foi possível' });
+  expect(within(why).getAllByRole('listitem')).toHaveLength(2);
+  expect(errors).not.toHaveBeenCalled();
+  errors.mockRestore();
 });
 
 test('mostra o erro do servidor num alerta', async () => {

@@ -180,7 +180,9 @@ export function App() {
     const onKey = (event: KeyboardEvent) => {
       const typing = event.target instanceof HTMLElement && event.target.matches('input, textarea');
       const key = event.key.toLowerCase();
-      if (typing || !(event.ctrlKey || event.metaKey) || (key !== 'z' && key !== 'y')) return;
+      // Na aba de projeto o projeto da simulação está oculto: não o altera às escondidas.
+      if (tab !== 'sim' || typing || !(event.ctrlKey || event.metaKey)) return;
+      if (key !== 'z' && key !== 'y') return;
       event.preventDefault();
       step(key === 'y' || event.shiftKey ? history.redo : history.undo);
     };
@@ -188,7 +190,7 @@ export function App() {
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [step]);
+  }, [step, tab]);
 
   const simulate = async () => {
     setBusy(true);

@@ -50,6 +50,13 @@ beforeAll(() => {
       disconnect = vi.fn();
     },
   );
+  // Idem para DOMMatrixReadOnly, lido pelo React Flow ao medir nós posicionados (escala 1).
+  vi.stubGlobal(
+    'DOMMatrixReadOnly',
+    class {
+      m22 = 1;
+    },
+  );
 });
 afterEach(cleanup);
 
@@ -188,6 +195,35 @@ test('abre na aba de simulação e alterna as abas pelo teclado', async () => {
   expect(document.activeElement).toBe(design);
   expect(screen.getByRole('button', { name: 'Projetar' })).toBeDefined();
   expect(screen.queryByRole('button', { name: 'Simular' })).toBeNull();
+});
+
+test('Ctrl+Z só desfaz na aba de simulação', async () => {
+  const placed = {
+    ...example,
+    measurements: [],
+    units: example.units.map((u) => ({ ...u, position: { x: 0, y: 0 } })),
+  };
+  vi.stubGlobal('fetch', (request: Request) => {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/api/equipment') return Promise.resolve(Response.json([spec]));
+    if (pathname === '/api/projects/example') return Promise.resolve(Response.json(placed));
+    return Promise.resolve(Response.json({}));
+  });
+  const settle = () => new Promise((r) => setTimeout(r, 500)); // histórico registra após 400 ms
+  render(<App />);
+  await screen.findByDisplayValue('Exemplo');
+  await settle();
+  fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Outro' } });
+  await settle();
+  const undo = { key: 'z', ctrlKey: true };
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Circuit Design & Optimization' }));
+  expect(fireEvent.keyDown(document.body, undo)).toBe(true); // sem preventDefault
+  fireEvent.click(screen.getByRole('tab', { name: 'Process Simulation' }));
+  expect(screen.getByLabelText<HTMLInputElement>('Nome').value).toBe('Outro');
+
+  expect(fireEvent.keyDown(document.body, undo)).toBe(false);
+  expect(screen.getByLabelText<HTMLInputElement>('Nome').value).toBe('Exemplo');
 });
 
 test('Abrir na simulação carrega o projeto projetado sem simular', async () => {

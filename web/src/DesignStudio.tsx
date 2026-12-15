@@ -214,8 +214,8 @@ function Lines({ title, lines }: { title: string; lines: string[] }) {
     <section>
       <h3 id={id}>{title}</h3>
       <ul aria-labelledby={id}>
-        {lines.map((line) => (
-          <li key={line}>{line}</li>
+        {lines.map((line, i) => (
+          <li key={`${String(i)}:${line}`}>{line}</li>
         ))}
       </ul>
     </section>
@@ -321,17 +321,22 @@ function Result({
         title={result.status === 'infeasible' ? 'Por que não foi possível' : 'Diagnóstico'}
         lines={result.diagnosis ?? []}
       />
-      <Lines title="Hipóteses e limites (origem D)" lines={result.experimental ?? []} />
+      <Lines title="Hipóteses e limites" lines={result.experimental ?? []} />
       <Lines title="Dados que faltam" lines={result.missing_data ?? []} />
       {result.status === 'ok' && project && (
-        <button
-          type="button"
-          onClick={() => {
-            onOpen(project);
-          }}
-        >
-          <FolderOpen aria-hidden size={16} /> Abrir na simulação
-        </button>
+        <p>
+          <button
+            type="button"
+            onClick={() => {
+              onOpen(project);
+            }}
+          >
+            <FolderOpen aria-hidden size={16} /> Abrir na simulação
+          </button>{' '}
+          <small>
+            O projeto substitui o atual na aba de simulação; Ctrl+Z na aba de simulação desfaz.
+          </small>
+        </p>
       )}
       <details>
         <summary>Memória de cálculo</summary>
