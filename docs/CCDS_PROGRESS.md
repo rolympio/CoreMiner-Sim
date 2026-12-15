@@ -61,10 +61,11 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 
 ## Testes (medidos em 2026-12-15, nesta máquina)
 
-- `uv run pytest -q`: 406 passaram, 3 desmarcados (`slow`), cobertura 95 %, 85 s.
-- `uv run pytest -m slow -q --no-cov`: 3 passaram em 38,5 s (tempos desta execução; a tabela de métodos de busca foi medida em outra carga da máquina e é cerca de 3 vezes mais lenta; três sementes no orçamento padrão 26,6 s; `shgo` no orçamento padrão 7,4 s; `direct` com duas sementes 2,9 s).
+- `uv run pytest -q`: 425 passaram, 3 desmarcados (`slow`), cobertura 95 %, 233 s (após a última onda de correções).
+- `uv run pytest -m slow -q --no-cov`: 3 passaram em 213 s (com a máquina carregada; na medição anterior, 38,5 s).
 - `ruff check`, `ruff format --check` e `mypy` (estrito) limpos.
 - Web: ESLint e Prettier limpos; Vitest 47 passaram; build ok.
+- Smoke do executável: a chamada nova a `/api/design/grinding` (direct) foi conferida contra um uvicorn local (200, `ok`, 5,8 s); o executável não foi empacotado localmente.
 - Linha de base em c9b92be: pytest 241 passaram; vitest 33 passaram.
 
 ## Problemas

@@ -31,7 +31,7 @@ Escopo: um circuito fechado de moagem (moinho de bolas, caixa de bomba, bateria 
 4. **Refino.** Com o corte fixo, `brentq` ajusta a potência para levar o P80 ao alvo.
 5. **Confirmação com Plitt.** Os pontos viáveis, do mais barato ao mais caro, são reconfirmados trocando o ciclone de partição por uma **bateria Plitt dimensionada** (`size_cyclone_battery`) e re-simulando. O corte alvo é corrigido até o P80 ficar na tolerância e a pressão na faixa de 50 a 150 kPa. O primeiro que passa é o resultado. O número de simulações dessa etapa tem limite (`max_confirm_simulations`, padrão 120).
 6. **Resultado.** `DesignResult` traz o projeto final (já com a bateria Plitt), o moinho (`size_mill`), a carga circulante, a energia, a verificação de Bond, as premissas (`experimental`) e os dados faltantes. Sem ponto confirmado, o resultado é `infeasible` com o motivo e o que poderia ser relaxado.
-7. **Memória.** `calc_memory` junta a requisição e o resultado num JSON reproduzível.
+7. **Memória.** `calc_memory` junta a requisição inteira (`memory["request"]`, que `DesignRequest.model_validate` refaz) e o resultado num JSON reproduzível; o botão Copiar da interface copia essa memória.
 
 ## API e interface
 
@@ -40,8 +40,8 @@ Escopo: um circuito fechado de moagem (moinho de bolas, caixa de bomba, bateria 
 
 ## Onde ficam as hipóteses de origem D
 
-- `optimize.py`: faixas de busca (`SPECIFIC_ENERGY_RANGE_KWH_T`, `D50C_RANGE_TARGET`, `CYCLONE_FEED_SOLIDS_PERCENT`), faixa de pressão (`PRESSURE_BAND_KPA`), constantes numéricas da confirmação, texto de `experimental_notes`.
-- `schema.py`: limite padrão de carga circulante de 400 % (`MAX_CIRCULATING_LOAD_PERCENT`).
+- `optimize.py`: faixas de busca (`SPECIFIC_ENERGY_RANGE_KWH_T`, em kWh/t vezes a alimentação nova, sem o Wi; `D50C_RANGE_TARGET`, `CYCLONE_FEED_SOLIDS_PERCENT`), faixa de pressão (`PRESSURE_BAND_KPA`), tolerância do resíduo de massa (`MIN_GLOBAL_RESIDUAL_TPH`, `RESIDUAL_RELATIVE`), constantes numéricas da confirmação, texto de `experimental_notes`.
+- `schema.py`: limite padrão de carga circulante de 400 % (`MAX_CIRCULATING_LOAD_PERCENT`) e teto do Wi de 100 kWh/t (`MAX_BOND_WI_KWH_T`, só contra erro de digitação).
 - `cyclone.py`: proporções geométricas Di/Dc, Do/Dc, Du/Dc, h/Dc, faixa de diâmetros e número máximo de unidades.
 - `mill.py`: densidade das bolas, L/D, enchimento, fração da velocidade crítica, diâmetro máximo (texto em `mill.EXPERIMENTAL`).
 - Cinética do moinho Herbst-Fuerstenau e ciclone de partição: parâmetros de exemplo do simulador, não calibrados.
