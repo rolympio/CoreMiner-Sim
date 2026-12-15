@@ -174,3 +174,50 @@ test('permite alternar correntes internas no PSD, exibe carga circulante e alter
   fireEvent.click(internalBox);
   expect((internalBox as HTMLInputElement).checked).toBe(true);
 });
+
+test('abre na aba de simulação e alterna as abas pelo teclado', async () => {
+  serve(() => Response.json({}));
+  render(<App />);
+  await screen.findByRole('button', { name: 'Divisor ideal' });
+  const sim = screen.getByRole('tab', { name: 'Process Simulation' });
+  const design = screen.getByRole('tab', { name: 'Circuit Design & Optimization' });
+  expect(sim.getAttribute('aria-selected')).toBe('true');
+  expect(screen.getByRole('tabpanel', { name: 'Process Simulation' })).toBeDefined();
+  fireEvent.keyDown(sim, { key: 'ArrowRight' });
+  expect(design.getAttribute('aria-selected')).toBe('true');
+  expect(document.activeElement).toBe(design);
+  expect(screen.getByRole('button', { name: 'Projetar' })).toBeDefined();
+  expect(screen.queryByRole('button', { name: 'Simular' })).toBeNull();
+});
+
+test('Abrir na simulação carrega o projeto projetado sem simular', async () => {
+  const paths: string[] = [];
+  // Como o núcleo serializa: posição preenchida (padrão do Project).
+  const designed = {
+    ...example,
+    name: 'Projeto da moagem',
+    measurements: [],
+    units: example.units.map((u) => ({ ...u, position: { x: 0, y: 0 } })),
+  };
+  vi.stubGlobal('fetch', (request: Request) => {
+    const { pathname } = new URL(request.url);
+    paths.push(pathname);
+    if (pathname === '/api/equipment') return Promise.resolve(Response.json([spec]));
+    if (pathname === '/api/projects/example') return Promise.resolve(Response.json(example));
+    if (pathname === '/api/design/grinding') {
+      return Promise.resolve(
+        Response.json({ status: 'ok', project: designed, memory: {}, diagnosis: [] }),
+      );
+    }
+    return Promise.resolve(Response.json({}));
+  });
+  render(<App />);
+  await screen.findByRole('button', { name: 'Divisor ideal' });
+  fireEvent.click(screen.getByRole('tab', { name: 'Circuit Design & Optimization' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Projetar' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Abrir na simulação' }));
+  const sim = screen.getByRole('tab', { name: 'Process Simulation' });
+  expect(sim.getAttribute('aria-selected')).toBe('true');
+  expect(await screen.findByText('Projeto da moagem')).toBeDefined();
+  expect(paths).not.toContain('/api/simulate');
+});

@@ -118,6 +118,15 @@ export function nextId(type: string, nodes: UnitNode[]): string {
   return `${base}-${String(i)}`;
 }
 
+/** Mensagem legível de um erro 400 (núcleo) ou 422 (validação) da API. */
+export function problem(body: unknown): { message: string; unit?: string } {
+  const error = body as { message?: string; unit?: string | null; detail?: unknown };
+  if (error.message) {
+    return { message: error.message, ...(error.unit ? { unit: error.unit } : {}) };
+  }
+  return { message: `Dados inválidos: ${JSON.stringify(error.detail ?? body).slice(0, 300)}` };
+}
+
 /** Aceita vírgula ou ponto decimal; números separados por espaço, tab ou ponto e vírgula. */
 export function parseNumbers(text: string): number[] | null {
   const parts = text.split(/[\s;]+/).filter(Boolean);

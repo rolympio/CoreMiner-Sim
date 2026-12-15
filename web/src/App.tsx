@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api/client';
 import * as history from './history';
 import { EquipmentIcon, grouped } from './icons';
+import { DesignStudio } from './DesignStudio';
 import { ImportDialog } from './ImportDialog';
 import { MappingDialog, type Mapping, type SheetView } from './MappingDialog';
 import { applyImport, fileToBase64, type ImportPreview } from './importData';
@@ -25,6 +26,7 @@ import {
   type UserModels,
   format,
   nextId,
+  problem,
   pruneEdges,
   renameUnit,
   type Project,
@@ -46,6 +48,11 @@ const nodeTypes = { unit: UnitNodeView };
 const edgeOptions = { type: 'smoothstep', markerEnd: { type: MarkerType.ArrowClosed } };
 const EMPTY: Settings = { name: 'Novo projeto', apertures_um: [], species: [] };
 const OFFLINE = 'Núcleo indisponível. Inicie a API e recarregue a página.';
+const TABS = [
+  ['sim', 'Process Simulation'],
+  ['design', 'Circuit Design & Optimization'],
+] as const;
+type Tab = (typeof TABS)[number][0];
 
 /** Chave do que altera o resultado: posições no desenho não contam. */
 const physics = (project: Project) =>
@@ -54,14 +61,6 @@ const physics = (project: Project) =>
     measurements: [],
     units: project.units.map(({ id, type, params }) => [id, type, params]),
   });
-
-function problem(body: unknown): { message: string; unit?: string } {
-  const error = body as { message?: string; unit?: string | null; detail?: unknown };
-  if (error.message) {
-    return { message: error.message, ...(error.unit ? { unit: error.unit } : {}) };
-  }
-  return { message: `Dados inválidos: ${JSON.stringify(error.detail ?? body).slice(0, 300)}` };
-}
 
 function edgeLabel(stream: StreamResult, unit: SizeUnit): string {
   const parts = [`${format(stream.solids_tph, 1)} t/h`];
@@ -98,6 +97,7 @@ export function App() {
   const [pendingImport, setPendingImport] = useState<ImportPreview | null>(null);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [showEdgeLabels, setShowEdgeLabels] = useState(true);
+  const [tab, setTab] = useState<Tab>('sim');
   const past = useRef(history.start(''));
   const [templates, setTemplates] = useState<Template[]>(loadTemplates);
   const keepTemplates = (list: Template[]) => {
@@ -211,17 +211,21 @@ export function App() {
     setBusy(false);
   };
 
+  /** Mostra um projeto já validado como o projeto aberto (arquivo ou aba de projeto). */
+  const show = (data: Project) => {
+    load(data, types);
+    setCanvas((c) => c + 1);
+    setRun(null);
+    setScenarios([]);
+    setNotice('');
+  };
+
   const open = async (file: File) => {
     try {
       const raw = JSON.parse(await file.text()) as Project;
       const { data, error: body } = await api.POST('/api/projects/validate', { body: raw });
-      if (data) {
-        load(data, types);
-        setCanvas((c) => c + 1);
-        setRun(null);
-        setScenarios([]);
-        setNotice('');
-      } else setError(problem(body).message);
+      if (data) show(data);
+      else setError(problem(body).message);
     } catch {
       setError('Não foi possível abrir: o arquivo não é um JSON válido.');
     }
@@ -557,298 +561,354 @@ export function App() {
     <div className="app">
       <header>
         <h1>CoreMiner Sim</h1>
-        <span>{settings.name}</span>
-        <button type="button" className="primary" disabled={busy} onClick={() => void simulate()}>
-          <Play aria-hidden size={16} /> {busy ? 'Calculando…' : 'Simular'}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            step(history.undo);
-          }}
-        >
-          Desfazer
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            step(history.redo);
-          }}
-        >
-          Refazer
-        </button>
-        <button type="button" onClick={() => fileInput.current?.click()}>
-          <FolderOpen aria-hidden size={16} /> Abrir
-        </button>
-        <button type="button" onClick={save}>
-          <Save aria-hidden size={16} /> Salvar
-        </button>
-        <button type="button" onClick={() => void downloadTemplate()}>
-          Planilha-modelo
-        </button>
-        <button type="button" onClick={() => sheetInput.current?.click()}>
-          Importar dados
-        </button>
-        <button type="button" onClick={() => mapInput.current?.click()}>
-          Minha planilha
-        </button>
-        <button type="button" onClick={() => void exportAs('xlsx')}>
-          Excel
-        </button>
-        <button type="button" onClick={() => void exportAs('csv')}>
-          CSV
-        </button>
-        <button
-          type="button"
-          aria-pressed={showEdgeLabels}
-          onClick={() => {
-            setShowEdgeLabels((v) => !v);
-          }}
-        >
-          {showEdgeLabels ? 'Ocultar etiquetas' : 'Mostrar etiquetas'}
-        </button>
-        <select
-          aria-label="Abrir exemplo"
-          value=""
-          onChange={(event) => {
-            void loadExample(event.target.value as ExampleKind);
-          }}
-        >
-          <option value="" disabled>
-            Abrir exemplo…
-          </option>
-          <option value="grinding">Moagem</option>
-          <option value="iron_ore">Minério de ferro</option>
-          <option value="pelletizing">Pelotamento</option>
-        </select>
-        <input
-          ref={fileInput}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          aria-label="Arquivo de projeto"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void open(file);
-            event.target.value = '';
-          }}
-        />
-        <input
-          ref={sheetInput}
-          type="file"
-          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          hidden
-          aria-label="Planilha preenchida"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void previewImport(file);
-            event.target.value = '';
-          }}
-        />
-        <input
-          ref={mapInput}
-          type="file"
-          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          hidden
-          aria-label="Planilha do laboratório"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void fileToBase64(file).then((b) => inspectSheet(b));
-            event.target.value = '';
-          }}
-        />
-      </header>
-      <nav aria-label="Equipamentos">
-        <h2>Equipamentos</h2>
-        {templates.length > 0 && (
-          <section>
-            <h3>Meus equipamentos</h3>
-            {templates.map((template) => (
-              <div key={template.name} className="template">
-                <button
-                  type="button"
-                  onClick={() => {
-                    addTemplate(template);
-                  }}
-                >
-                  <EquipmentIcon
-                    type={template.type}
-                    icon={template.appearance?.icon}
-                    color={template.appearance?.color}
-                  />
-                  <span>{template.name}</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Remover ${template.name}`}
-                  onClick={() => {
-                    keepTemplates(templates.filter((t) => t.name !== template.name));
-                  }}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-          </section>
-        )}
-        {grouped(types).map(([title, list]) => (
-          <section key={title}>
-            <h3>{title}</h3>
-            {list.map((type) => (
-              <button key={type.type} type="button" onClick={() => void add(type)}>
-                <EquipmentIcon type={type.type} />
-                <span>{type.name}</span>
-              </button>
-            ))}
-          </section>
-        ))}
-        {userModels?.folder && (
-          <details>
-            <summary>
-              Como criar meus modelos
-              {userModels.errors.length > 0 && ` (${String(userModels.errors.length)} com erro)`}
-            </summary>
-            <p>
-              Copie ou edite arquivos .py em {userModels.folder} e clique em recarregar. O arquivo é
-              código com acesso ao computador: use só os de origem confiável.
-            </p>
-            <button type="button" onClick={() => void reloadUserModels()}>
-              Recarregar modelos
+        <div role="tablist" aria-label="Modo de trabalho" className="tabs">
+          {TABS.map(([id, name], i) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`aba-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`painel-${id}`}
+              tabIndex={tab === id ? 0 : -1}
+              onClick={() => {
+                setTab(id);
+              }}
+              onKeyDown={(event) => {
+                const moves: Record<string, number> = {
+                  ArrowRight: i + 1,
+                  ArrowLeft: i - 1 + TABS.length,
+                  Home: 0,
+                  End: TABS.length - 1,
+                };
+                const to = moves[event.key];
+                if (to === undefined) return;
+                event.preventDefault();
+                const [next] = TABS[to % TABS.length] ?? TABS[0];
+                setTab(next);
+                document.getElementById(`aba-${next}`)?.focus();
+              }}
+            >
+              {name}
             </button>
-            {userModels.errors.map((e) => (
-              <p key={e.file} className="warning">
-                {e.message}
-              </p>
-            ))}
-          </details>
-        )}
-        <p>Ligue as portas arrastando. Delete ou Backspace remove a seleção.</p>
-      </nav>
-      <main aria-label="Fluxograma">
-        <ReactFlow
-          key={canvas}
-          className="dark"
-          nodes={displayNodes}
-          edges={displayEdges}
-          nodeTypes={nodeTypes}
-          defaultEdgeOptions={edgeOptions}
-          onNodesChange={(changes) => {
-            onNodesChange(changes);
+          ))}
+        </div>
+        <div className="toolbar" hidden={tab !== 'sim'}>
+          <span>{settings.name}</span>
+          <button type="button" className="primary" disabled={busy} onClick={() => void simulate()}>
+            <Play aria-hidden size={16} /> {busy ? 'Calculando…' : 'Simular'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              step(history.undo);
+            }}
+          >
+            Desfazer
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              step(history.redo);
+            }}
+          >
+            Refazer
+          </button>
+          <button type="button" onClick={() => fileInput.current?.click()}>
+            <FolderOpen aria-hidden size={16} /> Abrir
+          </button>
+          <button type="button" onClick={save}>
+            <Save aria-hidden size={16} /> Salvar
+          </button>
+          <button type="button" onClick={() => void downloadTemplate()}>
+            Planilha-modelo
+          </button>
+          <button type="button" onClick={() => sheetInput.current?.click()}>
+            Importar dados
+          </button>
+          <button type="button" onClick={() => mapInput.current?.click()}>
+            Minha planilha
+          </button>
+          <button type="button" onClick={() => void exportAs('xlsx')}>
+            Excel
+          </button>
+          <button type="button" onClick={() => void exportAs('csv')}>
+            CSV
+          </button>
+          <button
+            type="button"
+            aria-pressed={showEdgeLabels}
+            onClick={() => {
+              setShowEdgeLabels((v) => !v);
+            }}
+          >
+            {showEdgeLabels ? 'Ocultar etiquetas' : 'Mostrar etiquetas'}
+          </button>
+          <select
+            aria-label="Abrir exemplo"
+            value=""
+            onChange={(event) => {
+              void loadExample(event.target.value as ExampleKind);
+            }}
+          >
+            <option value="" disabled>
+              Abrir exemplo…
+            </option>
+            <option value="grinding">Moagem</option>
+            <option value="iron_ore">Minério de ferro</option>
+            <option value="pelletizing">Pelotamento</option>
+          </select>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            aria-label="Arquivo de projeto"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void open(file);
+              event.target.value = '';
+            }}
+          />
+          <input
+            ref={sheetInput}
+            type="file"
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            hidden
+            aria-label="Planilha preenchida"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void previewImport(file);
+              event.target.value = '';
+            }}
+          />
+          <input
+            ref={mapInput}
+            type="file"
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            hidden
+            aria-label="Planilha do laboratório"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void fileToBase64(file).then((b) => inspectSheet(b));
+              event.target.value = '';
+            }}
+          />
+        </div>
+      </header>
+      <section
+        role="tabpanel"
+        id="painel-design"
+        aria-labelledby="aba-design"
+        className="design-panel"
+        hidden={tab !== 'design'}
+      >
+        <DesignStudio
+          onOpen={(designed) => {
+            show(designed);
+            setTab('sim');
           }}
-          onEdgesChange={(changes) => {
-            onEdgesChange(changes);
-          }}
-          isValidConnection={isFree}
-          onConnect={(c) => {
-            if (isFree(c) && c.sourceHandle && c.targetHandle) {
-              const edge = edgeBetween(c.source, c.sourceHandle, c.target, c.targetHandle);
-              setEdges((list) => [...list, edge]);
-            }
-          }}
-          deleteKeyCode={['Delete', 'Backspace']}
-          fitView
-        >
-          <Background />
-          <Controls />
-        </ReactFlow>
-      </main>
-      <aside aria-label="Propriedades" key={`${String(revision)}:${selected?.id ?? ''}`}>
-        {selected ? (
-          <UnitInspector
-            node={selected}
-            connectedPorts={
-              new Set(
-                edges.filter((e) => e.target === selected.id).map((e) => e.targetHandle ?? ''),
-              )
-            }
-            apertures={settings.apertures_um}
-            unit={sizeUnit}
-            species={settings.species.map((s) => s.id)}
-            onChange={(data) => {
-              update(selected.id, data);
-            }}
-            onImport={(port, file) => void importFeed(selected.id, port, file)}
-            onCalibrate={(water, pressure) => void calibrate(selected.id, water, pressure)}
-            onRename={(id) => rename(selected.id, id)}
-            onDuplicate={() => {
-              duplicate(selected);
-            }}
-            onDelete={() => {
-              remove(selected.id);
-            }}
-            onReset={() => void reset(selected)}
-            onSaveTemplate={(name) => {
-              const { type, params, appearance } = selected.data;
-              keepTemplates([
-                ...templates.filter((t) => t.name !== name),
-                { name, type, params, appearance },
-              ]);
-              setNotice(`"${name}" guardado em Meus equipamentos (neste navegador).`);
-            }}
-          />
-        ) : (
-          <ProjectSettings settings={settings} unit={sizeUnit} onChange={changeSettings} />
-        )}
-      </aside>
-      <section className="results" aria-label="Resultados">
-        {error && (
-          <p role="alert" className="error">
-            <CircleAlert aria-hidden size={16} /> {error}
-          </p>
-        )}
-        {notice && <p role="status">{notice}</p>}
-        {mapSource && (
-          <MappingDialog
-            key={mapSource.view.sheet}
-            project={project}
-            view={mapSource.view}
-            error={error}
-            onSheet={(sheet) => void inspectSheet(mapSource.base64, sheet)}
-            onPreview={(m) => void previewMapped(m)}
-            onCancel={() => {
-              setMapSource(null);
-              setError('');
-            }}
-          />
-        )}
-        {pendingImport && (
-          <ImportDialog
-            preview={pendingImport}
-            nodes={nodes}
-            onConfirm={confirmImport}
-            onCancel={() => {
-              setPendingImport(null);
-            }}
-          />
-        )}
-        {run ? (
-          <Results
-            result={run.result}
-            apertures={settings.apertures_um}
-            unit={sizeUnit}
-            species={settings.species.map((s) => s.id)}
-            stale={run.key !== physics(project)}
-            measured={Object.fromEntries(
-              project.measurements.map((m) => [
-                `${m.source.unit} · ${m.source.port}`,
-                m.passing_percent,
-              ]),
-            )}
-            scenarios={scenarios}
-            onKeep={() => {
-              setScenarios((list) => [
-                ...list,
-                { name: `cenário ${String(list.length + 1)}`, streams: run.result.streams },
-              ]);
-            }}
-            onClear={() => {
-              setScenarios([]);
-            }}
-          />
-        ) : (
-          !error && <p>Clique em “Simular” para ver as correntes.</p>
-        )}
+        />
       </section>
+      <div
+        role="tabpanel"
+        id="painel-sim"
+        aria-labelledby="aba-sim"
+        className="sim-panel"
+        hidden={tab !== 'sim'}
+      >
+        <nav aria-label="Equipamentos">
+          <h2>Equipamentos</h2>
+          {templates.length > 0 && (
+            <section>
+              <h3>Meus equipamentos</h3>
+              {templates.map((template) => (
+                <div key={template.name} className="template">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addTemplate(template);
+                    }}
+                  >
+                    <EquipmentIcon
+                      type={template.type}
+                      icon={template.appearance?.icon}
+                      color={template.appearance?.color}
+                    />
+                    <span>{template.name}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Remover ${template.name}`}
+                    onClick={() => {
+                      keepTemplates(templates.filter((t) => t.name !== template.name));
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </section>
+          )}
+          {grouped(types).map(([title, list]) => (
+            <section key={title}>
+              <h3>{title}</h3>
+              {list.map((type) => (
+                <button key={type.type} type="button" onClick={() => void add(type)}>
+                  <EquipmentIcon type={type.type} />
+                  <span>{type.name}</span>
+                </button>
+              ))}
+            </section>
+          ))}
+          {userModels?.folder && (
+            <details>
+              <summary>
+                Como criar meus modelos
+                {userModels.errors.length > 0 && ` (${String(userModels.errors.length)} com erro)`}
+              </summary>
+              <p>
+                Copie ou edite arquivos .py em {userModels.folder} e clique em recarregar. O arquivo
+                é código com acesso ao computador: use só os de origem confiável.
+              </p>
+              <button type="button" onClick={() => void reloadUserModels()}>
+                Recarregar modelos
+              </button>
+              {userModels.errors.map((e) => (
+                <p key={e.file} className="warning">
+                  {e.message}
+                </p>
+              ))}
+            </details>
+          )}
+          <p>Ligue as portas arrastando. Delete ou Backspace remove a seleção.</p>
+        </nav>
+        <main aria-label="Fluxograma">
+          <ReactFlow
+            key={canvas}
+            className="dark"
+            nodes={displayNodes}
+            edges={displayEdges}
+            nodeTypes={nodeTypes}
+            defaultEdgeOptions={edgeOptions}
+            onNodesChange={(changes) => {
+              onNodesChange(changes);
+            }}
+            onEdgesChange={(changes) => {
+              onEdgesChange(changes);
+            }}
+            isValidConnection={isFree}
+            onConnect={(c) => {
+              if (isFree(c) && c.sourceHandle && c.targetHandle) {
+                const edge = edgeBetween(c.source, c.sourceHandle, c.target, c.targetHandle);
+                setEdges((list) => [...list, edge]);
+              }
+            }}
+            deleteKeyCode={['Delete', 'Backspace']}
+            fitView
+          >
+            <Background />
+            <Controls />
+          </ReactFlow>
+        </main>
+        <aside aria-label="Propriedades" key={`${String(revision)}:${selected?.id ?? ''}`}>
+          {selected ? (
+            <UnitInspector
+              node={selected}
+              connectedPorts={
+                new Set(
+                  edges.filter((e) => e.target === selected.id).map((e) => e.targetHandle ?? ''),
+                )
+              }
+              apertures={settings.apertures_um}
+              unit={sizeUnit}
+              species={settings.species.map((s) => s.id)}
+              onChange={(data) => {
+                update(selected.id, data);
+              }}
+              onImport={(port, file) => void importFeed(selected.id, port, file)}
+              onCalibrate={(water, pressure) => void calibrate(selected.id, water, pressure)}
+              onRename={(id) => rename(selected.id, id)}
+              onDuplicate={() => {
+                duplicate(selected);
+              }}
+              onDelete={() => {
+                remove(selected.id);
+              }}
+              onReset={() => void reset(selected)}
+              onSaveTemplate={(name) => {
+                const { type, params, appearance } = selected.data;
+                keepTemplates([
+                  ...templates.filter((t) => t.name !== name),
+                  { name, type, params, appearance },
+                ]);
+                setNotice(`"${name}" guardado em Meus equipamentos (neste navegador).`);
+              }}
+            />
+          ) : (
+            <ProjectSettings settings={settings} unit={sizeUnit} onChange={changeSettings} />
+          )}
+        </aside>
+        <section className="results" aria-label="Resultados">
+          {error && (
+            <p role="alert" className="error">
+              <CircleAlert aria-hidden size={16} /> {error}
+            </p>
+          )}
+          {notice && <p role="status">{notice}</p>}
+          {mapSource && (
+            <MappingDialog
+              key={mapSource.view.sheet}
+              project={project}
+              view={mapSource.view}
+              error={error}
+              onSheet={(sheet) => void inspectSheet(mapSource.base64, sheet)}
+              onPreview={(m) => void previewMapped(m)}
+              onCancel={() => {
+                setMapSource(null);
+                setError('');
+              }}
+            />
+          )}
+          {pendingImport && (
+            <ImportDialog
+              preview={pendingImport}
+              nodes={nodes}
+              onConfirm={confirmImport}
+              onCancel={() => {
+                setPendingImport(null);
+              }}
+            />
+          )}
+          {run ? (
+            <Results
+              result={run.result}
+              apertures={settings.apertures_um}
+              unit={sizeUnit}
+              species={settings.species.map((s) => s.id)}
+              stale={run.key !== physics(project)}
+              measured={Object.fromEntries(
+                project.measurements.map((m) => [
+                  `${m.source.unit} · ${m.source.port}`,
+                  m.passing_percent,
+                ]),
+              )}
+              scenarios={scenarios}
+              onKeep={() => {
+                setScenarios((list) => [
+                  ...list,
+                  { name: `cenário ${String(list.length + 1)}`, streams: run.result.streams },
+                ]);
+              }}
+              onClear={() => {
+                setScenarios([]);
+              }}
+            />
+          ) : (
+            !error && <p>Clique em “Simular” para ver as correntes.</p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
