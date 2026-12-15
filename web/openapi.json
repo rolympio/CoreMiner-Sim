@@ -849,6 +849,7 @@
           },
           "seed": {
             "type": "integer",
+            "minimum": 0.0,
             "title": "Seed",
             "default": 0
           },

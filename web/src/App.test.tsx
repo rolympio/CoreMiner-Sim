@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, expect, test, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, expect, onTestFinished, test, vi } from 'vitest';
 import { App } from './App';
 
 const spec = {
@@ -209,7 +209,12 @@ test('Ctrl+Z só desfaz na aba de simulação', async () => {
     if (pathname === '/api/projects/example') return Promise.resolve(Response.json(placed));
     return Promise.resolve(Response.json({}));
   });
-  const settle = () => new Promise((r) => setTimeout(r, 500)); // histórico registra após 400 ms
+  // Relógio falso: o histórico registra 400 ms após a mudança, sem depender da carga da máquina.
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const settle = () => act(() => vi.advanceTimersByTimeAsync(1000));
   render(<App />);
   await screen.findByDisplayValue('Exemplo');
   await settle();
