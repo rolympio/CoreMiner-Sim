@@ -90,12 +90,14 @@ def git_state() -> dict[str, Any]:
 
 
 def calc_memory(request: DesignRequest, result: DesignResult) -> dict[str, Any]:
-    """Versões, solver, tolerâncias, busca, equações e referências do resultado (JSON)."""
+    """Requisição, versões, solver, tolerâncias, busca, equações e referências (JSON)."""
     types = load_equipment_types()
     units = result.project.units if result.project else []
     achieved, target = result.achieved_p80_um, request.target_p80_um
     return {
         "status": result.status,
+        # A requisição inteira: DesignRequest.model_validate(memória["request"]) a refaz.
+        "request": request.model_dump(mode="json"),
         "software": {
             "name": "coreminer",
             "version": software_version(),
@@ -113,7 +115,10 @@ def calc_memory(request: DesignRequest, result: DesignResult) -> dict[str, Any]:
         },
         "tolerances": {
             "p80_relative": request.p80_tolerance,
-            "global_residual_tph": optimize.MAX_GLOBAL_RESIDUAL_TPH,
+            "global_residual_tph": optimize.max_residual_tph(request),
+            "global_residual_rule": f"max({optimize.MIN_GLOBAL_RESIDUAL_TPH:g} t/h, "
+            f"{optimize.RESIDUAL_RELATIVE:g} × (sólidos + água) da alimentação nova); "
+            "hipótese, origem D",
             "max_circulating_load_percent": request.effective_max_circulating_load_percent,
             "max_circulating_load_source": request.circulating_load_limit_origin(),
             "cyclone_feed_solids_percent": list(optimize.CYCLONE_FEED_SOLIDS_PERCENT),

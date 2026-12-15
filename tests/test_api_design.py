@@ -108,3 +108,12 @@ def test_design_endpoint_circulating_load_limit_round_trips(limit: float | None)
     assert response.status_code == 200, response.text
     expected = 400.0 if limit is None else limit
     assert response.json()["memory"]["tolerances"]["max_circulating_load_percent"] == expected
+
+
+def test_design_endpoint_memory_reproduces_request() -> None:
+    from coreminer.design.schema import DesignRequest
+
+    body = _body(target_p80_um=1500.0, max_mill_power_kw=900.0)
+    memory = client.post("/api/design/grinding", json=body).json()["memory"]
+    assert DesignRequest.model_validate(memory["request"]) == DesignRequest.model_validate(body)
+    assert memory["request"]["max_circulating_load_percent"] is None

@@ -66,7 +66,9 @@ def test_memory_contains_seed_tolerances_and_model_versions() -> None:
     assert set(optimizer["bounds"]) == {"power_kw", "d50c_um", "cyclone_feed_solids_percent"}
     tolerances = memory["tolerances"]
     assert tolerances["p80_relative"] == request.p80_tolerance
-    assert tolerances["global_residual_tph"] == 1e-6
+    # 100 t/h a 70% de sólidos: 1e-8 × 142,9 t/h de polpa (acima do piso de 1e-6 t/h).
+    assert tolerances["global_residual_tph"] == pytest.approx(1e-8 * 100 / 0.7)
+    assert "origem D" in tolerances["global_residual_rule"]
     assert tolerances["max_circulating_load_percent"] == optimize.MAX_CIRCULATING_LOAD_PERCENT
     types = load_equipment_types()
     assert result.project is not None
@@ -219,3 +221,13 @@ def test_load_limit_origin_survives_json_round_trip() -> None:
         tolerances = calc_memory(again, result)["tolerances"]
         assert tolerances["max_circulating_load_percent"] == limit
         assert tolerances["max_circulating_load_source"] == origin
+
+
+@pytest.mark.parametrize("changes", [{}, {"max_circulating_load_percent": 250.0, "seed": 3}])
+def test_memory_carries_request_that_reproduces_it(changes: dict[str, Any]) -> None:
+    request = _request(**changes)
+    memory = calc_memory(request, DesignResult(status="infeasible"))
+    copied = json.loads(json.dumps(memory))["request"]
+    assert DesignRequest.model_validate(copied) == request
+    assert copied["max_circulating_load_percent"] == changes.get("max_circulating_load_percent")
+    assert copied["bond_wi_kwh_t"] == request.bond_wi_kwh_t.model_dump()
