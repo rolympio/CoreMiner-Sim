@@ -58,3 +58,15 @@ def test_design_result_carries_missing_data_without_duplicates(
     assert any("cinética" in e and "origem D" in e for e in result.experimental)
     assert any("preliminar" in e for e in result.experimental)
     assert len(result.experimental) == len(set(result.experimental))
+
+
+def test_wi_text_says_it_only_checks_bond_and_kinetics_govern_power() -> None:
+    missing, assumed = completeness_report(_request("E"))
+    wi = next(m for m in missing if "Índice de trabalho de Bond" in m)
+    assert "verificação de Bond" in wi
+    assert "define a energia específica e a potência" not in wi
+    kinetics = next(m for m in missing if "cinéticos" in m)
+    assert "indispensável" in kinetics
+    assert "potência" in kinetics
+    preliminary = next(a for a in assumed if "preliminar" in a)
+    assert "verificação de Bond" in preliminary

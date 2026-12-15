@@ -94,6 +94,10 @@ Entradas: D = 4,0 m, L = 6,0 m, J = 0,35, φ_c = 0,75, ρ_b = 7,8 t/m³.
 3. `diameter_m` e `length_m` são de cada moinho. `absorbed_power_kw` é a potência total dos n moinhos.
 4. O resultado é **experimental**. A constante `coreminer.design.mill.EXPERIMENTAL` traz o texto que as etapas seguintes acrescentam a `DesignResult.experimental`.
 
+## Faixa de potência da busca (`SPECIFIC_ENERGY_RANGE_KWH_T`)
+
+Sem `max_mill_power_kw`, a busca procura a potência entre 1,8 e 18 kWh/t vezes a alimentação nova de sólidos (hipótese de projeto, origem D). A faixa não usa o Wi, porque a energia do modelo HF não depende dele: minério de Wi 5 e de Wi 12 têm a mesma faixa e o mesmo projeto. O teto de 18 kWh/t é cerca de 1,7 vezes a energia HF achada no caso sintético (10,59 kWh/t) e dá nele a mesma faixa de antes (180 a 1800 kW a 100 t/h). Um alvo bem mais fino ou outra cinética pode precisar de mais: o diagnóstico `power_range` avisa quando o melhor ponto fica no teto, e `max_mill_power_kw` substitui o teto. A faixa aparece em `experimental` quando não há limite pedido.
+
 ## Limite de carga circulante (`max_circulating_load_percent`)
 
 A carga circulante é a razão, em %, entre os sólidos do underflow do ciclone e os sólidos da alimentação nova. O projeto a trata como um **limite máximo**: rejeita qualquer ponto acima dele. Campo ausente ou `null` significa o padrão de 400 %, uma hipótese de projeto (origem D) sem fonte de literatura. Qualquer número informado, até 400, é tratado como definido pelo usuário. O valor precisa ser maior que 0 e no máximo 2000 %, um teto que só barra erro de digitação. O resultado, o diagnóstico e a memória de cálculo mostram a origem como "hipótese, origem D" ou "definido pelo usuário".
@@ -111,7 +115,7 @@ A busca do ponto de operação pode usar cinco métodos: `differential_evolution
 Os benchmarks cobrem os critérios de aceitação 1 a 7 do spec com um **caso sintético**, não com dados de planta: alimentação de 6 classes (100 t/h, F80 = 1000 µm exatos), Wi 12 kWh/t informado com origem E, P80 alvo 150 µm e cinética de moinho de exemplo (origem D).
 
 - Bond à mão para o caso: W = 10·12·(1/√150 − 1/√1000) = 6,003 kWh/t.
-- Com o orçamento curto dos testes (popsize 5, maxiter 8, semente 0) o projeto deu 10,60 kWh/t, ou seja, **1,77 vezes a energia de Bond**, dentro da faixa de sanidade de 0,5 a 2,0 (hipótese D, não afrouxada). Sobra cerca de 12 % até o limite superior. A energia do modelo HF não depende do Wi, então essa razão é propriedade do caso sintético, não validação.
+- Com o orçamento curto dos testes (popsize 5, maxiter 8, semente 0) o projeto deu 10,59 kWh/t, ou seja, **1,76 vezes a energia de Bond**, dentro da faixa de sanidade de 0,5 a 2,0 (hipótese D, não afrouxada). Sobra cerca de 12 % até o limite superior. A energia do modelo HF não depende do Wi, então essa razão é propriedade do caso sintético, não validação.
 - Inviabilidade: alvo de 5 µm (abaixo da malha) recusado sem simular; limite de 100 kW contra os 600 kW de Bond diagnosticado como restrição de potência.
 - Reprodutibilidade: a mesma entrada com a mesma semente dá resultado idêntico, também pela API; `direct` dá o mesmo resultado com sementes diferentes.
 - O projeto exportado reabre (JSON) e simula com o mesmo P80, pelo núcleo e por `POST /api/design/grinding` seguido de `POST /api/simulate`.

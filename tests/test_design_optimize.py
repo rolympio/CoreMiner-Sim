@@ -286,3 +286,35 @@ def test_circulating_load_limit_origin_in_assumptions() -> None:
     assert "definido pelo usuário" in line
     assert "origem D" not in line
     assert _request(max_circulating_load_percent=2000.0).max_circulating_load_percent == 2000.0
+
+
+def test_power_range_does_not_depend_on_wi() -> None:
+    # A energia do modelo HF não depende do Wi: minério mole (Wi 5) e o caso padrão (Wi 12)
+    # têm a mesma faixa de potência e o mesmo projeto.
+    soft = design_grinding(_request(bond_wi_kwh_t=Sourced(value=5.0, origin="D")), **FAST)
+    hard = _designed()
+    assert soft.status == "ok", soft.diagnosis
+    assert soft.search["bounds"]["power_kw"] == hard.search["bounds"]["power_kw"]
+    assert soft.specific_energy_kwh_t == pytest.approx(hard.specific_energy_kwh_t)
+
+
+def test_power_range_is_disclosed_as_hypothesis() -> None:
+    low, high = optimize.SPECIFIC_ENERGY_RANGE_KWH_T
+    note = f"Faixa de potência da busca: {low:g} a {high:g} kWh/t"
+    assert any(note in text and "origem D" in text for text in _designed().experimental)
+    assert not any(
+        note in text for text in optimize.experimental_notes(_request(max_mill_power_kw=900.0))
+    )
+
+
+def test_internal_power_ceiling_gets_its_own_reason(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Teto baixo (5 kWh/t, metade do que o caso precisa): o melhor ponto fica no teto e o
+    # diagnóstico culpa a faixa da busca, não a tolerância de P80.
+    monkeypatch.setattr(optimize, "SPECIFIC_ENERGY_RANGE_KWH_T", (0.5, 5.0))
+    result = design_grinding(_request(), **FAST)
+    assert result.status == "infeasible"
+    text = " ".join(result.diagnosis)
+    assert "faixa de potência da busca" in text
+    assert "origem D" in text
+    assert "max_mill_power_kw" in text
+    assert "aumentar a tolerância de P80" not in text

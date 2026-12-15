@@ -6,7 +6,7 @@ Este documento diz quais modelos o projeto inverso de moagem usa, de onde vêm a
 
 ## Classes de origem dos dados
 
-A medido, B comparável, C literatura, D hipótese, E desconhecido. O Wi de Bond é informado com a origem; Wi de origem D ou E marca o resultado como preliminar e aparece como dado "indispensável" em `missing_data` (B e C: "desejável"; A: não listado).
+A medido, B comparável, C literatura, D hipótese, E desconhecido. O Wi de Bond é informado com a origem; O Wi só entra na verificação de Bond (ordem de grandeza); a potência do moinho vem da cinética, que é dado "indispensável" para um projeto real. Wi de origem D ou E marca o resultado como preliminar e aparece como dado "indispensável" em `missing_data` (B e C: "desejável"; A: não listado).
 
 ## Modelos e equações
 
@@ -23,7 +23,7 @@ A medido, B comparável, C literatura, D hipótese, E desconhecido. O Wi de Bond
 ## Domínios de validade
 
 - Moinho: os três moinhos de comparação têm de 3,35 a 5,5 m de diâmetro e J de 0,335 a 0,40. O dimensionamento limita cada moinho a 6,0 m (hipótese D) e divide a potência entre moinhos iguais acima disso. A Eq. (6) não tem termo para a polpa nem para o tipo de descarga.
-- Bond: só para F80 > P80. A verificação compara ordem de grandeza: no benchmark sintético, a energia do projeto ficou 1,77 vezes a de Bond (faixa de sanidade 0,5 a 2,0, hipótese D). A energia do modelo HF não depende do Wi; a razão é propriedade deste caso sintético, não validação.
+- Bond: só para F80 > P80. A verificação compara ordem de grandeza: no benchmark sintético, a energia do projeto ficou 1,76 vezes a de Bond (faixa de sanidade 0,5 a 2,0, hipótese D). A energia do modelo HF não depende do Wi; a razão é propriedade deste caso sintético, não validação.
 - Plitt: pressão de projeto entre 50 e 150 kPa (hipótese D, dentro da faixa de 30 a 250 kPa em que o modelo do simulador não emite aviso). Sólidos na alimentação do ciclone entre 30 % e 60 % em massa (hipótese D).
 - Malha: o P80 alvo deve estar acima da menor abertura; com menos de 8 classes o F80 é interpolado e o resultado avisa.
 

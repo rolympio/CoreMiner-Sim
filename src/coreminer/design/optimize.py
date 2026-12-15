@@ -36,7 +36,10 @@ from coreminer.solver.fixed_point import ConvergenceError
 # O limite de carga circulante vem de DesignRequest (padrão 400%, origem D).
 MAX_GLOBAL_RESIDUAL_TPH = 1e-6
 CYCLONE_FEED_SOLIDS_PERCENT = (30.0, 60.0)
-POWER_RANGE_BOND = (0.3, 3.0)  # múltiplos da potência de Bond, se não houver limite pedido
+# Faixa de potência da busca sem limite pedido: energia específica × alimentação nova. Não usa
+# o Wi (a energia do modelo HF não depende dele). 18 kWh/t é ~1,7× a energia HF achada no caso
+# sintético (10,6 kWh/t) e dá nele a mesma faixa de antes (180 a 1800 kW a 100 t/h). Origem D.
+SPECIFIC_ENERGY_RANGE_KWH_T = (1.8, 18.0)
 D50C_RANGE_TARGET = (0.5, 3.0)  # múltiplos do P80 alvo
 # Mesma faixa padrão de size_cyclone_battery, conferida também na simulação final. Origem D.
 PRESSURE_BAND_KPA = (50.0, 150.0)
@@ -69,8 +72,18 @@ def experimental_notes(request: DesignRequest) -> list[str]:
         "re-simulado. A água de diluição supõe 20% de água ao underflow: com Plitt o % de "
         "sólidos real na alimentação do ciclone difere (ver o projeto).",
         mill.EXPERIMENTAL,
+        *([] if request.max_mill_power_kw else [power_range_note()]),
         *([BAYESIAN_NOTE] if request.search_method == "bayesian" else []),
     ]
+
+
+def power_range_note() -> str:
+    low, high = SPECIFIC_ENERGY_RANGE_KWH_T
+    return (
+        f"Faixa de potência da busca: {low:g} a {high:g} kWh/t vezes a alimentação nova de "
+        "sólidos, hipótese de projeto, origem D (sem limite de potência pedido; "
+        "max_mill_power_kw a substitui)."
+    )
 
 
 def p80_band_note(request: DesignRequest, achieved_p80_um: float) -> str:
@@ -314,8 +327,9 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
 
     fresh_tph = sum(map(sum, request.feed_solids_tph))
     bond_kw = bond * fresh_tph
-    hi = request.max_mill_power_kw or POWER_RANGE_BOND[1] * bond_kw
-    power_bounds = (min(POWER_RANGE_BOND[0] * bond_kw, 0.5 * hi), hi)
+    low_e, high_e = SPECIFIC_ENERGY_RANGE_KWH_T
+    hi = request.max_mill_power_kw or high_e * fresh_tph
+    power_bounds = (min(low_e * fresh_tph, 0.5 * hi), hi)
     target = request.target_p80_um
     bounds = [
         power_bounds,
@@ -431,6 +445,8 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
             reason = Reason.NO_CONVERGENCE
         elif request.max_mill_power_kw and (at_top or bond_kw > hi):
             reason = Reason.POWER_LIMIT
+        elif at_top and not request.max_mill_power_kw:
+            reason = Reason.POWER_RANGE
         elif at_top or rejected:  # pontos rejeitados por motivo físico/de especificação
             reason = Reason.SPEC_UNREACHABLE
         else:  # nada rejeitado e nada no alvo: só então repetir a busca pode ajudar

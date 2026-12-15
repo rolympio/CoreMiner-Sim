@@ -53,7 +53,7 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 
 - Nenhum resultado é validado em planta; os modelos aparecem como "experimental".
 - Uma topologia (moinho de bolas em circuito fechado com ciclones), regime permanente.
-- Cinética do moinho de exemplo (origem D): a energia e o P80 dependem dela; a energia do modelo HF não depende do Wi.
+- Cinética do moinho de exemplo (origem D): a energia e o P80 dependem dela; a energia do modelo HF não depende do Wi. A faixa de potência da busca é 1,8 a 18 kWh/t vezes a alimentação nova (origem D), sem o Wi; o diagnóstico `power_range` avisa quando ela limita.
 - O limite de carga circulante (400 %, origem D) é a restrição ativa no caso sintético.
 - O P80 aceito pode estar em qualquer ponto da faixa de tolerância.
 - Orçamento da busca fixo pela API (624 avaliações); chamada síncrona, sem cancelamento nem progresso.

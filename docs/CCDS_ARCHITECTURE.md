@@ -40,7 +40,7 @@ Escopo: um circuito fechado de moagem (moinho de bolas, caixa de bomba, bateria 
 
 ## Onde ficam as hipóteses de origem D
 
-- `optimize.py`: faixas de busca (`POWER_RANGE_BOND`, `D50C_RANGE_TARGET`, `CYCLONE_FEED_SOLIDS_PERCENT`), faixa de pressão (`PRESSURE_BAND_KPA`), constantes numéricas da confirmação, texto de `experimental_notes`.
+- `optimize.py`: faixas de busca (`SPECIFIC_ENERGY_RANGE_KWH_T`, `D50C_RANGE_TARGET`, `CYCLONE_FEED_SOLIDS_PERCENT`), faixa de pressão (`PRESSURE_BAND_KPA`), constantes numéricas da confirmação, texto de `experimental_notes`.
 - `schema.py`: limite padrão de carga circulante de 400 % (`MAX_CIRCULATING_LOAD_PERCENT`).
 - `cyclone.py`: proporções geométricas Di/Dc, Do/Dc, Du/Dc, h/Dc, faixa de diâmetros e número máximo de unidades.
 - `mill.py`: densidade das bolas, L/D, enchimento, fração da velocidade crítica, diâmetro máximo (texto em `mill.EXPERIMENTAL`).

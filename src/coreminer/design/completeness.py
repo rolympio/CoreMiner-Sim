@@ -4,7 +4,7 @@ from coreminer.design.schema import DesignRequest
 
 PRELIMINARY = (
     "Resultado preliminar: o índice de trabalho de Bond não foi medido (origem {origin}); a "
-    "potência e o dimensionamento do moinho mudam com ele."
+    "verificação de Bond (ordem de grandeza da energia) fica incerta."
 )
 MIN_CLASSES = 8  # abaixo disso a distribuição granulométrica da alimentação é grosseira
 
@@ -21,13 +21,15 @@ def completeness_report(request: DesignRequest) -> tuple[list[str], list[str]]:
         need = "indispensável" if origin in ("D", "E") else "desejável"
         missing.append(
             f"Índice de trabalho de Bond medido em laboratório ({need}; informado com origem "
-            f"{origin}): define a energia específica e a potência do moinho."
+            f"{origin}): só entra na verificação de Bond e na marca de resultado preliminar; a "
+            "potência do moinho vem da cinética."
         )
     if origin in ("D", "E"):
         assumed.append(PRELIMINARY.format(origin=origin))
     missing.append(
         "Parâmetros cinéticos do moinho (S e B por classe, de ensaio de laboratório) "
-        "(desejável): o projeto usa a cinética de exemplo (origem D); afetam a potência e o P80."
+        "(indispensável para um projeto real): o projeto usa a cinética de exemplo (origem D); "
+        "ela define a potência do moinho e o P80."
     )
     missing.append(
         "Calibração do ciclone (F1 a F4 de Plitt, de medições na planta) (desejável): o projeto "

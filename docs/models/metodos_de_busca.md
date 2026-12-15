@@ -9,7 +9,7 @@ Voltar para o [projeto inverso](projeto_inverso.md).
 O projeto inverso procura o ponto de operação do circuito fechado moinho de bolas + hidrociclone que atinge o P80 pedido com a **menor energia específica** (kWh/t).
 
 - **Três variáveis de decisão**, cada uma numa faixa:
-  - potência do moinho (kW), de 0,3 a 3 vezes a potência de Bond (ou até o limite pedido);
+  - potência do moinho (kW), de 1,8 a 18 kWh/t vezes a alimentação nova de sólidos (hipótese D, independente do Wi), ou até o limite pedido (`max_mill_power_kw`). As tabelas abaixo foram medidas com a faixa anterior (0,3 a 3 vezes a potência de Bond, 180,1 a 1801 kW no caso); a faixa atual no caso é 180 a 1800 kW (0,05 % menor) e as tabelas não foram medidas de novo;
   - corte do ciclone, d50c (µm), de 0,5 a 3 vezes o P80 alvo;
   - sólidos na alimentação do ciclone (% em massa), de 30 % a 60 %.
 - **Simulador caro no laço.** Cada ponto avaliado é uma simulação completa do circuito com reciclo (cerca de 0,06 s numa máquina de mesa). Não há fórmula do P80 em função das variáveis: o método só "vê" o número que a simulação devolve.

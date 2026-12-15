@@ -14,6 +14,7 @@ class Reason(Enum):
     TARGET_BELOW_GRID = "target_below_grid"
     FEED_OFF_GRID = "feed_off_grid"
     POWER_LIMIT = "power_limit"
+    POWER_RANGE = "power_range"
     NO_CONVERGENCE = "no_convergence"
     CYCLONE_OUT_OF_RANGE = "cyclone_out_of_range"
     SPEC_UNREACHABLE = "spec_unreachable"
@@ -56,6 +57,14 @@ def diagnose(request: DesignRequest, reason: Reason, **facts: Any) -> list[str]:
                 f"Bond estima {facts['needed_kw']:.0f} kW para P80 {target:g} µm; "
                 f"{_best(facts)}. Poderia ser relaxado: aumentar o limite de potência "
                 "(ou usar mais de um moinho), aumentar o P80 alvo ou a tolerância."
+            ]
+        case Reason.POWER_RANGE:
+            lines = [
+                f"Restrição ativa: faixa de potência da busca, até {facts['limit_kw']:.0f} kW "
+                "(energia específica máxima vezes a alimentação nova; hipótese de projeto, "
+                f"origem D). O melhor ponto ficou no teto da faixa; {_best(facts)}. Poderia ser "
+                "relaxado: informar max_mill_power_kw acima do teto (a busca vai até ele), "
+                "aumentar o P80 alvo ou a tolerância."
             ]
         case Reason.NO_CONVERGENCE:
             lines = [
