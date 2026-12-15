@@ -53,6 +53,7 @@ Por que essas tolerâncias:
 - A Eq. (6) dá potência líquida, e os valores publicados são de motor (Rogers) ou elétricos (Arbiter & Harris). A previsão deve, portanto, ficar abaixo deles, e o teste também verifica isso.
 - No caso de Arbiter & Harris, os 3060 kW não são medição. A nota da tabela diz que vêm de figuras práticas de potência por tonelada da literatura. Por isso a tolerância é de 10 %, declarada aqui, e não um afrouxamento silencioso.
 - Para φ_c usei 42,3/√D (rpm) como velocidade crítica, a expressão da AusIMM.
+- As evidências não são independentes entre si: dois dos três moinhos (Rogers, Austin & Brame, 1986) vêm do mesmo grupo de autores da Eq. (6) (Austin é coautor). O único caso de outro grupo, Arbiter & Harris, é o de maior desvio (−9,3 %) e passa com folga pequena na tolerância de 10 %. A ρ_b de 7,8 t/m³ foi conferida contra os 4,7 t/m³ aparentes da mesma Tabela 1 de Rogers, o que torna essa conferência parcialmente circular.
 
 ### O que não foi verificado
 

@@ -70,7 +70,7 @@ Todos os métodos recebem o mesmo orçamento de avaliações da busca, para que 
 - **Ideia.** Amostra o espaço com uma malha de simplexos (triângulos em 2-D, tetraedros em 3-D), identifica as regiões que parecem conter mínimos e roda uma busca local a partir de cada uma. Aqui usa a amostragem padrão da SciPy (`simplicial`). Segundo a documentação da SciPy, essa é a amostragem que garante convergência ao mínimo global em tempo finito.
 - **Busca local.** Usa Powell, um método sem derivadas (ver a seção 4.6). O padrão da SciPy estima a derivada por diferenças finitas, com passos da ordem de 10⁻⁸. Sobre o simulador iterativo e a penalidade, isso reavaliava o mesmo ponto muitas vezes: num teste com 135 avaliações, a busca ficou presa repetindo praticamente o mesmo ponto, perto de 1757 kW, longe do ótimo. Com Powell e o orçamento padrão, a energia obtida foi 9,41 kWh/t, contra 10,21 kWh/t com o padrão da SciPy (uma única medição, neste caso sintético).
 - **Pontos fortes.** É **determinístico**. Tem garantia teórica de convergência (com orçamento suficiente).
-- **Pontos fracos.** Gasta o começo do orçamento montando a malha e nas primeiras buscas locais. **Com 135 avaliações (orçamento dos testes rápidos), não achou projeto confirmável no caso sintético.** Precisa do orçamento padrão ou maior.
+- **Pontos fracos.** Gasta o começo do orçamento montando a malha e nas primeiras buscas locais. **Com 135 avaliações (orçamento dos testes rápidos), não achou projeto confirmável no caso sintético.** Precisa do orçamento padrão ou maior; pela API/requisição o orçamento é sempre o padrão (624 avaliações), e um maior só chamando `design_grinding` diretamente.
 - **Semente.** **Ignora** a semente.
 - **Custo.** Até N avaliações. Pode terminar antes, se considerar que convergiu.
 - **Quando escolher.** Quando quer um resultado determinístico e pode pagar o orçamento padrão inteiro.
@@ -140,7 +140,7 @@ Cada configuração foi medida uma vez, numa máquina, em 14/12/2026. O benchmar
 | Experimentar a busca bayesiana | `bayesian` | Experimental; neste benchmark não foi melhor que os outros e foi o mais lento |
 | A busca "não achou ponto viável" e o diagnóstico fala em orçamento | outro método (pela API/requisição o orçamento é fixo em 624 avaliações) | Ver o diagnóstico SEARCH_BUDGET |
 
-Regra prática: se dois métodos diferentes chegam a energias parecidas, o resultado é confiável. Se divergirem muito, compare com um terceiro método; aumentar o orçamento só é possível chamando `design_grinding` diretamente (pela API/requisição o orçamento é fixo em 624 avaliações; só chamando `design_grinding` diretamente (`popsize`/`maxiter`) ele muda).
+Regra prática: se dois métodos diferentes chegam a energias parecidas, o resultado é confiável. Se divergirem muito, compare com um terceiro método; aumentar o orçamento só é possível chamando `design_grinding` diretamente (`popsize`/`maxiter`), porque pela API/requisição ele é fixo em 624 avaliações.
 
 ## 6. Determinismo e reprodutibilidade
 
