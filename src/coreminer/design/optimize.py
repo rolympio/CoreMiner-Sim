@@ -90,6 +90,22 @@ def power_range_note() -> str:
     )
 
 
+def mill_notes(n_mills: int) -> list[str]:
+    """Vários moinhos no dimensionamento, um só no circuito exportado."""
+    if n_mills <= 1:
+        return []
+    return [
+        f"O dimensionamento pede {n_mills} moinhos iguais em paralelo; o circuito exportado os "
+        "representa como um único moinho HF equivalente, com a potência somada."
+    ]
+
+
+METHOD_NOTE = (
+    "A energia específica é a melhor achada pelo método de busca e pelo orçamento usados, não "
+    "um mínimo global provado: outro método ou outra semente pode achar outra."
+)
+
+
 def p80_band_note(request: DesignRequest, achieved_p80_um: float) -> str:
     """O P80 aceito pode estar em qualquer ponto da faixa de tolerância; o projeto não o centra."""
     target = request.target_p80_um
@@ -432,9 +448,10 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
         feed = next(
             s for s in final.sim.streams if s.source == PortRef(unit="caixa", port="product")
         )
+        sized = mill.size_mill(final.power_kw)
         return DesignResult(
             status="ok",
-            mill=mill.size_mill(final.power_kw),
+            mill=sized,
             cyclones=confirmed.cyclones,
             project=confirmed.project,
             achieved_p80_um=final.p80_um,
@@ -447,6 +464,8 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
                 p80_band_note(request, final.p80_um),
                 *cap_notes(final.circulating_load_percent, limit, origin),
                 *capped,
+                *mill_notes(sized.n_mills),
+                METHOD_NOTE,
             ],
             search=search,
         )
@@ -458,6 +477,7 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
         "limit_kw": hi,
         "needed_kw": bond_kw,
         "residual_tph": max_residual_tph(request),
+        "evaluation_budget": evaluation_budget(popsize, maxiter, N_VARIABLES),
     }
     if not spread:  # nenhum ponto da busca dentro da tolerância
         at_top = best is not None and best.p80_um > target and best.power_kw >= 0.95 * hi

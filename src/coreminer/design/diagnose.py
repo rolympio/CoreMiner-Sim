@@ -104,9 +104,10 @@ def diagnose(request: DesignRequest, reason: Reason, **facts: Any) -> list[str]:
             lines = [
                 f"A busca ({method}) não encontrou ponto viável ({_best(facts)}; alvo "
                 f"{target:g} µm ± {tol:g}%), mas isso não prova inviabilidade física: o "
-                "orçamento da busca pode ter sido pequeno. Pela requisição (e pela API) ele é "
-                "fixo no padrão de 624 avaliações; só muda chamando design_grinding "
-                "diretamente (popsize/maxiter). Na prática: tentar outro método de busca "
+                f"orçamento de {facts['evaluation_budget']} avaliações desta busca pode ter "
+                "sido pequeno. Pela requisição (e pela API) ele é fixo no padrão de 624 "
+                "avaliações; só muda chamando design_grinding diretamente (popsize/maxiter). "
+                "Na prática: tentar outro método de busca "
                 f"(search_method; ver docs/models/metodos_de_busca.md){seed}."
             ]
         case Reason.CONFIRM_CAP:

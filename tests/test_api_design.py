@@ -117,3 +117,23 @@ def test_design_endpoint_memory_reproduces_request() -> None:
     memory = client.post("/api/design/grinding", json=body).json()["memory"]
     assert DesignRequest.model_validate(memory["request"]) == DesignRequest.model_validate(body)
     assert memory["request"]["max_circulating_load_percent"] is None
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"bond_wi_kwh_t": {"value": 1e308, "origin": "D"}}, "Bond Wi"),
+        ({"feed_solids_tph": [[1e308], [1e308], [20.0], [15.0], [12.0], [8.0]]}, "Alimentação"),
+        ({"seed": -1}, "seed"),
+    ],
+)
+def test_extreme_inputs_rejected_without_running_search(
+    monkeypatch: pytest.MonkeyPatch, changes: dict[str, Any], message: str
+) -> None:
+    def never(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("a busca não deveria rodar")
+
+    monkeypatch.setattr(api, "design_grinding", never)
+    response = client.post("/api/design/grinding", json=_body(**changes))
+    assert response.status_code == 422
+    assert message in response.text

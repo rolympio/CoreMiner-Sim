@@ -342,6 +342,9 @@ def test_large_plant_not_blamed_on_cyclones() -> None:
     assert result.specific_energy_kwh_t is not None
     assert result.bond_check_kwh_t is not None
     assert 0.5 <= result.specific_energy_kwh_t / result.bond_check_kwh_t <= 2.0
+    assert result.mill is not None
+    assert result.mill.n_mills > 1
+    assert any("moinho HF equivalente" in text for text in result.experimental)
 
 
 def test_residual_rejections_counted_and_diagnosed(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -352,3 +355,27 @@ def test_residual_rejections_counted_and_diagnosed(monkeypatch: pytest.MonkeyPat
     assert "resíduo global de massa" in result.diagnosis[0]
     assert "por resíduo de massa" in text
     assert "hidrociclones" not in text
+
+
+def test_ok_result_says_energy_is_best_found_not_global_minimum() -> None:
+    assert any("não um mínimo global provado" in text for text in _designed().experimental)
+
+
+def test_several_mills_note_explains_single_equivalent_unit() -> None:
+    assert optimize.mill_notes(1) == []
+    note = " ".join(optimize.mill_notes(13))
+    assert "13 moinhos" in note
+    assert "um único moinho HF equivalente" in note
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"bond_wi_kwh_t": Sourced(value=1e308, origin="D")},
+        {"feed_solids_tph": [[1e308], [1e308], [20.0], [15.0], [12.0], [8.0]]},
+        {"seed": -1},
+    ],
+)
+def test_extreme_inputs_rejected_by_validation(changes: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        _request(**changes)

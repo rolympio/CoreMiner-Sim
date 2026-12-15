@@ -14,6 +14,9 @@ DataOrigin = Literal["A", "B", "C", "D", "E"]
 # Método de busca global (docs/models/metodos_de_busca.md).
 SearchMethod = Literal["differential_evolution", "direct", "shgo", "dual_annealing", "bayesian"]
 
+# Teto do Wi de Bond: só barra erro de digitação (minérios muito duros ficam perto de 30
+# kWh/t). Hipótese, origem D.
+MAX_BOND_WI_KWH_T = 100.0
 # Padrão do limite de carga circulante (hipótese de engenharia, origem D, sem fonte).
 MAX_CIRCULATING_LOAD_PERCENT = 400.0
 # Origem do limite, igual em mensagens, premissas e memória de cálculo.
@@ -44,14 +47,15 @@ class DesignRequest(_Model):
     target_p80_um: float = Field(gt=0)
     p80_tolerance: float = Field(default=0.02, gt=0, lt=1)
     max_mill_power_kw: float | None = Field(default=None, gt=0)
-    seed: int = 0  # só os métodos estocásticos a usam; direct e shgo a ignoram
+    seed: int = Field(default=0, ge=0)  # só os métodos estocásticos a usam; direct e shgo não
     search_method: SearchMethod = "differential_evolution"
     # Limite de simulações da confirmação com a bateria Plitt (parâmetro numérico, não físico):
     # sem ele o pior caso inviável chega a ~336 simulações; o caso típico usa menos de 20.
     max_confirm_simulations: int = Field(default=120, ge=1, le=10000)
     # Carga circulante MÁXIMA aceita (sólidos do underflow / sólidos da alimentação nova, %).
-    # None (ou ausente) = padrão de 400%, hipótese de projeto, origem D; qualquer número, até
-    # 400, é valor do usuário. A informação fica no valor (sobrevive a ida e volta em JSON).
+    # None (ou ausente) = padrão de 400%, hipótese de projeto, origem D; qualquer número
+    # informado, inclusive 400, é valor do usuário. A informação fica no valor (sobrevive a
+    # ida e volta em JSON).
     # O teto de 2000% (5× o padrão) só barra erro de digitação; não é dado de literatura.
     max_circulating_load_percent: float | None = Field(default=None, gt=0, le=2000)
 
@@ -90,10 +94,14 @@ class DesignRequest(_Model):
         values = [v for row in self.feed_solids_tph for v in row]
         if not all(isfinite(v) and v >= 0 for v in values):
             raise ValueError("Alimentação: valores finitos e não negativos")
-        if sum(values) <= 0:
+        if not isfinite(total := sum(values)):
+            raise ValueError("Alimentação: a soma dos sólidos não é um número finito")
+        if total <= 0:
             raise ValueError("Alimentação total de sólidos deve ser maior que zero")
-        if self.bond_wi_kwh_t.value <= 0:
-            raise ValueError("Bond Wi deve ser maior que zero")
+        if not 0 < self.bond_wi_kwh_t.value <= MAX_BOND_WI_KWH_T:
+            raise ValueError(
+                f"Bond Wi deve ser maior que zero e no máximo {MAX_BOND_WI_KWH_T:g} kWh/t"
+            )
         return self
 
 

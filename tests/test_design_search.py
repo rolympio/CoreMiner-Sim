@@ -175,7 +175,9 @@ def test_search_budget_diagnosis_names_method_and_suggests_another(
 
 def test_search_budget_diagnosis_for_stochastic_method_offers_seed() -> None:
     request = _request(search_method="bayesian")
-    text = " ".join(diagnose(request, Reason.SEARCH_BUDGET, best_p80_um=170.0))
+    text = " ".join(
+        diagnose(request, Reason.SEARCH_BUDGET, best_p80_um=170.0, evaluation_budget=624)
+    )
     assert "(bayesian)" in text
     assert "outra semente" in text
     assert "fixo no padrão de 624 avaliações" in text

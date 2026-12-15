@@ -146,3 +146,11 @@ def test_spec_unreachable_reports_best_p80_and_does_not_mutate() -> None:
     assert "150" in text
     assert f"{limit:.0f}% (hipótese, origem D)" in text
     assert request.model_dump() == before
+
+
+def test_search_budget_text_uses_budget_actually_used(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(optimize, "run_search", lambda *a, **k: [])
+    result = optimize.design_grinding(_request(search_method="direct"), popsize=5, maxiter=8)
+    text = " ".join(result.diagnosis)
+    assert "orçamento de 135 avaliações" in text
+    assert "fixo no padrão de 624 avaliações" in text

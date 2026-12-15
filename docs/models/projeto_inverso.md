@@ -91,7 +91,7 @@ Entradas: D = 4,0 m, L = 6,0 m, J = 0,35, φ_c = 0,75, ρ_b = 7,8 t/m³.
 
 1. Dada a potência requerida P, busca-se D por `scipy.optimize.brentq` em P(D, L = (L/D)·D) = P/n. A potência cresce com D^3,3, então a raiz é única.
 2. O número de moinhos é n = ⌈P / P(D_máx)⌉, com D_máx = 6,0 m (hipótese D).
-3. `diameter_m` e `length_m` são de cada moinho. `absorbed_power_kw` é a potência total dos n moinhos.
+3. `diameter_m` e `length_m` são de cada moinho. `absorbed_power_kw` é a potência total dos n moinhos. O circuito exportado (`project`) representa os n moinhos como um único moinho HF equivalente, com a potência somada; com n > 1 o resultado traz essa nota em `experimental`.
 4. O resultado é **experimental**. A constante `coreminer.design.mill.EXPERIMENTAL` traz o texto que as etapas seguintes acrescentam a `DesignResult.experimental`.
 
 ## Faixa de potência da busca (`SPECIFIC_ENERGY_RANGE_KWH_T`)
@@ -100,11 +100,15 @@ Sem `max_mill_power_kw`, a busca procura a potência entre 1,8 e 18 kWh/t vezes 
 
 ## Limite de carga circulante (`max_circulating_load_percent`)
 
-A carga circulante é a razão, em %, entre os sólidos do underflow do ciclone e os sólidos da alimentação nova. O projeto a trata como um **limite máximo**: rejeita qualquer ponto acima dele. Campo ausente ou `null` significa o padrão de 400 %, uma hipótese de projeto (origem D) sem fonte de literatura. Qualquer número informado, até 400, é tratado como definido pelo usuário. O valor precisa ser maior que 0 e no máximo 2000 %, um teto que só barra erro de digitação. O resultado, o diagnóstico e a memória de cálculo mostram a origem como "hipótese, origem D" ou "definido pelo usuário".
+A carga circulante é a razão, em %, entre os sólidos do underflow do ciclone e os sólidos da alimentação nova. O projeto a trata como um **limite máximo**: rejeita qualquer ponto acima dele. Campo ausente ou `null` significa o padrão de 400 %, uma hipótese de projeto (origem D) sem fonte de literatura. Qualquer número informado, inclusive 400, é tratado como definido pelo usuário. O valor precisa ser maior que 0 e no máximo 2000 %, um teto que só barra erro de digitação. O resultado, o diagnóstico e a memória de cálculo mostram a origem como "hipótese, origem D" ou "definido pelo usuário".
 
 ## Método de busca (`search_method`)
 
 A busca do ponto de operação pode usar cinco métodos: `differential_evolution` (padrão), `direct`, `shgo`, `dual_annealing` e `bayesian` (experimental). Todos têm o mesmo orçamento de simulações, popsize × 3 × (maxiter + 1). `direct` e `shgo` são determinísticos e ignoram a semente. O que cada método faz, quando escolher cada um e um benchmark medido estão em [Métodos de busca](metodos_de_busca.md).
+
+## Energia mínima e limites da entrada
+
+A energia específica do resultado é a melhor achada pelo método e pelo orçamento usados, não um mínimo global provado (no orçamento padrão, `shgo` deu 9,41 e `differential_evolution` 9,86 kWh/t no mesmo caso); o resultado traz essa nota em `experimental`. A requisição recusa, antes de qualquer busca: Wi acima de 100 kWh/t (teto que só barra erro de digitação, origem D), alimentação cuja soma não é finita e `seed` negativa.
 
 ## Endpoint da API
 
