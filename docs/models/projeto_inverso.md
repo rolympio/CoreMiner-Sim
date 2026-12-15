@@ -105,3 +105,13 @@ A busca do ponto de operação pode usar cinco métodos: `differential_evolution
 ## Endpoint da API
 
 `POST /api/design/grinding` recebe um `DesignRequest` e devolve o `DesignResult` mais `memory` (a memória de cálculo). A chamada é síncrona e pode levar de segundos a minutos conforme o `search_method` (o `bayesian` é o mais lento). Nesta etapa não há cancelamento nem indicação de progresso. Requisição inválida volta com o formato de erro dos demais endpoints (422 de validação do FastAPI). Projeto inviável ou sem necessidade de moagem volta com 200, `project` nulo e o motivo em `status` e `diagnosis`.
+
+## Benchmarks sintéticos (`tests/test_design_benchmarks.py`)
+
+Os benchmarks cobrem os critérios de aceitação 1 a 7 do spec com um **caso sintético**, não com dados de planta: alimentação de 6 classes (100 t/h, F80 = 1000 µm exatos), Wi 12 kWh/t informado com origem E, P80 alvo 150 µm e cinética de moinho de exemplo (origem D).
+
+- Bond à mão para o caso: W = 10·12·(1/√150 − 1/√1000) = 6,003 kWh/t.
+- Com o orçamento curto dos testes (popsize 5, maxiter 8, semente 0) o projeto deu 10,60 kWh/t, ou seja, **1,77 vezes a energia de Bond**, dentro da faixa de sanidade de 0,5 a 2,0 (hipótese D, não afrouxada). Sobra cerca de 12 % até o limite superior. A energia do modelo HF não depende do Wi, então essa razão é propriedade do caso sintético, não validação.
+- Inviabilidade: alvo de 5 µm (abaixo da malha) recusado sem simular; limite de 100 kW contra os 600 kW de Bond diagnosticado como restrição de potência.
+- Reprodutibilidade: a mesma entrada com a mesma semente dá resultado idêntico, também pela API; `direct` dá o mesmo resultado com sementes diferentes.
+- O projeto exportado reabre (JSON) e simula com o mesmo P80, pelo núcleo e por `POST /api/design/grinding` seguido de `POST /api/simulate`.
