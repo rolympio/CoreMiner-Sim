@@ -16,6 +16,7 @@ class Reason(Enum):
     POWER_LIMIT = "power_limit"
     POWER_RANGE = "power_range"
     NO_CONVERGENCE = "no_convergence"
+    MASS_RESIDUAL = "mass_residual"
     CYCLONE_OUT_OF_RANGE = "cyclone_out_of_range"
     SPEC_UNREACHABLE = "spec_unreachable"
     SEARCH_BUDGET = "search_budget"
@@ -71,6 +72,14 @@ def diagnose(request: DesignRequest, reason: Reason, **facts: Any) -> list[str]:
                 "Restrição ativa: convergência da simulação. Nenhum ponto candidato "
                 "convergiu no solver de circuito fechado. Poderia ser relaxado: revisar a "
                 "alimentação e os dados do moinho; o resultado não foi forçado."
+            ]
+        case Reason.MASS_RESIDUAL:
+            lines = [
+                "Restrição ativa: resíduo global de massa da simulação acima da tolerância de "
+                f"{facts['residual_tph']:.1e} t/h na maior parte dos pontos. É um limite numérico "
+                "do solver, não do circuito: a tolerância é relativa à polpa da alimentação nova, "
+                "com piso de 1e-6 t/h (hipótese, origem D). Poderia ser revisto: a escala ou a "
+                "distribuição da alimentação; o resultado não foi forçado."
             ]
         case Reason.CYCLONE_OUT_OF_RANGE:
             lines = [

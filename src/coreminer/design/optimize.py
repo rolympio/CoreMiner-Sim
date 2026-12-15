@@ -34,7 +34,10 @@ from coreminer.solver.fixed_point import ConvergenceError
 
 # Restrições de viabilidade e faixas de busca. Origem D (hipóteses de engenharia, sem fonte).
 # O limite de carga circulante vem de DesignRequest (padrão 400%, origem D).
-MAX_GLOBAL_RESIDUAL_TPH = 1e-6
+# Resíduo global de massa aceito: relativo à polpa da alimentação nova (sólidos + água), com
+# piso absoluto. 1e-8 é 10 vezes o termo relativo do próprio solver (solver/circuit.py).
+MIN_GLOBAL_RESIDUAL_TPH = 1e-6
+RESIDUAL_RELATIVE = 1e-8
 CYCLONE_FEED_SOLIDS_PERCENT = (30.0, 60.0)
 # Faixa de potência da busca sem limite pedido: energia específica × alimentação nova. Não usa
 # o Wi (a energia do modelo HF não depende dele). 18 kWh/t é ~1,7× a energia HF achada no caso
@@ -50,6 +53,7 @@ CORRECTION_STEP = (0.7, 1.5)
 MAX_CONFIRM_CANDIDATES = 6
 N_VARIABLES = 3  # potência, d50c, % de sólidos na alimentação do ciclone
 CAP_EXCEEDED = "acima do limite de carga circulante"  # marca as rejeições por esse limite
+RESIDUAL_EXCEEDED = "resíduo de massa"  # marca as rejeições pelo resíduo global
 CONFIRM_CAP_HIT = "limite de simulações da confirmação atingido"
 BAYESIAN_NOTE = (
     "Busca bayesiana (processo gaussiano + melhoria esperada) implementada neste projeto, sem "
@@ -110,6 +114,13 @@ def cap_notes(
     ]
 
 
+def max_residual_tph(request: DesignRequest) -> float:
+    """Tolerância do resíduo global de massa para esta alimentação [t/h]."""
+    solids = sum(map(sum, request.feed_solids_tph))
+    water = solids * (100 / request.feed_solids_percent - 1)
+    return max(MIN_GLOBAL_RESIDUAL_TPH, RESIDUAL_RELATIVE * (solids + water))
+
+
 @dataclass(frozen=True)
 class _Point:
     power_kw: float
@@ -143,8 +154,11 @@ def _check(
     load = 100 * under / sum(map(sum, request.feed_solids_tph))
     if p80 is None:
         return "P80 do overflow não mensurável na malha de peneiras"
-    if result.global_residual_tph > MAX_GLOBAL_RESIDUAL_TPH:
-        return f"resíduo de massa {result.global_residual_tph:.1e} t/h acima da tolerância"
+    if result.global_residual_tph > (tol := max_residual_tph(request)):
+        return (
+            f"{RESIDUAL_EXCEEDED} {result.global_residual_tph:.1e} t/h acima da tolerância "
+            f"de {tol:.1e} t/h"
+        )
     if load > (cap := request.effective_max_circulating_load_percent):
         origin = request.circulating_load_limit_origin()
         return f"carga circulante {load:.0f}% {CAP_EXCEEDED} de {cap:.0f}% ({origin})"
@@ -259,16 +273,21 @@ def _confirm(
 
 
 def _summary(rejected: list[str], limit: float) -> list[str]:
-    """Quantos pontos da busca caíram por convergência, carga circulante ou outro motivo."""
+    """Quantos pontos da busca caíram por convergência, carga circulante, resíduo ou outro."""
     if not rejected:
         return []
     conv = sum("convergiu" in r for r in rejected)
     cap = sum(CAP_EXCEEDED in r for r in rejected)
+    residual = sum(RESIDUAL_EXCEEDED in r for r in rejected)
     return [
         f"Pontos da busca descartados: {len(rejected)} ({conv} sem convergir, {cap} por carga "
-        f"circulante acima de {limit:.0f}%, "
-        f"{len(rejected) - conv - cap} por outros motivos)."
+        f"circulante acima de {limit:.0f}%, {residual} por resíduo de massa, "
+        f"{len(rejected) - conv - cap - residual} por outros motivos)."
     ]
+
+
+def _mostly_residual(reasons: list[str]) -> bool:
+    return 2 * sum(RESIDUAL_EXCEEDED in r for r in reasons) > len(reasons)
 
 
 def _percents(chosen: float) -> list[float]:
@@ -438,11 +457,14 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
         "max_load_percent": limit,
         "limit_kw": hi,
         "needed_kw": bond_kw,
+        "residual_tph": max_residual_tph(request),
     }
     if not spread:  # nenhum ponto da busca dentro da tolerância
         at_top = best is not None and best.p80_um > target and best.power_kw >= 0.95 * hi
         if rejected and all("convergiu" in r for r in rejected):
             reason = Reason.NO_CONVERGENCE
+        elif _mostly_residual(rejected):
+            reason = Reason.MASS_RESIDUAL
         elif request.max_mill_power_kw and (at_top or bond_kw > hi):
             reason = Reason.POWER_LIMIT
         elif at_top and not request.max_mill_power_kw:
@@ -455,6 +477,8 @@ def _design(request: DesignRequest, *, popsize: int, maxiter: int) -> DesignResu
         reason = Reason.CONFIRM_CAP
     elif all("convergiu" in f for f in failures):
         reason = Reason.NO_CONVERGENCE
+    elif _mostly_residual(failures):
+        reason = Reason.MASS_RESIDUAL
     elif capped_kw:
         reason = Reason.SPEC_UNREACHABLE
     else:

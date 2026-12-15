@@ -18,7 +18,7 @@ A medido, B comparável, C literatura, D hipótese, E desconhecido. O Wi de Bond
 | Granulometria do produto do moinho | Moinho Herbst-Fuerstenau (`grinding.ball_mill_hf`) do simulador | Modelo da biblioteca R. P. King (2001) do simulador (`docs/models/biblioteca_king.md` registra a conferência da biblioteca; esta etapa não a refez). A **cinética usada no projeto é a de exemplo (origem D)**, não calibrada para nenhum minério. |
 | Classificação na busca | Ciclone de partição (`grinding.partition_cyclone`), nitidez 2 e 20 % da água ao underflow | Origem D; só guia a busca, não entra no resultado final. |
 | Classificação no resultado | Correlações de Plitt (bateria `classification.cyclone_battery`) | Equações conferidas no SysCAD (`docs/models/classificacao.md`); o artigo de Plitt (1976) não foi consultado. Calibração padrão F1 a F4. Proporções geométricas Di/Dc, Do/Dc, Du/Dc, h/Dc de origem D. |
-| Balanço do circuito | `coreminer.project.simulate`, reciclo por ponto fixo de Wegstein | Solver existente; resíduo global de massa exigido ≤ 1e-6 t/h. |
+| Balanço do circuito | `coreminer.project.simulate`, reciclo por ponto fixo de Wegstein | Solver existente; resíduo global de massa exigido ≤ max(1e-6 t/h; 1e-8 × (sólidos + água) da alimentação nova), constante do programa (hipótese, origem D; o solver usa 1e-9 da alimentação no próprio teste de fechamento). A 100 t/h a 70 % de sólidos dá 1,43e-6 t/h; a 10000 t/h, 1,43e-4 t/h. |
 
 ## Domínios de validade
 

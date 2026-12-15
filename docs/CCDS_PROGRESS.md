@@ -20,7 +20,7 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 | 3 | Inviabilidade com diagnóstico | Atendido (malha, potência, convergência, ciclone, especificação, orçamento, limite da confirmação). |
 | 4 | Dados incompletos listados com origem | Atendido (Wi de origem D/E "indispensável" e resultado preliminar; B/C "desejável"). |
 | 5 | Reprodutibilidade | Atendido: mesma entrada e semente dão resultado idêntico; `direct` e `shgo` ignoram a semente. |
-| 6 | Conservação de massa e de água | Atendido no projeto final (resíduo ≤ 1e-6 t/h, água que entra = água que sai). |
+| 6 | Conservação de massa e de água | Atendido no projeto final (resíduo global de massa dentro da tolerância, água que entra = água que sai). |
 | 7 | Exportado abre e simula igual | Atendido pelo núcleo e pela API (`/api/design/grinding` → `/api/simulate`). |
 | 8 | Testes antigos e CI | Suíte local verde (abaixo). CI do PR ainda não rodado. |
 
@@ -35,7 +35,7 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 
 ## Decisões
 
-- Tolerâncias: P80 dentro de 2 %; resíduo global de massa ≤ 1e-6 t/h (ajustáveis na requisição).
+- Tolerâncias: P80 dentro de 2 % (ajustável na requisição, `p80_tolerance`); resíduo global de massa ≤ max(1e-6 t/h; 1e-8 × (sólidos + água) da alimentação nova), constante do programa (hipótese, origem D; o solver usa 1e-9 da alimentação no próprio teste de fechamento). A 100 t/h a 70 % de sólidos dá 1,43e-6 t/h; a 10000 t/h, 1,43e-4 t/h. Pontos descartados pelo resíduo são contados à parte e, quando são a maioria, o diagnóstico é `mass_residual`.
 - Busca com ciclone de partição e confirmação com bateria Plitt re-simulada; nenhum resultado sem simulação convergida.
 - Potência do moinho pela Eq. (6) de Austin (1990), com a forma por tonelada de bolas como verificação cruzada.
 - Sem dependência nova; a busca bayesiana é implementação própria sobre NumPy/SciPy.

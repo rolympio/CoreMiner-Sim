@@ -318,3 +318,37 @@ def test_internal_power_ceiling_gets_its_own_reason(monkeypatch: pytest.MonkeyPa
     assert "origem D" in text
     assert "max_mill_power_kw" in text
     assert "aumentar a tolerância de P80" not in text
+
+
+def _scaled(factor: float, **changes: Any) -> DesignRequest:
+    feed = [[factor * v for v in row] for row in _request().feed_solids_tph]
+    return _request(feed_solids_tph=feed, **changes)
+
+
+def test_residual_tolerance_relative_to_feed_with_floor() -> None:
+    # 100 t/h de sólidos a 70%: 142,9 t/h de polpa. O piso de 1e-6 t/h vale nas plantas pequenas.
+    pulp = 100.0 / 0.7
+    rel = optimize.RESIDUAL_RELATIVE
+    assert optimize.max_residual_tph(_request()) == pytest.approx(max(1e-6, rel * pulp))
+    assert optimize.max_residual_tph(_scaled(100.0)) == pytest.approx(rel * 100 * pulp)
+    assert optimize.max_residual_tph(_scaled(1e-3)) == optimize.MIN_GLOBAL_RESIDUAL_TPH
+
+
+def test_large_plant_not_blamed_on_cyclones() -> None:
+    # Alimentação 100 vezes maior (10000 t/h): com tolerância absoluta, a maior parte dos
+    # pontos caía pelo resíduo de massa e o diagnóstico culpava os ciclones.
+    result = design_grinding(_scaled(100.0), **FAST)
+    assert result.status == "ok", result.diagnosis
+    assert result.specific_energy_kwh_t is not None
+    assert result.bond_check_kwh_t is not None
+    assert 0.5 <= result.specific_energy_kwh_t / result.bond_check_kwh_t <= 2.0
+
+
+def test_residual_rejections_counted_and_diagnosed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(optimize, "max_residual_tph", lambda request: 0.0)
+    result = design_grinding(_request(), **FAST)
+    assert result.status == "infeasible"
+    text = " ".join(result.diagnosis)
+    assert "resíduo global de massa" in result.diagnosis[0]
+    assert "por resíduo de massa" in text
+    assert "hidrociclones" not in text
