@@ -96,3 +96,7 @@ Entradas: D = 4,0 m, L = 6,0 m, J = 0,35, φ_c = 0,75, ρ_b = 7,8 t/m³.
 ## Limite de carga circulante (`max_circulating_load_percent`)
 
 A carga circulante é a razão, em %, entre os sólidos do underflow do ciclone e os sólidos da alimentação nova. O projeto a trata como um **limite máximo**: rejeita qualquer ponto acima dele. Campo ausente ou `null` significa o padrão de 400 %, uma hipótese de projeto (origem D) sem fonte de literatura. Qualquer número informado, até 400, é tratado como definido pelo usuário. O valor precisa ser maior que 0 e no máximo 2000 %, um teto que só barra erro de digitação. O resultado, o diagnóstico e a memória de cálculo mostram a origem como "hipótese, origem D" ou "definido pelo usuário".
+
+## Método de busca (`search_method`)
+
+A busca do ponto de operação pode usar cinco métodos: `differential_evolution` (padrão), `direct`, `shgo`, `dual_annealing` e `bayesian` (experimental). Todos têm o mesmo orçamento de simulações, popsize × 3 × (maxiter + 1). `direct` e `shgo` são determinísticos e ignoram a semente. O que cada método faz, quando escolher cada um e um benchmark medido estão em [Métodos de busca](metodos_de_busca.md).

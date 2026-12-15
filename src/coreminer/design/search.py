@@ -22,7 +22,9 @@ Visited = list[tuple[NDArray[np.float64], float]]
 DETERMINISTIC = frozenset({"direct", "shgo"})  # ignoram a semente
 # Busca local sem derivadas no SHGO e no dual_annealing: o padrão da SciPy estima o gradiente
 # por diferenças finitas, que sobre o simulador iterativo e a penalidade reavaliava o mesmo
-# ponto dezenas de vezes (medido; ver docs/models/metodos_de_busca.md).
+# ponto dezenas de vezes. Sem limites de propósito: `counted` recorta o passo para a fronteira,
+# onde fica o ótimo; com limites o dual_annealing achou menos projetos (medido; ver
+# docs/models/metodos_de_busca.md).
 LOCAL_METHOD: Final = "Powell"
 DESCRIPTIONS: dict[str, str] = {
     "differential_evolution": "scipy.optimize.differential_evolution (polish=False)",
@@ -84,7 +86,7 @@ def run_search(
                     counted,
                     box,
                     iters=budget,
-                    minimizer_kwargs={"method": LOCAL_METHOD, "bounds": box},
+                    minimizer_kwargs={"method": LOCAL_METHOD},
                 )
             case "dual_annealing":
                 dual_annealing(
@@ -92,7 +94,7 @@ def run_search(
                     box,
                     maxfun=budget,
                     rng=seed,
-                    minimizer_kwargs={"method": LOCAL_METHOD, "bounds": box},
+                    minimizer_kwargs={"method": LOCAL_METHOD},
                 )
             case "bayesian":
                 _bayesian(lambda u: counted(lo + u * (hi - lo)), len(lo), seed, budget)
