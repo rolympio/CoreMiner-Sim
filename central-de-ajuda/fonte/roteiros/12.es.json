@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Abre el ejemplo de pelotización, \"Pelotamento\". El circuito tiene cuatro bloques: un mezclador de retorno, el alimentador, el disco de peletización y la criba de rodillos con dos cortes. La alimentación es de cien toneladas por hora de sólidos, con cero coma seis por ciento de aglomerante."},
+ {"id":"s02","texto":"Haz clic en el disco. Sus parámetros son el tamaño característico de la pellet, que es el tamaño por debajo del cual está el sesenta y tres por ciento de la masa, y la uniformidad de los tamaños. El modelo solo declara esa distribución: no predice el crecimiento de las pellets, ni incluye la cocción."},
+ {"id":"s03","texto":"Haz clic en la criba. El corte inferior devuelve las pellets pequeñas como finos, y el corte superior devuelve las grandes como gruesos. Solo las pellets entre los dos cortes salen como producto."},
+ {"id":"s04","texto":"Haz clic en \"Simular\". El reciclo convergió en tres iteraciones, con una carga circulante de veintiocho coma nueve por ciento. El producto de la criba sale con cien toneladas por hora y un P ochenta de uno coma tres cinco centímetros."},
+ {"id":"s05","texto":"Sigue las corrientes. Las bolas verdes salen del disco con ciento veintiocho coma noventa y cuatro toneladas por hora. La criba devuelve diez coma veinticinco de gruesos y dieciocho coma sesenta y nueve de finos, que vuelven como retorno: veintiocho coma noventa y cuatro toneladas por hora. El resto, cien toneladas por hora, es el producto."}
+]

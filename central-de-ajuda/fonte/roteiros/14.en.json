@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Your spreadsheet does not follow our template? No problem. Open the iron ore example and click \"Minha planilha\", my spreadsheet. Choose the laboratory file. The program shows the first rows and suggests the columns from the header names."},
+ {"id":"s02","texto":"Check the suggestion: the first data row, the destination feed and the column for each mineral. Here quartz is in column B and hematite in column C, out of order, and the program got it right. Enter the water, in tons per hour, and say whether the values are in tons per hour or in percent of the total."},
+ {"id":"s03","texto":"Click \"Conferir\", which means review. It is the same review screen as before: the solids and the water, before and after, and the warnings. Nothing has been changed yet."},
+ {"id":"s04","texto":"Click \"Importar\" and then \"Simular\". If you do not like it, \"Desfazer\" returns to the previous state."},
+ {"id":"s05","texto":"If a cell has text instead of a number, the program does not import and points to the cell, here B eight. Fix the spreadsheet and try again. To avoid repeating the work, give the mapping a name, such as \"Laboratório X\", and save it: for the next spreadsheets, you just choose it from the list."}
+]

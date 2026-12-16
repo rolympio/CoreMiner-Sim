@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"To compare scenarios, first simulate the base case. In the \"Moagem\" example, the cyclone cut size is one hundred twenty-five micrometers. Click \"Guardar cenário\", which means save scenario: the case is stored as scenario one."},
+ {"id":"s02","texto":"Now change only one variable. Click the cyclone, change the cut size to one hundred micrometers, keeping everything else, and click \"Simular\"."},
+ {"id":"s03","texto":"The table \"Produtos por cenário\" shows, side by side, the cyclone overflow in scenario one and in the current one. Solids stay at one hundred tons per hour, because the feed did not change. The P eighty, however, dropped from one hundred six point seven to eighty-eight point five micrometers: a finer cut gives a finer product."},
+ {"id":"s04","texto":"In the passing chart, the dashed line shows the saved scenario, and the solid line shows the current one. The comparison applies to every product stream of the circuit."},
+ {"id":"s05","texto":"The button \"Limpar cenários\" removes the saved ones. They exist only on the screen: they are not written to the project file when you click \"Salvar\"."}
+]

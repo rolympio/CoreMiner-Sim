@@ -1,0 +1,9 @@
+[
+ {"id":"s01","texto":"Let's rebuild the closed grinding circuit, block by block, and then compare it with the saved example. Start by clearing the flowsheet: hold Shift, drag a rectangle over everything and press Delete."},
+ {"id":"s02","texto":"Insert four blocks from the equipment list: \"Misturador ideal\", \"Moinho de bolas P B M\", another \"Misturador ideal\" and \"Hidrociclone, curva de partição\". Drag each block to its own position."},
+ {"id":"s03","texto":"Give each block the name from the example. Select the block, type the name in the \"Nome tag\" field and click \"Renomear\": misturador, moinho, caixa and ciclone."},
+ {"id":"s04","texto":"Now connect the ports. The mixer product goes to the mill feed. The mill product goes to the first port of the sump. The sump product goes to the cyclone feed. And the cyclone underflow returns to the second port of the mixer, closing the recycle."},
+ {"id":"s05","texto":"Feed the first port of the mixer with one hundred tons per hour of solids in the six classes: twenty, twenty-five, twenty, fifteen, twelve and eight, with forty of water. On the second port of the sump only water enters: two hundred tons per hour."},
+ {"id":"s06","texto":"Click \"Simular\". The recycle converged in twelve iterations, with a circulating load of two hundred forty-nine point six percent. In the \"Convergência do reciclo\" chart, the residual drops with each iteration, down to two point two times ten to the minus nine tons per hour."},
+ {"id":"s07","texto":"To compare, open the \"Moagem\" example and simulate. The streams are identical, because the blocks use the same example values, and that is why the example-values warning remains. Converging is a numerical result: it is not plant validation."}
+]

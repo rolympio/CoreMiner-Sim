@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Para crear un bloque propio, inserta el \"Equipamento personalizado\", el equipo personalizado, que está al final de la lista, en \"Fluxo e personalizados\", y haz clic en él. En el campo \"Nomes das saídas\", escribe un nombre por línea: concentrado y rejeito, que son concentrado y relave. Cada nombre crea un puerto."},
+ {"id":"s02","texto":"Define la distribución de los minerales: ochenta por ciento para el concentrado y veinte por ciento para el relave, como fracciones, cero coma ocho y cero coma dos. La distribución del agua es de cero coma tres y cero coma siete. Cada columna debe sumar uno."},
+ {"id":"s03","texto":"Abre \"Desenho e meus equipamentos\". Cambia el ícono a \"Magnético\", el color a amarillo y marca \"Inverter, entradas à direita\". El puerto feed va a la derecha y las salidas, concentrado y rejeito, quedan a la izquierda."},
+ {"id":"s04","texto":"Dentro de \"Guardar como meu equipamento\", dale un nombre, por ejemplo \"Separador magnético demo\", y haz clic en \"Guardar\". Aparece en la sección \"Meus equipamentos\", al comienzo de la lista, y vale solo en este navegador."},
+ {"id":"s05","texto":"Para probarlo, haz clic en el nuevo botón en \"Meus equipamentos\" y conecta una alimentación de cien toneladas por hora. Simula: las salidas aparecen con los nombres que elegiste."},
+ {"id":"s06","texto":"Al recargar la página, el proyecto vuelve al ejemplo, pero el equipo guardado sigue en la lista. Lo que persiste son tus equipos, en el almacenamiento del navegador; el diagrama solo persiste si haces clic en \"Salvar\"."}
+]

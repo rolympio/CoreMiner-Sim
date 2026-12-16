@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Open the pelletizing example, \"Pelotamento\". The circuit has four blocks: a return mixer, the feeder, the balling disc and the roller screen with two cuts. The feed is one hundred tons per hour of solids, with zero point six percent binder."},
+ {"id":"s02","texto":"Click the disc. Its parameters are the characteristic pellet size, which is the size below which sixty-three percent of the mass lies, and the size uniformity. The model only declares this distribution: it does not predict pellet growth, nor does it include firing."},
+ {"id":"s03","texto":"Click the screen. The lower cut returns the small pellets as fines, and the upper cut returns the large ones as oversize. Only the pellets between the two cuts leave as product."},
+ {"id":"s04","texto":"Click \"Simular\". The recycle converged in three iterations, with a circulating load of twenty-eight point nine percent. The screen product leaves at one hundred tons per hour, with a P eighty of one point three five centimeters."},
+ {"id":"s05","texto":"Follow the streams. The green balls leave the disc at one hundred twenty-eight point nine four tons per hour. The screen returns ten point two five of oversize and eighteen point six nine of fines, which come back as the return: twenty-eight point nine four tons per hour. The rest, one hundred tons per hour, is the product."}
+]

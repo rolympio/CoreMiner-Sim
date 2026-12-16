@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Abre el ejemplo de molienda y haz clic en \"Planilha-modelo\", la plantilla de hoja de cálculo. El programa genera un archivo Excel ya ajustado a tu proyecto, con los minerales, las clases de tamaño y los valores actuales."},
+ {"id":"s02","texto":"En la pestaña \"Alimentação\" hay un bloque para cada alimentación, con las clases de tamaño en las filas y los minerales en las columnas. La pestaña \"Dados medidos\" trae una columna para cada salida: deja en blanco lo que no mediste. Completa solo las celdas amarillas, y no insertes ni borres filas ni columnas."},
+ {"id":"s03","texto":"Guarda la hoja de cálculo y haz clic en \"Importar dados\". Elige el archivo completado. Antes de aplicar, el programa muestra la verificación: los sólidos y el agua antes y después, las mediciones que entran y los avisos. Todavía no se cambió nada."},
+ {"id":"s04","texto":"Haz clic en \"Importar\". Los valores entran en el proyecto. Simula para ver el efecto. Si no te gustó, \"Desfazer\" vuelve al estado anterior."},
+ {"id":"s05","texto":"Si alguien inserta una fila en la hoja de cálculo, el programa rechaza el archivo e indica la celda del problema. Genera una nueva plantilla, o corrige la hoja de cálculo, e importa de nuevo."}
+]

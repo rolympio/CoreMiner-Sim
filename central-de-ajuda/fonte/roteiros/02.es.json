@@ -1,0 +1,14 @@
+[
+ {"id":"s01","texto":"Vamos a mezclar dos alimentaciones y comprobar cuánto sale por cada rama. Este es el flujo terminado: un mezclador, un divisor y las corrientes ya calculadas."},
+ {"id":"s02","texto":"Ahora vamos a montar todo desde cero. Primero, abre el ejemplo \"Moagem\" y haz clic en \"Salvar\", para guardar una copia antes de cambiar cualquier cosa."},
+ {"id":"s03","texto":"Para limpiar el ejemplo, mantén presionada la tecla Shift y arrastra un rectángulo sobre todo el diagrama. Con los bloques seleccionados, presiona Delete. El diagrama queda vacío."},
+ {"id":"s04","texto":"Haz clic en el fondo del diagrama: el panel de la derecha muestra el proyecto. Cambia el nombre a \"Mistura e divisão\", para no confundirlo con el ejemplo."},
+ {"id":"s05","texto":"En la lista de equipos, haz clic en \"Misturador ideal\", el mezclador ideal, y después en \"Divisor ideal\". Cada clic inserta un bloque, y los dos aparecen casi apilados. Arrastra el divisor hacia la derecha, dejando espacio para la conexión."},
+ {"id":"s06","texto":"Para conectar, presiona el punto llamado product, en la salida del mezclador, arrástralo hasta el punto llamado feed del divisor y suéltalo. La línea entre los dos bloques confirma la conexión."},
+ {"id":"s07","texto":"Haz clic en el mezclador. En el panel, el número de entradas es dos. Haz clic en \"Adicionar alimentação\" en el puerto first y escribe los sólidos por clase de tamaño: doce, quince, quince, diez, cinco y tres toneladas por hora, que suman sesenta. El agua es de noventa toneladas por hora. Cada valor se aplica apenas lo escribes."},
+ {"id":"s08","texto":"Haz lo mismo en el puerto second: cuatro, ocho, diez, ocho, seis y cuatro toneladas por hora, que suman cuarenta, con sesenta toneladas por hora de agua."},
+ {"id":"s09","texto":"Haz clic en el divisor. El campo \"Fração para a primeira saída\", la fracción a la primera salida, vale cero coma cinco por defecto. Escribe cero coma tres: eso envía el treinta por ciento de la alimentación a la salida first."},
+ {"id":"s10","texto":"Haz clic en \"Simular\". La tabla muestra cien toneladas por hora de sólidos saliendo del mezclador, treinta en la primera salida del divisor y setenta en la segunda. El agua sigue la misma proporción: cuarenta y cinco y ciento cinco toneladas por hora. El error de balance es cero."},
+ {"id":"s11","texto":"Las etiquetas aparecen sobre las líneas después de simular. \"Ocultar etiquetas\" las esconde, y \"Mostrar etiquetas\" las trae de vuelta. \"Desfazer\" revierte el último cambio, y aparece el aviso de resultados desactualizados. \"Refazer\" lo aplica de nuevo."},
+ {"id":"s12","texto":"Ejercicio: vuelve la fracción a cero coma cinco y predice los caudales antes de simular. Deben salir cincuenta toneladas por hora de sólidos en cada rama. El proyecto inicial y la solución están disponibles para descargar en esta página."}
+]

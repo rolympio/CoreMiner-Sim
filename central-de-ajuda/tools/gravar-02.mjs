@@ -12,7 +12,7 @@ const feeds = { first: [[12, 15, 15, 10, 5, 3], '90'], second: [[4, 8, 10, 8, 6,
 
 // s01 — fluxo pronto (projeto-solução aberto por Abrir) e simulado
 await s.say('s01', async () => {
-  await page.locator('input[type=file]').setInputFiles(path.join(ROOT, 'projetos', '02-solucao.json'));
+  await page.getByLabel('Arquivo de projeto').setInputFiles(path.join(ROOT, 'projetos', '02-solucao.json'));
   await sleep(1200);
   await s.click(page.getByRole('button', { name: 'Simular' }));
   await sleep(1500);

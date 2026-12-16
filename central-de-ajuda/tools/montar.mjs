@@ -2,11 +2,11 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, audioDuration } from './lib.mjs';
+import { ROOT, SFX, audioDuration } from './lib.mjs';
 
 const lesson = process.argv[2];
-const dir = path.join(ROOT, 'originais', lesson);
-const out = path.join(ROOT, 'midia', lesson);
+const dir = path.join(ROOT, 'originais', lesson + SFX);
+const out = path.join(ROOT, 'midia' + SFX, lesson);
 fs.mkdirSync(out, { recursive: true });
 const tl = JSON.parse(fs.readFileSync(path.join(dir, 'timeline.json'), 'utf8'));
 const raw = path.join(dir, 'video', tl.raw);

@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"This is the first simulation. With the app already open in your browser, you see four areas: the list of equipment, on the left, labeled \"Equipamentos\"; the flowsheet, in the center, \"Fluxograma\"; the properties, on the right, \"Propriedades\"; and the results, at the bottom, \"Resultados\"."},
+ {"id":"s02","texto":"At the top, open the selector \"Abrir exemplo\", which means open example, and choose \"Moagem\", grinding. It is a closed circuit: a ball mill, a sump, a cyclone and a mixer."},
+ {"id":"s03","texto":"Click \"Simular\", which means simulate. After the calculation, the results panel reports that the recycle converged in twelve iterations, with a circulating load of two hundred forty-nine point six percent."},
+ {"id":"s04","texto":"In the table, each row is a stream. The cyclone overflow, for example, carries one hundred tons per hour of solids, with a P eighty of one hundred six point seven micrometers."},
+ {"id":"s05","texto":"Warnings appear in yellow: the model has not been calibrated or validated in a plant, and there are still example values in the mill and in the cyclone. They are a reminder that these numbers are for demonstration."}
+]

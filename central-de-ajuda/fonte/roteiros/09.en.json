@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"To create a block of your own, insert the \"Equipamento personalizado\", the custom equipment, which is at the end of the list, under \"Fluxo e personalizados\", and click it. In the \"Nomes das saídas\" field, type one name per line: concentrado and rejeito, which are concentrate and tailings. Each name creates a port."},
+ {"id":"s02","texto":"Define the mineral distribution: eighty percent to the concentrate and twenty percent to the tailings, as fractions, zero point eight and zero point two. The water distribution is zero point three and zero point seven. Each column must add up to one."},
+ {"id":"s03","texto":"Open \"Desenho e meus equipamentos\". Change the icon to \"Magnético\", the color to yellow and check \"Inverter, entradas à direita\". The feed port goes to the right and the outputs, concentrado and rejeito, stay on the left."},
+ {"id":"s04","texto":"Under \"Guardar como meu equipamento\", give it a name, for example \"Separador magnético demo\", and click \"Guardar\". It appears in the \"Meus equipamentos\" section, at the top of the list, and is valid only in this browser."},
+ {"id":"s05","texto":"To test it, click the new button under \"Meus equipamentos\" and connect a feed of one hundred tons per hour. Simulate: the outputs appear with the names you chose."},
+ {"id":"s06","texto":"When you reload the page, the project goes back to the example, but the saved equipment stays in the list. What persists is your equipment, in the browser storage; the flowsheet only persists if you click \"Salvar\"."}
+]

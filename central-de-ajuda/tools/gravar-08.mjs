@@ -7,7 +7,7 @@ const MEDIDO = '79,4 53,7 33,1 17,6 5,3';
 const status = async () => (await page.locator('[role=status]').allInnerTexts()).join('|');
 
 await s.say('s01', async () => {
-  await page.locator('input[type=file]').setInputFiles(projeto('08-inicial.json'));
+  await page.getByLabel('Arquivo de projeto').setInputFiles(projeto('08-inicial.json'));
   await sleep(1500);
   await selecionar(s, 'ciclone');
   await s.shot('08-ciclone', 'Hidrociclone (Plitt) selecionado: parâmetros e fatores F1–F4 em 1');

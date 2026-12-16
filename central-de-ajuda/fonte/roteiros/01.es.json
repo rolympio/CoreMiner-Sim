@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Esta es la primera simulación. Con la aplicación ya abierta en el navegador, ves cuatro áreas: la lista de equipos, a la izquierda, llamada \"Equipamentos\"; el diagrama de flujo, en el centro, \"Fluxograma\"; las propiedades, a la derecha, \"Propriedades\"; y los resultados, abajo, \"Resultados\"."},
+ {"id":"s02","texto":"Arriba, abre el selector \"Abrir exemplo\", que significa abrir ejemplo, y elige \"Moagem\", molienda. Es un circuito cerrado: un molino de bolas, un cajón, un ciclón y un mezclador."},
+ {"id":"s03","texto":"Haz clic en \"Simular\". Después del cálculo, el panel de resultados informa que el reciclo convergió en doce iteraciones, con una carga circulante de doscientos cuarenta y nueve coma seis por ciento."},
+ {"id":"s04","texto":"En la tabla, cada fila es una corriente. El rebose del ciclón, por ejemplo, lleva cien toneladas por hora de sólidos, con un P ochenta de ciento seis coma siete micrómetros."},
+ {"id":"s05","texto":"Los avisos aparecen en amarillo: el modelo no fue calibrado ni validado en planta, y todavía hay valores de ejemplo en el molino y en el ciclón. Recuerdan que estos números son demostrativos."}
+]

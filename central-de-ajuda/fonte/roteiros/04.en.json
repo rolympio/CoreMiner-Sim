@@ -1,0 +1,8 @@
+[
+ {"id":"s01","texto":"Open the starting project, with a mixer that still has no feed. Click the mixer and then \"Adicionar alimentação\" on the first port. You can type cell by cell, one size class at a time, but that is tedious when there are many classes."},
+ {"id":"s02","texto":"Pasting a column copied from a spreadsheet into one cell does not work: the text keeps its spaces, the cell is marked invalid and the value is not applied. Pasting a single number works. For whole tables, use the import."},
+ {"id":"s03","texto":"Using \"Importar CSV ou Excel\", choose the file zero four, alimentação, dot csv. It has the header \"minério\" and six rows, from the coarsest class to the pan, in tons per hour. The table is filled in. The water does not come from the file: type forty tons per hour."},
+ {"id":"s04","texto":"The second port receives the Excel file, in the same format. Then type sixty tons per hour of water."},
+ {"id":"s05","texto":"If the header does not have the name of the project mineral, the app refuses the file and warns about missing columns in the header. Import the wrong-columns file to see the warning, and fix it by importing the right file again."},
+ {"id":"s06","texto":"Click \"Simular\". The mixer adds the two feeds: two hundred tons per hour of solids and one hundred tons per hour of water."}
+]

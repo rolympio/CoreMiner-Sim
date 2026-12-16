@@ -9,7 +9,7 @@ const cell = (fs, i) => fs.getByLabel(`Sólidos por tamanho e mineral: ${ROWS6[i
 const alerta = async () => (await page.locator('[role=alert]').allInnerTexts()).join('|');
 
 await s.say('s01', async () => {
-  await page.locator('input[type=file]').setInputFiles(projeto('04-inicial.json'));
+  await page.getByLabel('Arquivo de projeto').setInputFiles(projeto('04-inicial.json'));
   await sleep(1200);
   await s.click(page.getByTestId('rf__node-mixer-1'), { dx: -60, dy: -25 });
   await s.click(page.getByRole('button', { name: 'Adicionar alimentação na porta first' }));

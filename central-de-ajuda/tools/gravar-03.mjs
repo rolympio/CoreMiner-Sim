@@ -7,7 +7,7 @@ const { page } = s;
 const pane = () => page.locator('.react-flow__pane');
 
 await s.say('s01', async () => {
-  await page.locator('input[type=file]').setInputFiles(path.join(ROOT, 'projetos', '02-solucao.json'));
+  await page.getByLabel('Arquivo de projeto').setInputFiles(path.join(ROOT, 'projetos', '02-solucao.json'));
   await sleep(1200);
   await s.shot('03-aberto', 'Projeto da aula 02 aberto');
   await s.click(pane(), { dx: 0, dy: 150 });

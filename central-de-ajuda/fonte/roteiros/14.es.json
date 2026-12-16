@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"¿Tu hoja de cálculo no sigue nuestro modelo? No hay problema. Abre el ejemplo de mineral de hierro y haz clic en \"Minha planilha\", mi hoja de cálculo. Elige el archivo del laboratorio. El programa muestra las primeras filas y sugiere las columnas por el nombre del encabezado."},
+ {"id":"s02","texto":"Revisa la sugerencia: la primera fila de datos, la alimentación de destino y la columna de cada mineral. Aquí el cuarzo está en la columna B y la hematita en la C, fuera de orden, y el programa acertó. Informa el agua, en toneladas por hora, y indica si los valores están en toneladas por hora o en porcentaje del total."},
+ {"id":"s03","texto":"Haz clic en \"Conferir\", que significa verificar. Es la misma pantalla de verificación de antes: los sólidos y el agua, antes y después, y los avisos. Todavía no se cambió nada."},
+ {"id":"s04","texto":"Haz clic en \"Importar\" y después en \"Simular\". Si no te gustó, \"Desfazer\" vuelve al estado anterior."},
+ {"id":"s05","texto":"Si una celda tiene texto en lugar de número, el programa no importa e indica la celda, aquí la B ocho. Corrige la hoja de cálculo e inténtalo de nuevo. Para no repetir el trabajo, dale un nombre al mapeo, como \"Laboratório X\", y guárdalo: en las próximas hojas de cálculo, basta elegirlo en la lista."}
+]
