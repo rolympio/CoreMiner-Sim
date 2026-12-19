@@ -72,4 +72,4 @@ O protótipo Flutter anterior está na tag `flutter-prototype-v0.1.0`.
 
 ## Licença
 
-MIT.
+AGPL-3.0-only for the Community edition, with alternative commercial licensing by separate agreement. Prior MIT grants remain valid. See [LICENSING.md](LICENSING.md) and [legacy MIT notice](docs/licensing/LEGACY-MIT.md).
