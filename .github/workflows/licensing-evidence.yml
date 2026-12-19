@@ -1,0 +1,26 @@
+name: Licensing evidence
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: uv sync --locked
+      - run: npm ci --prefix web
+      - run: mkdir -p licensing-evidence
+      - run: uv run python -c "import importlib.metadata as m,json; print(json.dumps([{'name':d.metadata['Name'],'version':d.version,'license_expression':d.metadata.get('License-Expression'),'license':d.metadata.get('License'),'classifiers':d.metadata.get_all('Classifier',[])} for d in m.distributions()],indent=2))" > licensing-evidence/python-metadata.json
+      - run: npm sbom --sbom-format cyclonedx --omit=dev --prefix web > licensing-evidence/npm-runtime.cdx.json
+      - run: npm sbom --sbom-format spdx --prefix web > licensing-evidence/npm-all.spdx.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: licensing-evidence
+          path: licensing-evidence
+          if-no-files-found: error
