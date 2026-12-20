@@ -1,0 +1,22 @@
+{
+  "name": "@coreminer/excel-addin",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Suplemento Excel (Office.js Task Pane Add-in) conectado exclusivamente ao solver oficial do CoreMiner-Sim.",
+  "type": "module",
+  "scripts": {
+    "generate:icons": "node scripts/generate-icons.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/generate-icons.mjs && node scripts/build.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "validate:manifest": "node scripts/validate-manifest.mjs",
+    "test": "node --test ../../tests/integrations/microsoft/excel-addin.test.ts ../../tests/integrations/microsoft/m365-manifests.test.ts",
+    "test:backend": "node --test ../../tests/integrations/microsoft/backend-integration.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/office-js": "^1.0.489",
+    "esbuild": "^0.25.4",
+    "typescript": "~5.9.3"
+  }
+}
