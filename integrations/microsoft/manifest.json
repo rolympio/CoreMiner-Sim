@@ -1,0 +1,42 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "0.1.0",
+  "id": "8f3c6a24-7d4b-4e92-9b61-4c9be0030002",
+  "developer": {
+    "name": "CoreMiner-Sim",
+    "websiteUrl": "https://github.com/rolympio/CoreMiner-Sim",
+    "privacyUrl": "https://github.com/rolympio/CoreMiner-Sim/blob/main/SECURITY.md",
+    "termsOfUseUrl": "https://github.com/rolympio/CoreMiner-Sim/blob/main/LICENSING.md"
+  },
+  "localizationInfo": {
+    "defaultLanguageTag": "pt-BR"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "CoreMiner-Sim",
+    "full": "CoreMiner-Sim — Mineral Process Engineer"
+  },
+  "description": {
+    "short": "Assistente científico de engenharia mineral ligado ao solver CoreMiner-Sim.",
+    "full": "Agente declarativo para Microsoft 365 Copilot que inspeciona planilhas, valida granulometrias e executa simulações reais exclusivamente no solver oficial do CoreMiner-Sim."
+  },
+  "accentColor": "#4C9BE0",
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "coreminer_engineer",
+        "file": "declarativeAgent.json"
+      }
+    ]
+  },
+  "permissions": [
+    "identity"
+  ],
+  "validDomains": [
+    "<COREMINER_HTTPS_HOST>"
+  ]
+}

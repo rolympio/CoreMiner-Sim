@@ -1,0 +1,51 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "CoreMiner-Sim — Confirmação Humana Obrigatória",
+      "weight": "Bolder",
+      "size": "Medium",
+      "color": "Accent"
+    },
+    {
+      "type": "TextBlock",
+      "text": "Os dados importados de planilhas são tratados como não confiáveis. Revise o mapeamento, os alertas de segurança e os campos ausentes antes de acionar o solver oficial.",
+      "wrap": true
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        { "title": "Arquivo de origem:", "value": "${source_file}" },
+        { "title": "Aba:", "value": "${sheet}" },
+        { "title": "P80 calculado (µm):", "value": "${p80_um}" },
+        { "title": "Sólidos (t/h):", "value": "${total_solids_tph}" },
+        { "title": "Alertas de segurança:", "value": "${security_warnings_summary}" },
+        { "title": "Dados ausentes:", "value": "${missing_fields_summary}" }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Aviso científico: modelos não validados com dados industriais reais de planta. O arquivo original nunca será sobrescrito.",
+      "isSubtle": true,
+      "wrap": true,
+      "size": "Small"
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "title": "Aprovar e Simular no Solver Oficial",
+      "style": "positive",
+      "data": { "decision": "approve_simulation" }
+    },
+    {
+      "type": "Action.Submit",
+      "title": "Rejeitar / Revisar Dados",
+      "style": "destructive",
+      "data": { "decision": "reject_simulation" }
+    }
+  ]
+}
