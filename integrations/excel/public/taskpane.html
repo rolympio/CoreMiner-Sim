@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoreMiner-Sim — Painel Científico no Excel</title>
+    <link rel="stylesheet" href="./taskpane.css" />
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  </head>
+  <body>
+    <header class="cm-header">
+      <div class="cm-brand">
+        <img src="./assets/icon-32.png" alt="Logotipo CoreMiner-Sim" width="28" height="28" />
+        <div>
+          <h1>CoreMiner-Sim</h1>
+          <p class="cm-subtitle">Engenharia Mineral Científica · Solver Oficial</p>
+        </div>
+      </div>
+      <span id="host-badge" class="cm-badge" data-state="checking">Detectando Office.js…</span>
+    </header>
+
+    <div class="cm-disclaimer" role="note">
+      <strong>Aviso científico obrigatório:</strong> todo cálculo é executado exclusivamente pelo
+      solver oficial do CoreMiner-Sim (zero equações locais em JS). Modelos ainda
+      <strong>não validados com dados industriais reais de planta</strong>.
+    </div>
+
+    <div id="live-status" class="cm-live-status" role="status" aria-live="polite"></div>
+    <div id="live-alert" class="cm-live-alert" role="alert" aria-live="assertive" hidden></div>
+
+    <main class="cm-main">
+      <!-- 1. Configuração da API e Teste de Conectividade -->
+      <section class="cm-card" aria-labelledby="sec-conn-title">
+        <h2 id="sec-conn-title">1. Conexão com o Backend Oficial</h2>
+        <form id="connection-form" aria-labelledby="sec-conn-title" novalidate>
+          <div class="cm-field">
+            <label for="api-base-url">Endereço da API CoreMiner <span aria-hidden="true">*</span></label>
+            <span id="api-url-hint" class="cm-hint">
+              Padrão de desenvolvimento via proxy mesma origem: <code>/coreminer-api</code> (ou URL
+              HTTPS/localhost completa).
+            </span>
+            <input
+              id="api-base-url"
+              name="apiBaseUrl"
+              type="text"
+              value="/coreminer-api"
+              required
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="api-url-hint"
+            />
+          </div>
+
+          <div class="cm-field">
+            <label for="bearer-token">Token Bearer opcional (Entra ID / corporativo)</label>
+            <span id="token-hint" class="cm-hint">
+              Mantido apenas em memória na sessão; deixe vazio em desenvolvimento local.
+            </span>
+            <input
+              id="bearer-token"
+              name="bearerToken"
+              type="password"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="token-hint"
+            />
+          </div>
+
+          <div class="cm-actions">
+            <button id="btn-test-conn" type="submit" class="cm-btn primary">Testar conexão</button>
+          </div>
+          <p id="conn-summary" class="cm-meta" aria-live="polite">Conexão ainda não testada.</p>
+        </form>
+      </section>
+
+      <!-- 2. Leitura do Excel (Abas + Seleção) e Inspeção Inteligente -->
+      <section class="cm-card" aria-labelledby="sec-read-title">
+        <h2 id="sec-read-title">2. Planilha, Seleção e Inspeção Segura</h2>
+        <p class="cm-hint">
+          A planilha original <strong>nunca é modificada</strong>. O texto das células é tratado
+          como dado não confiável contra <em>prompt injection</em>.
+        </p>
+
+        <div class="cm-actions">
+          <button id="btn-list-sheets" type="button" class="cm-btn">Listar abas</button>
+          <button id="btn-read-selection" type="button" class="cm-btn primary">
+            Ler intervalo selecionado
+          </button>
+        </div>
+
+        <div class="cm-field">
+          <label for="sheet-select">Ou ler aba completa (somente leitura)</label>
+          <div class="cm-inline-row">
+            <select id="sheet-select" name="sheetName">
+              <option value="">(Clique em "Listar abas")</option>
+            </select>
+            <button id="btn-read-sheet" type="button" class="cm-btn">Ler aba</button>
+          </div>
+        </div>
+
+        <div class="cm-field">
+          <label for="local-file-input">Alternativa fora do Excel: carregar cópia .xlsx / .csv</label>
+          <span id="file-hint" class="cm-hint">
+            Útil para testes locais no navegador ou pré-validação sem alterar o arquivo original.
+          </span>
+          <input
+            id="local-file-input"
+            name="localFile"
+            type="file"
+            accept=".xlsx,.csv,.tsv"
+            aria-describedby="file-hint"
+          />
+        </div>
+
+        <p id="selection-summary" class="cm-meta">Nenhum intervalo carregado.</p>
+
+        <div class="cm-actions">
+          <button id="btn-inspect" type="button" class="cm-btn primary">
+            Inspecionar dados no CoreMiner
+          </button>
+        </div>
+
+        <div id="security-warnings-box" class="cm-alert-box" role="alert" hidden>
+          <h3>Alertas de Segurança (Dados Não Confiáveis)</h3>
+          <ul id="security-warnings-list"></ul>
+        </div>
+
+        <div id="preview-container" hidden>
+          <h3 id="preview-caption">Pré-visualização segura (conteúdo suspeito ocultado)</h3>
+          <div
+            class="table-wrapper"
+            tabindex="0"
+            role="region"
+            aria-labelledby="preview-caption"
+          >
+            <table id="preview-table">
+              <thead id="preview-thead"></thead>
+              <tbody id="preview-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Mapeamento Assistido, Validação Granulométrica e Importação -->
+      <section class="cm-card" aria-labelledby="sec-map-title">
+        <h2 id="sec-map-title">3. Mapeamento, Unidades e Validação Granulométrica</h2>
+        <form id="mapping-form" aria-labelledby="sec-map-title" novalidate>
+          <fieldset class="cm-fieldset">
+            <legend>Colunas e intervalo de dados (base 1)</legend>
+            <div class="cm-grid-2">
+              <div class="cm-field">
+                <label for="map-size-col">Coluna de malha <span aria-hidden="true">*</span></label>
+                <input id="map-size-col" name="sizeCol" type="number" min="1" max="100" value="1" required />
+              </div>
+              <div class="cm-field">
+                <label for="map-value-col">Coluna de valor <span aria-hidden="true">*</span></label>
+                <input id="map-value-col" name="valueCol" type="number" min="1" max="100" value="2" required />
+              </div>
+              <div class="cm-field">
+                <label for="map-first-row">1ª linha de dados <span aria-hidden="true">*</span></label>
+                <input id="map-first-row" name="firstDataRow" type="number" min="1" max="2000" value="2" required />
+              </div>
+              <div class="cm-field">
+                <label for="map-last-row">Última linha (opcional)</label>
+                <input id="map-last-row" name="lastDataRow" type="number" min="1" max="2000" />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="cm-fieldset">
+            <legend>Unidades e vazões (nunca invente valores ausentes)</legend>
+            <div class="cm-grid-2">
+              <div class="cm-field">
+                <label for="map-size-unit">Unidade da malha</label>
+                <select id="map-size-unit" name="sizeUnit">
+                  <option value="um">µm (micrômetros)</option>
+                  <option value="mm">mm (milímetros)</option>
+                  <option value="cm">cm (centímetros)</option>
+                </select>
+              </div>
+              <div class="cm-field">
+                <label for="map-kind">Tipo de distribuição</label>
+                <select id="map-kind" name="distributionKind">
+                  <option value="cumulative_passing_pct">% passante acumulado</option>
+                  <option value="cumulative_retained_pct">% retido acumulado</option>
+                  <option value="retained_pct">% retido simples</option>
+                  <option value="solids_tph">Sólidos por classe (t/h)</option>
+                  <option value="solids_kgh">Sólidos por classe (kg/h)</option>
+                  <option value="solids_tpd">Sólidos por classe (t/d)</option>
+                </select>
+              </div>
+              <div class="cm-field">
+                <label for="map-solids-tph">Sólidos totais (t/h)</label>
+                <span id="solids-hint" class="cm-hint">Obrigatório para curvas em %</span>
+                <input
+                  id="map-solids-tph"
+                  name="totalSolidsTph"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="Ex.: 100,0"
+                  aria-describedby="solids-hint"
+                />
+              </div>
+              <div class="cm-field">
+                <label for="map-water-tph">Água da alimentação (t/h)</label>
+                <input
+                  id="map-water-tph"
+                  name="waterTph"
+                  type="text"
+                  inputmode="decimal"
+                  value="150,0"
+                />
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="cm-checkbox-row">
+            <input id="map-human-confirm" name="humanConfirmed" type="checkbox" required />
+            <label for="map-human-confirm">
+              Confirmo o mapeamento, as unidades e que nenhum dado ausente (como pressão ou vazão)
+              foi inventado.
+            </label>
+          </div>
+
+          <div class="cm-actions">
+            <button id="btn-import-psd" type="submit" class="cm-btn primary">
+              Validar e importar granulometria (P80 oficial)
+            </button>
+          </div>
+        </form>
+
+        <div id="import-summary-box" class="cm-result-summary" hidden></div>
+      </section>
+
+      <!-- 4. Execução do Solver Oficial e Exportação -->
+      <section class="cm-card" aria-labelledby="sec-sim-title">
+        <h2 id="sec-sim-title">4. Simulação no Solver Oficial &amp; Exportação</h2>
+        <div class="cm-actions">
+          <button id="btn-sim-example" type="button" class="cm-btn primary">
+            Simular circuito exemplo oficial
+          </button>
+          <button id="btn-sim-cyclone" type="button" class="cm-btn">
+            Simular hidrociclone Plitt (dados importados)
+          </button>
+          <button id="btn-sim-balance" type="button" class="cm-btn">
+            Simular balanço 50/50 (dados importados)
+          </button>
+        </div>
+
+        <div id="sim-meta" class="cm-result-summary" hidden></div>
+
+        <div id="sim-warnings-box" class="cm-warn-box" hidden>
+          <h3>Avisos do Solver</h3>
+          <ul id="sim-warnings-list"></ul>
+        </div>
+
+        <div id="streams-container" hidden>
+          <h3 id="streams-caption">Correntes Calculadas pelo Solver Oficial</h3>
+          <div
+            class="table-wrapper"
+            tabindex="0"
+            role="region"
+            aria-labelledby="streams-caption"
+          >
+            <table id="streams-table">
+              <thead>
+                <tr>
+                  <th scope="col">Corrente</th>
+                  <th scope="col">Sólidos (t/h)</th>
+                  <th scope="col">Água (t/h)</th>
+                  <th scope="col">% Sólidos</th>
+                  <th scope="col">P80 (µm)</th>
+                </tr>
+              </thead>
+              <tbody id="streams-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="indicators-container" hidden>
+          <h3 id="indicators-caption">Indicadores por Equipamento</h3>
+          <div
+            class="table-wrapper"
+            tabindex="0"
+            role="region"
+            aria-labelledby="indicators-caption"
+          >
+            <table id="indicators-table">
+              <thead>
+                <tr>
+                  <th scope="col">Equipamento</th>
+                  <th scope="col">Indicador</th>
+                  <th scope="col">Valor</th>
+                </tr>
+              </thead>
+              <tbody id="indicators-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cm-actions">
+          <button id="btn-export-sheet" type="button" class="cm-btn primary" disabled>
+            Exportar para nova aba no Excel
+          </button>
+        </div>
+        <p id="export-summary" class="cm-meta"></p>
+      </section>
+    </main>
+
+    <script type="module" src="./taskpane.js"></script>
+  </body>
+</html>

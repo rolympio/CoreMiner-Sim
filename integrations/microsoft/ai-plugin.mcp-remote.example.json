@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "CoreMiner-Sim MCP Engine (Template Remoto)",
+  "description_for_human": "Template de referência para conexão via Remote MCP Server (Streamable HTTP /mcp) autenticado por OAuthPluginVault no Microsoft Entra ID.",
+  "description_for_model": "Use as ferramentas MCP oficiais do CoreMiner-Sim para inspecionar planilhas, validar granulometrias e executar simulações reais no solver Wegstein.",
+  "namespace": "coreminer_mcp",
+  "functions": [
+    {
+      "name": "inspect_dataset",
+      "description": "Inspeciona planilha Base64, detecta colunas/unidades e alerta prompt injection."
+    },
+    {
+      "name": "import_dataset",
+      "description": "Importa curva granulométrica com rastreabilidade e calcula P80 no núcleo oficial."
+    },
+    {
+      "name": "run_simulation",
+      "description": "Executa simulação estacionária no solver oficial Wegstein."
+    }
+  ],
+  "runtimes": [
+    {
+      "type": "RemoteMCPServer",
+      "auth": {
+        "type": "OAuthPluginVault",
+        "reference_id": "<ENTRA_OAUTH_VAULT_ID>"
+      },
+      "spec": {
+        "url": "https://<COREMINER_HTTPS_BASE_URL>/mcp"
+      },
+      "run_for_functions": [
+        "inspect_dataset",
+        "import_dataset",
+        "run_simulation"
+      ]
+    }
+  ]
+}
