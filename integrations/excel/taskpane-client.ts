@@ -20,6 +20,11 @@ export interface CoreMinerClientConfig {
   getBearerToken: () => Promise<string>;
   /** Implementação opcional de fetch (para injeção em testes automatizados). */
   fetchImpl?: typeof fetch;
+  /**
+   * Origem explícita opcional para clientes Node/não-navegador ao falar com o proxy local
+   * (em navegadores/WebView2 o host envia Origin automaticamente em POST).
+   */
+  origin?: string;
 }
 
 export class CoreMinerApiError extends Error {
@@ -67,6 +72,10 @@ async function buildHeaders(
   const headers: Record<string, string> = {};
   if (contentType) {
     headers['Content-Type'] = contentType;
+  }
+  const explicitOrigin = config.origin?.trim();
+  if (explicitOrigin) {
+    headers.Origin = explicitOrigin;
   }
   const token = (await config.getBearerToken()).trim();
   if (token) {
