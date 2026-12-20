@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "CoreMiner-Sim Engine",
+  "description_for_human": "Executa validação de projetos, simulações reais no solver oficial Wegstein, calibração Plitt, otimização CCDS e exportação de relatórios minerais.",
+  "description_for_model": "Ferramentas determinísticas do simulador científico CoreMiner-Sim. Use sempre estas funções para qualquer cálculo físico de balanço de massa, P80, hidrociclone, moagem, flotação, calibração ou otimização.",
+  "namespace": "coreminer",
+  "functions": [
+    {
+      "name": "listEquipment",
+      "description": "Lista os 55 equipamentos nativos com portas e schemas de parâmetros."
+    },
+    {
+      "name": "simulateProject",
+      "description": "Executa simulação em regime permanente no solver oficial Wegstein e devolve balanço, P80, indicadores e avisos."
+    },
+    {
+      "name": "calibratePlitt",
+      "description": "Calibra fatores F1-F4 de PlittCyclone ou CycloneBattery."
+    },
+    {
+      "name": "designGrinding",
+      "description": "Executa projeto inverso de circuito de moagem fechada (CCDS Etapa 1) com memória auditável."
+    },
+    {
+      "name": "mcpCall",
+      "description": "Chama diretamente o servidor MCP Streamable HTTP oficial (/mcp) para inspeção/importação de planilhas, sensibilidade e benchmarks."
+    }
+  ],
+  "runtimes": [
+    {
+      "type": "OpenApi",
+      "auth": {
+        "type": "OAuthPluginVault",
+        "reference_id": "<ENTRA_OAUTH_VAULT_ID>"
+      },
+      "spec": {
+        "url": "https://<COREMINER_HTTPS_BASE_URL>/openapi.json"
+      },
+      "run_for_functions": [
+        "listEquipment",
+        "simulateProject",
+        "calibratePlitt",
+        "designGrinding",
+        "mcpCall"
+      ]
+    }
+  ]
+}

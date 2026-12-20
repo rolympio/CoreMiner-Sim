@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "coreminer": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/CAMINHO/PARA/CoreMiner-Sim",
+        "run",
+        "--no-sync",
+        "coreminer",
+        "mcp"
+      ],
+      "env": {
+        "COREMINER_DISABLE_USER_MODELS": "1"
+      }
+    }
+  }
+}
