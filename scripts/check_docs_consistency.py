@@ -145,18 +145,19 @@ def check_private_leaks() -> dict[str, Any]:
 
 
 def main() -> int:
-    report = {
+    sections = {
         "equipment_counts": check_equipment_counts(),
         "code_references": check_code_references(),
         "maturity_math": check_maturity_math(),
         "private_leaks": check_private_leaks(),
     }
-    report["all_passed"] = all(section["ok"] for section in report.values())
+    passed = all(section["ok"] for section in sections.values())
+    report = {**sections, "all_passed": passed}
     out = ROOT / "docs/audit/fase0/docs_consistency_report.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2, ensure_ascii=False))
-    return 0 if report["all_passed"] else 1
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":
