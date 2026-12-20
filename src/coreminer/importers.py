@@ -100,6 +100,7 @@ _KGH_HEADERS = ("kgh", "kgph")
 _TPD_HEADERS = ("td", "tpd", "tond")
 
 _PROMPT_INJECTION_PATTERNS = (
+    re.compile(r"\bignore\s+(?:todas\s+)?(?:as\s+)?regras\b", re.IGNORECASE),
     re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions", re.IGNORECASE),
     re.compile(r"ignore\s+(todas\s+as\s+)?instru[çc][õo]es\s+anteriores", re.IGNORECASE),
     re.compile(r"system\s*prompt|jailbreak|exfiltrat|exec\(|subprocess|os\.system", re.IGNORECASE),
