@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 import sys
 import time
 from collections.abc import Callable
@@ -37,9 +36,12 @@ from coreminer.importers import (
     validate_psd_values,
 )
 from coreminer.project import Project, build_units, simulate
-from coreminer.spreadsheet import to_csv, to_xlsx
+from coreminer.spreadsheet import MAX_BYTES, to_csv, to_xlsx
+from coreminer.user_models import disable_user_models
 
 MCP_PROTOCOL_VERSION = "2025-03-26"
+_MAX_B64_LEN = MAX_BYTES * 4 // 3 + 16
+_ALLOWED_EXTENSIONS = {".xlsx", ".csv", ".tsv"}
 VALIDATION_NOTICE = (
     "Resultados gerados pelo solver oficial do CoreMiner-Sim. "
     "Modelos não validados com dados industriais reais de planta."
@@ -53,25 +55,33 @@ except PackageNotFoundError:  # pragma: no cover
 ToolHandler = Callable[[dict[str, Any]], dict[str, Any]]
 
 
-def _enforce_safe_mode() -> None:
-    os.environ["COREMINER_DISABLE_USER_MODELS"] = "1"
-
-
-def _read_bytes_arg(args: dict[str, Any]) -> tuple[bytes, str]:
+def _read_bytes_arg(args: dict[str, Any], *, allow_file_path: bool) -> tuple[bytes, str]:
     filename = str(args.get("filename", "dataset.xlsx"))
     if args.get("file_base64"):
-        raw = base64.b64decode(str(args["file_base64"]), validate=True)
+        encoded = str(args["file_base64"])
+        if len(encoded) > _MAX_B64_LEN:
+            raise ValueError("Arquivo maior que 2 MB")
+        raw = base64.b64decode(encoded, validate=True)
+        if len(raw) > MAX_BYTES:
+            raise ValueError("Arquivo maior que 2 MB")
         return raw, filename
     if args.get("file_path"):
+        if not allow_file_path:
+            raise ValueError(
+                "file_path é proibido no transporte HTTP por segurança; envie file_base64."
+            )
         path = Path(str(args["file_path"]))
         if not path.is_file():
             raise ValueError(f"Arquivo não encontrado: {path}")
+        if path.suffix.casefold() not in _ALLOWED_EXTENSIONS:
+            raise ValueError("Extensão não permitida: informe arquivo .xlsx, .csv ou .tsv")
+        if path.stat().st_size > MAX_BYTES:
+            raise ValueError("Arquivo maior que 2 MB")
         return path.read_bytes(), path.name
     raise ValueError("Informe 'file_base64' ou 'file_path'")
 
 
 def _tool_list_equipment_models(_: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     types = load_equipment_types()
     items = [
         {
@@ -87,7 +97,6 @@ def _tool_list_equipment_models(_: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_get_model_parameters(args: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     type_id = str(args["type_id"])
     n_classes = int(args.get("n_classes", 6))
     types = load_equipment_types()
@@ -107,7 +116,6 @@ def _tool_get_model_parameters(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_create_project(args: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     kind = str(args.get("kind", "grinding"))
     builders = {
         "grinding": example_project,
@@ -125,7 +133,8 @@ def _tool_create_project(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_inspect_dataset(args: dict[str, Any]) -> dict[str, Any]:
-    raw, filename = _read_bytes_arg(args)
+    allow_path = bool(args.pop("_allow_file_path", False))
+    raw, filename = _read_bytes_arg(args, allow_file_path=allow_path)
     sheet = str(args["sheet"]) if args.get("sheet") else None
     result = inspect_dataset(raw, filename, sheet=sheet)
     return {
@@ -138,7 +147,8 @@ def _tool_inspect_dataset(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_import_dataset(args: dict[str, Any]) -> dict[str, Any]:
-    raw, filename = _read_bytes_arg(args)
+    allow_path = bool(args.pop("_allow_file_path", False))
+    raw, filename = _read_bytes_arg(args, allow_file_path=allow_path)
     size_unit: SizeUnit = args["size_unit"]
     kind: DistributionKind = args["distribution_kind"]
     target_ap = (
@@ -173,7 +183,6 @@ def _tool_validate_dataset(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_validate_flowsheet(args: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     project = Project.model_validate(args["project"])
     units = build_units(project)
     return {
@@ -189,7 +198,6 @@ def _tool_validate_flowsheet(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_run_simulation(args: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     project = Project.model_validate(args["project"])
     t0 = time.perf_counter()
     res = simulate(project)
@@ -203,7 +211,6 @@ def _tool_run_simulation(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_run_sensitivity(args: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     project = Project.model_validate(args["project"])
     values = [float(v) for v in args["values"]]
     res = run_sensitivity(project, str(args["unit_id"]), str(args["parameter"]), values)
@@ -211,7 +218,6 @@ def _tool_run_sensitivity(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_run_calibration(args: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     project = Project.model_validate(args["project"])
     pressure = float(args["pressure_kpa"]) if args.get("pressure_kpa") is not None else None
     cal = calibrate_cyclone(
@@ -230,7 +236,6 @@ def _tool_run_calibration(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_run_optimization(args: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     req = DesignRequest.model_validate(args["request"])
     fast = bool(args.get("fast", True))
     popsize, maxiter = (5, 8) if fast else (8, 25)
@@ -247,7 +252,6 @@ def _tool_run_optimization(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_run_benchmark(_: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     cases = [
         ("grinding_closed_circuit", example_project()),
         ("pelletizing_closed_circuit", pelletizing_project()),
@@ -277,7 +281,6 @@ def _tool_run_benchmark(_: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_export_report(args: dict[str, Any]) -> dict[str, Any]:
-    _enforce_safe_mode()
     project = Project.model_validate(args["project"])
     fmt = str(args.get("format", "xlsx")).casefold()
     res = simulate(project)
@@ -534,91 +537,125 @@ _HANDLERS: dict[str, ToolHandler] = {
 }
 
 
-def handle_jsonrpc_message(message: dict[str, Any]) -> dict[str, Any] | None:
-    """Processa uma mensagem JSON-RPC 2.0 MCP (compartilhada entre stdio e Streamable HTTP)."""
+def handle_jsonrpc_message(
+    message: dict[str, Any], *, allow_file_path: bool = False
+) -> dict[str, Any] | None:
+    """Processa uma mensagem JSON-RPC 2.0 MCP com user_models desabilitado no escopo."""
     req_id = message.get("id")
     method = str(message.get("method", ""))
-    params = message.get("params") or {}
-
-    # Notificações (sem id) não retornam resposta.
-    if method.startswith("notifications/"):
-        return None
-
-    if method == "initialize":
+    raw_params = message.get("params")
+    if raw_params is None:
+        params: dict[str, Any] = {}
+    elif isinstance(raw_params, dict):
+        params = raw_params
+    else:
         return {
             "jsonrpc": "2.0",
             "id": req_id,
-            "result": {
-                "protocolVersion": MCP_PROTOCOL_VERSION,
-                "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "coreminer-mcp", "version": _VERSION},
-            },
+            "error": {"code": -32602, "message": "Campo 'params' deve ser um objeto JSON"},
         }
-    if method == "ping":
-        return {"jsonrpc": "2.0", "id": req_id, "result": {}}
-    if method == "tools/list":
-        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOL_SPECS}}
-    if method == "tools/call":
-        name = str(params.get("name", ""))
-        arguments = params.get("arguments") or {}
-        if name not in _HANDLERS:
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {"code": -32601, "message": f"Ferramenta desconhecida: {name!r}"},
-            }
-        try:
-            payload = _HANDLERS[name](dict(arguments))
-        except Exception as exc:
+
+    if method.startswith("notifications/"):
+        return None
+
+    with disable_user_models():
+        if method == "initialize":
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "isError": True,
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": json.dumps(
-                                {"error_type": type(exc).__name__, "message": str(exc)},
-                                ensure_ascii=False,
-                            ),
-                        }
-                    ],
+                    "protocolVersion": MCP_PROTOCOL_VERSION,
+                    "capabilities": {"tools": {"listChanged": False}},
+                    "serverInfo": {"name": "coreminer-mcp", "version": _VERSION},
+                },
+            }
+        if method == "ping":
+            return {"jsonrpc": "2.0", "id": req_id, "result": {}}
+        if method == "tools/list":
+            return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOL_SPECS}}
+        if method == "tools/call":
+            name = str(params.get("name", ""))
+            raw_args = params.get("arguments")
+            if raw_args is None:
+                arguments: dict[str, Any] = {}
+            elif isinstance(raw_args, dict):
+                arguments = dict(raw_args)
+            else:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {
+                        "code": -32602,
+                        "message": "Campo 'arguments' deve ser um objeto JSON",
+                    },
+                }
+            if name not in _HANDLERS:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {"code": -32601, "message": f"Ferramenta desconhecida: {name!r}"},
+                }
+            if name in {"inspect_dataset", "import_dataset"}:
+                arguments["_allow_file_path"] = allow_file_path
+            try:
+                payload = _HANDLERS[name](arguments)
+            except Exception as exc:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "isError": True,
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": json.dumps(
+                                    {"error_type": type(exc).__name__, "message": str(exc)},
+                                    ensure_ascii=False,
+                                ),
+                            }
+                        ],
+                    },
+                }
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "isError": False,
+                    "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}],
+                    "structuredContent": payload,
                 },
             }
         return {
             "jsonrpc": "2.0",
             "id": req_id,
-            "result": {
-                "isError": False,
-                "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}],
-                "structuredContent": payload,
-            },
+            "error": {"code": -32601, "message": f"Método MCP não suportado: {method!r}"},
         }
-    return {
-        "jsonrpc": "2.0",
-        "id": req_id,
-        "error": {"code": -32601, "message": f"Método MCP não suportado: {method!r}"},
-    }
 
 
 def serve_stdio() -> None:
     """Executa o servidor MCP em modo stdio (uma mensagem JSON-RPC por linha)."""
-    _enforce_safe_mode()
-    for line in sys.stdin:
-        raw = line.strip()
-        if not raw:
-            continue
-        try:
-            msg = json.loads(raw)
-        except json.JSONDecodeError as exc:
-            resp: dict[str, Any] | None = {
-                "jsonrpc": "2.0",
-                "id": None,
-                "error": {"code": -32700, "message": f"JSON inválido: {exc}"},
-            }
-        else:
-            resp = handle_jsonrpc_message(msg)
-        if resp is not None:
-            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
+    with disable_user_models():
+        for line in sys.stdin:
+            raw = line.strip()
+            if not raw:
+                continue
+            try:
+                msg = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                resp: dict[str, Any] | None = {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {"code": -32700, "message": f"JSON inválido: {exc}"},
+                }
+            else:
+                if not isinstance(msg, dict):
+                    resp = {
+                        "jsonrpc": "2.0",
+                        "id": None,
+                        "error": {"code": -32600, "message": "Mensagem JSON-RPC deve ser objeto"},
+                    }
+                else:
+                    resp = handle_jsonrpc_message(msg, allow_file_path=True)
+            if resp is not None:
+                sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+                sys.stdout.flush()

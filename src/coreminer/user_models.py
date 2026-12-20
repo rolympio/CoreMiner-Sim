@@ -4,13 +4,15 @@ Guia em docs/modelos_proprios.md. O arquivo é código com acesso total à máqu
 só entra copiado para a pasta, nunca pela API ou por um projeto aberto.
 """
 
+import contextvars
 import hashlib
 import importlib.util
 import os
 import re
 import sys
 import traceback
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -27,6 +29,9 @@ from coreminer.stream import Species, Stream
 PREFIX = "usuario."
 _STREAM_RANGES = ("percentual_solidos", "solidos_tph", "agua_tph", "p80_um")
 _folder: Path | None = None
+_disabled_ctx: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "coreminer_user_models_disabled", default=False
+)
 
 
 @dataclass(frozen=True)
@@ -43,8 +48,20 @@ def set_models_dir(folder: Path | None) -> None:
 
 def user_models_disabled() -> bool:
     """Kill-switch obrigatório em deployments de rede/MCP/nuvem (bloqueia exec())."""
+    if _disabled_ctx.get():
+        return True
     flag = os.environ.get("COREMINER_DISABLE_USER_MODELS", "").strip().casefold()
     return flag in {"1", "true", "yes", "on"}
+
+
+@contextmanager
+def disable_user_models() -> Iterator[None]:
+    """Desabilita modelos do usuário apenas no escopo atual (sem vazar estado global)."""
+    token = _disabled_ctx.set(True)
+    try:
+        yield
+    finally:
+        _disabled_ctx.reset(token)
 
 
 def init_models_dir_from_env() -> None:

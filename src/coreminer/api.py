@@ -97,7 +97,7 @@ def health() -> Health:
     return Health(status="ok", version=app.version)
 
 
-@app.get("/api/equipment")
+@app.get("/api/equipment", operation_id="listEquipment")
 def equipment() -> list[EquipmentType]:
     return [
         EquipmentType(
@@ -152,7 +152,9 @@ def validate_project(project: Project) -> Project:
     return project
 
 
-@app.post("/api/simulate", responses={400: {"model": SimulationError}})
+@app.post(
+    "/api/simulate", responses={400: {"model": SimulationError}}, operation_id="simulateProject"
+)
 def run_simulation(project: Project) -> SimulationResult:
     return simulate(project)
 
@@ -161,7 +163,11 @@ class DesignResponse(DesignResult):
     memory: dict[str, Any]
 
 
-@app.post("/api/design/grinding", responses={400: {"model": SimulationError}})
+@app.post(
+    "/api/design/grinding",
+    responses={400: {"model": SimulationError}},
+    operation_id="designGrinding",
+)
 def run_grinding_design(request: DesignRequest) -> DesignResponse:
     """Projeta o circuito de moagem a partir da meta de P80.
 
@@ -252,16 +258,20 @@ class CalibrationResult(BaseModel):
     warning: str = ""
 
 
-@app.post("/mcp")
+@app.post("/mcp", operation_id="mcpCall")
 def mcp_endpoint(payload: dict[str, Any]) -> Response:
-    """Endpoint MCP Streamable HTTP (JSON-RPC 2.0) compartilhando o solver oficial."""
-    reply = handle_jsonrpc_message(payload)
+    """Endpoint MCP Streamable HTTP (JSON-RPC 2.0) — bloqueia file_path e user_models."""
+    reply = handle_jsonrpc_message(payload, allow_file_path=False)
     if reply is None:
         return Response(status_code=202)
     return JSONResponse(reply)
 
 
-@app.post("/api/calibrate/plitt", responses={400: {"model": SimulationError}})
+@app.post(
+    "/api/calibrate/plitt",
+    responses={400: {"model": SimulationError}},
+    operation_id="calibratePlitt",
+)
 def calibrate(request: CalibrationRequest) -> CalibrationResult:
     found = calibrate_cyclone(
         request.project, request.unit, request.water_to_underflow, request.pressure_kpa

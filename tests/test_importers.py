@@ -132,3 +132,21 @@ def test_validate_psd_and_regrid_conservation() -> None:
     )
     assert warn == []
     assert sum(classes) == pytest.approx(100.0)
+
+
+def test_import_retained_pct_preserves_pan_fraction() -> None:
+    csv_bytes = b"Peneira (um);Retido (%)\n500;20\n250;30\n125;30\nFundo;20\n"
+    imported = import_psd_dataset(
+        csv_bytes,
+        "retido_com_fundo.csv",
+        size_col=1,
+        value_col=2,
+        first_data_row=2,
+        size_unit="um",
+        distribution_kind="retained_pct",
+        total_solids_tph=100.0,
+    )
+    # 20% retido no fundo => 20% passante na peneira de 125 um
+    assert imported.source_passing_percent[-1] == pytest.approx(20.0)
+    assert imported.solids_by_class_tph[-1] == pytest.approx(20.0)
+    assert sum(imported.solids_by_class_tph) == pytest.approx(100.0)

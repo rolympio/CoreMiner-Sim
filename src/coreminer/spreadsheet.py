@@ -34,10 +34,19 @@ def _rows_from_bytes(data: bytes) -> list[list[object]]:
     if data[:2] == b"PK":  # xlsx é um zip
         try:
             book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-        except (BadZipFile, InvalidFileException, KeyError) as error:
+        except (BadZipFile, InvalidFileException, KeyError, OSError) as error:
             raise ValueError("Arquivo Excel inválido") from error
-        sheet = book.worksheets[0]
-        return [list(row) for row in sheet.iter_rows(max_row=_MAX_ROWS, values_only=True)]
+        try:
+            if not book.worksheets:
+                raise ValueError("A planilha não possui abas")
+            sheet = book.worksheets[0]
+            rows: list[list[object]] = [
+                list(row)
+                for row in sheet.iter_rows(max_row=_MAX_ROWS, max_col=100, values_only=True)
+            ]
+        finally:
+            book.close()
+        return rows
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -209,10 +218,10 @@ def to_csv(project: Project, result: SimulationResult) -> bytes:
         if value is None:
             return ""
         if isinstance(value, str):
-            stripped = value.lstrip(" \t\r")
-            dangerous = value.startswith(("=", "+", "-", "@", "\t", "\r")) or stripped.startswith(
-                ("=", "+", "-", "@")
-            )
+            stripped = value.lstrip(" \t\r\n")
+            dangerous = value.startswith(
+                ("=", "+", "-", "@", "\t", "\r", "\n")
+            ) or stripped.startswith(("=", "+", "-", "@"))
             return f"'{value}" if dangerous else value
         return repr(float(value)).replace(".", ",")
 

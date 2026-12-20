@@ -5,7 +5,6 @@ from __future__ import annotations
 import base64
 import io
 import json
-import os
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -13,6 +12,7 @@ from fastapi.testclient import TestClient
 from coreminer.api import app
 from coreminer.example import example_project
 from coreminer.mcp_server import MCP_PROTOCOL_VERSION, TOOL_SPECS, handle_jsonrpc_message
+from coreminer.user_models import user_models_disabled
 
 
 def _call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -48,7 +48,8 @@ def test_mcp_equipment_simulation_sensitivity_benchmark_and_export() -> None:
     eq = _call_tool("list_equipment_models")
     assert eq["result"]["isError"] is False
     assert eq["result"]["structuredContent"]["count"] >= 55
-    assert os.environ.get("COREMINER_DISABLE_USER_MODELS") == "1"
+    # Confirma que o ContextVar não vazou estado global após a chamada MCP
+    assert user_models_disabled() is False
 
     params = _call_tool("get_model_parameters", {"type_id": "grinding.plitt_cyclone"})
     assert params["result"]["isError"] is False
@@ -131,3 +132,25 @@ def test_mcp_unknown_tool_and_error_handling() -> None:
     # Confirma serialização JSON válida no conteúdo textual
     parsed = json.loads(io.StringIO(err["result"]["content"][0]["text"]).read())
     assert parsed["valid"] is False
+
+    # HTTP /mcp deve bloquear file_path (prevenção de Local File Read) e validar params não-dict
+    client = TestClient(app, base_url="http://127.0.0.1")
+    blocked = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 20,
+            "method": "tools/call",
+            "params": {"name": "inspect_dataset", "arguments": {"file_path": "pyproject.toml"}},
+        },
+    )
+    assert blocked.status_code == 200
+    assert blocked.json()["result"]["isError"] is True
+    assert "proibido no transporte HTTP" in blocked.json()["result"]["content"][0]["text"]
+
+    bad_params = client.post(
+        "/mcp",
+        json={"jsonrpc": "2.0", "id": 21, "method": "tools/call", "params": ["not-a-dict"]},
+    )
+    assert bad_params.status_code == 200
+    assert bad_params.json()["error"]["code"] == -32602

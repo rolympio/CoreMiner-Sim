@@ -490,6 +490,7 @@ def import_psd_dataset(
 
     raw_sizes_um: list[float] = []
     raw_vals: list[float] = []
+    pan_value = 0.0
     end_row = last_data_row or len(rows)
 
     for r_idx in range(first_data_row, min(end_row, len(rows)) + 1):
@@ -497,10 +498,28 @@ def import_psd_dataset(
         s_cell = row[size_col - 1] if size_col - 1 < len(row) else None
         v_cell = row[value_col - 1] if value_col - 1 < len(row) else None
 
-        # Ignora linhas completamente em branco ou subtotais textuais sem número na coluna de malha
+        # Ignora linhas completamente em branco ou subtotais textuais
         if s_cell in (None, "") and v_cell in (None, ""):
             continue
-        if isinstance(s_cell, str) and _norm(s_cell) in {"total", "soma", "fundo", "pan", "media"}:
+        if isinstance(s_cell, str) and _norm(s_cell) in {"total", "soma", "media"}:
+            continue
+        if isinstance(s_cell, str) and _norm(s_cell) in {"fundo", "pan", "passante"}:
+            if distribution_kind in {"retained_pct", "solids_tph", "solids_kgh", "solids_tpd"}:
+                try:
+                    pan_num = parse_number(v_cell)
+                except ValueError:
+                    continue
+                if pan_num < 0:
+                    issues.append(
+                        ValidationIssue(
+                            severity="error",
+                            code="NEGATIVE_VALUE",
+                            location=_cell_ref(chosen, r_idx, value_col),
+                            message=f"Valor negativo fisicamente impossível ({pan_num}) no fundo.",
+                        )
+                    )
+                else:
+                    pan_value += pan_num
             continue
         try:
             s_num = parse_number(s_cell)
@@ -575,7 +594,7 @@ def import_psd_dataset(
             raise ValueError("Informe total_solids_tph > 0 para curvas em % retido acumulado")
         resolved_total = float(total_solids_tph)
     elif distribution_kind == "retained_pct":
-        total_pct = sum(vals)
+        total_pct = sum(vals) + pan_value
         if abs(total_pct - 100.0) > 1.0:
             issues.append(
                 ValidationIssue(
@@ -602,7 +621,8 @@ def import_psd_dataset(
         elif distribution_kind == "solids_tpd":
             scale = 1.0 / 24.0
         tph_vals = [v * scale for v in vals]
-        resolved_total = float(sum(tph_vals))
+        pan_tph = pan_value * scale
+        resolved_total = float(sum(tph_vals) + pan_tph)
         if resolved_total <= 0:
             raise ValueError("Vazão total de sólidos deve ser maior que zero")
         cum_m = 0.0

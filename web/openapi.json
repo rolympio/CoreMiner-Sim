@@ -26,7 +26,7 @@
     "/api/equipment": {
       "get": {
         "summary": "Equipment",
-        "operationId": "equipment_api_equipment_get",
+        "operationId": "listEquipment",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -37,7 +37,7 @@
                     "$ref": "#/components/schemas/EquipmentType"
                   },
                   "type": "array",
-                  "title": "Response Equipment Api Equipment Get"
+                  "title": "Response Listequipment"
                 }
               }
             }
@@ -218,7 +218,7 @@
     "/api/simulate": {
       "post": {
         "summary": "Run Simulation",
-        "operationId": "run_simulation_api_simulate_post",
+        "operationId": "simulateProject",
         "requestBody": {
           "content": {
             "application/json": {
@@ -267,7 +267,7 @@
       "post": {
         "summary": "Run Grinding Design",
         "description": "Projeta o circuito de moagem a partir da meta de P80.\n\nA chamada \u00e9 s\u00edncrona e pode levar de segundos a minutos conforme o `search_method`;\nnesta etapa n\u00e3o h\u00e1 cancelamento nem progresso.",
-        "operationId": "run_grinding_design_api_design_grinding_post",
+        "operationId": "designGrinding",
         "requestBody": {
           "content": {
             "application/json": {
@@ -579,8 +579,8 @@
     "/mcp": {
       "post": {
         "summary": "Mcp Endpoint",
-        "description": "Endpoint MCP Streamable HTTP (JSON-RPC 2.0) compartilhando o solver oficial.",
-        "operationId": "mcp_endpoint_mcp_post",
+        "description": "Endpoint MCP Streamable HTTP (JSON-RPC 2.0) \u2014 bloqueia file_path e user_models.",
+        "operationId": "mcpCall",
         "requestBody": {
           "content": {
             "application/json": {
@@ -618,7 +618,7 @@
     "/api/calibrate/plitt": {
       "post": {
         "summary": "Calibrate",
-        "operationId": "calibrate_api_calibrate_plitt_post",
+        "operationId": "calibratePlitt",
         "requestBody": {
           "content": {
             "application/json": {
