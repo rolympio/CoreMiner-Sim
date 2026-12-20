@@ -10,7 +10,7 @@
 
 ## Contexto
 
-O projeto CoreMiner-Sim passou a operar com múltiplos agentes especializados: **Google Antigravity** (coordenação de desenvolvimento), **ChatGPT** (consultor e auditor independente) e **Muse** (coordenação editorial e audiovisual), sob autoridade final de **Ricardo Olympio de Freitas**. O Muse já opera protocolo aprovado no Google Drive (`1dUP7encbm3pKJLI0qYwxzdhqVID_BMU5`, 8 pastas).
+O projeto CoreMiner-Sim passou a operar com múltiplos agentes especializados: **Google Antigravity** (coordenação de desenvolvimento), **ChatGPT** (consultor e auditor independente), **Microsoft 365 Copilot** (agente corporativo de produtividade/prototipagem M365) e **Muse** (coordenação editorial e audiovisual), sob autoridade final de **Ricardo Olympio de Freitas**. O Muse já opera protocolo aprovado na pasta privada do Google Drive (*"CoreMiner - Muse e Consultoria"*, 8 pastas, configurada localmente via `COREMINER_DRIVE_ROOT_ID`).
 
 ## Alternativas Consideradas
 
@@ -21,7 +21,7 @@ O projeto CoreMiner-Sim passou a operar com múltiplos agentes especializados: *
 ## Decisão
 
 1. Adotar o **GitHub (`rolympio/CoreMiner-Sim`)** como fonte primária de verdade técnica (16 labels oficiais, issues `[CONSULTORIA]`, PRs com evidências, Gates 0–7, `docs/governance/`, `docs/adr/` e `state/processed_messages.json`).
-2. Preservar integralmente as 8 pastas do Google Drive (`1dUP7encbm3pKJLI0qYwxzdhqVID_BMU5`) e `PROTOCOLO-COMUNICACAO-DRIVE.md` para operação do Muse, relatórios extensos, vídeos e identidade visual (`CoreMiner-identidade-oficial.png`), com referência cruzada a issues/commits do GitHub.
+2. Preservar integralmente as 8 pastas do Google Drive (configuradas localmente via `COREMINER_DRIVE_ROOT_ID`, sem publicar IDs privados no repositório nem alterar permissões) e `PROTOCOLO-COMUNICACAO-DRIVE.md` para operação do Muse, relatórios extensos, vídeos e identidade visual (`CoreMiner-identidade-oficial.png`), com referência cruzada a issues/commits do GitHub. Avaliar criação das pastas `09`/`10`/`11` para comunicação assíncrona com o Microsoft 365 Copilot sem alterar permissões de compartilhamento.
 3. Manter a comunicação com o ChatGPT em modalidade assíncrona verificável (sem simular respostas e sem contratar APIs pagas sem autorização explícita).
 
 ## Fundamentação

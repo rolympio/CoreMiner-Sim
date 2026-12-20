@@ -16,7 +16,8 @@ description: >-
 
 - **Autoridade final:** Ricardo Olympio de Freitas (`docs/governance/APPROVAL_MATRIX.md`).
 - **Fonte técnica primária:** GitHub (`rolympio/CoreMiner-Sim`) — issues, PRs, Gates 0–7, `docs/governance/`, `docs/adr/`, `docs/knowledge/`.
-- **Canal complementar preservado:** Google Drive (`1dUP7encbm3pKJLI0qYwxzdhqVID_BMU5`, 8 pastas) — relatórios extensos, vídeos, identidade visual (`CoreMiner-identidade-oficial.png`) e operação do Muse. **Nunca criar pastas redundantes nem tornar arquivos públicos.**
+- **Canal complementar preservado:** Google Drive (pasta privada *"CoreMiner - Muse e Consultoria"*, configurada localmente via `COREMINER_DRIVE_ROOT_ID`, 8 pastas preservadas + avaliação das pastas `09`/`10`/`11` para Microsoft 365 Copilot) — relatórios extensos, vídeos, identidade visual (`CoreMiner-identidade-oficial.png`) e operação do Muse. **Nunca expor IDs privados em docs públicos, nunca criar pastas redundantes e nunca alterar permissões.**
+- **Identidade autenticada vs. declarada:** quando múltiplos agentes operam sob a mesma conta GitHub (`rolympio`), registrar explicitamente o remetente declarado no cabeçalho e deduplicar por `(request_id, commit_sha, message_type)` (permitindo `ACK` e `REVIEW` no mesmo SHA).
 
 ## 2. Roteamento Progressivo (`docs/governance/`)
 

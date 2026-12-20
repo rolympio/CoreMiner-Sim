@@ -29,7 +29,8 @@ package_version: 0.3.0
 |---|---|---|---|
 | **Python Lint + Segurança** | `uv run --no-sync ruff check` | **PASSOU** | `All checks passed!` (inclui regras `S` / Bandit) |
 | **Python Tipagem Estrita** | `uv run mypy` | **PASSOU** | `Success: no issues found in 85 source files` (`strict=true`, `pydantic.mypy`) |
-| **Testes Python + Cobertura** | `uv run pytest -q` | **PASSOU** | **425 passed, 3 deselected (`@pytest.mark.slow`)** em `206.70s`; **95% cobertura** (`5.057` instruções, `261` não cobertas) |
+| **Testes Python + Cobertura (padrão)** | `uv run pytest -q` | **PASSOU** | **425 passed, 3 deselected (`@pytest.mark.slow`)** em `206.70s`; **95% cobertura** (`5.057` instruções, `261` não cobertas) |
+| **Testes Python (`@pytest.mark.slow`)** | `uv run pytest -m slow -v --no-cov` | **PASSOU** | **3 passed / 3** em `35.72s` (`test_benchmark_5_direct_ignores_seed_full_design`, `test_default_budget_meets_target_for_several_seeds`, `test_shgo_designs_with_default_budget`). Total efetivo: **428/428 passed**. Proposta de job *nightly* em `docs/audit/fase0/NIGHTLY_SLOW_TESTS_PROPOSAL.md`. |
 | **Testes Frontend (Vitest)** | `npm test` (em `web/`) | **PASSOU** | **9 arquivos, 47/47 passed** em `2.36s` |
 | **Lint + Formatação Frontend** | `npm run lint` (em `web/`) | **PASSOU** | `eslint . --max-warnings 0` + `prettier --check .` limpos (`14s`) |
 
@@ -41,12 +42,12 @@ package_version: 0.3.0
 
 ## 3. Evidências Reais de Simulação, Calibração e CCDS (2026-12-20)
 
-Executadas diretamente sobre `coreminer 0.3.0` no commit `6469e7500d944b3b1507787ca72f975587e79532` (55 equipamentos registrados):
+Executadas diretamente sobre `coreminer 0.3.0` no commit `6469e7500d944b3b1507787ca72f975587e79532` (55 equipamentos registrados), reproduzíveis pelo script versionado `docs/audit/fase0/run_fase0_simulations.py` com saída registrada em `docs/audit/fase0/simulation_evidence.json`:
 
 | Caso Representativo | Status | Tempo (ms) | Iter. Wegstein | Resíduo Global (t/h) | Entradas → Saídas Verificadas | Observações / Avisos |
 |---|---|---:|---:|---:|---|---|
 | **1. Balanço simples** (`mixer` + `splitter`, 2 espécies Fe/SiO₂) | `OK` | 3,28 | 0 | `0.0` | `100 t/h` sól. + `200 t/h` água → `40/60 t/h` sól. e `80/120 t/h` água; `Fe=41.94%`, `SiO2=40.0%` | Conservação exata; 0 avisos |
-| **2. Classificação Plitt** (`cyclone_battery`, 4 un.) | `OK` | 2,36 | 0 | `5.68e-14` | `300 t/h` sól. + `450 t/h` água → OF `4.46 t/h` (`1.19%` sól.), UF `295.54 t/h` (`78.46%` sól., $P_{80}=801.91\,\mu\text{m}$) | **2 alertas hidráulicos disparados corretamente:** pressão `699.9 kPa > 250 kPa` e $C_v=53.2\% > 50\%$ (*roping*) |
+| **2. Classificação Plitt** (`cyclone_battery`, 4 un.) | `VERIFICAÇÃO DE ALERTAS` | 2,36 | 0 | `5.68e-14` | `300 t/h` sól. + `450 t/h` água → OF `4.46 t/h` (`1.19%` sól.), UF `295.54 t/h` (`78.46%` sól., $P_{80}=801.91\,\mu\text{m}$) | **2 alertas hidráulicos disparados corretamente:** pressão `699.9 kPa > 250 kPa` e $C_v=53.2\% > 50\%$ (*roping*). **Nota científica:** caso fora da janela hidráulica — comprova disparo de alerta e conservação numérica, **não** aprovação física/operacional. |
 | **3. Moagem aberta** (`ball_mill_pbm` vs `ball_mill_austin`) | `OK` | 3,81 | 0 | `0.0` | `100 t/h` + `40 t/h` água em cada moinho → PBM $P_{80}=694.84\,\mu\text{m}$; Austin $P_{80}=242.57\,\mu\text{m}$ | Redução de granulometria e conservação exata |
 | **4. Circuito fechado de moagem** (`example_project()`) | `OK` | 12,13 | 12 | `2.21e-09` | `100 t/h` sól. + `240 t/h` água → `ciclone.overflow` `100.0 t/h` sól., `240.0 t/h` água (`29.41%` sól., $P_{80}=106.67\,\mu\text{m}$) | $d_{50c}=125\,\mu\text{m}$, $d_{50,\text{ef}}=102.93\,\mu\text{m}$, $C_v$ UF `54.31%` |
 | **5. Pelotamento fechado** (`pelletizing_project()`, 2 reciclos) | `OK` | 3,67 | 3 | `8.53e-14` | `100 t/h` sól. + `9.89 t/h` água → `peneira.product` `100.0 t/h` (`91.0%` sól., $P_{80}=13516.84\,\mu\text{m}$) | Retornos de grossos e finos convergidos em 3 iterações |
@@ -73,7 +74,7 @@ Caso padrão: 100 t/h, $F_{80}=1000\,\mu\text{m}$, $W_i=12\text{ kWh/t}$ (Bond =
 
 ## 5. Gaps de Testes para o Futuro Benchmark Runner Científico
 
-1. Testes `@pytest.mark.slow` (3 testes) não rodam em CI nem em job *nightly*.
+1. Testes `@pytest.mark.slow` (3 testes) foram executados localmente (`3/3 passed` em `35.72s`), mas ainda não rodam em workflow *nightly* automático no GitHub Actions (proposta em `docs/audit/fase0/NIGHTLY_SLOW_TESTS_PROPOSAL.md`).
 2. Parte dos 31 modelos King possui apenas testes de conservação/sanidade (sem caso numérico publicado independente).
 3. Faltam testes de segurança de I/O: *zip-bomb* em `mapping.py`/`template.py`, formula injection em `template.py:build_template`, confirmação explícita de `openpyxl.xml.DEFUSEDXML` no `.exe` PyInstaller e testes E2E Playwright do aplicativo React + FastAPI.
 4. O Benchmark Runner futuro deve classificar explicitamente cada modelo em `tier-1-verification`, `tier-2-code-to-code` e `tier-3-industrial-holdout`.

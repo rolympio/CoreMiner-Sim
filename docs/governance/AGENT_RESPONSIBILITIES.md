@@ -29,10 +29,16 @@ authority: Ricardo Olympio de Freitas
 ## 4. Muse — Coordenador Editorial e Audiovisual
 
 - Produção audiovisual, videoaulas, YouTube (`@rolympio1`), Instagram (`@coreminer.sim`), divulgação científica, SEO, análise de métricas, comunicação institucional e materiais educacionais.
-- Operação coordenada via Google Drive (`1dUP7encbm3pKJLI0qYwxzdhqVID_BMU5`) preservando a identidade visual oficial (`CoreMiner-identidade-oficial.png`, `DEC-20261219-IDENTIDADE`) e divulgando apenas funcionalidades efetivamente validadas.
+- Operação coordenada via Google Drive (pasta privada configurada localmente em `COREMINER_DRIVE_ROOT_ID`) preservando a identidade visual oficial (`CoreMiner-identidade-oficial.png`, `DEC-20261219-IDENTIDADE`) e divulgando apenas funcionalidades efetivamente validadas.
 - Não altera código-fonte funcional do CoreMiner-Sim.
 
-## 5. Subagentes Especializados (Acionamento Independente)
+## 5. Microsoft 365 Copilot — Agente Corporativo de Produtividade & Prototipagem M365
+
+- Atua na frente corporativa Microsoft 365 (Excel, Teams, SharePoint, OneDrive, Copilot Studio) com foco em usabilidade de planilhas, propostas de adaptação de dados e validação de fluxos corporativos (**Issue #50**, `COREMINER-COPILOT365-002`).
+- **Limites estritos:** não altera código-fonte diretamente no repositório sem PR revisado, não substitui o solver científico oficial do CoreMiner-Sim e não declara homologação científica ou corporativa sem evidências reproduzíveis e aprovação do Gate 3.
+- **Comunicação custo-zero:** integra-se via espelho local OneDrive/SharePoint ↔ Google Drive (pastas propostas `09`/`10`/`11`) e registro técnico no GitHub, sem contratação de conectores Premium ou infraestrutura paga (`COPILOT365_COMMUNICATION_PLAN.md`).
+
+## 6. Subagentes Especializados (Acionamento Independente)
 
 Acionados sob demanda pelo Antigravity com papéis segregados:
 1. Engenharia de Processamento Mineral & Modelagem Matemática

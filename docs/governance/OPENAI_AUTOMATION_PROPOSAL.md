@@ -44,24 +44,29 @@ flowchart LR
 - **GitHub Actions:** gratuito em repositórios públicos (ou dentro da franquia padrão).
 - **OpenAI API (pagamento por uso — *pay-as-you-go*):**
   - Uma revisão típica de PR/Gate (20k–50k tokens de entrada + 2k–4k tokens de saída) custa aproximadamente **\$0,05 a \$0,60 por consulta**, dependendo da classe de modelo escolhida (modelos padrão vs. modelos de raciocínio avançado).
-  - Com 20 a 40 revisões/mês e teto rígido configurado na conta OpenAI (*hard monthly budget limit* de \$10–\$25/mês), o custo mensal permanece previsível e baixo.
-  - **Importante:** assinatura pessoal ChatGPT Plus/Pro **não** inclui créditos da OpenAI API; a cobrança da API é separada.
+  - Com 20 a 40 revisões/mês, o gasto estimado situa-se na casa de **\$10–\$25/mês**.
+  - **ATENÇÃO CRÍTICA SOBRE CONTROLE DE CUSTOS (revisão Gate 0):** configurações de orçamento/alerta na OpenAI Platform **NÃO devem ser presumidas como *hard cap* imediato ou garantido** (há atraso de faturamento e requisições em voo podem ultrapassar o valor configurado). Caso um dia esta modalidade seja aprovada pelo mantenedor, o próprio workflow deverá implementar **controle próprio de consumo (circuit-breaker aplicacional)** com:
+    1. teto rígido de `max_output_tokens` e truncamento de entrada por chamada;
+    2. limite diário/mensal de chamadas contabilizado no próprio repositório/artifact (ex.: máx. 2 chamadas/dia, 25/mês);
+    3. falha segura (*fail-closed* sem chamar a API) caso o contador local exceda o limite.
+  - **Importante:** assinatura pessoal ChatGPT Plus/Pro **não** inclui créditos da OpenAI API; a cobrança da API é separada e **nenhuma contratação está autorizada neste momento**.
 
 ---
 
 ## 4. Requisitos, Segurança e Limitações
 
 ### Requisitos
-- Conta OpenAI Platform com billing ativo e **limite mensal rígido** (*hard limit*).
+- Aprovação expressa do mantenedor (hoje **NÃO autorizada**; custo adicional deve permanecer **\$0**).
+- Conta OpenAI Platform com billing ativo + **controle próprio de consumo aplicacional** (não confiar apenas em alertas/orçamento da plataforma como *hard cap*).
 - Chave de API dedicada com escopo mínimo armazenada em GitHub Secret (`OPENAI_API_KEY`).
-- Repositório com `main` protegida (`GOV-R01`) para impedir que comentários ou automações façam merge.
+- Repositório com `main` protegida (`GOV-R01` — ver `MAIN_BRANCH_RULESET_PROPOSAL.md`).
 
 ### Controles Obrigatórios de Segurança
 1. **Bloqueio de abuso em repositório público:** ignorar eventos disparados por usuários externos (não-colaboradores) e nunca executar código de PRs de forks com acesso a secrets (`pull_request`, nunca `pull_request_target` inseguro).
 2. **Defesa contra Prompt Injection:** conteúdo de issues, diffs e comentários entram em bloco delimitado como dados não confiáveis; o workflow **apenas posta texto** (zero `eval`, zero shell execution da saída da IA).
 3. **Zero dados industriais confidenciais:** filtro/aviso impedindo envio de arquivos confidenciais; lembrete de que o repositório atual é público.
-4. **Anti-loop:** workflow ignora eventos disparados por `github-actions[bot]`, verifica `request_id` já respondido e impõe limite máximo de 1 execução por `(issue_number, commit_sha)`.
-5. **Sem aprovação irrestrita:** o bot **não** pode aprovar formalmente PRs (GitHub bloqueia aprovação por workflow sem configuração explícita) nem substituir aprovação de Ricardo ou revisão humana.
+4. **Anti-loop:** workflow ignora eventos disparados por `github-actions[bot]`, verifica `request_id` já respondido e impõe limite máximo de 1 execução por `(issue_number, commit_sha, message_type)`.
+5. **Separação absoluta entre comentário automatizado e aprovação formal:** um comentário gerado por automação OpenAI é estritamente **informativo/consultivo**. Ele **NUNCA** pode aplicar label `consultor:aprovado`, **NUNCA** pode enviar *PR Review Approval* no GitHub e **NUNCA** pode disparar merge ou liberar Gate. Aprovações formais continuam exigindo revisão consciente e autoridade humana/consultora explícita.
 
 ### Limitações Críticas
 - **Sem acesso à memória pessoal do ChatGPT:** chamadas via OpenAI API são *stateless*; todo contexto histórico precisa vir do próprio repositório (`docs/knowledge/`, `docs/governance/`, `docs/adr/` e histórico da issue).
@@ -80,7 +85,7 @@ flowchart LR
 ## 6. Procedimento de Instalação (Apenas Após Aprovação Expressa de Ricardo)
 
 1. Aprovação formal de Ricardo registrada em `DECISION_LOG.md` definindo modelo permitido e teto mensal em USD.
-2. Criação de chave dedicada na OpenAI Platform com *hard limit* mensal.
+2. Criação de chave dedicada na OpenAI Platform com alertas de faturamento + implementação do **circuit-breaker aplicacional** de consumo de tokens/chamadas no workflow.
 3. Cadastro de `OPENAI_API_KEY` em *Settings → Secrets and variables → Actions*.
 4. Abertura de PR dedicado adicionando `.github/workflows/consultant-review.yml` (somente-leitura + allowlist de autor + anti-loop), sujeito a revisão de segurança (`consultor:revisao-seguranca`).
 5. Teste controlado em 1 issue sandbox antes de habilitar para Gates 1–7.

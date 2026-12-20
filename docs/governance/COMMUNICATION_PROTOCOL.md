@@ -11,22 +11,25 @@ reference_commit: 37133f8
 | Canal | Papel Oficial | Escopo |
 |---|---|---|
 | **GitHub (`rolympio/CoreMiner-Sim`)** | **Canal técnico primário (fonte de verdade)** | Solicitações de consultoria técnica (`[CONSULTORIA]`), revisões de PR, Gates 0–7, ADRs, bugs, testes e releases. |
-| **Google Drive (`1dUP7encbm3pKJLI0qYwxzdhqVID_BMU5`)** | **Canal complementar preservado** | Relatórios extensos, evidências audiovisuais, videoaulas, identidade visual oficial e comunicação editorial Muse ↔ ChatGPT (regida por `PROTOCOLO-COMUNICACAO-DRIVE.md`). |
+| **Google Drive (pasta privada configurada localmente via `COREMINER_DRIVE_ROOT_ID`)** | **Canal complementar preservado** | Relatórios extensos, evidências audiovisuais, videoaulas, identidade visual oficial, comunicação editorial Muse ↔ ChatGPT (`PROTOCOLO-COMUNICACAO-DRIVE.md`) e canal assíncrono proposto para Microsoft 365 Copilot (`09`/`10`/`11`). |
 
 ### Estrutura Preservada do Google Drive (*"CoreMiner - Muse e Consultoria"*)
 
-Não criar pastas redundantes, não alterar permissões e não gerar links públicos:
+> **Segurança e privacidade:** IDs privados de pastas e arquivos do Google Drive **nunca** são publicados neste repositório público. Eles são carregados exclusivamente via configuração local (`.env.local` gitignored / variável `COREMINER_DRIVE_ROOT_ID`). Não criar pastas redundantes, não alterar permissões de compartilhamento e não gerar links públicos.
 
-| Pasta | Drive Folder ID | Uso Autorizado |
+| Pasta | Estado | Uso Autorizado |
 |---|---|---|
-| `01 - Muse para Consultor` | `1NfyoeBWSNNt5tSJdbt6CtHneCQtmtFQ5` | Mensagens formais `AAAA-MM-DD_HHMM_MUSE_CHATGPT_ASSUNTO_ID.md` |
-| `02 - Consultor para Muse` | `1-VPbs8__vxzSv-TgF3IgbyqYa9Yefnno` | Respostas do consultor `AAAA-MM-DD_HHMM_CHATGPT_MUSE_ASSUNTO_ID.md` |
-| `03 - Relatorios e Metricas` | `1wy_nfkABNdxJMNbxMGhMsL_19Kx7TTfV` | Relatórios executivos, métricas e CSVs editoriais |
-| `04 - Auditoria Cientifica` | `1EcSNkgGFN80RvzCZV7FQ1Olpi6E9RIXf` | Pareceres adversariais e auditorias científicas extensas |
-| `05 - Artigos e Benchmarks` | `1WCFXwYDddUL57QLQ4eqKtpc_-V7VGHJT` | Artigos, scripts de replicação e `SCIENTIFIC-BENCHMARK-RUNNER-SPEC.md` |
-| `06 - Videos e Identidade Visual` | `1UhX0EPiZr09uwf7Z-k2gerMnKZCrtUdZ` | Vídeos, capas e arte oficial `CoreMiner-identidade-oficial.png` |
-| `07 - Decisoes e Aprovacoes` | `1qP4jqWAgx-Yeb_rRS91aMiVvA8ioYvNt` | Decisões formais, roadmaps e `PROTOCOLO-COMUNICACAO-DRIVE.md` |
-| `08 - Arquivo Historico` | `1SwmWXhHQj0VsjBTEBlaCO9drKfLULiOW` | Artefatos arquivados/substituídos |
+| `01 - Muse para Consultor` | Preservada (ativa) | Mensagens formais `AAAA-MM-DD_HHMM_MUSE_CHATGPT_ASSUNTO_ID.md` |
+| `02 - Consultor para Muse` | Preservada (ativa) | Respostas do consultor `AAAA-MM-DD_HHMM_CHATGPT_MUSE_ASSUNTO_ID.md` |
+| `03 - Relatorios e Metricas` | Preservada (ativa) | Relatórios executivos, métricas e CSVs editoriais |
+| `04 - Auditoria Cientifica` | Preservada (ativa) | Pareceres adversariais e auditorias científicas extensas |
+| `05 - Artigos e Benchmarks` | Preservada (ativa) | Artigos, scripts de replicação e `SCIENTIFIC-BENCHMARK-RUNNER-SPEC.md` |
+| `06 - Videos e Identidade Visual` | Preservada (ativa) | Vídeos, capas e arte oficial `CoreMiner-identidade-oficial.png` |
+| `07 - Decisoes e Aprovacoes` | Preservada (ativa) | Decisões formais, roadmaps e `PROTOCOLO-COMUNICACAO-DRIVE.md` |
+| `08 - Arquivo Historico` | Preservada (ativa) | Artefatos arquivados/substituídos |
+| `09 - Copilot para Consultor` | **Proposta (aguarda autorização do mantenedor)** | Saída de demandas e pacotes de revisão de Microsoft 365 Copilot / Antigravity para o Consultor (ver `COPILOT365_COMMUNICATION_PLAN.md`) |
+| `10 - Consultor para Copilot` | **Proposta (aguarda autorização do mantenedor)** | Pareceres e decisões do Consultor para Microsoft 365 Copilot / Antigravity |
+| `11 - Copilot Relatorios e Auditorias` | **Proposta (aguarda autorização do mantenedor)** | Arquivo *append-only* de relatórios e auditorias da frente Copilot 365 |
 
 ---
 
@@ -94,15 +97,17 @@ A resposta real do ChatGPT é registrada como comentário na mesma issue ou PR, 
 
 ---
 
-## 5. Prevenção de Loops e Controle de Estado
+## 5. Identidade Declarada vs. Autenticada, Prevenção de Loops e Controle de Estado
 
-Controles obrigatórios registrados em `docs/governance/state/processed_messages.json`:
-1. **Identificador único (`request_id` / `comment_id`):** toda solicitação e cada comentário processado têm chave única imutável.
-2. **Identificação estrita de remetente e destinatário:** o Antigravity **nunca** responde automaticamente a comentários gerados por ele mesmo (`sender == "antigravity"`).
-3. **Deduplicação e versionamento por commit:** reprocessamentos do mesmo `comment_id` ou mesmo `(request_id, commit_sha)` são descartados como no-op.
+> **Distinção obrigatória de identidade no GitHub:** Atualmente, tanto o **Antigravity** quanto o **ChatGPT** operam sob a **mesma conta autenticada GitHub (`rolympio`)**. Portanto, **não há independência de identidade autenticada no GitHub** — a separação entre agentes é feita exclusivamente pela **identidade declarada** no cabeçalho estruturado (`Remetente:` / `Destinatário:`), labels (`agente:*`) e auditoria humana do mantenedor. Enquanto não houver conta revisora ou GitHub App distinto, comentários sob `rolympio` **não** constituem independência criptográfica de conta.
+
+Controles obrigatórios registrados em `docs/governance/state/processed_messages.json` (`schema_version: 2`):
+1. **Identificador único (`request_id` / `comment_id`):** toda solicitação e cada comentário processado têm chave única imutável, registrando tanto `authenticated_actor` (`rolympio`) quanto `declared_sender` (`antigravity`, `chatgpt`, `copilot365`, `muse`, `maintainer`).
+2. **Identificação estrita de remetente declarado:** o Antigravity **nunca** responde automaticamente a comentários com `declared_sender == "antigravity"`.
+3. **Deduplicação refinada por `(request_id, commit_sha, message_type)`:** a chave composta inclui `message_type` (`REQUEST`, `REVIEW`, `ACK`, `EVIDENCE_UPDATE`, `DECISION`). Isso impede reprocessamento duplicado do mesmo evento **e permite explicitamente que um `ACK` e uma `REVIEW` coexistam sobre o mesmo `commit_sha`** sem se bloquearem.
 4. **Máquina de estados estrita:** transições inválidas (ex.: `APROVADO → APROVADO` sem novo commit) são ignoradas sem gerar comentários vazios de confirmação.
 5. **Limite de tentativas (`max_rounds = 3`):** se um mesmo item retornar `CORREÇÕES OBRIGATÓRIAS` 3 vezes sem convergência, aplicar `consultor:bloqueado` + `mantenedor:decisao` e escalar para Ricardo.
-6. **Tratamento de mensagens antigas e concorrência:** ao retomar sessão, ordenar comentários por `created_at` ascendente, processar apenas `comment_id` ausentes de `processed_messages.json` e usar lock/commit atômico ao atualizar o registro.
+6. **Tratamento de mensagens antigas e concorrência:** ao retomar sessão, ordenar comentários por `created_at` ascendente, processar apenas `comment_id` ausentes de `processed_messages.json` e usar commit atômico ao atualizar o registro.
 
 ---
 

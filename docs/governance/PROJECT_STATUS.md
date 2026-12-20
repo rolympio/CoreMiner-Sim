@@ -1,6 +1,6 @@
 ---
 status: active
-updated_at: 2026-12-20T08:15:00-03:00
+updated_at: 2026-12-20T09:45:00-03:00
 branch: docs/fase0-imersao-cientifica
 base_commit: 6469e7500d944b3b1507787ca72f975587e79532
 ---
@@ -8,56 +8,43 @@ base_commit: 6469e7500d944b3b1507787ca72f975587e79532
 # Status do Projeto — CoreMiner-Sim (`PROJECT_STATUS.md`)
 
 **Última atualização:** 2026-12-20 (`America/Sao_Paulo`)  
-**Mantenedor:** Ricardo Olympio de Freitas | **Coordenador Dev:** Google Antigravity | **Consultor:** ChatGPT | **Editorial:** Muse
+**Mantenedor:** Ricardo Olympio de Freitas | **Coordenador Dev:** Google Antigravity | **Consultor:** ChatGPT | **Agente Corporativo M365:** Microsoft 365 Copilot | **Editorial:** Muse
 
 ---
 
 ## 1. Atividades Concluídas
 
-- **Fase Zero — Imersão Científica e Computacional (`37133f8`):**
-  - Auditoria completa do repositório (`6469e75`, `0.3.0`, 55 equipamentos nativos, 16 rotas REST, CCDS Etapa 1, transição de licença `RELEASE-GATES.md`).
-  - Execução real verificada da suíte completa (`pytest`: 425 passed / 3 slow deselected / 95% cobertura; `mypy --strict`: 0 erros em 85 arquivos; `ruff`: limpo; `vitest`: 47/47; `eslint`/`prettier`: limpos) e de 9 simulações representativas + calibração Plitt + CCDS.
-  - Base de conhecimento permanente criada (`docs/knowledge/`, 15 arquivos), regras permanentes (`AGENTS.md`, `GEMINI.md`, `.agents/rules/`), skill `coreminer-project-expert` e 9 skills internas de desenvolvimento.
-  - Avaliação técnica de 15 questões e Auditoria Independente (Especialidade 12): **APROVADO (9,90 / 10)**; 5 ajustes documentais corrigidos.
-- **Governança Multi-Agente (Configuração Inicial):**
-  - Auditoria real de ferramentas (`gh` CLI autenticado como `rolympio`, `gdrive` CLI autenticado como `rolympio@gmail.com`, 8 pastas preservadas no Drive `1dUP7encbm3pKJLI0qYwxzdhqVID_BMU5`, `main` sem proteção ativa detectada).
-  - 16 labels oficiais de governança criadas no GitHub (`rolympio/CoreMiner-Sim`).
-  - Documentação de governança (`docs/governance/`), ADRs iniciais (`docs/adr/ADR-001..003`), registro de prevenção de loops (`state/processed_messages.json`), proposta opcional de automação OpenAI (`OPENAI_AUTOMATION_PROPOSAL.md`) e skills de governança (`coreminer-agent-governance`, `coreminer-consultant-communication`).
+- **Fase Zero — Imersão Científica e Computacional (`docs/fase0-imersao-cientifica`, PR #51):**
+  - Auditoria completa do repositório (`6469e75`, `0.3.0`, **55 equipamentos nativos** reconciliados 1:1 com `pyproject.toml`, `load_equipment_types()`, `EQUIPMENT_CATALOG.md` e `SCIENTIFIC_MODELS.md`; 16 rotas REST; CCDS Etapa 1; transição de licença `RELEASE-GATES.md`).
+  - Execução real verificada da suíte completa: **425 passed** (padrão, 95% cobertura) + **3 `@pytest.mark.slow` passed** em `35.72s` = **428/428 passed**; `mypy --strict`: 0 erros em 85 arquivos; `ruff`: limpo; `vitest`: 47/47; `eslint`/`prettier`: limpos; **CI do PR #51 verde** (`core`, `inventory`, `web`, `windows-package`).
+  - Evidências versionadas em `docs/audit/fase0/` (relatório consolidado, plano E0–E7, exame + parecer 9,90/10, `run_fase0_simulations.py`, `simulation_evidence.json`, `pytest_coverage_summary.txt`, `NIGHTLY_SLOW_TESTS_PROPOSAL.md`, `docs_consistency_report.json`).
+  - Verificador automatizado de consistência documental (`scripts/check_docs_consistency.py`) implementado e aprovado (equipamentos, referências código/arquivo, média aritmética `39,0/12 = 3,25` e zero vazamento de IDs privados do Google Drive).
+- **Governança Multi-Agente & Atendimento ao Parecer do Gate 0 (Issue #52, `comment 7885805285`):**
+  - Handshake real concluído entre Antigravity e ChatGPT (ACK registrado em `comment 7886669505`).
+  - Todas as 9 pendências obrigatórias do parecer `7885805285` tratadas: artefatos versionados, 3 testes `slow` executados, contagens reconciliadas (`55` arquivos na rodada inicial do PR #51, e não `57`, pois `AGENTS.md` e `GEMINI.md` foram editados em 2 commits), script de drift, remoção integral de IDs privados do Drive, incorporação formal do Microsoft 365 Copilot + resposta na Issue #50 (`comment 7886672351`), distinção explícita de identidade declarada vs. autenticada (`rolympio`) + deduplicação `(request_id, commit_sha, message_type)`, correção de `OPENAI_AUTOMATION_PROPOSAL.md` e proposta de Ruleset `MAIN_BRANCH_RULESET_PROPOSAL.md`.
+- **CoreMiner AI Integration — Fase 1 (PR #53, `feature/ai-skills-and-integrations`, Issue #54):**
+  - Implementação completa da fundação computacional (hardening I/O + `user_models`, API Python pública, CLI `coreminer`, MCP Server `stdio`/`POST /mcp`, importador inteligente, 16 skills de usuário, pacotes de integração, demo E2E e currículo AI Academy) com CI verde e auditoria independente adicional em consolidação.
 
 ## 2. Atividades em Execução
 
-- Aguardando resposta real do consultor **ChatGPT** na Issue [#52](https://github.com/rolympio/CoreMiner-Sim/issues/52) (`CONS-2026-12-20-001`, Teste inicial + Gate 0) e decisão do mantenedor **Ricardo** sobre o plano `CoreMiner AI Integration` e o PR [#51](https://github.com/rolympio/CoreMiner-Sim/pull/51).
+- Reavaliação do **Gate 0** (PR #51 / Issue #52) após incorporação das 9 correções obrigatórias.
+- Consolidação da auditoria independente da **Fase 1** (PR #53 / Issue #54): elevação de cobertura MCP para ≥ 95%, hardening P0 adicional, expansão das 20 demos E2E, pacotes multiplataforma e PR científico separado para `SagMill` (`cone_morrell`).
 
-## 3. Solicitações Enviadas ao Consultor (`ChatGPT`)
+## 3. Solicitações e Threads de Consultoria no GitHub
 
-| ID | Issue / PR | Assunto | Prioridade | Status |
-|---|---|---|---|---|
-| `CONS-2026-12-20-001` | Issue [#52](https://github.com/rolympio/CoreMiner-Sim/issues/52) / PR [#51](https://github.com/rolympio/CoreMiner-Sim/pull/51) | Teste inicial de comunicação (Antigravity ↔ ChatGPT) + Revisão Gate 0 (Imersão & Governança) | Crítica (Gate 0) | `AGUARDANDO_CONSULTOR` |
+| ID | Issue / PR | Assunto | Status Atual |
+|---|---|---|---|
+| `COREMINER-COPILOT365-002` | Issue [#50](https://github.com/rolympio/CoreMiner-Sim/issues/50) | Microsoft 365 Copilot — Auditoria 002 e MVP Excel Adapter | `RESPONDIDO` (`comment 7886672351`; aguarda arquivos `.xlsx` sintéticos originais) |
+| `CONS-2026-12-20-001` | Issue [#52](https://github.com/rolympio/CoreMiner-Sim/issues/52) / PR [#51](https://github.com/rolympio/CoreMiner-Sim/pull/51) | Teste inicial + Revisão Gate 0 (Imersão & Governança) | `REVISÃO SOLICITADA (novo SHA após 9 correções)` |
+| `CONS-2026-12-20-002` | Issue [#54](https://github.com/rolympio/CoreMiner-Sim/issues/54) / PR [#53](https://github.com/rolympio/CoreMiner-Sim/pull/53) | Revisão Gate 1 (Arquitetura AI) e Gate 2 (Demo E2E) | `AGUARDANDO_CONSULTOR` (em consolidação de evidências) |
 
-## 4. Respostas Recebidas & Correções Solicitadas
+## 4. Decisões Pendentes do Mantenedor (`Ricardo`)
 
-- Nenhuma resposta real do ChatGPT recebida ainda na trilha GitHub (aguardando resposta real na issue `CONS-2026-12-20-001`; **nunca simular**).
-- Correções internas da Auditoria Independente da Fase Zero: **5/5 corrigidas** antes do commit `37133f8`.
+1. **Ativação do Ruleset na branch `main` (`GOV-R01`):** revisar e aprovar `docs/governance/MAIN_BRANCH_RULESET_PROPOSAL.md` (Etapa A imediata sem deadlock sob conta única `rolympio`; Etapa B com conta revisora distinta).
+2. **Fechamento da trilha de licenciamento (`LIC-R01`):** `docs/licensing/RELEASE-GATES.md`, candidata `v0.4.0` e parecer jurídico da Licença Comercial + CLA.
+3. **Criação das pastas Drive `09`/`10`/`11`:** revisar `docs/governance/COPILOT365_COMMUNICATION_PLAN.md` (custo `\$0`, sem alteração de permissões) e confirmar se há tenant Microsoft 365 para o Gate 3.
+4. **Merge sequencial pós-aprovação dos Gates:** PR #51 (Gate 0) → PR #53 (Gates 1 e 2) → PR científico `SagMill`.
 
-## 5. Decisões Pendentes do Mantenedor (`Ricardo`)
+## 5. Riscos e Bloqueios Ativos
 
-1. **Aprovação do Plano `CoreMiner AI Integration`** (etapas E0–E7, com foco inicial em E0 hardening → E1 SDK/CLI → E2 Planilhas v2 + MCP `stdio` + Demo ponta a ponta).
-2. **Ativação de proteção da branch `main` no GitHub (`GOV-R01`):** configurar Ruleset exigindo PR + CI verde e bloqueio de force push.
-3. **Fechamento da trilha de licenciamento (`LIC-R01`):** `docs/licensing/RELEASE-GATES.md`, candidata `v0.4.0` e parecer jurídico da Licença Comercial + CLA.
-4. **Decisão sobre modalidade opcional OpenAI (`OPENAI_AUTOMATION_PROPOSAL.md`):** manter modalidade manual/assíncrona gratuita (recomendada agora) ou autorizar futura automação via API paga.
-
-## 6. Pull Requests & Resultados de Testes
-
-- **PR #51 (Gate 0 + Governança):** aberto em `https://github.com/rolympio/CoreMiner-Sim/pull/51` (branch `docs/fase0-imersao-cientifica`, 0 arquivos de código funcional alterados).
-- **Última execução completa de testes (2026-12-20):** `pytest` 425 passed (95% cov) | `mypy` 0 erros | `ruff check` & `format` limpos | `vitest` 47/47 | `eslint`/`prettier` limpos.
-
-## 7. Riscos e Bloqueios Ativos
-
-- **Bloqueio de alterações críticas:** Gate 0 (revisão do consultor ChatGPT) + aprovação do mantenedor no plano `CoreMiner AI Integration`.
-- **Riscos críticos registrados em `RISK_REGISTER.md`:** `GOV-R01` (`main` desprotegida), `LIC-R01` (conflito `0.3.0`/AGPL), `SEC-R01` (`user_models` RCE em rede), `SEC-R02` (Formula Injection em `template.py` e Zip-Bomb em `mapping.py`/`template.py`).
-
-## 8. Próximas Ações
-
-1. Aguardar resposta real do ChatGPT na issue `CONS-2026-12-20-001` (Teste inicial + Gate 0).
-2. Receber aprovação do mantenedor para o plano `CoreMiner AI Integration` e proteção da branch `main`.
-3. Após Gate 0 aprovado e autorização do mantenedor, iniciar **E0.1 / E0.2** (hardening de planilhas e correção de `SagMill:468`) em branch dedicada.
+- `GOV-R01` (`main` desprotegida), `LIC-R01` (release bloqueada por `RELEASE-GATES.md`), `SEC-R01` (bloqueia exposição em rede antes de autenticação/OAuth), `SCI-R01` (zero validação industrial real), `SCI-R02` (`SagMill:468` `cone_morrell` + `vm:511` + 3 parâmetros inertes).

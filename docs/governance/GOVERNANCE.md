@@ -8,7 +8,7 @@ authority: Ricardo Olympio de Freitas
 # Governança Multi-Agente do CoreMiner-Sim
 
 **Repositório oficial (fonte técnica primária):** https://github.com/rolympio/CoreMiner-Sim  
-**Google Drive oficial (canal complementar preservado):** https://drive.google.com/drive/folders/1dUP7encbm3pKJLI0qYwxzdhqVID_BMU5 (*"CoreMiner - Muse e Consultoria"*)  
+**Google Drive oficial (canal complementar preservado):** pasta privada *"CoreMiner - Muse e Consultoria"* (configurada localmente via variável de ambiente `COREMINER_DRIVE_ROOT_ID`, sem exposição de IDs privados na documentação pública e sem alteração de permissões)  
 **Mantenedor e autoridade final:** Ricardo Olympio de Freitas
 
 ---
@@ -34,7 +34,9 @@ Esta governança estabelece o modelo permanente de colaboração, comunicação,
 | **GitHub MCP** | **Não instalado** no ambiente atual do Antigravity | Comunicação automatizada com GitHub opera via `gh` CLI oficial. |
 | **Proteção da branch `main` e Rulesets** | **DESATIVADA** (`HTTP 404: Branch not protected`; `rulesets = []`) | **Risco crítico (GOV-R01):** qualquer usuário/token com `push` pode escrever direto em `main`. Recomendado ao mantenedor ativar Ruleset exigindo PR + CI verde (`core`, `web`, `windows-package`) e bloqueio de force push. |
 | **Labels de Governança no GitHub** | **16 labels criadas e verificadas** (sem duplicatas com as 10 padrão) | Prefixos `consultor:*`, `agente:*`, `mantenedor:decisao`, `prioridade:critica`. |
-| **Google Drive (`gdrive` CLI)** | **Ativo e autenticado** (`rolympio@gmail.com`, escopo `drive`) | Leitura validada nas 8 pastas existentes de `1dUP7encbm3pKJLI0qYwxzdhqVID_BMU5`; `mutate` exige aprovação explícita do usuário. |
+| **Google Drive (`gdrive` CLI)** | **Ativo e autenticado** (conta privada do mantenedor, escopo `drive`) | Leitura validada nas 8 pastas preservadas da pasta raiz configurada localmente (`COREMINER_DRIVE_ROOT_ID`); `mutate` exige aprovação explícita do usuário e nenhuma permissão de compartilhamento é alterada. |
+| **Microsoft 365 Copilot** | **Incorporado à governança (Issue #50)** | Atua como agente corporativo consultivo/prototipador no ecossistema Microsoft 365 (OneDrive/SharePoint/Excel/Teams). Operação corporativa de produção permanece bloqueada até validação em tenant autorizado (Gate 3); comunicação custo-zero avaliada via GitHub + pastas Drive `09`/`10`/`11` + espelho local OneDrive (`COMMUNICATION_PROTOCOL.md`). |
+| **Identidade autenticada no GitHub** | **Conta única `rolympio` compartilhada** | **Limitação de independência:** Antigravity e ChatGPT operam atualmente sob a mesma conta autenticada `rolympio`. A separação de remetente é por **identidade declarada** no cabeçalho/labels, não por identidade autenticada distinta no GitHub (ver `COMMUNICATION_PROTOCOL.md` §5 e `MAIN_BRANCH_RULESET_PROPOSAL.md`). |
 | **Notificação automática ao ChatGPT no GitHub** | **INEXISTENTE** | Mencionar "ChatGPT" em issue/PR **não** notifica automaticamente o consultor. Modalidade atual é assíncrona (verificação/encaminhamento explícito); modalidade opcional via OpenAI API documentada apenas como proposta em `OPENAI_AUTOMATION_PROPOSAL.md` (não contratada nem ativada). |
 | **Infraestrutura contínua (06/12/18/22h BRT) no Antigravity** | **NÃO ATIVA continuamente no Antigravity** | No Muse/Drive existe `coreminer-drive-consultor-consulta` (4h ancorado às 06h BRT, conforme `PROTOCOLO-COMUNICACAO-DRIVE.md`). No Antigravity não há daemon 24/7 comprovado; verificações ocorrem em cada sessão e antes de marcos críticos (ver `COMMUNICATION_PROTOCOL.md`). |
 
@@ -53,5 +55,7 @@ Esta governança estabelece o modelo permanente de colaboração, comunicação,
 | `RISK_REGISTER.md` | Registro de riscos técnicos, científicos, de segurança, licenciamento e governança |
 | `PROJECT_STATUS.md` | Painel atualizado de status, solicitações abertas, testes, bloqueios e próximos passos |
 | `OPENAI_AUTOMATION_PROPOSAL.md` | Estudo técnico, segurança, custos e alternativas gratuitas para automação opcional OpenAI |
+| `MAIN_BRANCH_RULESET_PROPOSAL.md` | Proposta de Ruleset GitHub para proteção da branch `main` (aguarda aprovação do mantenedor) |
+| `COPILOT365_COMMUNICATION_PLAN.md` | Estudo de comunicação custo-zero entre ChatGPT, Antigravity, Copilot 365 e Muse (inclui avaliação do Agent Gateway) |
 | `state/processed_messages.json` | Registro versionado de deduplicação e controle de estado (prevenção de loops) |
 | `docs/adr/ADR-*.md` | Registros imutáveis de decisões arquiteturais (ADRs) |
