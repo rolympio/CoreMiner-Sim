@@ -1,12 +1,30 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T08:15:00-03:00",
+  "updated_at": "2026-12-20T08:22:00-03:00",
   "rules": {
     "ignore_self_sender": "antigravity",
     "max_correction_rounds_before_escalation": 3,
     "require_unique_request_id": true,
     "commit_bound_reviews": true
   },
-  "requests": [],
+  "requests": [
+    {
+      "request_id": "CONS-2026-12-20-001",
+      "issue_number": 52,
+      "issue_url": "https://github.com/rolympio/CoreMiner-Sim/issues/52",
+      "pr_number": 51,
+      "pr_url": "https://github.com/rolympio/CoreMiner-Sim/pull/51",
+      "gate": "Gate 0 + Teste Inicial de Comunicação",
+      "sender": "antigravity",
+      "recipient": "chatgpt",
+      "branch": "docs/fase0-imersao-cientifica",
+      "commit_sha": "886d2a27d4059246e07255fc08d68886ec78033b",
+      "created_at": "2026-12-20T08:20:00-03:00",
+      "status": "AGUARDANDO_CONSULTOR",
+      "correction_rounds": 0,
+      "consultant_response_at": null,
+      "consultant_decision": null
+    }
+  ],
   "processed_comment_ids": []
 }

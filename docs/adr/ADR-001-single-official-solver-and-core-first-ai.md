@@ -4,8 +4,8 @@
 - **Data:** 2026-12-20
 - **Status:** Proposto (submetido ao Gate 0 / Gate 1)
 - **Responsável:** Google Antigravity (sujeito à revisão de ChatGPT e aprovação de Ricardo Olympio de Freitas)
-- **Issue:** A vincular (`CONS-2026-12-20-001`)
-- **Pull Request:** A vincular (PR Fase Zero + Governança)
+- **Issue:** #52 (`CONS-2026-12-20-001`, https://github.com/rolympio/CoreMiner-Sim/issues/52)
+- **Pull Request:** #51 (https://github.com/rolympio/CoreMiner-Sim/pull/51)
 - **Commit:** `37133f8` (sobre baseline `6469e7500d944b3b1507787ca72f975587e79532`)
 
 ## Contexto

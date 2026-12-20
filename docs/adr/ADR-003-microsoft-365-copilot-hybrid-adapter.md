@@ -4,8 +4,8 @@
 - **Data:** 2026-12-20
 - **Status:** Proposto (submetido ao Gate 1 / Gate 3)
 - **Responsável:** Google Antigravity (baseado em pesquisa oficial 2026; sujeito à revisão de ChatGPT e aprovação de Ricardo)
-- **Issue:** A vincular (`CONS-2026-12-20-001`)
-- **Pull Request:** A vincular
+- **Issue:** #52 (`CONS-2026-12-20-001`, https://github.com/rolympio/CoreMiner-Sim/issues/52)
+- **Pull Request:** #51 (https://github.com/rolympio/CoreMiner-Sim/pull/51)
 - **Commit:** `37133f8`
 
 ## Contexto

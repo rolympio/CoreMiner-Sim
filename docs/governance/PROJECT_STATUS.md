@@ -26,13 +26,13 @@ base_commit: 6469e7500d944b3b1507787ca72f975587e79532
 
 ## 2. Atividades em Execução
 
-- Publicação da branch `docs/fase0-imersao-cientifica`, abertura do Pull Request de documentação (Fase Zero + Governança) e abertura da issue real de teste de comunicação e revisão **Gate 0** para o consultor ChatGPT.
+- Aguardando resposta real do consultor **ChatGPT** na Issue [#52](https://github.com/rolympio/CoreMiner-Sim/issues/52) (`CONS-2026-12-20-001`, Teste inicial + Gate 0) e decisão do mantenedor **Ricardo** sobre o plano `CoreMiner AI Integration` e o PR [#51](https://github.com/rolympio/CoreMiner-Sim/pull/51).
 
 ## 3. Solicitações Enviadas ao Consultor (`ChatGPT`)
 
 | ID | Issue / PR | Assunto | Prioridade | Status |
 |---|---|---|---|---|
-| `CONS-2026-12-20-001` | A registrar na abertura da issue | Teste inicial de comunicação (Antigravity ↔ ChatGPT) + Revisão Gate 0 (Imersão & Governança) | Crítica (Gate 0) | Em abertura |
+| `CONS-2026-12-20-001` | Issue [#52](https://github.com/rolympio/CoreMiner-Sim/issues/52) / PR [#51](https://github.com/rolympio/CoreMiner-Sim/pull/51) | Teste inicial de comunicação (Antigravity ↔ ChatGPT) + Revisão Gate 0 (Imersão & Governança) | Crítica (Gate 0) | `AGUARDANDO_CONSULTOR` |
 
 ## 4. Respostas Recebidas & Correções Solicitadas
 
@@ -48,7 +48,7 @@ base_commit: 6469e7500d944b3b1507787ca72f975587e79532
 
 ## 6. Pull Requests & Resultados de Testes
 
-- **PR de Documentação (Gate 0 + Governança):** em preparação na branch `docs/fase0-imersao-cientifica` (0 arquivos de código funcional alterados).
+- **PR #51 (Gate 0 + Governança):** aberto em `https://github.com/rolympio/CoreMiner-Sim/pull/51` (branch `docs/fase0-imersao-cientifica`, 0 arquivos de código funcional alterados).
 - **Última execução completa de testes (2026-12-20):** `pytest` 425 passed (95% cov) | `mypy` 0 erros | `ruff check` & `format` limpos | `vitest` 47/47 | `eslint`/`prettier` limpos.
 
 ## 7. Riscos e Bloqueios Ativos
