@@ -15,8 +15,8 @@ from coreminer.design.evaluate import P80_ALLOWANCE, evaluate_candidate
 from coreminer.design.metrics import iron_balance_error_tph, product_metrics
 from coreminer.design.optimize import residual_limit_tph
 from coreminer.design.schema import DesignRequest
-from coreminer.design.topology import Rules, Topology, generate_topologies, product_port
-from coreminer.project import PortRef, Project, simulate
+from coreminer.design.topology import Rules, generate_topologies, product_port
+from coreminer.project import PortRef, Project, SimulationResult, simulate
 from coreminer.solver.fixed_point import ConvergenceError
 from design_fixtures import itabirito_request
 
@@ -98,36 +98,141 @@ def test_unreachable_spec_gives_rejected_with_best_values(
     assert "≤ 8 %" in result.reason
 
 
-def failing_simulate(every: int) -> Any:
-    calls = [0]
+class Spy:
+    """`simulate` contado; falha (ConvergenceError) a cada `every` chamadas, se pedido."""
 
-    def fake(project: Project) -> Any:
-        calls[0] += 1
-        if calls[0] % every == 0:
+    def __init__(self, every: int = 0) -> None:
+        self.every, self.calls, self.raised = every, 0, 0
+
+    def __call__(self, project: Project) -> SimulationResult:
+        self.calls += 1
+        if self.every and self.calls % self.every == 0:
+            self.raised += 1
             raise ConvergenceError("falha simulada")
         return simulate(project)
-
-    return fake
 
 
 def test_non_converging_points_are_skipped_not_raised(
     grinding: Project, flows: tuple[float, float], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(evaluate, "simulate", failing_simulate(2))
+    spy = Spy(every=2)
+    monkeypatch.setattr(evaluate, "simulate", spy)
     result = evaluate_candidate(
         ROUGHER, grinding, relaxed(), seed=0, budget=BUDGET, entry_flows=flows
     )
-    assert isinstance(result, Alternative | RejectedCandidate)
+    # Metade dos pontos falhou e foi pulada; os outros bastaram para achar a alternativa.
+    assert spy.raised >= BUDGET // 2 - 1
+    assert spy.calls > spy.raised
+    assert isinstance(result, Alternative)
+    assert result.metrics.fe_grade_percent >= 55.0
 
 
 def test_all_points_failing_gives_rejected_with_reason(
     grinding: Project, flows: tuple[float, float], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(evaluate, "simulate", failing_simulate(1))
+    spy = Spy(every=1)
+    monkeypatch.setattr(evaluate, "simulate", spy)
     result = evaluate_candidate(ROUGHER, grinding, relaxed(), seed=0, budget=10, entry_flows=flows)
     assert isinstance(result, RejectedCandidate)
     assert result.reason_code == "no_convergence"
     assert "falha simulada" in result.reason
+    assert spy.calls == spy.raised >= 5  # todo ponto avaliado falhou, nenhum escapou
+    assert f"Nenhum dos {spy.calls} pontos" in result.reason
+
+
+def test_real_spec_on_rougher_is_rejected_for_p80_only(
+    grinding: Project, flows: tuple[float, float]
+) -> None:
+    # Espec. real (67 % Fe, 1,5 % SiO2, P80 45 µm): teor atingível, P80 da moagem ~103 µm.
+    result = evaluate_candidate(
+        ROUGHER, grinding, itabirito_request(), seed=0, budget=BUDGET, entry_flows=flows
+    )
+    assert isinstance(result, RejectedCandidate)
+    assert result.reason_code == "p80_not_met"
+    best = result.best_values
+    assert best["fe_grade_percent"] >= 67.0
+    assert best["sio2_grade_percent"] <= 1.5
+    for text in (
+        f"Fe {best['fe_grade_percent']:.2f} %",
+        f"SiO2 {best['sio2_grade_percent']:.2f} %",
+        f"recuperação de Fe {best['fe_recovery_percent']:.1f} %",
+        f"P80 {best['p80_um']:.1f} µm",
+        "limite 45.9 µm",
+    ):
+        assert text in result.reason
+
+
+def with_residual(value: float) -> Any:
+    def fake(project: Project) -> SimulationResult:
+        return simulate(project).model_copy(update={"global_residual_tph": value})
+
+    return fake
+
+
+@pytest.mark.parametrize(
+    ("patch", "value", "text"),
+    [
+        ("simulate", 1.0, "resíduo de massa"),
+        ("iron_balance_error_tph", 1.0, "balanço de Fe"),
+    ],
+)
+def test_balance_failures_give_iron_not_conserved(
+    patch: str,
+    value: float,
+    text: str,
+    grinding: Project,
+    flows: tuple[float, float],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake = with_residual(value) if patch == "simulate" else (lambda *_: value)
+    monkeypatch.setattr(evaluate, patch, fake)
+    result = evaluate_candidate(ROUGHER, grinding, relaxed(), seed=0, budget=10, entry_flows=flows)
+    assert isinstance(result, RejectedCandidate)
+    assert result.reason_code == "iron_not_conserved"
+    assert text in result.reason
+    assert "8.3e-06 t/h" in result.reason  # a tolerância aparece no motivo
+
+
+@pytest.mark.parametrize("patch", ["simulate", "iron_balance_error_tph"])
+def test_nan_balance_is_never_an_alternative(
+    patch: str, grinding: Project, flows: tuple[float, float], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    nan = float("nan")
+    fake = with_residual(nan) if patch == "simulate" else (lambda *_: nan)
+    monkeypatch.setattr(evaluate, patch, fake)
+    result = evaluate_candidate(ROUGHER, grinding, relaxed(), seed=0, budget=10, entry_flows=flows)
+    assert isinstance(result, RejectedCandidate)
+    assert result.reason_code == "iron_not_conserved"
+
+
+def test_unmet_min_recovery_is_spec_unreachable_citing_target(
+    grinding: Project, flows: tuple[float, float]
+) -> None:
+    request = relaxed(min_fe_recovery_percent=99.9)
+    result = evaluate_candidate(ROUGHER, grinding, request, seed=0, budget=10, entry_flows=flows)
+    assert isinstance(result, RejectedCandidate)
+    assert result.reason_code == "spec_unreachable"
+    assert result.best_values["fe_recovery_percent"] < 99.9
+    assert "alvo ≥ 99.9 %" in result.reason
+
+
+def test_feasible_point_failing_reconfirmation_is_not_labelled_p80(
+    grinding: Project, flows: tuple[float, float], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: set[str] = set()
+
+    def once(project: Project) -> SimulationResult:  # cada projeto só simula uma vez
+        key = project.model_dump_json()
+        if key in seen:
+            raise ConvergenceError("falha na reconfirmação")
+        seen.add(key)
+        return simulate(project)
+
+    monkeypatch.setattr(evaluate, "simulate", once)
+    result = evaluate_candidate(ROUGHER, grinding, relaxed(), seed=0, budget=10, entry_flows=flows)
+    assert isinstance(result, RejectedCandidate)
+    assert result.reason_code == "no_convergence"
+    assert "reconfirma" in result.reason
 
 
 def test_alternative_project_resimulates_to_reported_metrics(alternative: Alternative) -> None:
@@ -170,9 +275,12 @@ def test_integer_variables_are_integers_in_result(alternative: Alternative) -> N
     "method", ["differential_evolution", "direct", "shgo", "dual_annealing", "bayesian"]
 )
 def test_every_search_method_runs_at_tiny_budget(
-    method: str, grinding: Project, flows: tuple[float, float]
+    method: str, grinding: Project, flows: tuple[float, float], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    t: Topology = ROUGHER
+    spy = Spy()
+    monkeypatch.setattr(evaluate, "simulate", spy)
     request = relaxed(search_method=method)
-    result = evaluate_candidate(t, grinding, request, seed=1, budget=10, entry_flows=flows)
+    result = evaluate_candidate(ROUGHER, grinding, request, seed=1, budget=10, entry_flows=flows)
     assert isinstance(result, Alternative | RejectedCandidate)
+    # Busca de fato rodou, dentro do orçamento (10) mais a reconfirmação do escolhido.
+    assert 1 <= spy.calls <= 11

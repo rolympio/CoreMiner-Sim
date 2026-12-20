@@ -90,11 +90,13 @@ def _check_candidate(
     metrics = product_metrics(project, result, product)
     violation = sum(_violations(request, metrics).values())
     tol = residual_tolerance_tph(request)
-    if result.global_residual_tph > tol:
+    # `not (x <= tol)`: NaN também reprova.
+    if not (result.global_residual_tph <= tol):
         detail = f"resíduo de massa {result.global_residual_tph:.1e} t/h > {tol:.1e} t/h"
         return metrics, violation, "iron_not_conserved", detail
-    if (fe_error := iron_balance_error_tph(project, result)) > tol:
-        return metrics, violation, "iron_not_conserved", f"balanço de Fe {fe_error:.1e} t/h"
+    if not ((fe_error := iron_balance_error_tph(project, result)) <= tol):
+        detail = f"balanço de Fe {fe_error:.1e} t/h > {tol:.1e} t/h"
+        return metrics, violation, "iron_not_conserved", detail
     return metrics, violation, None if violation == 0 else "spec", ""
 
 
@@ -224,11 +226,15 @@ def evaluate_candidate(
 
     feasible = [(p, m) for p in points if p.failure is None and (m := p.metrics) is not None]
     feasible.sort(key=lambda pm: (-pm[1].fe_recovery_percent, energy(pm[0])))
+    unconfirmed: list[_Point] = []  # viáveis na busca que falharam na reconfirmação
     for best, _ in feasible:
         try:  # reconfirmação: uma simulação nova do projeto exportado
             project, _, confirmed = run(best.values)
-        except _SOLVER_ERRORS:
+        except _SOLVER_ERRORS as error:
+            unconfirmed.append(_Point(best.values, None, 0.0, "no_convergence", str(error)))
             continue
+        if confirmed.failure is not None:
+            unconfirmed.append(confirmed)
         if confirmed.failure is None and confirmed.metrics is not None:
             e = _comminution_kwh_t(grinding, best.values, t, grinding_power_kw)
             metrics = confirmed.metrics.model_copy(update={"comminution_energy_kwh_t": e})
@@ -242,7 +248,35 @@ def evaluate_candidate(
                 experimental=_notes(t),
                 missing_data=[],
             )
+    if unconfirmed:
+        return _unconfirmed(t, unconfirmed, feasible[0][1])
     return _rejected(t, request, points)
+
+
+def _unconfirmed(t: Topology, failed: list[_Point], m: AlternativeMetrics) -> RejectedCandidate:
+    """Pontos viáveis na busca que a reconfirmação não manteve: o código diz o que falhou."""
+    first = failed[0]
+    code = "iron_not_conserved" if first.failure == "iron_not_conserved" else "no_convergence"
+    reason = (
+        f"{len(failed)} ponto(s) viável(is) na busca não se confirmaram na reconfirmação "
+        f"(re-simulação do projeto exportado): {first.detail or first.failure}."
+    )
+    return RejectedCandidate(
+        topology_id=t.id,
+        description=t.description,
+        reason_code=code,
+        reason=reason,
+        best_values=_best_values(m),
+    )
+
+
+def _best_values(m: AlternativeMetrics) -> dict[str, float]:
+    return {
+        "fe_grade_percent": m.fe_grade_percent,
+        "sio2_grade_percent": m.sio2_grade_percent,
+        "fe_recovery_percent": m.fe_recovery_percent,
+        **({} if m.p80_um is None else {"p80_um": m.p80_um}),  # sem P80 fora da malha
+    }
 
 
 def _rejected(
@@ -259,17 +293,14 @@ def _rejected(
             topology_id=t.id, description=t.description, reason_code=code, reason=reason
         )
     closest, m = min(balanced or converged, key=lambda pm: pm[0].violation)
-    best_values = {
-        "fe_grade_percent": m.fe_grade_percent,
-        "sio2_grade_percent": m.sio2_grade_percent,
-        "fe_recovery_percent": m.fe_recovery_percent,
-        **({} if m.p80_um is None else {"p80_um": m.p80_um}),  # sem P80 fora da malha
-    }
+    best_values = _best_values(m)
     p80 = "fora da malha" if m.p80_um is None else f"{m.p80_um:.1f} µm"
+    rec = request.min_fe_recovery_percent
+    rec_target = f" (alvo ≥ {rec:g} %)" if rec else ""
     reached = (
         f"melhor ponto: Fe {m.fe_grade_percent:.2f} % (alvo ≥ {request.min_fe_percent:g} %), "
         f"SiO2 {m.sio2_grade_percent:.2f} % (alvo ≤ {request.max_sio2_percent:g} %), "
-        f"recuperação de Fe {m.fe_recovery_percent:.1f} %, P80 {p80} "
+        f"recuperação de Fe {m.fe_recovery_percent:.1f} %{rec_target}, P80 {p80} "
         f"(limite {_limit_p80(request):.4g} µm)"
     )
     if not balanced:
