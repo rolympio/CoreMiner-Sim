@@ -1,8 +1,11 @@
 """API HTTP local. Camada fina: o cálculo fica no núcleo, nunca aqui."""
 
 import base64
+import os
+from collections.abc import Awaitable, Callable
 from importlib.metadata import version
 from typing import Annotated, Any, Literal
+from urllib.parse import urlparse
 
 from fastapi import Body, FastAPI, Query, Request, Response
 from fastapi.exception_handlers import request_validation_exception_handler
@@ -18,6 +21,7 @@ from coreminer.design.schema import DesignRequest, DesignResult
 from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.mapping import Mapping, SheetView, inspect_sheet, read_mapped
+from coreminer.mcp_server import handle_jsonrpc_message
 from coreminer.project import SUPPORTED_FORMAT_VERSION, Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
@@ -30,10 +34,55 @@ from coreminer.user_models import (
     reload_models,
 )
 
+_MAX_HTTP_BODY_BYTES = 5_000_000
+_LOCAL_ORIGIN_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _is_allowed_origin(origin: str) -> bool:
+    extra = {
+        o.strip().rstrip("/")
+        for o in os.environ.get("COREMINER_ALLOWED_ORIGINS", "").split(",")
+        if o.strip()
+    }
+    normalized = origin.strip().rstrip("/")
+    if normalized in extra:
+        return True
+    parsed = urlparse(normalized)
+    return parsed.scheme in {"http", "https"} and (parsed.hostname or "") in _LOCAL_ORIGIN_HOSTS
+
+
 init_models_dir_from_env()
 app = FastAPI(title="CoreMiner Sim", version=version("coreminer"))
-# Sem autenticação: só atende a máquina local (o filtro de Host barra DNS rebinding).
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+_allowed_hosts = [
+    h.strip()
+    for h in os.environ.get("COREMINER_ALLOWED_HOSTS", "127.0.0.1,localhost,[::1]").split(",")
+    if h.strip()
+]
+# Sem autenticação: só atende a máquina local por padrão (Host + Origin barram DNS rebinding/CSRF).
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=_allowed_hosts)
+
+
+@app.middleware("http")
+async def _security_origin_and_size_guard(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    origin = request.headers.get("origin")
+    if origin and not _is_allowed_origin(origin):
+        return JSONResponse(
+            {"message": "Origem HTTP não autorizada para esta instância local do CoreMiner."},
+            status_code=403,
+        )
+    content_length = request.headers.get("content-length")
+    if content_length is not None:
+        try:
+            if int(content_length) > _MAX_HTTP_BODY_BYTES:
+                return JSONResponse(
+                    {"message": "Corpo da requisição excede o limite de 5 MB."},
+                    status_code=413,
+                )
+        except ValueError:
+            return JSONResponse({"message": "Cabeçalho Content-Length inválido."}, status_code=400)
+    return await call_next(request)
 
 
 class Health(BaseModel):
@@ -84,6 +133,7 @@ async def validation_error(request: Request, error: RequestValidationError) -> R
 
 @app.exception_handler(ValueError)
 @app.exception_handler(ConvergenceError)
+@app.exception_handler(RuntimeError)
 def simulation_error(_: Request, error: Exception) -> JSONResponse:
     unit = error.unit if isinstance(error, UnitError) else None
     body = SimulationError(message=str(error), unit=unit)
@@ -95,7 +145,7 @@ def health() -> Health:
     return Health(status="ok", version=app.version)
 
 
-@app.get("/api/equipment")
+@app.get("/api/equipment", operation_id="listEquipment")
 def equipment() -> list[EquipmentType]:
     return [
         EquipmentType(
@@ -150,7 +200,9 @@ def validate_project(project: Project) -> Project:
     return project
 
 
-@app.post("/api/simulate", responses={400: {"model": SimulationError}})
+@app.post(
+    "/api/simulate", responses={400: {"model": SimulationError}}, operation_id="simulateProject"
+)
 def run_simulation(project: Project) -> SimulationResult:
     return simulate(project)
 
@@ -159,7 +211,11 @@ class DesignResponse(DesignResult):
     memory: dict[str, Any]
 
 
-@app.post("/api/design/grinding", responses={400: {"model": SimulationError}})
+@app.post(
+    "/api/design/grinding",
+    responses={400: {"model": SimulationError}},
+    operation_id="designGrinding",
+)
 def run_grinding_design(request: DesignRequest) -> DesignResponse:
     """Projeta o circuito de moagem a partir da meta de P80.
 
@@ -250,7 +306,20 @@ class CalibrationResult(BaseModel):
     warning: str = ""
 
 
-@app.post("/api/calibrate/plitt", responses={400: {"model": SimulationError}})
+@app.post("/mcp", operation_id="mcpCall")
+def mcp_endpoint(payload: dict[str, Any]) -> Response:
+    """Endpoint MCP Streamable HTTP (JSON-RPC 2.0) — bloqueia file_path e user_models."""
+    reply = handle_jsonrpc_message(payload, allow_file_path=False)
+    if reply is None:
+        return Response(status_code=202)
+    return JSONResponse(reply)
+
+
+@app.post(
+    "/api/calibrate/plitt",
+    responses={400: {"model": SimulationError}},
+    operation_id="calibratePlitt",
+)
 def calibrate(request: CalibrationRequest) -> CalibrationResult:
     found = calibrate_cyclone(
         request.project, request.unit, request.water_to_underflow, request.pressure_kpa

@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "coreminer": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "--directory",
+        "${workspaceFolder}",
+        "run",
+        "--no-sync",
+        "coreminer",
+        "mcp"
+      ],
+      "env": {
+        "COREMINER_DISABLE_USER_MODELS": "1"
+      }
+    }
+  }
+}

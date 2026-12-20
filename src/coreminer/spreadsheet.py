@@ -3,11 +3,14 @@
 import csv
 import io
 import json
+import math
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from importlib.metadata import version
-from zipfile import BadZipFile
+from zipfile import BadZipFile, ZipFile
 
+from defusedxml.common import DefusedXmlException
+from defusedxml.ElementTree import ParseError as XmlParseError
 from openpyxl import Workbook, load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
@@ -15,8 +18,35 @@ from coreminer.equipment import load_equipment_types
 from coreminer.project import Project, SimulationResult, StreamResult
 
 MAX_BYTES = 2_000_000
+_MAX_ZIP_ENTRIES = 200
+_MAX_ZIP_UNCOMPRESSED_BYTES = 20_000_000
+_MAX_ZIP_RATIO = 100.0
 _MAX_ROWS = 200
 Cell = str | float | None
+
+
+def validate_xlsx_zip(data: bytes) -> None:
+    """Inspeciona o contêiner ZIP de um .xlsx contra Zip-Bomb antes do openpyxl."""
+    if len(data) > MAX_BYTES:
+        raise ValueError("Arquivo maior que 2 MB")
+    try:
+        with ZipFile(io.BytesIO(data)) as archive:
+            infos = archive.infolist()
+            if len(infos) > _MAX_ZIP_ENTRIES:
+                raise ValueError("Arquivo Excel inválido: excesso de entradas ZIP")
+            total_uncompressed = 0
+            for info in infos:
+                total_uncompressed += info.file_size
+                if total_uncompressed > _MAX_ZIP_UNCOMPRESSED_BYTES:
+                    raise ValueError("Arquivo Excel rejeitado: tamanho descomprimido excessivo")
+                if (
+                    info.compress_size > 0
+                    and (info.file_size / info.compress_size) > _MAX_ZIP_RATIO
+                ):
+                    raise ValueError("Arquivo Excel rejeitado: razão de compressão suspeita")
+    except (BadZipFile, OSError) as error:
+        raise ValueError("Arquivo Excel inválido") from error
+
 
 STREAM_HEADER = [
     "Corrente",
@@ -32,16 +62,33 @@ def _rows_from_bytes(data: bytes) -> list[list[object]]:
     if len(data) > MAX_BYTES:
         raise ValueError("Arquivo maior que 2 MB")
     if data[:2] == b"PK":  # xlsx é um zip
+        validate_xlsx_zip(data)
         try:
             book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-        except (BadZipFile, InvalidFileException, KeyError) as error:
+        except (
+            BadZipFile,
+            InvalidFileException,
+            KeyError,
+            OSError,
+            XmlParseError,
+            DefusedXmlException,
+        ) as error:
             raise ValueError("Arquivo Excel inválido") from error
-        sheet = book.worksheets[0]
-        return [list(row) for row in sheet.iter_rows(max_row=_MAX_ROWS, values_only=True)]
+        try:
+            if not book.worksheets:
+                raise ValueError("A planilha não possui abas")
+            sheet = book.worksheets[0]
+            rows: list[list[object]] = [
+                list(row)
+                for row in sheet.iter_rows(max_row=_MAX_ROWS, max_col=100, values_only=True)
+            ]
+        finally:
+            book.close()
+        return rows
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
-        text = data.decode("cp1252")  # CSV salvo pelo Excel em português
+        text = data.decode("cp1252", errors="replace")  # CSV salvo pelo Excel em português
     first = text.split("\n", 1)[0]
     delimiter = next((d for d in (";", "\t") if d in first), ",")
     table: list[list[object]] = [
@@ -51,9 +98,15 @@ def _rows_from_bytes(data: bytes) -> list[list[object]]:
 
 
 def _number(value: object) -> float:
+    if isinstance(value, bool):
+        raise ValueError("Valor booleano não é número válido")
     if isinstance(value, int | float):
-        return float(value)
-    return float(str(value).strip().replace(",", "."))
+        num = float(value)
+    else:
+        num = float(str(value).strip().replace(",", "."))
+    if not math.isfinite(num):
+        raise ValueError("Número não finito (NaN/Inf) não permitido")
+    return num
 
 
 def read_feed_table(data: bytes, species: Sequence[str], n_classes: int) -> list[list[float]]:
@@ -209,7 +262,11 @@ def to_csv(project: Project, result: SimulationResult) -> bytes:
         if value is None:
             return ""
         if isinstance(value, str):
-            return f"'{value}" if value.startswith(("=", "+", "-", "@")) else value
+            stripped = value.lstrip()
+            dangerous = value.startswith(
+                ("=", "+", "-", "@", "\t", "\r", "\n")
+            ) or stripped.startswith(("=", "+", "-", "@"))
+            return f"'{value}" if dangerous else value
         return repr(float(value)).replace(".", ",")
 
     buffer = io.StringIO()

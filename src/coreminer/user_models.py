@@ -4,13 +4,16 @@ Guia em docs/modelos_proprios.md. O arquivo é código com acesso total à máqu
 só entra copiado para a pasta, nunca pela API ou por um projeto aberto.
 """
 
+import contextvars
 import hashlib
 import importlib.util
 import os
 import re
 import sys
+import threading
 import traceback
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -27,6 +30,10 @@ from coreminer.stream import Species, Stream
 PREFIX = "usuario."
 _STREAM_RANGES = ("percentual_solidos", "solidos_tph", "agua_tph", "p80_um")
 _folder: Path | None = None
+_lock = threading.RLock()
+_disabled_ctx: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "coreminer_user_models_disabled", default=False
+)
 
 
 @dataclass(frozen=True)
@@ -37,13 +44,32 @@ class LoadError:
 
 def set_models_dir(folder: Path | None) -> None:
     global _folder
-    _folder = folder
-    _load.cache_clear()
+    with _lock:
+        _folder = folder
+        _load.cache_clear()
+
+
+def user_models_disabled() -> bool:
+    """Kill-switch obrigatório em deployments de rede/MCP/nuvem (bloqueia exec())."""
+    if _disabled_ctx.get():
+        return True
+    flag = os.environ.get("COREMINER_DISABLE_USER_MODELS", "").strip().casefold()
+    return flag in {"1", "true", "yes", "on"}
+
+
+@contextmanager
+def disable_user_models() -> Iterator[None]:
+    """Desabilita modelos do usuário apenas no escopo atual (sem vazar estado global)."""
+    token = _disabled_ctx.set(True)
+    try:
+        yield
+    finally:
+        _disabled_ctx.reset(token)
 
 
 def init_models_dir_from_env() -> None:
     """Em modo dev, permite definir a pasta de modelos via COREMINER_MODELS_DIR."""
-    if _folder is not None:
+    if _folder is not None or user_models_disabled():
         return
     configured = os.environ.get("COREMINER_MODELS_DIR", "").strip()
     if configured:
@@ -52,7 +78,8 @@ def init_models_dir_from_env() -> None:
 
 def reload_models() -> None:
     """Recarrega os arquivos .py da pasta de modelos sem reiniciar o aplicativo."""
-    _load.cache_clear()
+    with _lock:
+        _load.cache_clear()
 
 
 def models_dir() -> Path | None:
@@ -194,6 +221,10 @@ def _params(module: ModuleType) -> type[EquipmentParams]:
 
 def load_file(path: Path) -> type[UserModel]:
     """Executa o arquivo e monta o equipamento. Levanta se o arquivo não serve."""
+    if user_models_disabled():
+        raise RuntimeError(
+            "Modelos personalizados do usuário estão desabilitados neste modo de segurança."
+        )
     if not re.fullmatch(r"[a-z0-9_]+", path.stem):
         raise ValueError("Use só letras minúsculas, números e _ no nome do arquivo")
     source = path.read_bytes()
@@ -204,20 +235,25 @@ def load_file(path: Path) -> type[UserModel]:
     module = importlib.util.module_from_spec(spec)
     # Registrado antes de rodar: dataclass e pickle procuram o módulo pelo nome.
     sys.modules[spec.name] = module
-    # compile direto: não grava __pycache__ na pasta do usuário.
-    exec(compile(source, str(path), "exec"), module.__dict__)  # noqa: S102
-    if not callable(getattr(module, "calcular", None)):
-        raise ValueError("Defina a função calcular(entradas, p)")
-    params = _params(module)
-    ranges = {
-        key: (float(low), float(high)) for key, (low, high) in getattr(module, "FAIXAS", {}).items()
-    }
-    unknown = set(ranges) - set(_STREAM_RANGES) - set(params.model_fields)
-    if unknown:
-        raise ValueError(
-            f"FAIXAS desconhecidas: {sorted(unknown)}. Use {list(_STREAM_RANGES)} "
-            "ou nomes de parâmetros"
-        )
+    try:
+        # compile direto: não grava __pycache__ na pasta do usuário.
+        exec(compile(source, str(path), "exec"), module.__dict__)  # noqa: S102
+        if not callable(getattr(module, "calcular", None)):
+            raise ValueError("Defina a função calcular(entradas, p)")
+        params = _params(module)
+        ranges = {
+            key: (float(low), float(high))
+            for key, (low, high) in getattr(module, "FAIXAS", {}).items()
+        }
+        unknown = set(ranges) - set(_STREAM_RANGES) - set(params.model_fields)
+        if unknown:
+            raise ValueError(
+                f"FAIXAS desconhecidas: {sorted(unknown)}. Use {list(_STREAM_RANGES)} "
+                "ou nomes de parâmetros"
+            )
+    except BaseException:
+        sys.modules.pop(spec.name, None)
+        raise
     attributes = {
         "type_id": f"{PREFIX}{path.stem}",
         "version": str(getattr(module, "VERSAO", "1")),
@@ -251,12 +287,18 @@ def _load() -> tuple[dict[str, type[UserModel]], tuple[LoadError, ...]]:
 
 
 def user_models() -> dict[str, type[UserModel]]:
-    """Carregados uma vez; alterar um arquivo exige reiniciar o programa."""
-    return _load()[0]
+    """Devolve os modelos do usuário carregados (vazio se o kill-switch estiver ativo)."""
+    if user_models_disabled():
+        return {}
+    with _lock:
+        return _load()[0]
 
 
 def load_errors() -> tuple[LoadError, ...]:
-    return _load()[1]
+    if user_models_disabled():
+        return ()
+    with _lock:
+        return _load()[1]
 
 
 def check(path: Path) -> str:

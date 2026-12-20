@@ -10,13 +10,15 @@ import unicodedata
 from typing import Literal
 from zipfile import BadZipFile
 
+from defusedxml.common import DefusedXmlException
+from defusedxml.ElementTree import ParseError as XmlParseError
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 from openpyxl.utils.exceptions import InvalidFileException
 from pydantic import BaseModel, Field
 
 from coreminer.project import PortRef, Project
-from coreminer.spreadsheet import MAX_BYTES
+from coreminer.spreadsheet import validate_xlsx_zip
 from coreminer.template import FeedPreview, ImportPreview, parse_number
 
 PREVIEW_ROWS = 25
@@ -47,20 +49,37 @@ def _norm(text: object) -> str:
     return "".join(c for c in plain.casefold() if c.isalnum())
 
 
+_MAX_ROWS = 2000
+_MAX_COLS = 100
+
+
 def _rows(data: bytes, sheet: str | None) -> tuple[list[str], str, list[list[object]]]:
-    if len(data) > MAX_BYTES:
-        raise ValueError("Arquivo maior que 2 MB")
+    validate_xlsx_zip(data)
     try:
         book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-    except (BadZipFile, InvalidFileException, KeyError, OSError) as error:
+    except (
+        BadZipFile,
+        InvalidFileException,
+        KeyError,
+        OSError,
+        XmlParseError,
+        DefusedXmlException,
+    ) as error:
         raise ValueError("Arquivo Excel inválido") from error
-    names = [n for n in book.sheetnames if not n.startswith("_")]
-    if not names:
-        raise ValueError("A planilha não tem abas visíveis")
-    chosen = sheet or names[0]
-    if chosen not in book.sheetnames:
-        raise ValueError(f"A aba '{chosen}' não existe no arquivo")
-    return names, chosen, [list(r) for r in book[chosen].iter_rows(values_only=True)]
+    try:
+        names = [n for n in book.sheetnames if not n.startswith("_")]
+        if not names:
+            raise ValueError("A planilha não tem abas visíveis")
+        chosen = sheet or names[0]
+        if chosen not in book.sheetnames:
+            raise ValueError(f"A aba '{chosen}' não existe no arquivo")
+        ws = book[chosen]
+        rows: list[list[object]] = [
+            list(r) for r in ws.iter_rows(max_row=_MAX_ROWS, max_col=_MAX_COLS, values_only=True)
+        ]
+    finally:
+        book.close()
+    return names, chosen, rows
 
 
 def _suggest(rows: list[list[object]], species: list[str]) -> tuple[int, dict[str, int | None]]:

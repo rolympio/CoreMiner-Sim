@@ -15,6 +15,9 @@ dependencies = [
     "uvicorn>=0.55.0",
 ]
 
+[project.scripts]
+coreminer = "coreminer.cli:main"
+
 # Os equipamentos nativos usam o mesmo caminho de descoberta dos plugins.
 [project.entry-points."coreminer.equipment"]
 mixer = "coreminer.equipments.basic:Mixer"

@@ -1,0 +1,595 @@
+{
+  "total": 20,
+  "passed": 20,
+  "failed": 0,
+  "demos": [
+    {
+      "id": 1,
+      "slug": "messy_excel_e2e",
+      "title": "Planilha Excel desorganizada ponta a ponta",
+      "input_summary": {
+        "format": "xlsx",
+        "noise_rows": 3,
+        "prompt_injection_injected": true
+      },
+      "hypotheses": [
+        "Origem sintética; prompt injection tratado como dado não confiável."
+      ],
+      "model_used": "importers + grinding.ball_mill_pbm + grinding.plitt_cyclone (Wegstein)",
+      "expected": {
+        "security_flag": "SUSPICIOUS_TEXT_IN_CELL",
+        "residual_tph_lt": 1e-08
+      },
+      "actual": {
+        "security_warnings": [
+          "SUSPICIOUS_TEXT_IN_CELL"
+        ],
+        "feed_p80_um": 699.44,
+        "product_p80_um": 110.25,
+        "global_residual_tph": 1.4210854715202004e-14,
+        "xlsx_bytes": 9287
+      },
+      "tolerance": "residual < 1e-8 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 1",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 2,
+      "slug": "psd_analysis",
+      "title": "Distribuição granulométrica e re-malha log-linear",
+      "input_summary": {
+        "source_apertures_um": [
+          1000.0,
+          500.0,
+          250.0,
+          125.0,
+          63.0
+        ],
+        "passing_pct": [
+          95.0,
+          75.0,
+          48.0,
+          24.0,
+          10.0
+        ],
+        "total_tph": 100.0
+      },
+      "hypotheses": [
+        "Interpolação log-linear monotônica sem extrapolação."
+      ],
+      "model_used": "coreminer.importers.regrid_passing_to_classes",
+      "expected": {
+        "sum_tph": 100.0,
+        "target_classes": 5
+      },
+      "actual": {
+        "sum_tph": 100.0,
+        "classes_tph": [
+          11.4386,
+          22.2535,
+          26.0342,
+          20.8331,
+          19.4406
+        ]
+      },
+      "tolerance": "|sum - 100.0| < 1e-9 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 2",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 3,
+      "slug": "unit_conversion",
+      "title": "Conversão de unidades industriais (mm→µm, kg/h→t/h + Fundo)",
+      "input_summary": {
+        "size_unit": "mm",
+        "flow_unit": "kg/h",
+        "has_pan_row": true
+      },
+      "hypotheses": [
+        "1 mm = 1000 µm; 1000 kg/h = 1 t/h; fração Fundo preservada."
+      ],
+      "model_used": "coreminer.importers.import_psd_dataset",
+      "expected": {
+        "apertures_um": [
+          1000.0,
+          500.0,
+          250.0
+        ],
+        "total_solids_tph": 100.0
+      },
+      "actual": {
+        "apertures_um": [
+          1000.0,
+          500.0,
+          250.0
+        ],
+        "total_solids_tph": 100.0,
+        "classes_tph": [
+          20.0,
+          35.00000000000001,
+          24.999999999999996,
+          19.999999999999996
+        ]
+      },
+      "tolerance": "|total - 100.0| < 1e-9 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 3",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 4,
+      "slug": "incomplete_data",
+      "title": "Detecção de dados incompletos e PSD inconsistente",
+      "input_summary": {
+        "missing_total_tph": true,
+        "non_monotonic_pair": [
+          95.0,
+          98.0
+        ]
+      },
+      "hypotheses": [
+        "Dados ausentes nunca são inventados; não-monotonicidade gera erro explícito."
+      ],
+      "model_used": "coreminer.importers.import_psd_dataset + validate_psd_values",
+      "expected": {
+        "error_code": "NON_MONOTONIC_PASSING",
+        "refuses_missing_total_tph": true
+      },
+      "actual": {
+        "issue_codes": [
+          "NON_MONOTONIC_PASSING"
+        ],
+        "missing_total_error": "Informe total_solids_tph > 0 para curvas em % passante acumulado"
+      },
+      "tolerance": "Exato (boolean)",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 4",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 5,
+      "slug": "mass_balance",
+      "title": "Balanço de massa, água e espécies (Fe/SiO2)",
+      "input_summary": {
+        "feed_solids_tph": 100.0,
+        "feed_water_tph": 150.0,
+        "split": 0.35
+      },
+      "hypotheses": [
+        "Divisão isocinética sem perdas nem reações químicas."
+      ],
+      "model_used": "core.mixer + core.splitter",
+      "expected": {
+        "first_tph": 35.0,
+        "second_tph": 65.0,
+        "residual_lt": 1e-12
+      },
+      "actual": {
+        "first_tph": 35.0,
+        "second_tph": 65.0,
+        "fe_pct": 0.0,
+        "residual_tph": 0.0
+      },
+      "tolerance": "< 1e-12 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 5",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 6,
+      "slug": "hydrocyclone_plitt",
+      "title": "Simulação de hidrociclone (Modelo de Plitt)",
+      "input_summary": {
+        "feed_solids_tph": 100.0,
+        "feed_water_tph": 200.0
+      },
+      "hypotheses": [
+        "Fatores Plitt padrão (F1=F2=F3=F4=1.0), polpa sem viscosidade variável."
+      ],
+      "model_used": "grinding.plitt_cyclone (Plitt 1976 / SysCAD)",
+      "expected": {
+        "overflow_p80_lt_underflow_p80": true,
+        "mass_closure": 100.0
+      },
+      "actual": {
+        "overflow_solids_tph": 0.181,
+        "underflow_solids_tph": 99.819,
+        "overflow_p80_um": 0.0,
+        "underflow_p80_um": 841.95,
+        "pressure_kpa": 1765.39
+      },
+      "tolerance": "< 1e-12 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 6",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 7,
+      "slug": "plitt_calibration",
+      "title": "Calibração dos fatores F1–F4 de Plitt",
+      "input_summary": {
+        "perturbed_factors": [
+          1.3,
+          0.8,
+          1.2,
+          1.2
+        ]
+      },
+      "hypotheses": [
+        "Campanha sintética reconciliada em circuito aberto."
+      ],
+      "model_used": "coreminer.calibration.calibrate_cyclone (least_squares)",
+      "expected": {
+        "rms_after_lt": 0.001,
+        "recovered_factors_near": 1.0
+      },
+      "actual": {
+        "rms_before_pct": 0.1802,
+        "rms_after_pct": 1e-06,
+        "f1_to_f4": [
+          1.1901,
+          1.0,
+          1.2951,
+          1.0
+        ]
+      },
+      "tolerance": "RMS < 0.001%",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 7",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 8,
+      "slug": "ball_mill_grinding",
+      "title": "Moagem de bolas em circuito aberto (Herbst-Fuerstenau)",
+      "input_summary": {
+        "feed_solids_tph": 100.0,
+        "feed_p80_um": 757.86
+      },
+      "hypotheses": [
+        "1-CSTR energético (King HFMI) com parâmetros demonstrativos (origem D)."
+      ],
+      "model_used": "grinding.ball_mill_hf",
+      "expected": {
+        "product_p80_lt_feed_p80": true,
+        "residual_lt": 1e-12
+      },
+      "actual": {
+        "feed_p80_um": 757.86,
+        "product_p80_um": 336.03,
+        "residual_tph": 0.0
+      },
+      "tolerance": "< 1e-12 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 8",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 9,
+      "slug": "closed_grinding_circuit",
+      "title": "Circuito fechado de moagem com reciclo (Wegstein)",
+      "input_summary": {
+        "example": "example_project()",
+        "fresh_feed_tph": 100.0
+      },
+      "hypotheses": [
+        "Reciclo resolvido pelo solver sequencial modular acelerado por Wegstein."
+      ],
+      "model_used": "core.mixer + grinding.ball_mill_pbm + grinding.plitt_cyclone",
+      "expected": {
+        "product_solids_tph": 100.0,
+        "residual_lt": 1e-08
+      },
+      "actual": {
+        "iterations": 12,
+        "product_solids_tph": 100.0,
+        "product_p80_um": 106.67,
+        "global_residual_tph": 2.2120474341136287e-09
+      },
+      "tolerance": "< 1e-8 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 9",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 10,
+      "slug": "circulating_load",
+      "title": "Cálculo de carga circulante em circuito fechado",
+      "input_summary": {
+        "fresh_feed_tph": 100.0
+      },
+      "hypotheses": [
+        "Carga circulante = 100 * sólidos(underflow) / sólidos(alimentação nova)."
+      ],
+      "model_used": "example_project() + pós-processamento de correntes",
+      "expected": {
+        "circulating_load_pct_gt": 50.0
+      },
+      "actual": {
+        "underflow_solids_tph": 249.627,
+        "circulating_load_pct": 249.63
+      },
+      "tolerance": "Conservação < 1e-8 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 10",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 11,
+      "slug": "sensitivity_analysis",
+      "title": "Análise de sensibilidade determinística (d50c do hidrociclone)",
+      "input_summary": {
+        "unit": "ciclone",
+        "parameter": "d50c_um",
+        "values": [
+          100.0,
+          125.0,
+          160.0
+        ]
+      },
+      "hypotheses": [
+        "Varredura 1D executando o solver oficial para cada ponto."
+      ],
+      "model_used": "coreminer.analysis.run_sensitivity",
+      "expected": {
+        "monotonic_increasing_p80": true
+      },
+      "actual": {
+        "product_p80_um": [
+          88.54,
+          106.67,
+          133.75
+        ]
+      },
+      "tolerance": "Monotonicidade estrita",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 11",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 12,
+      "slug": "circuit_optimization_ccds",
+      "title": "Otimização energética de circuito de moagem (CCDS Etapa 1)",
+      "input_summary": {
+        "target_p80_um": 150.0,
+        "bond_wi_kwh_t": 12.0,
+        "method": "direct"
+      },
+      "hypotheses": [
+        "CCDS Etapa 1 experimental (origem D), carga circulante <= 400%."
+      ],
+      "model_used": "coreminer.design.optimize.design_grinding",
+      "expected": {
+        "status": "ok",
+        "target_p80_um": 150.0
+      },
+      "actual": {
+        "status": "ok",
+        "achieved_p80_um": 147.62,
+        "specific_energy_kwh_t": 12.633
+      },
+      "tolerance": "|P80 - 150| <= 5 µm",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 12",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 13,
+      "slug": "equipment_sizing",
+      "title": "Dimensionamento preliminar de moinho de bolas + bateria de ciclones",
+      "input_summary": {
+        "feed_tph": 100.0,
+        "target_p80_um": 150.0
+      },
+      "hypotheses": [
+        "Dimensionamento preliminar Bond/Austin (1990) + confirmação Plitt (CCDS)."
+      ],
+      "model_used": "coreminer.design.mill + coreminer.design.cyclone",
+      "expected": {
+        "mill_D_L_positive": true,
+        "cyclones_ge_1": true
+      },
+      "actual": {
+        "mill_diameter_m": 3.86,
+        "mill_length_m": 5.8,
+        "mill_power_kw": 1263.3,
+        "cyclone_units": 2,
+        "cyclone_pressure_kpa": 134.31
+      },
+      "tolerance": "Dimensões fisicamente positivas",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 13",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 14,
+      "slug": "magnetic_separation",
+      "title": "Separação magnética úmida (Tambor LIMS — King WDM2)",
+      "input_summary": {
+        "feed_solids_tph": 100.0,
+        "species": [
+          "magnetita",
+          "quartzo"
+        ]
+      },
+      "hypotheses": [
+        "Modelo King WDM2 sem campo em Tesla explícito (parâmetros demonstrativos)."
+      ],
+      "model_used": "concentration.wet_drum_magnetic",
+      "expected": {
+        "conc_fe_gt_tails_fe": true,
+        "residual_lt": 1e-12
+      },
+      "actual": {
+        "concentrate_tph": 50.413,
+        "concentrate_fe_pct": 71.81,
+        "tailings_fe_pct": 0.0
+      },
+      "tolerance": "< 1e-12 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 14",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 15,
+      "slug": "flotation_klimpel",
+      "title": "Flotação cinética (King MKLIM)",
+      "input_summary": {
+        "feed_solids_tph": 100.0,
+        "species": [
+          "valioso",
+          "ganga"
+        ]
+      },
+      "hypotheses": [
+        "CSTR de 1ª ordem com R_inf (sem química de reagentes/pH/espuma)."
+      ],
+      "model_used": "concentration.flotation_klimpel",
+      "expected": {
+        "mass_closure": 100.0,
+        "residual_lt": 1e-12
+      },
+      "actual": {
+        "froth_tph": 76.704,
+        "tails_tph": 23.296,
+        "residual_tph": 0.0
+      },
+      "tolerance": "< 1e-12 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 15",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 16,
+      "slug": "process_diagnostics",
+      "title": "Diagnóstico de gargalos hidráulicos (sobrepressão e roping)",
+      "input_summary": {
+        "feed_solids_tph": 300.0,
+        "units_in_parallel": 4
+      },
+      "hypotheses": [
+        "Condição deliberadamente fora da janela hidráulica para testar alertas."
+      ],
+      "model_used": "classification.cyclone_battery",
+      "expected": {
+        "warnings_count_ge": 2
+      },
+      "actual": {
+        "warnings_count": 2,
+        "warnings": [
+          "cyc: pressão alta (699.9 kPa > 250 kPa): confira a vazão por ciclone ou use uma bateria em paralelo",
+          "cyc: Cv no underflow alto (53.0% > 50%): risco de cordão (roping); aumente o ápex ou a diluição"
+        ]
+      },
+      "tolerance": ">= 2 alertas emitidos",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 16",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 17,
+      "slug": "excel_adapter",
+      "title": "Excel Adapter (Template protegido + Minha planilha + leitura mapeada)",
+      "input_summary": {
+        "template_bytes": 8053,
+        "sheet": "Lab"
+      },
+      "hypotheses": [
+        "Arquivo original imutável; proteção contra Excel Formula Injection ativa."
+      ],
+      "model_used": "coreminer.template + coreminer.mapping",
+      "expected": {
+        "mapped_solids_tph": 100.0
+      },
+      "actual": {
+        "template_bytes": 8053,
+        "mapped_solids_tph": 100.0
+      },
+      "tolerance": "Exato (100.0 t/h)",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 17",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 18,
+      "slug": "mcp_real_client",
+      "title": "MCP local via subprocesso stdio e TestClient HTTP em memória",
+      "input_summary": {
+        "transports": [
+          "stdio (OS pipe)",
+          "Streamable HTTP (POST /mcp)"
+        ]
+      },
+      "hypotheses": [
+        "Protocolo MCP 2025-03-26 JSON-RPC 2.0 sobre o mesmo solver oficial."
+      ],
+      "model_used": "coreminer.mcp_server (stdio + FastAPI /mcp)",
+      "expected": {
+        "stdio_equals_http_within": 1e-12
+      },
+      "actual": {
+        "stdio_p80_um": 106.671556,
+        "http_p80_um": 106.671556
+      },
+      "tolerance": "< 1e-12 µm",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 18",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 19,
+      "slug": "ai_agent_mcp_workflow",
+      "title": "Sequência local de chamadas MCP por script, sem agente externo",
+      "input_summary": {
+        "steps": [
+          "inspect_dataset",
+          "import_dataset",
+          "run_simulation"
+        ]
+      },
+      "hypotheses": [
+        "O script chama ferramentas MCP locais e o solver oficial executa o cálculo."
+      ],
+      "model_used": "MCP tool chain → example_project (Wegstein)",
+      "expected": {
+        "tool_chain_success": true,
+        "residual_lt": 1e-08
+      },
+      "actual": {
+        "iterations": 12,
+        "global_residual_tph": 4.263256414560601e-14
+      },
+      "tolerance": "< 1e-8 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 19",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 20,
+      "slug": "technical_report_export",
+      "title": "Exportação de relatório técnico reproduzível (.xlsx + .csv pt-BR)",
+      "input_summary": {
+        "project": "iron_ore_project() (8 blocos)"
+      },
+      "hypotheses": [
+        "Exportação multi-aba Excel e CSV pt-BR com proteção OWASP contra Formula Injection."
+      ],
+      "model_used": "coreminer.spreadsheet.to_xlsx + to_csv",
+      "expected": {
+        "xlsx_gt_2kb": true,
+        "csv_gt_500b": true
+      },
+      "actual": {
+        "xlsx_bytes": 11474,
+        "csv_bytes": 7422,
+        "global_residual_tph": 2.842170943040401e-14
+      },
+      "tolerance": "Arquivos íntegros + resíduo < 1e-8 t/h",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 20",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    }
+  ]
+}

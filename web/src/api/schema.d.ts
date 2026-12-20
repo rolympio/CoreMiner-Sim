@@ -29,7 +29,7 @@ export interface paths {
             cookie?: never;
         };
         /** Equipment */
-        get: operations["equipment_api_equipment_get"];
+        get: operations["listEquipment"];
         put?: never;
         post?: never;
         delete?: never;
@@ -136,7 +136,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Run Simulation */
-        post: operations["run_simulation_api_simulate_post"];
+        post: operations["simulateProject"];
         delete?: never;
         options?: never;
         head?: never;
@@ -159,7 +159,7 @@ export interface paths {
          *     A chamada é síncrona e pode levar de segundos a minutos conforme o `search_method`;
          *     nesta etapa não há cancelamento nem progresso.
          */
-        post: operations["run_grinding_design_api_design_grinding_post"];
+        post: operations["designGrinding"];
         delete?: never;
         options?: never;
         head?: never;
@@ -268,6 +268,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mcp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mcp Endpoint
+         * @description Endpoint MCP Streamable HTTP (JSON-RPC 2.0) — bloqueia file_path e user_models.
+         */
+        post: operations["mcpCall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/calibrate/plitt": {
         parameters: {
             query?: never;
@@ -278,7 +298,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Calibrate */
-        post: operations["calibrate_api_calibrate_plitt_post"];
+        post: operations["calibratePlitt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -875,7 +895,7 @@ export interface operations {
             };
         };
     };
-    equipment_api_equipment_get: {
+    listEquipment: {
         parameters: {
             query?: never;
             header?: never;
@@ -1034,7 +1054,7 @@ export interface operations {
             };
         };
     };
-    run_simulation_api_simulate_post: {
+    simulateProject: {
         parameters: {
             query?: never;
             header?: never;
@@ -1076,7 +1096,7 @@ export interface operations {
             };
         };
     };
-    run_grinding_design_api_design_grinding_post: {
+    designGrinding: {
         parameters: {
             query?: never;
             header?: never;
@@ -1317,7 +1337,42 @@ export interface operations {
             };
         };
     };
-    calibrate_api_calibrate_plitt_post: {
+    mcpCall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calibratePlitt: {
         parameters: {
             query?: never;
             header?: never;
