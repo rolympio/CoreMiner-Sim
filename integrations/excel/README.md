@@ -76,7 +76,17 @@ O WebView2 do Excel Desktop exige `https://localhost:3443`. Gere um certificado 
 cd integrations/excel
 npm run dev
 ```
-O proxy mesma origem evita bloqueios de CORS/Mixed Content no WebView2 **sem enfraquecer** as proteções de `Host`/`Origin` do backend `src/coreminer/api.py` (ver `docs/integrations/microsoft/BACKEND_DEPENDENCIES.md`).
+O proxy mesma origem (`scripts/dev-server.mjs`) escuta exclusivamente em loopback (`127.0.0.1`), valida destino loopback em `COREMINER_API_URL`, valida `Host` antes de qualquer rota (inclusive estáticos), exige `Origin` exato de mesma origem (esquema + host + porta) em todo `POST`, restringe `GET` sem `Origin` às leituras locais permitidas, aplica teto de 5 MB, repassa o `Origin` validado ao backend e libera apenas 5 pares `(método, rota)`:
+
+| Método | Rota no Proxy (`/coreminer-api` + rota) | Justificativa |
+|---|---|---|
+| `GET` | `/api/health` | Teste de conectividade e versão do backend |
+| `GET` | `/api/projects/example` | Carregamento do circuito demonstrativo oficial |
+| `POST` | `/mcp` | Ferramentas MCP oficiais (`initialize`, `tools/list`, `tools/call`) |
+| `POST` | `/api/simulate` | Conferência de paridade REST == MCP |
+| `POST` | `/api/export/xlsx` | Exportação `.xlsx` gerada pelo backend |
+
+Qualquer outra rota (incluindo `/api/user-models/reload`) retorna `403`, método inválido em rota permitida retorna `405` e nunca é emitido CORS irrestrito. Ver `docs/integrations/microsoft/BACKEND_DEPENDENCIES.md`.
 
 ### Passo 5 — Sideload no Excel Desktop Windows (`ProPlus2024Volume` ou M365)
 1. Crie uma pasta local dedicada (ex.: `D:\ExcelCatalogoCoreMiner`) e copie **apenas** `integrations/excel/manifest.xml` para dentro dela.

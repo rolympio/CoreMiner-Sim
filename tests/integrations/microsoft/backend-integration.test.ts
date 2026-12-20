@@ -29,7 +29,12 @@ const excelDir = resolve(repoRoot, 'integrations/excel');
 const API_PORT = 18773;
 const PROXY_PORT = 18774;
 const API_BASE = `http://127.0.0.1:${API_PORT}`;
-const PROXY_BASE = `http://127.0.0.1:${PROXY_PORT}/coreminer-api`;
+const PROXY_ORIGIN = `http://127.0.0.1:${PROXY_PORT}`;
+const PROXY_BASE = `${PROXY_ORIGIN}/coreminer-api`;
+
+function makeProxyConfig(): CoreMinerClientConfig {
+  return { baseUrl: PROXY_BASE, origin: PROXY_ORIGIN, getBearerToken: async () => '' };
+}
 
 const pythonExe = resolve(repoRoot, '.venv/Scripts/python.exe');
 let backendProc: ChildProcess | null = null;
@@ -88,8 +93,8 @@ describe('Integração real: Cliente Excel + Proxy mesma origem + Backend CoreMi
   });
 
   it('valida conectividade REST + MCP diretamente e via proxy mesma origem /coreminer-api', async () => {
-    for (const baseUrl of [API_BASE, PROXY_BASE]) {
-      const cfg: CoreMinerClientConfig = { baseUrl, getBearerToken: async () => '' };
+    const directCfg: CoreMinerClientConfig = { baseUrl: API_BASE, getBearerToken: async () => '' };
+    for (const cfg of [directCfg, makeProxyConfig()]) {
       const health = await checkCoreMinerHealth(cfg);
       assert.equal(health.status, 'ok');
       assert.equal(health.mcpProtocolVersion, '2025-03-26');
@@ -98,7 +103,7 @@ describe('Integração real: Cliente Excel + Proxy mesma origem + Backend CoreMi
   });
 
   it('comprova paridade exata do circuito exemplo oficial (12 iter, P80=106,671556 µm, 5 correntes)', async () => {
-    const cfg: CoreMinerClientConfig = { baseUrl: PROXY_BASE, getBearerToken: async () => '' };
+    const cfg = makeProxyConfig();
     const project = await getExampleProject(cfg);
     const mcpRes = await coreMinerSimulate(cfg, project);
     const restRes = await runDirectSimulation(cfg, project);
@@ -116,7 +121,7 @@ describe('Integração real: Cliente Excel + Proxy mesma origem + Backend CoreMi
   });
 
   it('executa todas as 5 funções adaptadas (InspectDataset, P80, MassBalance, Hydrocyclone, Simulate)', async () => {
-    const cfg: CoreMinerClientConfig = { baseUrl: PROXY_BASE, getBearerToken: async () => '' };
+    const cfg = makeProxyConfig();
 
     // 1. InspectDataset + detecção de prompt injection sintético em português
     const insp = await coreMinerInspectDataset(cfg, {
@@ -203,7 +208,7 @@ describe('Integração real: Cliente Excel + Proxy mesma origem + Backend CoreMi
     if (!existsSync(auditFile)) {
       return;
     }
-    const cfg: CoreMinerClientConfig = { baseUrl: PROXY_BASE, getBearerToken: async () => '' };
+    const cfg = makeProxyConfig();
     const b64 = readFileSync(auditFile).toString('base64');
 
     const check = await coreMinerInspectDataset(cfg, {
@@ -234,18 +239,53 @@ describe('Integração real: Cliente Excel + Proxy mesma origem + Backend CoreMi
     assert.equal(overflow.p80_um, 125);
   });
 
-  it('preserva barreiras de segurança do backend (bloqueio file_path HTTP e Origin externo 403)', async () => {
-    const cfg: CoreMinerClientConfig = { baseUrl: API_BASE, getBearerToken: async () => '' };
+  it('preserva barreiras de segurança na API direta e no proxy (Origin, rotas, métodos e file_path HTTP)', async () => {
+    // 1. Testes diretos contra API_BASE (preservados)
+    const directCfg: CoreMinerClientConfig = { baseUrl: API_BASE, getBearerToken: async () => '' };
     await assert.rejects(
-      callCoreMinerMcpTool(cfg, 'inspect_dataset', { file_path: 'pyproject.toml' }),
+      callCoreMinerMcpTool(directCfg, 'inspect_dataset', { file_path: 'pyproject.toml' }),
       /proibido no transporte HTTP/,
     );
 
-    const evilOrigin = await fetch(`${API_BASE}/mcp`, {
+    const evilOriginDirect = await fetch(`${API_BASE}/mcp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: {} }),
     });
-    assert.equal(evilOrigin.status, 403);
+    assert.equal(evilOriginDirect.status, 403);
+
+    // 2. Testes pelo próprio PROXY_BASE (mesmas barreiras + allowlist de rotas/métodos)
+    const proxyCfg = makeProxyConfig();
+    await assert.rejects(
+      callCoreMinerMcpTool(proxyCfg, 'inspect_dataset', { file_path: 'pyproject.toml' }),
+      /proibido no transporte HTTP/,
+    );
+
+    for (const badHeaders of [
+      { 'Content-Type': 'application/json', Origin: 'https://evil.example' },
+      { 'Content-Type': 'application/json', Origin: 'null' },
+      { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1:9999' },
+      { 'Content-Type': 'application/json' }, // POST sem Origin
+    ]) {
+      const resp = await fetch(`${PROXY_BASE}/mcp`, {
+        method: 'POST',
+        headers: badHeaders,
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: {} }),
+      });
+      assert.equal(resp.status, 403);
+    }
+
+    const adminViaProxy = await fetch(`${PROXY_BASE}/api/user-models/reload`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: PROXY_ORIGIN },
+      body: '{}',
+    });
+    assert.equal(adminViaProxy.status, 403);
+
+    const badMethodViaProxy = await fetch(`${PROXY_BASE}/mcp`, {
+      method: 'GET',
+      headers: { Origin: PROXY_ORIGIN },
+    });
+    assert.equal(badMethodViaProxy.status, 405);
   });
 });

@@ -2,14 +2,17 @@
 
 **De:** Frente de Integração Microsoft (`feature/excel-copilot-validation`)  
 **Para:** OpenAI Codex (responsável exclusivo por `src/coreminer/`)  
-**Base auditada:** `0ad91a7c94e66634b46a6c9269739552f5250a55`  
+**Base auditada:** `0ad91a7c94e66634b46a6c9269739552f5250a55` (PR #53 e PR #55 já incorporados em `main` `2b7c257`)  
+**Última sincronização com parecer Codex (`Parecer-backend-PR57.md`):** `2026-12-20`  
 **Status:** Nenhum arquivo de `src/coreminer/` foi modificado nesta branch.
 
 ---
 
-## Resumo Executivo
+## Resumo Executivo & Alinhamento com o Parecer do Codex
 
-O backend atual (`src/coreminer/api.py` + `src/coreminer/mcp_server.py`) atende integralmente às chamadas HTTP em Node.js e ao nosso proxy mesma origem em desenvolvimento (`/coreminer-api/*` → `http://127.0.0.1:8000/*`). Porém, para permitir chamadas **diretas do navegador / WebView2 do Excel** (sem proxy) e **implantação corporativa no Microsoft 365 Copilot (Gate 3)**, identificamos **5 necessidades técnicas precisas** no backend:
+O backend atual (`src/coreminer/api.py` + `src/coreminer/mcp_server.py`) atende integralmente às chamadas HTTP em Node.js e ao **proxy de mesma origem endurecido** em `integrations/excel/scripts/dev-server.mjs` (`/coreminer-api/*` → `http://127.0.0.1:<porta>/*`), que agora valida `Host`, `Origin` exato (esquema + host + porta), allowlist de 5 pares `(método, rota)`, limite de 5 MB e destino estritamente loopback antes de encaminhar qualquer requisição.
+
+Abaixo estão as 5 dependências técnicas futuras já alinhadas ao parecer do Codex:
 
 ---
 
@@ -22,24 +25,22 @@ O backend atual (`src/coreminer/api.py` + `src/coreminer/mcp_server.py`) atende 
     2. FastAPI responde **`405 Method Not Allowed`** sem `Access-Control-Allow-Origin` nem `Access-Control-Allow-Headers`.
     3. Mesmo em `POST`, a ausência de `Access-Control-Allow-Origin` faz o WebView2 descartar a resposta.
 - **Contorno temporário sem tocar no backend:** implementamos proxy mesma origem em `integrations/excel/scripts/dev-server.mjs` (`/coreminer-api/*` → `http://127.0.0.1:8000/*`), preservando intactas todas as proteções de `api.py`.
-- **Solicitação ao Codex (quando oportuno):** adicionar `CORSMiddleware` estrito em `api.py` **reaproveitando exatamente a mesma allowlist restrita de `_is_allowed_origin`** (`allow_origins` explícito, nunca `*` com credenciais, `allow_methods=["GET", "POST", "OPTIONS"]`, `allow_headers=["Content-Type", "Authorization", "MCP-Protocol-Version"]`).
+- **Alinhamento Codex (`Parecer-backend-PR57.md`):** o proxy de mesma origem já atende ao MVP; caso chamadas diretas opcionais sejam habilitadas no futuro, exigir origens HTTPS completas (incluindo porta) configuradas explicitamente e **desativadas por padrão**, sem copiar a regra geral de loopback que aceita portas diferentes. CORS nunca substitui autenticação e `Host`/`Origin` continuam obrigatórios.
 
 ## 2. [CRÍTICA — Gate 3 Corporativo] Autenticação OAuth 2.1 / Validação JWT Microsoft Entra ID + RFC 9728
 
 - **Evidência em `src/coreminer/api.py:61`:** o servidor atual não valida `Authorization: Bearer <jwt>` nem expõe `/.well-known/oauth-protected-resource` (RFC 9728).
-- **Necessidade para M365 Copilot (`OAuthPluginVault`) e Excel NAA:**
-  - Antes de qualquer exposição fora de `127.0.0.1`, validar assinatura JWKS, `iss`, `aud` e escopos (`scp`/`roles`) do Microsoft Entra ID quando `COREMINER_AUTH_MODE=entra` (mantendo modo `localhost` sem auth exclusivamente quando vinculado a `127.0.0.1`).
-  - Expor `WWW-Authenticate` + metadados RFC 9728 para clientes `RemoteMCPServer`.
+- **Alinhamento Codex (`Parecer-backend-PR57.md`):** manter o acesso remoto bloqueado até definir tenant, audiência (`aud`), emissor (`iss`) e escopos (`scp`/`roles`), validar tokens na API e testar permissões. **RFC 9728** descreve apenas descoberta de metadados e **não** substitui a validação criptográfica do access token Microsoft Entra ID.
 
 ## 3. [MÉDIA — RemoteMCPServer Estrito] Negociação `Accept` e Metadados Streamable HTTP
 
 - **Evidência em `src/coreminer/api.py:309-315`:** `POST /mcp` funciona perfeitamente em JSON-RPC stateless (`200` / `202`), mas não trata `GET /mcp` explícito, `MCP-Protocol-Version` nem `Accept: application/json, text/event-stream` (exigidos por alguns clientes corporativos estritos de MCP `2025-03-26+` / Copilot Studio).
-- **Recomendação:** manter `POST /mcp` stateless compatível com clientes JSON simples (como nosso cliente Excel) e avaliar SSE/sessões ou extra `coreminer[mcp]` somente ao entrar na fase de OAuth remoto.
+- **Alinhamento Codex (`Parecer-backend-PR57.md`):** o transporte MCP `2025-03-26` permite HTTP `405` em `GET /mcp` quando o servidor não oferece fluxo SSE (distinto do `OPTIONS` de CORS). Avaliar negociação com o cliente corporativo alvo antes de implementar sessões/SSE.
 
 ## 4. [BAIXA — Power Platform Custom Connector] Compatibilidade OpenAPI 3.0 / 2.0
 
 - **Evidência:** `web/openapi.json` é OpenAPI `3.1.0`. Alguns fluxos de importação de Custom Connector no Power Platform ainda exigem OpenAPI `2.0` (Swagger) ou subconjunto `3.0.x` (sem `anyOf` com `null`).
-- **Recomendação:** quando o Gate 3 incluir Copilot Studio / Power Automate, adicionar um script auxiliar de exportação OpenAPI compatível sem alterar o contrato principal.
+- **Alinhamento Codex (`Parecer-backend-PR57.md`):** preservar o contrato OpenAPI principal (`web/openapi.json`) e testar primeiro a importação real no ambiente Power Platform alvo antes de criar qualquer exportador alternativo (conferindo tipos nulos, campos obrigatórios e `operationId`s se houver conversão).
 
 ## 5. [OBSERVAÇÃO DE SEGURANÇA — Confirmar em Deploy] `COREMINER_DISABLE_USER_MODELS=1`
 
