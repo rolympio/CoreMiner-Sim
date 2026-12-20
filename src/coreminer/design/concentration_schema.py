@@ -37,9 +37,10 @@ class ConcentrationRequest(_Model):
     max_regrinds: int = Field(1, ge=0, le=2)
     search_method: SearchMethod = "differential_evolution"
     seed: int = Field(default=0, ge=0)
-    evaluations_per_candidate: int = Field(60, ge=10, le=2000)
-    max_candidates: int = Field(40, ge=1, le=200)
-    time_budget_s: float = Field(300.0, gt=0, le=3600)
+    evaluations_per_candidate: int = Field(30, ge=10, le=2000)
+    max_candidates: int = Field(60, ge=1, le=200)
+    # Teto da síntese inteira: o tempo do projeto da moagem (Etapa 1) também conta.
+    time_budget_s: float = Field(900.0, gt=0, le=3600)
 
     @model_validator(mode="after")
     def _consistent(self) -> "ConcentrationRequest":

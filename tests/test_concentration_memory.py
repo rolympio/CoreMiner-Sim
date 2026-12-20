@@ -78,3 +78,14 @@ def test_memory_says_when_grinding_was_infeasible(monkeypatch: pytest.MonkeyPatc
     memory = concentration_memory(request, result)
     assert memory["grinding"]["infeasible"] is True
     assert "inviável" in memory["grinding"]["note"]
+    assert memory["grinding"]["not_needed"] is False
+
+
+def test_memory_says_when_grinding_was_not_needed(monkeypatch: pytest.MonkeyPatch) -> None:
+    fine = DesignResult(status="no_grinding_needed", specific_energy_kwh_t=0.0)
+    monkeypatch.setattr(synthesize, "design_grinding", lambda *a, **k: fine)
+    request = itabirito_request(**RELAXED)
+    memory = concentration_memory(request, synthesize_circuit(request))
+    assert memory["grinding"]["infeasible"] is False
+    assert memory["grinding"]["not_needed"] is True
+    assert "inviável" not in memory["grinding"]["note"]

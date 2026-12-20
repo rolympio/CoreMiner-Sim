@@ -34,7 +34,13 @@ def concentration_memory(
     rules = rules_from_request(request)
     topologies = generate_topologies(rules)
     grinding = result.grinding
-    infeasible_grinding = grinding is not None and grinding.status != "ok"
+    status = None if grinding is None else grinding.status
+    notes = {
+        "infeasible": "Moagem primária inviável na Etapa 1: nenhum candidato foi avaliado.",
+        "no_grinding_needed": "Alimentação já mais fina que o P80 do produto (moagem "
+        "desnecessária na Etapa 1); a síntese desta etapa exige uma moagem primária, então "
+        "nenhum candidato foi avaliado.",
+    }
     return {
         "status": result.status,
         # A requisição inteira: ConcentrationRequest.model_validate(memória["request"]) a refaz.
@@ -86,10 +92,9 @@ def concentration_memory(
             "também para o balanço de Fe; hipótese, origem D",
         },
         "grinding": {
-            "infeasible": infeasible_grinding,
-            "note": "Moagem primária inviável na Etapa 1: nenhum candidato foi avaliado."
-            if infeasible_grinding
-            else None,
+            "infeasible": status == "infeasible",
+            "not_needed": status == "no_grinding_needed",
+            "note": notes.get(status or ""),
             "memory": None
             if grinding is None
             else calc_memory(grinding_request(request), grinding),

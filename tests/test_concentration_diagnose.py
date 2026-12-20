@@ -152,8 +152,8 @@ def test_diagnosis_text_names_the_active_constraint_and_numbers() -> None:
     assert "1,5" in nf
     assert "relax" in nf
     for reason, key in (
-        (ConcentrationReason.TIME_BUDGET, "300"),
-        (ConcentrationReason.CANDIDATE_CAP, "40"),
+        (ConcentrationReason.TIME_BUDGET, "900"),  # padrões do esquema
+        (ConcentrationReason.CANDIDATE_CAP, "60"),
     ):
         t = " ".join(concentration_diagnosis(req, reason, evaluated=7, total=30))
         assert "7" in t

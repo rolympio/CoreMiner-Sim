@@ -128,11 +128,21 @@ def synthesize_circuit(
         )
     grinding = design_grinding(grinding_request(request), popsize=popsize, maxiter=maxiter)
     if grinding.status != "ok" or grinding.project is None:
-        head = (
-            f"Moagem primária sem projeto para o P80 do produto de {request.product_p80_um:g} µm "
-            f"(Etapa 1, status {grinding.status}); nenhum candidato de concentração foi "
-            "avaliado e nenhum outro moinho foi usado no lugar."
-        )
+        if grinding.status == "no_grinding_needed":
+            # Limitação desta etapa: a concentração só se acopla ao overflow de uma moagem.
+            head = (
+                "A alimentação nova já é mais fina que o P80 do produto de "
+                f"{request.product_p80_um:g} µm (Etapa 1: moagem desnecessária). Nesta etapa a "
+                "síntese só acopla a concentração ao overflow do ciclone de uma moagem "
+                "primária; nenhum candidato foi avaliado e nenhum moinho foi inventado. "
+                "Limitação documentada da Etapa 2."
+            )
+        else:
+            head = (
+                "Moagem primária sem projeto para o P80 do produto de "
+                f"{request.product_p80_um:g} µm (Etapa 1, status {grinding.status}); nenhum "
+                "candidato de concentração foi avaliado e nenhum outro moinho foi usado no lugar."
+            )
         return ConcentrationResult(
             status="no_feasible",
             diagnosis=[head, *grinding.diagnosis],
@@ -182,17 +192,16 @@ def synthesize_circuit(
     search |= {"n_evaluated": len(evaluated), "evaluated_ids": evaluated}
 
     diagnosis: list[str] = []
-    if not alternatives:
-        best = rejected[0] if rejected else None
-        bv = best.best_values if best else {}
+    if not alternatives and rejected:  # sem nenhum avaliado, só o corte se explica
+        best = rejected[0]
         diagnosis += concentration_diagnosis(
             request,
             ConcentrationReason.NO_FEASIBLE,
             n_evaluated=len(evaluated),
-            best_topology_id=best.topology_id if best else None,
-            best_fe=bv.get("fe_grade_percent"),
-            best_sio2=bv.get("sio2_grade_percent"),
-            details=[best.reason] if best else [],
+            best_topology_id=best.topology_id,
+            best_fe=best.best_values.get("fe_grade_percent"),
+            best_sio2=best.best_values.get("sio2_grade_percent"),
+            details=[best.reason],
         )
     if stopped_by is not None:
         reason = (

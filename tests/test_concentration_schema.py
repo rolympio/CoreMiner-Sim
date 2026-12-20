@@ -16,7 +16,8 @@ def _dump(**over: Any) -> dict[str, Any]:
 def test_accepts_itabirito_request() -> None:
     r = itabirito_request()
     assert r.allowed_technologies is None
-    assert (r.max_flotation_stages, r.max_candidates, r.time_budget_s) == (2, 40, 300.0)
+    assert (r.max_flotation_stages, r.max_candidates, r.time_budget_s) == (2, 60, 900.0)
+    assert r.evaluations_per_candidate == 30
     assert sum(sum(row) for row in r.feed_solids_tph) == pytest.approx(500.0)
 
 

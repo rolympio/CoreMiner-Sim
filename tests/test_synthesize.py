@@ -7,6 +7,7 @@ import pytest
 
 from coreminer.design import evaluate, synthesize
 from coreminer.design.circuit import grinding_project
+from coreminer.design.concentration_memory import concentration_memory
 from coreminer.design.concentration_schema import (
     Alternative,
     AlternativeMetrics,
@@ -169,6 +170,35 @@ def test_time_budget_stops_and_says_so(
 
 
 @pytest.mark.usefixtures("patched_grinding")
+def test_time_ceiling_before_any_candidate_says_only_cut(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(synthesize, "evaluate_candidate", _forbid)
+    ticks: Iterator[float] = iter([0.0, 50.0])  # a moagem já gastou o teto
+    result = synthesize_circuit(relaxed(time_budget_s=10.0), now=lambda: next(ticks))
+    assert result.stopped_by == "time"
+    assert result.search["n_evaluated"] == 0
+    assert result.status == "no_feasible"
+    assert len(result.diagnosis) == 1
+    assert "teto de tempo" in result.diagnosis[0]
+    assert "0 de 47" in result.diagnosis[0]
+    assert not any("Nenhum dos" in line or "None" in line for line in result.diagnosis)
+
+
+def test_feed_already_finer_than_product_is_not_called_infeasible_grinding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fine = DesignResult(status="no_grinding_needed", specific_energy_kwh_t=0.0)
+    monkeypatch.setattr(synthesize, "design_grinding", lambda *a, **k: fine)
+    monkeypatch.setattr(synthesize, "evaluate_candidate", _forbid)
+    result = synthesize_circuit(relaxed())
+    assert result.status == "no_feasible"
+    assert result.grinding == fine
+    assert "já é mais fina" in result.diagnosis[0]
+    assert not any("inviável" in line or "sem projeto" in line for line in result.diagnosis)
+
+
+@pytest.mark.usefixtures("patched_grinding")
 def test_max_candidates_caps_the_list_and_says_so(
     monkeypatch: pytest.MonkeyPatch, fast_grinding: DesignResult
 ) -> None:
@@ -203,6 +233,25 @@ E2E = {
     "max_scavengers": 0,
     "evaluations_per_candidate": 10,
 }
+
+
+@pytest.mark.usefixtures("patched_grinding")
+def test_fast_real_evaluation_is_deterministic_and_resimulates() -> None:
+    """Caminho real (evaluate_candidate de verdade) sobre a moagem fixa, sem design_grinding."""
+    request = relaxed(**E2E)
+    first = synthesize_circuit(request)
+    second = synthesize_circuit(request)
+    assert first.search["n_evaluated"] == 1
+    assert first.status == "ok", first.diagnosis
+    assert second.model_dump_json() == first.model_dump_json()
+    assert concentration_memory(request, second) == concentration_memory(request, first)
+    topologies = {t.id: t for t in generate_topologies(Rules())}
+    for alt in first.alternatives:
+        project = Project.model_validate_json(alt.project.model_dump_json())
+        port = product_port(topologies[alt.topology_id])
+        again = product_metrics(project, simulate(project), port)
+        for field in ("fe_grade_percent", "sio2_grade_percent", "fe_recovery_percent"):
+            assert getattr(again, field) == pytest.approx(getattr(alt.metrics, field), rel=1e-9)
 
 
 @pytest.fixture(scope="module")
