@@ -68,6 +68,21 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 - Smoke do executável: a chamada nova a `/api/design/grinding` (direct) foi conferida contra um uvicorn local (200, `ok`, 5,8 s); o executável não foi empacotado localmente.
 - Linha de base em c9b92be: pytest 241 passaram; vitest 33 passaram.
 
+## Etapa 2: benchmarks sintéticos do caso itabirito → pellet feed (medidos em 2026-12-20)
+
+Tudo abaixo é **sintético** (hipótese, origem D: modelos de exemplo, nada validado em planta). Medido com `tests/test_concentration_benchmarks.py`, moagem da Etapa 1 com orçamento reduzido (`popsize` 4, `maxiter` 3) e 10 avaliações por candidato, nesta máquina carregada; 47 topologias enumeradas, nenhuma interrompida por teto.
+
+| Pedido | Candidatos avaliados | Viáveis | Rejeitados | Melhor resultado | Tempo |
+|---|---|---|---|---|---|
+| Especificação relaxada da regressão (Fe ≥ 55 %, SiO₂ ≤ 8 %, P80 105 µm) | 47 | 30 | 17 (14 por P80, 3 por especificação) | maior recuperação: Fe 67,78 %, SiO₂ 3,04 %, recuperação 100,0 %; maior teor: Fe 69,9 % | 290 s |
+| Teores reais (Fe ≥ 67 %, SiO₂ ≤ 1,5 %) com P80 relaxado a 105 µm ("só teor") | 47 | 28 | 19 (14 por P80, 5 por especificação) | maior recuperação: Fe 69,9 %, SiO₂ 0,0 %, recuperação 99,6 % | 289 s |
+| **Pedido real** (Fe ≥ 67 %, SiO₂ ≤ 1,5 %, P80 45 µm) | 0 | 0 | 0 | `no_feasible` pela moagem; melhor P80 da moagem 98,6 µm no teto de 9000 kW | 18 s |
+
+- O P80 de 45 µm **não é atingível com a cinética do moinho de exemplo** (origem D, não calibrada): a busca de moagem bateu no teto de 9000 kW com P80 de 98,6 µm, e o diagnóstico diz isso. Nada foi afrouxado para esse pedido; nenhum candidato de concentração foi avaliado. Para tratá-lo são necessários dados de calibração do moinho (item para o dono).
+- O caso "só teor" afrouxa apenas o P80 (para 105 µm, o que o moinho de exemplo alcança); por isso é rotulado como benchmark de teor, não como atendimento do pedido real.
+- Recuperações próximas de 100 % e SiO₂ de 0,0 % vêm dos modelos de exemplo de separação (origem D) e não devem ser lidas como previsão de planta. A energia reportada é só a de cominuição.
+- Nenhum desses números é validação; servem para regressão e para comparar topologias sob os mesmos parâmetros de exemplo.
+
 ## Problemas
 
 - Nenhum em aberto que bloqueie. Pontos menores registrados para depois: o diagnóstico de limite de potência pode aparecer mesmo quando a estimativa de Bond cabe abaixo do limite pedido; o caso de orçamento curto puro com pontos rejeitados é rotulado como especificação inalcançável (sem conselho de repetir a busca).
