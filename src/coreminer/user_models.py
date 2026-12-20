@@ -41,9 +41,15 @@ def set_models_dir(folder: Path | None) -> None:
     _load.cache_clear()
 
 
+def user_models_disabled() -> bool:
+    """Kill-switch obrigatório em deployments de rede/MCP/nuvem (bloqueia exec())."""
+    flag = os.environ.get("COREMINER_DISABLE_USER_MODELS", "").strip().casefold()
+    return flag in {"1", "true", "yes", "on"}
+
+
 def init_models_dir_from_env() -> None:
     """Em modo dev, permite definir a pasta de modelos via COREMINER_MODELS_DIR."""
-    if _folder is not None:
+    if _folder is not None or user_models_disabled():
         return
     configured = os.environ.get("COREMINER_MODELS_DIR", "").strip()
     if configured:
@@ -251,11 +257,15 @@ def _load() -> tuple[dict[str, type[UserModel]], tuple[LoadError, ...]]:
 
 
 def user_models() -> dict[str, type[UserModel]]:
-    """Carregados uma vez; alterar um arquivo exige reiniciar o programa."""
+    """Devolve os modelos do usuário carregados (vazio se o kill-switch estiver ativo)."""
+    if user_models_disabled():
+        return {}
     return _load()[0]
 
 
 def load_errors() -> tuple[LoadError, ...]:
+    if user_models_disabled():
+        return ()
     return _load()[1]
 
 

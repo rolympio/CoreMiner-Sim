@@ -212,9 +212,19 @@ def build_template(project: Project) -> bytes:
     )
     meta.sheet_state = "hidden"
 
+    for sheet in (feeds, measured):
+        for cells in sheet.iter_rows():
+            for cell in cells:
+                if isinstance(cell.value, str):
+                    cell.data_type = "s"  # nomes começando com "=" não viram fórmula
+
     buffer = io.BytesIO()
     book.save(buffer)
     return buffer.getvalue()
+
+
+_MAX_ROWS = 2000
+_MAX_COLS = 100
 
 
 def _sheet_rows(book: Any, name: str) -> list[list[object]]:
@@ -222,7 +232,8 @@ def _sheet_rows(book: Any, name: str) -> list[list[object]]:
         raise ValueError(
             f"A aba '{name}' não existe. Use a planilha-modelo gerada pelo CoreMiner Sim."
         )
-    return [list(r) for r in book[name].iter_rows(values_only=True)]
+    ws = book[name]
+    return [list(r) for r in ws.iter_rows(max_row=_MAX_ROWS, max_col=_MAX_COLS, values_only=True)]
 
 
 def _at(rows: list[list[object]], row: int, col: int) -> object:
@@ -291,7 +302,12 @@ def read_template(data: bytes, project: Project) -> ImportPreview:
         book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except (BadZipFile, InvalidFileException, KeyError, OSError) as error:
         raise ValueError("Arquivo Excel inválido") from error
-    layout = _read_meta(book)
+    try:
+        layout = _read_meta(book)
+        feed_rows = _sheet_rows(book, FEED_SHEET)
+        measured_rows = _sheet_rows(book, MEASURED_SHEET)
+    finally:
+        book.close()
 
     species = [s.id for s in project.species]
     if layout.get("species") != species:
@@ -308,7 +324,6 @@ def read_template(data: bytes, project: Project) -> ImportPreview:
     n_classes = len(project.apertures_um) + 1
     warnings: list[str] = []
     known = {_key(f.target) for f in project.feeds}
-    feed_rows = _sheet_rows(book, FEED_SHEET)
     feeds: list[FeedPreview] = []
     for block in layout["feeds"]:
         target = PortRef(unit=block["unit"], port=block["port"])
@@ -349,7 +364,6 @@ def read_template(data: bytes, project: Project) -> ImportPreview:
             FeedPreview(target=target, solids_tph=solids, water_tph=water, total_solids_tph=total)
         )
 
-    measured_rows = _sheet_rows(book, MEASURED_SHEET)
     measurements: list[MeasurementPreview] = []
     n = len(project.apertures_um)
     for column in layout["measured"]:

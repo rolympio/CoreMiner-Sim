@@ -209,7 +209,11 @@ def to_csv(project: Project, result: SimulationResult) -> bytes:
         if value is None:
             return ""
         if isinstance(value, str):
-            return f"'{value}" if value.startswith(("=", "+", "-", "@")) else value
+            stripped = value.lstrip(" \t\r")
+            dangerous = value.startswith(("=", "+", "-", "@", "\t", "\r")) or stripped.startswith(
+                ("=", "+", "-", "@")
+            )
+            return f"'{value}" if dangerous else value
         return repr(float(value)).replace(".", ",")
 
     buffer = io.StringIO()

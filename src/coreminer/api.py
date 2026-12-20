@@ -84,6 +84,7 @@ async def validation_error(request: Request, error: RequestValidationError) -> R
 
 @app.exception_handler(ValueError)
 @app.exception_handler(ConvergenceError)
+@app.exception_handler(RuntimeError)
 def simulation_error(_: Request, error: Exception) -> JSONResponse:
     unit = error.unit if isinstance(error, UnitError) else None
     body = SimulationError(message=str(error), unit=unit)
