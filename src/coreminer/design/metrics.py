@@ -39,6 +39,8 @@ def product_metrics(
     fresh = _fresh_by_species(project)
     if fresh.sum() <= 0:
         raise ValueError("A alimentação fresca não tem sólidos.")
+    if fresh @ fe <= 0:
+        raise ValueError("A alimentação fresca não tem Fe.")
     out = np.asarray(stream.solids_by_species_tph, dtype=float)
     if out.sum() <= 0:
         raise ValueError(f"A saída {product.unit}.{product.port} não tem sólidos.")
