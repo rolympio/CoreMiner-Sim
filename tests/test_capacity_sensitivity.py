@@ -1,10 +1,12 @@
-"""SCI-R02: characterize aggregate flows and equal loading in the v1 models."""
-
+import io
 from typing import Any
 
 import numpy as np
+import openpyxl
 import pytest
+from fastapi.testclient import TestClient
 
+from coreminer.api import app
 from coreminer.equipment import Equipment
 from coreminer.equipments.classification import IdealScreen
 from coreminer.equipments.dewatering import DewateringScreen
@@ -24,7 +26,7 @@ from coreminer.stream import Species, Stream
 @pytest.mark.parametrize("factor", [2, 3, 5])
 @pytest.mark.parametrize("scale", [0.25, 1.0, 4.0])
 @pytest.mark.parametrize("water", [80.0, 240.0])
-def test_capacity_sensitivity_v1(
+def test_capacity_sensitivity(
     model: type[Equipment[Any]],
     field: str,
     control: str,
@@ -58,7 +60,25 @@ def test_capacity_sensitivity_v1(
     scaled, reported = evaluate(feed, {field: params[field] * factor})
     split, _ = evaluate(partial, {})
     positive, _ = evaluate(feed, {control: changed})
-    assert reported == indicators
+    if model is DewateringScreen:
+        assert reported["Área geométrica da tela (m²)"] == pytest.approx(
+            factor * indicators["Área geométrica da tela (m²)"]
+        )
+        for label in (
+            "Sólidos por largura (t/h/m)",
+            "Sólidos por área (t/h/m²)",
+            "Polpa por área (m³/h/m²)",
+        ):
+            assert reported[label] == pytest.approx(indicators[label] / factor)
+        for label in (
+            "Umidade prevista no oversize (%)",
+            "Velocidade de transporte (m/s)",
+            "Sólidos por unidade (t/h)",
+            "Polpa por unidade (m³/h)",
+        ):
+            assert reported[label] == indicators[label]
+    else:
+        assert reported == pytest.approx({key: value / factor for key, value in indicators.items()})
     assert set(base) == set(scaled) == set(split) == set(positive)
     for port, reference in base.items():
         np.testing.assert_array_equal(scaled[port].solids_tph, reference.solids_tph)
@@ -74,3 +94,76 @@ def test_capacity_sensitivity_v1(
         or np.max(np.abs(positive[k].solids_tph - v.solids_tph)) > 1e-8
         for k, v in base.items()
     )
+
+
+@pytest.mark.parametrize("model", [IdealScreen, KnelsonConcentrator, DewateringScreen])
+def test_capacity_api_and_excel(model: type[Equipment[Any]]) -> None:
+    params = model.example_params(3)
+    if model is DewateringScreen:
+        params.update(screen_width_m=2.0, screen_length_m=4.0)
+    else:
+        params["units_in_parallel"] = 2
+    project = {
+        "apertures_um": [500, 125],
+        "species": [{"id": "A", "density_t_m3": 2.0}, {"id": "B", "density_t_m3": 4.0}],
+        "units": [{"id": "U1", "type": model.type_id, "params": params}],
+        "connections": [],
+        "feeds": [
+            {
+                "target": {"unit": "U1", "port": "feed"},
+                "solids_tph": [[10, 20], [10, 10], [0, 10]],
+                "water_tph": 40.0,
+            }
+        ],
+    }
+    client = TestClient(app, base_url="http://127.0.0.1")
+    before = client.post("/api/simulate", json=project)
+    assert before.status_code == 200, before.text
+    assert not any("Utilização" in k for k in before.json()["unit_indicators"]["U1"])
+    n = params.get("units_in_parallel", 1)
+    params.update(rated_solids_tph=48 / n, rated_pulp_m3h=60 / n)
+    response = client.post("/api/simulate", json=project)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["streams"] == before.json()["streams"]
+    assert result["example_units"] == before.json()["example_units"]
+    values = result["unit_indicators"]["U1"]
+    assert values["Sólidos por unidade (t/h)"] == 60 / n
+    assert values["Polpa por unidade (m³/h)"] == 60 / n
+    assert values["Capacidade total de sólidos (t/h)"] == 48
+    assert values["Capacidade total de polpa (m³/h)"] == 60
+    assert values["Utilização de sólidos (%)"] == 125
+    assert values["Utilização hidráulica (%)"] == 100
+    assert len(result["warnings"]) == 1
+    assert "125" in result["warnings"][0]
+    if model is DewateringScreen:
+        assert values["Área geométrica da tela (m²)"] == 8
+        assert values["Sólidos por largura (t/h/m)"] == 30
+        assert values["Sólidos por área (t/h/m²)"] == 7.5
+        assert values["Polpa por área (m³/h/m²)"] == 7.5
+    exported = client.post("/api/export/xlsx", json=project)
+    assert exported.status_code == 200
+    book = openpyxl.load_workbook(io.BytesIO(exported.content), data_only=True)
+    rows = book["Indicadores por Equipamento"].values
+    sheet = {k: v for uid, k, v in rows if uid == "U1"}
+    for label, value in values.items():
+        assert sheet[label] == pytest.approx(value)
+
+
+@pytest.mark.parametrize("water", [0.0, 10.0])
+def test_water_only_or_empty(water: float) -> None:
+    feed = Stream(SizeGrid((500, 125)), (Species("A", 2.0),), np.zeros((3, 1)), water)
+    params = DewateringScreen.example_params(3)
+    params["rated_pulp_m3h"] = 5.0
+    unit = DewateringScreen(DewateringScreen.Params(**params))
+    values = unit.indicators({"feed": feed})
+    assert values["Utilização hidráulica (%)"] == 20 * water
+    assert "Utilização de sólidos (%)" not in values
+    assert "Umidade prevista no oversize (%)" not in values
+    assert len(unit.warnings({"feed": feed})) == int(water > 5)
+
+
+@pytest.mark.parametrize("field", ["rated_solids_tph", "rated_pulp_m3h"])
+def test_reject_negative_capacity(field: str) -> None:
+    with pytest.raises(ValueError, match=field):
+        IdealScreen.Params(**(IdealScreen.example_params(3) | {field: -1.0}))

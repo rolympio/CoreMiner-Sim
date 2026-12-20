@@ -1,4 +1,18 @@
-# SCI-R02 | Carga por equipamento e resposta dos modelos v1
+# SCI-R02 | Indicadores de capacidade e carregamento
+
+## Uso na versão 2
+
+Em IdealScreen, KnelsonConcentrator e DewateringScreen, informe a capacidade nominal de sólidos secos por unidade em t/h (`rated_solids_tph`) e, se conhecida, a capacidade nominal de polpa por unidade em m³/h (`rated_pulp_m3h`). Use dados de placa, ensaios ou limites operacionais rastreáveis. Os limites são independentes. Zero ou campo ausente significa capacidade desconhecida. Nesse caso omitem-se a capacidade total e a utilização correspondentes. Valores negativos são inválidos.
+
+Em unidades idênticas com divisão uniforme, a carga média por unidade é a alimentação total dividida pelo número de unidades em serviço. A capacidade total é a soma das capacidades nominais dessas unidades. Para a desaguadora, o bloco representa uma única tela. A vazão de polpa usa volumes aditivos de água e sólidos, com as densidades das espécies da alimentação. Não inclui água adicional de fluidização.
+
+A utilização divide a carga por unidade pelo limite correspondente e multiplica por 100. Quando excede 100%, o relatório avisa e mantém o valor calculado. Uma sobrecarga não reduz a alimentação, não altera recuperações e não comprova que a operação seja viável. Informar limites não calibra as equações de separação.
+
+Para DewateringScreen a área geométrica é o produto da largura pelo comprimento. Ela não desconta obstruções ou fração fechada da malha. O relatório mostra sólidos por largura e por área, além de vazão de polpa por área. Aumentar a largura a vazão constante reduz essas cargas. A capacidade nominal declarada não é extrapolada automaticamente.
+
+Exemplo sintético dos testes de API e Excel: 60 t/h de sólidos e 60 m³/h de polpa distribuídos em duas unidades de 24 t/h e 30 m³/h cada. Resultam 30 t/h e 30 m³/h por unidade, com utilização de 125% em sólidos e 100% hidráulica. Apenas sólidos geram aviso. Os resultados aparecem em `unit_indicators` e na aba **Indicadores por Equipamento**. Projetos salvos na v1 mantêm os balanços e podem exibir o aviso de mudança de versão.
+
+## Investigação original da versão 1
 
 **Conclusão.** Em 54 cenários sintéticos, três campos de dimensionamento não alteraram as correntes nem os indicadores. Para as duas associações em paralelo, a invariância é consistente com unidades idênticas alimentadas igualmente, sem limite de capacidade. Na desaguadora, a largura não entra na expressão de umidade. Isso delimita o modelo atual. Não demonstra que a largura seja irrelevante na planta.
 
@@ -29,4 +43,4 @@ Em cada combinação de três modelos, dois regimes, três escalas e três fator
 
 **Peneira desaguadora.** Em dewatering.py, tempo de residência é comprimento dividido pela velocidade de transporte. A largura não participa. O [resumo de Ng (1990)](https://journals.sagepub.com/doi/10.1243/PIME_PROC_1990_204_169_02) descreve ensaios com carvão úmido e excitação vibratória. O resumo não fundamenta uma correção universal por largura. Com 160 t/h, aumentar a largura de 0,914 para 1,828 m reduz a carga linear de 175,05 para 87,53 t/h por metro. Para identificar efeito físico, medir espessura do leito, água drenada, umidade e velocidade, variando largura a vazão fixa e repetindo a carga linear fixa.
 
-**Decisão proposta para revisão.** Preservar a partição v1. Identificar os três campos como dados de dimensionamento na interface e avaliar indicadores separados de carga por unidade e por largura. Não usar esses campos como variáveis de otimização da recuperação sem dados. Se novos indicadores forem aprovados, atualizar o teste de caracterização para separar medidas de carga e resultados de separação. Validação industrial pendente.
+**Limite de aplicação.** A versão 2 preserva a partição da v1. O teste de caracterização distingue os indicadores físicos anteriores das novas medidas de carga. Não usar esses campos como variáveis de otimização da recuperação sem dados. Validação industrial pendente.
