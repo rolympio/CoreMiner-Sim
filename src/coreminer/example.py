@@ -193,14 +193,19 @@ def _shipped_params_by_type() -> dict[str, tuple[dict[str, Any], ...]]:
 def unchanged_example_units(project: Project) -> list[str]:
     """Equipamentos cujos parâmetros são todos os de um exemplo, portanto não calibrados.
 
-    A quantidade em paralelo não conta. Blocos `core.*` não têm parâmetro de ajuste.
+    Quantidade em paralelo e capacidades nominais não contam como calibração.
+    Blocos `core.*` não têm parâmetro de ajuste.
     """
     types = load_equipment_types()
     n_classes = len(project.apertures_um) + 1
     shipped = _shipped_params_by_type()
 
     def values(kind: str, params: dict[str, Any]) -> dict[str, Any]:
-        return types[kind].Params.model_validate(params).model_dump(exclude={"units_in_parallel"})
+        return (
+            types[kind]
+            .Params.model_validate(params)
+            .model_dump(exclude={"units_in_parallel", "rated_solids_tph", "rated_pulp_m3h"})
+        )
 
     found = []
     for unit in project.units:

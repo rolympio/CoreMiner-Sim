@@ -72,9 +72,13 @@ class Stream:
         return self.solids_total_tph / volume if volume > 0 else None
 
     @property
+    def pulp_volume_m3h(self) -> float:
+        return self._solids_m3h + self.water_tph / WATER_DENSITY_T_M3
+
+    @property
     def pulp_density_t_m3(self) -> float | None:
         """Volumes aditivos."""
-        volume = self._solids_m3h + self.water_tph / WATER_DENSITY_T_M3
+        volume = self.pulp_volume_m3h
         return (self.solids_total_tph + self.water_tph) / volume if volume > 0 else None
 
     @property

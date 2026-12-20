@@ -12,6 +12,7 @@ import numpy as np
 from pydantic import model_validator
 
 from coreminer.equipment import Equipment, EquipmentParams
+from coreminer.equipments.capacity import CapacityEquipment, CapacityParams
 from coreminer.equipments.iron_ore import Fraction, _unit
 from coreminer.stream import Stream
 
@@ -30,7 +31,7 @@ def _transvel_m_s(theta_rad: float, omega_rad_s: float, ampl_m: float, xi_rad: f
 # ---------------------------------------------------------------------------
 # 1. DWSC — Peneira desaguadora (K. L. Ng 1990, King Ex. 10.5)
 # ---------------------------------------------------------------------------
-class DewateringScreenParams(EquipmentParams):
+class DewateringScreenParams(CapacityParams):
     ultimate_moisture_pct: float = _unit(
         "Umidade residual limite do material (Wn0)", "%", gt=0, lt=80
     )
@@ -43,11 +44,11 @@ class DewateringScreenParams(EquipmentParams):
     vibration_angle_deg: float = _unit("Ângulo de vibração relativo à tela (ξ)", "°", gt=0, lt=90)
 
 
-class DewateringScreen(Equipment[DewateringScreenParams]):
+class DewateringScreen(CapacityEquipment[DewateringScreenParams]):
     """Peneira desaguadora vibratória de K. L. Ng (1990) (King Cap. 6 / Ex. 10.5)."""
 
     type_id = "dewatering.dewatering_screen"
-    version = "1"
+    version = "2"
     name = "Peneira desaguadora"
     inputs = ("feed",)
     outputs = ("oversize", "undersize")
@@ -112,10 +113,22 @@ class DewateringScreen(Equipment[DewateringScreenParams]):
 
     def indicators(self, inputs: Mapping[str, Stream]) -> dict[str, float]:
         feed = inputs["feed"]
+        width = self.params.screen_width_m
+        area = width * self.params.screen_length_m
+        values = super().indicators(inputs)
+        values.update(
+            {
+                "Área geométrica da tela (m²)": area,
+                "Sólidos por largura (t/h/m)": feed.solids_total_tph / width,
+                "Sólidos por área (t/h/m²)": feed.solids_total_tph / area,
+                "Polpa por área (m³/h/m²)": feed.pulp_volume_m3h / area,
+            }
+        )
         if feed.solids_total_tph == 0:
-            return {}
+            return values
         wn, vel = self._moisture_and_vel(feed)
         return {
+            **values,
             "Umidade prevista no oversize (%)": wn,
             "Velocidade de transporte (m/s)": vel,
         }

@@ -13,6 +13,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from coreminer.equipment import Equipment, EquipmentParams
+from coreminer.equipments.capacity import CapacityEquipment, ParallelCapacityParams
 from coreminer.equipments.iron_ore import Fraction, _unit
 from coreminer.stream import WATER_DENSITY_T_M3, Stream
 
@@ -95,20 +96,19 @@ def _partition_value(x: Vector, clambda: float, model: str) -> Vector:
 # ---------------------------------------------------------------------------
 # 1. SCRN — Peneira ideal por eficiência
 # ---------------------------------------------------------------------------
-class IdealScreenParams(EquipmentParams):
+class IdealScreenParams(ParallelCapacityParams):
     aperture_um: float = _unit("Abertura da malha da peneira", "µm", gt=0)
     efficiency: Fraction = _unit("Eficiência de passagem de finos", "-")
     oversize_moisture_pct: float = _unit(
         "Umidade superficial no oversize", "%", default=0.0, ge=0, lt=100
     )
-    units_in_parallel: int = _unit("Número de peneiras em paralelo", "-", default=1, ge=1, le=200)
 
 
-class IdealScreen(Equipment[IdealScreenParams]):
+class IdealScreen(CapacityEquipment[IdealScreenParams]):
     """Peneira ideal por eficiência (King Cap. 4)."""
 
     type_id = "classification.ideal_screen"
-    version = "1"
+    version = "2"
     name = "Peneira ideal"
     inputs = ("feed",)
     outputs = ("oversize", "undersize")
