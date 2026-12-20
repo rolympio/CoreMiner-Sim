@@ -409,7 +409,7 @@ class SagMill(Equipment[SagMillParams]):
     """Moinho SAG/AG pelo balanço populacional Hoyer-Austin-King (King §5.8)."""
 
     type_id = "grinding.sag_mill"
-    version = "1"
+    version = "2"
     name = "Moinho SAG / Autógeno"
     inputs = ("feed",)
     outputs = ("product",)
@@ -465,21 +465,18 @@ class SagMill(Equipment[SagMillParams]):
         ) / jt
 
         cone_len = 0.5 * (p.centerline_length_m - p.belly_length_m)
-        cone_morrell = 0.5 * (p.centerline_length_m + p.belly_length_m)
         no_load_w = (
             1000.0
             * 1.68
             * (p.mill_diameter_m**2.05)
-            * ((phi_c * (0.667 * cone_morrell + p.belly_length_m)) ** 0.82)
+            * ((phi_c * (0.667 * cone_len + p.belly_length_m)) ** 0.82)
         )
         # Morrell (1996) net power
         omega_m = 2.0 * (2.9863 * phi_c - 2.2129 * phi_c**2 - 0.49267)
         alpha_m = jt * (omega_m - jt) / max(omega_m**2, 1e-9)
         phi_max = 0.954 - 0.135 * jt
         delta_m = phi_c * (1.0 - (1.0 - phi_max) * float(np.exp(-19.42 * (phi_max - phi_c))))
-        eff_len = p.belly_length_m * (
-            1.0 + 2.28 * jt * (1.0 - jt) * cone_morrell / p.belly_length_m
-        )
+        eff_len = p.belly_length_m * (1.0 + 2.28 * jt * (1.0 - jt) * cone_len / p.belly_length_m)
         power_morrell_w = 9.10 * (p.mill_diameter_m**2.5) * eff_len * rho_c * alpha_m * delta_m
         # Austin (1990) net power
         delta_a = phi_c * (1.0 - 0.1 / (2.0 ** (9.0 - 10.0 * phi_c)))
