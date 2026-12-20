@@ -1,7 +1,7 @@
 # CoreMiner AI Academy — Currículo Oficial (48 Videoaulas)
 
 **Canal institucional:** `CoreMiner | Engenharia Mineral`  
-**Coordenação editorial e audiovisual:** Muse (via Google Drive `1dUP7encbm3pKJLI0qYwxzdhqVID_BMU5`, preservando identidade visual `CoreMiner-identidade-oficial.png` — `DEC-20261219-IDENTIDADE`)  
+**Coordenação editorial e audiovisual:** Muse (via pasta privada do Google Drive configurada localmente em `COREMINER_DRIVE_ROOT_ID`, preservando identidade visual `CoreMiner-identidade-oficial.png` — `DEC-20261219-IDENTIDADE`)<br>
 **Idiomas:** PT-BR e EN (estrutura preparada para ES via `CM_LANG=pt|en|es`)  
 **Regra editorial obrigatória:** nenhuma aula pode anunciar funcionalidades ainda não implementadas/validadas nem apresentar animações conceituais como resultados reais do solver.
 

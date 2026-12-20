@@ -1,0 +1,15 @@
+{
+  "protocol_version": "2025-03-26",
+  "server_info": {
+    "name": "coreminer-mcp",
+    "version": "0.3.0"
+  },
+  "stdio_tools_count": 13,
+  "http_tools_count": 13,
+  "stdio_iterations": 12,
+  "stdio_residual_tph": 2.2120474341136287e-09,
+  "stdio_product_p80_um": 106.671556,
+  "http_product_p80_um": 106.671556,
+  "stdio_vs_http_abs_diff_um": 0.0,
+  "all_passed": true
+}
