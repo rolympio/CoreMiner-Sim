@@ -889,6 +889,10 @@ def test_comminution_models_sag_crushers_hpgr_and_gmil_grate() -> None:
     assert p_sag.solids_total_tph == pytest.approx(sag_feed.solids_total_tph)
     assert ind_sag["Potência líquida Austin (kW)"] > 0
     assert ind_sag["Potência líquida Morrell (kW)"] > 0
+    assert ind_sag["Potência líquida Austin (kW)"] == pytest.approx(4663.236313)
+    assert ind_sag["Energia específica (kWh/t)"] == pytest.approx(25.343676)
+    assert p_sag.solids_by_species_tph == pytest.approx(sag_feed.solids_by_species_tph)
+    assert p_sag.water_tph == pytest.approx(sag_feed.water_tph)
 
     # Britadores CRSH (standard & short_head), JAW1, GYRA e HPGR
     for unit in (
