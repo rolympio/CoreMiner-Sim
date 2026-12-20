@@ -160,3 +160,59 @@ def test_diagnosis_text_names_the_active_constraint_and_numbers() -> None:
         assert "30" in t
         assert key in t
         assert "não prova" in t
+
+
+def test_sio2_slope_positive_infeasible_says_f_at_most() -> None:
+    # Rico Fe 60/SiO2 10, ganga Fe 0/SiO2 2: Fe >= 50 -> f >= 0,833; SiO2 <= 5 -> f <= 0,375.
+    msgs = check_request(_two(60.0, 10.0, sio2_g=2.0, min_fe_percent=50.0, max_sio2_percent=5.0))
+    assert len(msgs) == 1
+    assert "f ≥ 0,833" in msgs[0]
+    assert "f ≤ 0,375" in msgs[0]
+    assert "nenhum f" not in msgs[0]
+
+
+def test_sio2_below_gangue_sio2_says_no_mixture() -> None:
+    msgs = check_request(_two(60.0, 10.0, sio2_g=2.0, min_fe_percent=50.0, max_sio2_percent=1.0))
+    assert len(msgs) == 1
+    assert "nenhuma mistura" in msgs[0]
+    assert "2" in msgs[0]
+
+
+def test_sio2_slope_zero_feasible_and_infeasible() -> None:
+    ok = _two(60.0, 3.0, sio2_g=3.0, min_fe_percent=50.0, max_sio2_percent=5.0)
+    assert check_request(ok) == []
+    bad = _two(60.0, 3.0, sio2_g=3.0, min_fe_percent=50.0, max_sio2_percent=2.0)
+    msgs = check_request(bad)
+    assert len(msgs) == 1
+    assert "nenhuma mistura" in msgs[0]
+    assert "3" in msgs[0]
+
+
+def test_fe_min_below_gangue_fe_clamps_f_to_zero() -> None:
+    req = _two(60.0, 10.0, fe_g=10.0, sio2_g=2.0, min_fe_percent=5.0, max_sio2_percent=1.0)
+    msgs = check_request(req)
+    assert len(msgs) == 1
+    assert "f ≥ 0,000" in msgs[0]
+
+
+def test_product_p80_equal_to_smallest_aperture_passes() -> None:
+    assert check_request(itabirito_request(product_p80_um=45.0)) == []
+
+
+def test_checks_state_mixing_line_hypothesis() -> None:
+    inconsistent = check_request(_two(65.0, 2.0, min_fe_percent=60.0, max_sio2_percent=1.5))[0]
+    ceiling = check_request(itabirito_request(min_fe_percent=70.0))[0]
+    for m in (inconsistent, ceiling):
+        assert "reta de mistura" in m
+        assert "hipótese, origem D" in m
+
+
+def test_diagnosis_with_missing_facts_does_not_raise() -> None:
+    req = itabirito_request()
+    for r in (
+        ConcentrationReason.NO_FEASIBLE,
+        ConcentrationReason.TIME_BUDGET,
+        ConcentrationReason.CANDIDATE_CAP,
+        ConcentrationReason.NO_TOPOLOGY,
+    ):
+        assert concentration_diagnosis(req, r)
