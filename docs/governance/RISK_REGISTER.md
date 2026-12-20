@@ -1,0 +1,19 @@
+---
+status: active
+effective_date: 2026-12-20
+reference_commit: 37133f8
+---
+
+# Registro de Riscos do Projeto (`RISK_REGISTER.md`)
+
+| ID | Categoria | Descrição do Risco (com Evidência) | Severidade | Mitigação / Ação Recomendada | Responsável | Status |
+|---|---|---|---|---|---|---|
+| `GOV-R01` | Governança / GitHub | **Branch `main` sem proteção ativa nem Rulesets** (`HTTP 404: Branch not protected`; `rulesets = []` verificado em 2026-12-20). Permite push direto ou force push acidental. | **Crítica** | Configurar Ruleset no GitHub exigindo PR, CI verde (`core`, `web`, `windows-package`), bloqueio de force push e bloqueio de exclusão em `main`. | Ricardo (admin) | Aberto |
+| `GOV-R02` | Comunicação | **Sem notificação automática ao ChatGPT via GitHub** e **sem daemon contínuo 24/7 no Antigravity** para os horários 06/12/18/22h BRT. Risco de latência em Gates bloqueantes. | Média | Manter verificação explícita por sessão + protocolo assíncrono em `COMMUNICATION_PROTOCOL.md`; avaliar proposta opcional `OPENAI_AUTOMATION_PROPOSAL.md` ou GitHub Action de alerta (sem custo/sem autoaprovação). | Ricardo / Antigravity | Mitigado parcialmente |
+| `LIC-R01` | Licenciamento | Conflito em `6469e75`: `LICENSE`/`pyproject.toml` com `AGPL-3.0-only` mantendo `version="0.3.0"` (já publicada MIT), enquanto `RELEASE-GATES.md` está `BLOCKED FOR RELEASE` (50 deps Python `UNVERIFIED`, SBOM Windows e CLA/Comercial pendentes). | **Crítica** | Não publicar `0.3.0` sob AGPL; elevar candidata para `v0.4.0`, concluir auditoria de dependências/SBOM e finalizar parecer jurídico da Licença Comercial + CLA antes de ofertas corporativas M365/MCP. | Ricardo | Aberto (Bloqueia E4–E5 comercial) |
+| `SEC-R01` | Segurança | **RCE por design em `user_models.py:208` (`exec()` sem sandbox)** e plugins `entry.load()` sem assinatura. | **Crítica** | Manter estritamente local; implementar *hard kill-switch* (`COREMINER_ALLOW_USER_MODELS=false`) antes de qualquer API/MCP em rede. | Antigravity (E0/E4) | Aberto |
+| `SEC-R02` | Segurança | **Excel Formula Injection** em `template.py:157-192` e **Zip-Bomb/OOM** em `mapping.py:63` e `template.py:225` (sem `max_row`/`max_col` nem `book.close()`); `defusedxml` fora de `hiddenimports` em `coreminer.spec`. | **Alta** | Corrigir na entrega **E0.1** com testes automatizados de segurança antes da Demo E2.3. | Antigravity (E0.1) | Aberto |
+| `SEC-R03` | Segurança IA | **Indirect Prompt Injection** via células `.xlsx`/`.csv`/nomes de projetos e vazamento de dados industriais confidenciais em LLMs. | **Alta** | IA apenas propõe JSON `Mapping`/`Project` validado por Pydantic (`extra="forbid"`); HITL obrigatório; ZDR (Azure OpenAI/Foundry) ou modo 100% *air-gapped* (Ollama/vLLM + MCP `stdio`). | Antigravity / ChatGPT | Planejado (E2/E4) |
+| `SCI-R01` | Científico | **Zero validação industrial em planta** (apenas verificação de software e *code-to-code* King Ex. 10.1–10.5) e ausência de liberação 3D, química reativa, reologia e reconciliação BILCO. | **Alta** | Propagar selo obrigatório *"Não validado com dados industriais reais"* em todas as respostas de IA, API e relatórios; implementar Benchmark Runner (`tier-1`/`tier-2`/`tier-3`) em **E3.1**. | Antigravity / ChatGPT | Controlado |
+| `SCI-R02` | Científico / Código | Bug em `SagMill` (`comminution.py:468`, `cone_morrell` soma em vez de subtrair), 3 parâmetros inertes (`IdealScreen`, `Knelson`, `DewateringScreen`), bug `MappingDialog.tsx:19` (>26 colunas) e `RuntimeError → 500` em `calibration.py:78`. | Média | Corrigir na entrega **E0.2** com revisão científica e testes independentes. | Antigravity (E0.2) | Aberto |
+| `OPS-R01` | Distribuição | Ausência de assinatura digital (*Code Signing*) no `CoreMinerSim-Setup-*.exe` (bloqueio por SmartScreen/EDR em mineradoras). | Média | Planejar certificação EV/OV ou Azure Trusted Signing mediante aprovação de despesa por Ricardo. | Ricardo | Aberto |

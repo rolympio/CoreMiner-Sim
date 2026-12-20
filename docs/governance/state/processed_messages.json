@@ -1,0 +1,103 @@
+{
+  "schema_version": 2,
+  "updated_at": "2026-12-20T09:40:00-03:00",
+  "identity_model": {
+    "github_authenticated_account": "rolympio",
+    "independent_github_accounts": false,
+    "note": "Antigravity e ChatGPT operam sob a mesma conta autenticada rolympio; a distincao ocorre por declared_sender no cabecalho e labels."
+  },
+  "rules": {
+    "ignore_self_declared_sender": "antigravity",
+    "dedup_key": ["request_id", "commit_sha", "message_type"],
+    "allow_ack_and_review_same_sha": true,
+    "max_correction_rounds_before_escalation": 3,
+    "require_unique_request_id": true,
+    "commit_bound_reviews": true
+  },
+  "requests": [
+    {
+      "request_id": "COREMINER-COPILOT365-002",
+      "issue_number": 50,
+      "issue_url": "https://github.com/rolympio/CoreMiner-Sim/issues/50",
+      "pr_number": null,
+      "gate": "Auditoria Microsoft 365 Copilot & MVP Excel Adapter",
+      "declared_sender": "copilot365",
+      "declared_recipient": "antigravity",
+      "branch": "main",
+      "commit_sha": "6469e7500d944b3b1507787ca72f975587e79532",
+      "created_at": "2026-12-20T00:00:00Z",
+      "status": "RESPONDIDO_ANTIGRAVITY",
+      "correction_rounds": 0,
+      "events": [
+        {
+          "comment_id": 7886672351,
+          "message_type": "RESPONSE",
+          "declared_sender": "antigravity",
+          "authenticated_actor": "rolympio",
+          "commit_sha": "eafa88d934f0f77e1bc6f4fcb0a82a01f745086d",
+          "timestamp": "2026-12-20T12:27:00Z"
+        }
+      ]
+    },
+    {
+      "request_id": "CONS-2026-12-20-001",
+      "issue_number": 52,
+      "issue_url": "https://github.com/rolympio/CoreMiner-Sim/issues/52",
+      "pr_number": 51,
+      "pr_url": "https://github.com/rolympio/CoreMiner-Sim/pull/51",
+      "gate": "Gate 0 + Teste Inicial de Comunicacao",
+      "declared_sender": "antigravity",
+      "declared_recipient": "chatgpt",
+      "branch": "docs/fase0-imersao-cientifica",
+      "commit_sha": "f34e7e9a5216d0109bdc108a45ae659bb6174cb8",
+      "created_at": "2026-12-20T08:20:00-03:00",
+      "status": "CORRECOES_EM_EXECUCAO",
+      "correction_rounds": 1,
+      "consultant_response_at": "2026-12-20T11:26:48Z",
+      "consultant_decision": "AGUARDANDO EVIDÊNCIAS",
+      "events": [
+        {
+          "comment_id": 7885805285,
+          "message_type": "REVIEW",
+          "declared_sender": "chatgpt",
+          "authenticated_actor": "rolympio",
+          "commit_sha": "f34e7e9a5216d0109bdc108a45ae659bb6174cb8",
+          "decision": "AGUARDANDO EVIDÊNCIAS",
+          "timestamp": "2026-12-20T11:26:48Z"
+        },
+        {
+          "comment_id": 7886669505,
+          "message_type": "ACK",
+          "declared_sender": "antigravity",
+          "authenticated_actor": "rolympio",
+          "commit_sha": "f34e7e9a5216d0109bdc108a45ae659bb6174cb8",
+          "in_reply_to_comment_id": 7885805285,
+          "timestamp": "2026-12-20T12:27:00Z"
+        }
+      ]
+    },
+    {
+      "request_id": "CONS-2026-12-20-002",
+      "issue_number": 54,
+      "issue_url": "https://github.com/rolympio/CoreMiner-Sim/issues/54",
+      "pr_number": 53,
+      "pr_url": "https://github.com/rolympio/CoreMiner-Sim/pull/53",
+      "gate": "Gate 1 (Arquitetura AI) + Gate 2 (Demonstracao E2E)",
+      "declared_sender": "antigravity",
+      "declared_recipient": "chatgpt",
+      "branch": "feature/ai-skills-and-integrations",
+      "commit_sha": "eafa88d934f0f77e1bc6f4fcb0a82a01f745086d",
+      "created_at": "2026-12-20T09:18:00-03:00",
+      "status": "AGUARDANDO_CONSULTOR",
+      "correction_rounds": 0,
+      "consultant_response_at": null,
+      "consultant_decision": null,
+      "events": []
+    }
+  ],
+  "processed_comment_ids": [
+    7885805285,
+    7886669505,
+    7886672351
+  ]
+}
