@@ -14,7 +14,7 @@ from coreminer.design.topology import (
 )
 from coreminer.design.topology.build import ENTRY_DILUTION_ID, ENTRY_SOLIDS_PERCENT
 from coreminer.equipment import load_equipment_types
-from coreminer.project import PortRef, Project, simulate
+from coreminer.project import PortRef, Project, SpeciesSpec, simulate
 from coreminer.solver.fixed_point import ConvergenceError
 from design_fixtures import itabirito_request
 
@@ -154,3 +154,49 @@ def test_product_port_exists_in_built_project(
         types = {u.id: u.type for u in project.units}
         assert port.port in load_equipment_types()[types[port.unit]].outputs
         assert not any(c.source == port for c in project.connections)
+
+
+def _with_species(project: Project, species: list[SpeciesSpec], columns: list[int]) -> Project:
+    """Mesmo projeto com outra lista de espécies; `columns` escolhe as colunas das alimentações
+    (-1 = coluna nova com zero)."""
+    feeds = [
+        f.model_copy(
+            update={
+                "solids_tph": [[row[c] if c >= 0 else 0.0 for c in columns] for row in f.solids_tph]
+            }
+        )
+        for f in project.feeds
+    ]
+    return project.model_copy(update={"species": species, "feeds": feeds})
+
+
+@pytest.mark.parametrize("description", ["Flotação reversa", "Separação magnética"])
+def test_species_order_does_not_change_the_result(grinding: Project, description: str) -> None:
+    t = next(t for t in TOPOLOGIES if t.description.startswith(description))
+    swapped = _with_species(grinding, grinding.species[::-1], [1, 0])
+    results = []
+    for g in (grinding, swapped):
+        port = product_port(t)
+        streams = simulate(build_candidate_project(t, g, middle(t))).streams
+        product = next(s for s in streams if s.source == port)
+        results.append((product.solids_tph, product.fe_percent, product.sio2_percent))
+    # Diferença só da tolerância do solver de reciclo (ordem de cálculo diferente).
+    assert results[1] == pytest.approx(results[0], rel=1e-6)
+
+
+def test_three_species_are_rejected_at_build_time(grinding: Project) -> None:
+    extra = SpeciesSpec(id="magnetita", density_t_m3=5.1, fe_percent=72.4, sio2_percent=0)
+    project = _with_species(grinding, [*grinding.species, extra], [0, 1, -1])
+    with pytest.raises(ValueError, match="exatamente 2 espécies"):
+        build_candidate_project(TOPOLOGIES[0], project, {}, entry_flows=(1.0, 1.0))
+
+
+def test_equal_fe_percent_is_rejected(grinding: Project) -> None:
+    species = [s.model_copy(update={"fe_percent": 30.0}) for s in grinding.species]
+    with pytest.raises(ValueError, match="mesmo teor de Fe"):
+        build_candidate_project(
+            TOPOLOGIES[0],
+            grinding.model_copy(update={"species": species}),
+            {},
+            entry_flows=(1.0, 1.0),
+        )

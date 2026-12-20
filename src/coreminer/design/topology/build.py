@@ -38,6 +38,12 @@ ENTRY_SOLIDS_PERCENT: dict[str, float] = {
     "deslime": 30.0,
 }
 
+# Constantes cinéticas da flotação reversa (1/min), hipótese, origem D: as mesmas do
+# exemplo de minério de ferro (`iron_ore_project` em coreminer/example.py, hematita 0,002 e
+# quartzo 0,14). A ganga flota; a espécie de Fe é deprimida.
+FLOTATION_RATE_VALUABLE_PER_MIN = 0.002
+FLOTATION_RATE_GANGUE_PER_MIN = 0.14
+
 # Sufixos das unidades internas da remoagem (misturador, moinho, ciclone).
 _REGRIND_PARTS = ("_misturador", "_moinho", "_ciclone")
 
@@ -108,7 +114,33 @@ def _overflow_flows(grinding: Project, overflow: PortRef) -> tuple[float, float]
     return stream.solids_tph, stream.water_tph
 
 
-def _params(t: Topology, values: Mapping[str, float], n_classes: int) -> dict[str, dict[str, Any]]:
+def _valuable_index(project: Project) -> int:
+    """Índice da espécie de Fe (maior `fe_percent`); a outra é a ganga.
+
+    Nesta etapa a síntese trata exatamente 2 espécies: os parâmetros por espécie da
+    flotação e da separação magnética são preenchidos a partir dessa distinção.
+    """
+    species = project.species
+    if len(species) != 2:
+        raise ValueError(
+            f"A síntese de concentração exige exatamente 2 espécies (Fe e ganga); "
+            f"o projeto tem {len(species)}"
+        )
+    fe = [s.fe_percent for s in species]
+    if fe[0] is None or fe[1] is None:
+        raise ValueError("Informe o fe_percent das 2 espécies")
+    if fe[0] == fe[1]:
+        raise ValueError("As 2 espécies têm o mesmo teor de Fe: não há espécie de Fe a concentrar")
+    return 0 if fe[0] > fe[1] else 1
+
+
+def _by_species(valuable: int, value: float, gangue: float) -> list[float]:
+    return [value, gangue] if valuable == 0 else [gangue, value]
+
+
+def _params(
+    t: Topology, values: Mapping[str, float], n_classes: int, valuable: int
+) -> dict[str, dict[str, Any]]:
     """Parâmetros por unidade: os de exemplo, sobrescritos pelas variáveis de projeto."""
     variables = {v.name: v for v in design_variables(t)}
     unknown = sorted(set(values) - set(variables))
@@ -123,6 +155,13 @@ def _params(t: Topology, values: Mapping[str, float], n_classes: int) -> dict[st
                 params[n.id + suffix] = types[kind].example_params(n_classes)
         else:
             params[n.id] = types[spec.equipment_type].example_params(n_classes)
+        # Os exemplos supõem [hematita, quartzo]; aqui a ordem vem das espécies do projeto.
+        if spec.equipment_type == "concentration.flotation":
+            params[n.id]["rate_per_min"] = _by_species(
+                valuable, FLOTATION_RATE_VALUABLE_PER_MIN, FLOTATION_RATE_GANGUE_PER_MIN
+            )
+        elif spec.equipment_type == "concentration.wet_drum_magnetic":
+            params[n.id]["magnetic_grade_by_species"] = _by_species(valuable, 1.0, 0.0)
     for name, value in values.items():
         v = variables[name]
         if not (math.isfinite(value) and v.low <= value <= v.high):
@@ -151,11 +190,12 @@ def build_candidate_project(
     valor de exemplo do equipamento. `entry_flows` = (sólidos, água) em t/h do overflow da
     moagem; sem ele, a moagem é simulada uma vez para obtê-lo.
     """
+    valuable = _valuable_index(grinding)
     errors = validate_topology(t)
     if errors:
         raise ValueError("Topologia inválida: " + "; ".join(errors))
     n_classes = len(grinding.apertures_um) + 1
-    params = _params(t, values, n_classes)
+    params = _params(t, values, n_classes, valuable)
     roles = _roles(t)
 
     units: list[UnitSpec] = [
