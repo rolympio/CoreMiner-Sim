@@ -21,13 +21,15 @@ from typing import Literal
 from zipfile import BadZipFile
 
 import numpy as np
+from defusedxml.common import DefusedXmlException
+from defusedxml.ElementTree import ParseError as XmlParseError
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 from openpyxl.utils.exceptions import InvalidFileException
 from pydantic import BaseModel, ConfigDict, Field
 
 from coreminer.sizing import SizeGrid
-from coreminer.spreadsheet import MAX_BYTES
+from coreminer.spreadsheet import MAX_BYTES, validate_xlsx_zip
 from coreminer.template import parse_number
 
 _MAX_ROWS = 2000
@@ -210,9 +212,17 @@ def _load_tabular(
         raise ValueError("Arquivo maior que 2 MB")
     lower = filename.casefold()
     if lower.endswith(".xlsx") or data[:2] == b"PK":
+        validate_xlsx_zip(data)
         try:
             book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-        except (BadZipFile, InvalidFileException, KeyError, OSError) as error:
+        except (
+            BadZipFile,
+            InvalidFileException,
+            KeyError,
+            OSError,
+            XmlParseError,
+            DefusedXmlException,
+        ) as error:
             raise ValueError("Arquivo Excel (.xlsx) inválido") from error
         try:
             names = [n for n in book.sheetnames if not n.startswith("_")]
@@ -322,9 +332,19 @@ def inspect_dataset(
             best_val_col = val_col
             best_kind = kind
 
-    preview = [
-        ["" if c is None else str(c) for c in row[:_PREVIEW_COLS]] for row in rows[:_PREVIEW_ROWS]
-    ]
+    flagged_locs = {w.location for w in security_warnings}
+    preview: list[list[str]] = []
+    for r_idx, row in enumerate(rows[:_PREVIEW_ROWS], start=1):
+        out_row: list[str] = []
+        for c_idx, cell in enumerate(row[:_PREVIEW_COLS], start=1):
+            if f"{chosen}!{get_column_letter(c_idx)}{r_idx}" in flagged_locs:
+                out_row.append("[TEXTO SUSPEITO REDIGIDO — VER SECURITY_WARNINGS]")
+            elif cell is None:
+                out_row.append("")
+            else:
+                text = str(cell)
+                out_row.append(text[:200] + ("…" if len(text) > 200 else ""))
+        preview.append(out_row)
     max_cols = max((len(r) for r in rows), default=0)
     return DatasetInspection(
         source_file=filename,

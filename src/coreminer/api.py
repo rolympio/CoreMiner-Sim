@@ -1,8 +1,11 @@
 """API HTTP local. Camada fina: o cálculo fica no núcleo, nunca aqui."""
 
 import base64
+import os
+from collections.abc import Awaitable, Callable
 from importlib.metadata import version
 from typing import Annotated, Any, Literal
+from urllib.parse import urlparse
 
 from fastapi import Body, FastAPI, Query, Request, Response
 from fastapi.exception_handlers import request_validation_exception_handler
@@ -31,10 +34,55 @@ from coreminer.user_models import (
     reload_models,
 )
 
+_MAX_HTTP_BODY_BYTES = 5_000_000
+_LOCAL_ORIGIN_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _is_allowed_origin(origin: str) -> bool:
+    extra = {
+        o.strip().rstrip("/")
+        for o in os.environ.get("COREMINER_ALLOWED_ORIGINS", "").split(",")
+        if o.strip()
+    }
+    normalized = origin.strip().rstrip("/")
+    if normalized in extra:
+        return True
+    parsed = urlparse(normalized)
+    return parsed.scheme in {"http", "https"} and (parsed.hostname or "") in _LOCAL_ORIGIN_HOSTS
+
+
 init_models_dir_from_env()
 app = FastAPI(title="CoreMiner Sim", version=version("coreminer"))
-# Sem autenticação: só atende a máquina local (o filtro de Host barra DNS rebinding).
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+_allowed_hosts = [
+    h.strip()
+    for h in os.environ.get("COREMINER_ALLOWED_HOSTS", "127.0.0.1,localhost,[::1]").split(",")
+    if h.strip()
+]
+# Sem autenticação: só atende a máquina local por padrão (Host + Origin barram DNS rebinding/CSRF).
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=_allowed_hosts)
+
+
+@app.middleware("http")
+async def _security_origin_and_size_guard(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    origin = request.headers.get("origin")
+    if origin and not _is_allowed_origin(origin):
+        return JSONResponse(
+            {"message": "Origem HTTP não autorizada para esta instância local do CoreMiner."},
+            status_code=403,
+        )
+    content_length = request.headers.get("content-length")
+    if content_length is not None:
+        try:
+            if int(content_length) > _MAX_HTTP_BODY_BYTES:
+                return JSONResponse(
+                    {"message": "Corpo da requisição excede o limite de 5 MB."},
+                    status_code=413,
+                )
+        except ValueError:
+            return JSONResponse({"message": "Cabeçalho Content-Length inválido."}, status_code=400)
+    return await call_next(request)
 
 
 class Health(BaseModel):

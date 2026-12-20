@@ -15,6 +15,8 @@ from collections.abc import Sequence
 from typing import Any
 from zipfile import BadZipFile
 
+from defusedxml.common import DefusedXmlException
+from defusedxml.ElementTree import ParseError as XmlParseError
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -25,7 +27,7 @@ from pydantic import BaseModel
 
 from coreminer.project import PortRef, Project, simulate
 from coreminer.solver.fixed_point import ConvergenceError
-from coreminer.spreadsheet import MAX_BYTES
+from coreminer.spreadsheet import validate_xlsx_zip
 
 TEMPLATE_ID = "coreminer-planilha-modelo"
 TEMPLATE_VERSION = 1
@@ -296,11 +298,17 @@ def _read_meta(book: Any) -> dict[str, Any]:
 
 def read_template(data: bytes, project: Project) -> ImportPreview:
     """Lê a planilha preenchida e devolve o que seria importado. Não altera o projeto."""
-    if len(data) > MAX_BYTES:
-        raise ValueError("Arquivo maior que 2 MB")
+    validate_xlsx_zip(data)
     try:
         book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-    except (BadZipFile, InvalidFileException, KeyError, OSError) as error:
+    except (
+        BadZipFile,
+        InvalidFileException,
+        KeyError,
+        OSError,
+        XmlParseError,
+        DefusedXmlException,
+    ) as error:
         raise ValueError("Arquivo Excel inválido") from error
     try:
         layout = _read_meta(book)
