@@ -576,6 +576,45 @@
         }
       }
     },
+    "/mcp": {
+      "post": {
+        "summary": "Mcp Endpoint",
+        "description": "Endpoint MCP Streamable HTTP (JSON-RPC 2.0) compartilhando o solver oficial.",
+        "operationId": "mcp_endpoint_mcp_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/calibrate/plitt": {
       "post": {
         "summary": "Calibrate",

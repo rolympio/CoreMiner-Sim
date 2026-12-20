@@ -239,10 +239,11 @@ def _load_tabular(
     if not lines:
         raise ValueError("Arquivo CSV/TSV vazio")
     sample = "\n".join(lines[:10])
-    if fmt == "tsv" or sample.count("\t") > max(sample.count(";"), sample.count(",")):
+    sample_no_dec = re.sub(r"\d,\d", "", sample)
+    if fmt == "tsv" or sample.count("\t") > max(sample.count(";"), sample_no_dec.count(",")):
         delim = "\t"
         fmt = "tsv"
-    elif sample.count(";") >= sample.count(","):
+    elif sample.count(";") >= sample_no_dec.count(","):
         delim = ";"
     else:
         delim = ","

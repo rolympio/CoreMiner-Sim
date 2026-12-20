@@ -18,6 +18,7 @@ from coreminer.design.schema import DesignRequest, DesignResult
 from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.mapping import Mapping, SheetView, inspect_sheet, read_mapped
+from coreminer.mcp_server import handle_jsonrpc_message
 from coreminer.project import SUPPORTED_FORMAT_VERSION, Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
@@ -249,6 +250,15 @@ class CalibrationResult(BaseModel):
     rms_before_percent: float
     rms_after_percent: float
     warning: str = ""
+
+
+@app.post("/mcp")
+def mcp_endpoint(payload: dict[str, Any]) -> Response:
+    """Endpoint MCP Streamable HTTP (JSON-RPC 2.0) compartilhando o solver oficial."""
+    reply = handle_jsonrpc_message(payload)
+    if reply is None:
+        return Response(status_code=202)
+    return JSONResponse(reply)
 
 
 @app.post("/api/calibrate/plitt", responses={400: {"model": SimulationError}})
