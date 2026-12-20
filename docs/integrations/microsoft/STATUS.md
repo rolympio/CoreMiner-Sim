@@ -2,10 +2,10 @@
 
 **Ponto de sincronização oficial com o OpenAI Codex**
 
-- **Data e hora:** `2026-12-20T15:25:00-03:00` (`2026-12-20T18:25:00Z`)
+- **Data e hora:** `2026-12-20T15:38:00-03:00` (`2026-12-20T18:38:00Z`)
 - **Worktree exclusivo:** `D:\Repos\CoreMiner-M365`
 - **Branch exclusiva:** `feature/excel-copilot-validation`
-- **Pull Request:** [#57](https://github.com/rolympio/CoreMiner-Sim/pull/57) (em **Draft**, redirecionado para base `main` após merge dos PRs #53 e #55)
+- **Pull Request:** [#57](https://github.com/rolympio/CoreMiner-Sim/pull/57) (em **Draft**, base `main`, CI **4/4 VERDE** em `32acb04` — nova execução CI será acompanhada após este commit TLS)
 - **Escopo modificado:** estritamente restrito a `integrations/excel/`, `integrations/microsoft/`, `integrations/copilot-studio/`, `docs/integrations/microsoft/`, `examples/microsoft/` e `tests/integrations/microsoft/` (**zero alterações em `src/coreminer/`, `science/parametros-capacidade`, PRs #51/#53/#55, `LICENSE` ou `pyproject.toml`**).
 
 ---
@@ -44,17 +44,18 @@ Em atendimento integral ao parecer técnico do Codex (`Parecer-backend-PR57.md` 
 | `npm run build` (`integrations/excel`) | **PASSOU (0 erros)** | Ícones 16/32/64/80 e bundle `dist/taskpane.js` gerados. |
 | `npm run typecheck` (`tsc --noEmit --strict`) | **PASSOU (0 erros)** | Validado com `@types/office-js` e `@types/node`. |
 | `npm run validate:manifest` | **PASSOU** | `manifest.xml` válido (HTTPS-only, pt-BR, GUID, ícones). |
-| `npm test` (`excel-addin.test.ts` + `m365-manifests.test.ts` + `proxy-security.test.ts`) | **16/16 PASSED (0 falhas)** | Confirma `targetHits == beforeHits` para `Host` inválido, `Origin` externo/`null`/ausente/porta incorreta/esquema divergente/`X-Forwarded-*`, `/api/user-models/reload` (`403`), `GET /mcp` (`405`), `413` (>5 MB), destino não-loopback recusado e repasse de `Origin` validado. |
-| `npm run test:backend` (`backend-integration.test.ts`) | **5/5 PASSED (0 falhas)** | Testes diretos (`API_BASE`) preservados + testes pelo próprio `PROXY_BASE` (com `Origin` explícito) contra `uvicorn` real (`COREMINER_DISABLE_USER_MODELS=1`): circuito exemplo (`12` iter, `P80 = 106,67155647799014 µm`, resíduo `2,212e-9 t/h`, 5 correntes, `MCP == REST`), 5 funções, Feed `206,9383 µm`, Underflow `NON_MONOTONIC_PASSING`, `Underflow!D16` `SUSPICIOUS_TEXT_IN_CELL` redigido, e rejeições `403`/`405` pelo proxy + `file_path` bloqueado. |
+| `npm test` (`excel-addin.test.ts` + `m365-manifests.test.ts` + `proxy-security.test.ts`) | **17/17 PASSED (0 falhas)** | Confirma `targetHits == beforeHits` para `Host` inválido, `Origin` externo/`null`/ausente/porta incorreta/esquema divergente/`X-Forwarded-*`, `/api/user-models/reload` (`403`), `GET /mcp` (`405`), `413` (>5 MB), destino não-loopback recusado, repasse de `Origin` validado **e modo HTTPS TLS real** com certificado efêmero (`rejectUnauthorized: true`, bloqueio de downgrade `http://` → `403`, bloqueio de `Host` forjado via TLS → `400` e bloqueio de rota administrativa sobre HTTPS). |
+| `npm run test:backend` (`backend-integration.test.ts`) | **6/6 PASSED (0 falhas)** | Testes diretos (`API_BASE`) preservados + testes pelo próprio `PROXY_BASE` (HTTP e **HTTPS TLS real** contra `uvicorn` real com `COREMINER_DISABLE_USER_MODELS=1`): circuito exemplo (`12` iter, `P80 = 106,67155647799014 µm`, resíduo `2,212e-9 t/h`, 5 correntes, `MCP == REST`), 5 funções, Feed `206,9383 µm`, Underflow `NON_MONOTONIC_PASSING`, `Underflow!D16` `SUSPICIOUS_TEXT_IN_CELL` redigido, rejeições `403`/`405` e `file_path` bloqueado, **inclusive ponta a ponta sobre HTTPS TLS real**. |
 | `node examples/microsoft/reproduce_audit002_via_excel_client.mjs` | **PASSOU** | `original_audit_xlsx_checked: true`, `underflow_d16_flagged_and_redacted: true`, `mcp_equals_rest: true`. |
+| **GitHub Actions CI (PR #57 → `main`, SHA `32acb04`)** | **4/4 PASSED** | `core` (`1m14s`), `inventory` (`20s`), `web` (`23s`), `windows-package` (`1m41s`). |
 
 ---
 
 ## 3. Separação Honesta de Níveis de Validação
 
-- **Validado agora (Node.js + backend Python real + proxy endurecido):** comunicação HTTP/MCP, 5 funções do painel, paridade exata do circuito demonstrativo, Auditoria 002 (`Underflow!D16` e `NON_MONOTONIC_PASSING`), bloqueios de segurança de `Host`/`Origin`/rotas/métodos/`file_path` no proxy e na API.
-- **Ainda NÃO validado nesta rodada:**
-  - Carregamento/sideload real do `manifest.xml` dentro do **Excel Desktop `ProPlus2024Volume`** via Office.js (exige certificado HTTPS local confiável e Pasta Compartilhada Confiável — não criados automaticamente por segurança).
+- **Validado agora (Node.js + backend Python real + proxy endurecido em HTTP e HTTPS TLS real):** comunicação HTTP/HTTPS/MCP, 5 funções do painel, paridade exata do circuito demonstrativo (`12` iter, `P80 = 106,67155647799014 µm`), Auditoria 002 (`Underflow!D16` e `NON_MONOTONIC_PASSING`), bloqueios de segurança de `Host`/`Origin`/downgrade `http://`/rotas/métodos/`file_path` no proxy e na API.
+- **Ainda NÃO validado nesta rodada (fronteira de ambiente verificada em `IS_ADMIN=False`):**
+  - Carregamento/sideload real do `manifest.xml` dentro do **Excel Desktop `ProPlus2024Volume`** via Office.js: serviço `LanmanServer` ativo e chave `HKCU:\Software\Microsoft\Office\16.0\WEF\TrustedCatalogs` presente, porém sem compartilhamento SMB de usuário e sem certificado raiz confiável instalado (ambos exigem aprovação interativa/elevação do mantenedor — **não** contornados nem criados automaticamente por segurança).
   - Autenticação **Microsoft Entra ID** (NAA no Excel / `OAuthPluginVault` no M365 Copilot).
   - Invocação autenticada do solver a partir do **Microsoft 365 Copilot** (conta pessoal MSA no Edge não suporta Agentes Declarativos nem API Plugins).
 

@@ -346,9 +346,10 @@ export function startDevServer() {
   const port = parseLocalPort(process.env.COREMINER_EXCEL_PORT, 3443);
   const backendUrl = validateBackendUrl(process.env.COREMINER_API_URL ?? 'http://127.0.0.1:8000');
 
-  const certFile = resolve(rootDir, '.certs/localhost.pem');
-  const keyFile = resolve(rootDir, '.certs/localhost-key.pem');
-  const hasTls = existsSync(certFile) && existsSync(keyFile);
+  const disableTls = process.env.COREMINER_EXCEL_DISABLE_TLS === '1';
+  const certFile = resolve(rootDir, process.env.COREMINER_EXCEL_CERT_PATH || '.certs/localhost.pem');
+  const keyFile = resolve(rootDir, process.env.COREMINER_EXCEL_KEY_PATH || '.certs/localhost-key.pem');
+  const hasTls = !disableTls && existsSync(certFile) && existsSync(keyFile);
   const scheme = hasTls ? 'https' : 'http';
 
   const handler = createRequestHandler({

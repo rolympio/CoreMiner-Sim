@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { request as httpsRequest } from 'node:https';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -81,6 +83,7 @@ describe('Integração real: Cliente Excel + Proxy mesma origem + Backend CoreMi
         ...process.env,
         COREMINER_EXCEL_PORT: String(PROXY_PORT),
         COREMINER_API_URL: API_BASE,
+        COREMINER_EXCEL_DISABLE_TLS: '1',
       },
       stdio: 'ignore',
     });
@@ -287,5 +290,194 @@ describe('Integração real: Cliente Excel + Proxy mesma origem + Backend CoreMi
       headers: { Origin: PROXY_ORIGIN },
     });
     assert.equal(badMethodViaProxy.status, 405);
+  });
+
+  it('executa simulação oficial do solver ponta a ponta sobre HTTPS TLS real (dev-server -> uvicorn)', async (t) => {
+    const opensslCandidates = [
+      process.env.OPENSSL_BIN,
+      'openssl',
+      'C:\\Program Files\\Git\\usr\\bin\\openssl.exe',
+    ].filter((c): c is string => Boolean(c));
+    let opensslBin: string | null = null;
+    for (const bin of opensslCandidates) {
+      if (bin !== 'openssl' && !existsSync(bin)) {
+        continue;
+      }
+      try {
+        execFileSync(bin, ['version'], { stdio: 'ignore', windowsHide: true });
+        opensslBin = bin;
+        break;
+      } catch {
+        // tenta próximo
+      }
+    }
+    if (!opensslBin) {
+      t.skip('OpenSSL não disponível para teste TLS real');
+      return;
+    }
+
+    const HTTPS_PORT = 18775;
+    const HTTPS_ORIGIN = `https://localhost:${HTTPS_PORT}`;
+    const certDir = mkdtempSync(join(tmpdir(), 'coreminer-backend-tls-'));
+    const certPath = join(certDir, 'localhost.pem');
+    const keyPath = join(certDir, 'localhost-key.pem');
+    let httpsProxy: ChildProcess | null = null;
+
+    const tlsCall = (method: string, path: string, headers: Record<string, string>, body?: string) =>
+      new Promise<{ status: number; body: string }>((resolvePromise, reject) => {
+        const req = httpsRequest(
+          {
+            hostname: 'localhost',
+            port: HTTPS_PORT,
+            method,
+            path,
+            headers,
+            ca: readFileSync(certPath, 'utf8'),
+            rejectUnauthorized: true,
+          },
+          (res) => {
+            let data = '';
+            res.setEncoding('utf8');
+            res.on('data', (chunk) => {
+              data += chunk;
+            });
+            res.on('end', () => resolvePromise({ status: res.statusCode ?? 0, body: data }));
+          },
+        );
+        req.on('error', reject);
+        if (body) {
+          req.write(body);
+        }
+        req.end();
+      });
+
+    try {
+      execFileSync(
+        opensslBin,
+        [
+          'req',
+          '-x509',
+          '-newkey',
+          'rsa:2048',
+          '-sha256',
+          '-days',
+          '1',
+          '-nodes',
+          '-keyout',
+          keyPath,
+          '-out',
+          certPath,
+          '-subj',
+          '/CN=localhost',
+          '-addext',
+          'subjectAltName=DNS:localhost,IP:127.0.0.1',
+        ],
+        { stdio: 'ignore', windowsHide: true },
+      );
+
+      httpsProxy = spawn(process.execPath, [resolve(excelDir, 'scripts/dev-server.mjs')], {
+        cwd: excelDir,
+        windowsHide: true,
+        env: {
+          ...process.env,
+          COREMINER_EXCEL_PORT: String(HTTPS_PORT),
+          COREMINER_API_URL: API_BASE,
+          COREMINER_EXCEL_CERT_PATH: certPath,
+          COREMINER_EXCEL_KEY_PATH: keyPath,
+        },
+        stdio: 'ignore',
+      });
+
+      let ready = false;
+      for (let i = 0; i < 60; i += 1) {
+        try {
+          const r = await tlsCall('GET', '/taskpane.html', { Host: `localhost:${HTTPS_PORT}` });
+          if (r.status === 200) {
+            ready = true;
+            break;
+          }
+        } catch {
+          // aguarda boot
+        }
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      assert(ready, 'Proxy HTTPS não iniciou contra backend real');
+
+      const health = await tlsCall('GET', '/coreminer-api/api/health', {
+        Host: `localhost:${HTTPS_PORT}`,
+      });
+      assert.equal(health.status, 200);
+      assert.equal((JSON.parse(health.body) as { status: string }).status, 'ok');
+
+      const exResp = await tlsCall('GET', '/coreminer-api/api/projects/example', {
+        Host: `localhost:${HTTPS_PORT}`,
+      });
+      assert.equal(exResp.status, 200);
+      const project = JSON.parse(exResp.body) as Record<string, unknown>;
+
+      // Simulação oficial via MCP sobre HTTPS TLS real
+      const mcpBody = JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'run_simulation', arguments: { project } },
+      });
+      const simResp = await tlsCall(
+        'POST',
+        '/coreminer-api/mcp',
+        {
+          Host: `localhost:${HTTPS_PORT}`,
+          Origin: HTTPS_ORIGIN,
+          'Content-Type': 'application/json',
+        },
+        mcpBody,
+      );
+      assert.equal(simResp.status, 200);
+      const rpc = JSON.parse(simResp.body) as {
+        result: {
+          structuredContent: {
+            result: {
+              iterations: number;
+              global_residual_tph: number;
+              streams: Array<{ p80_um?: number | null }>;
+            };
+          };
+        };
+      };
+      const sim = rpc.result.structuredContent.result;
+      assert.equal(sim.iterations, 12);
+      assert.equal(sim.streams.length, 5);
+      assert(sim.global_residual_tph < 1e-8);
+      const lastP80 = sim.streams.at(-1)?.p80_um;
+      assert(typeof lastP80 === 'number' && Math.abs(lastP80 - 106.67155647799014) < 1e-9);
+
+      // Downgrade de esquema e rota administrativa bloqueados sobre HTTPS real
+      const downgrade = await tlsCall(
+        'POST',
+        '/coreminer-api/mcp',
+        {
+          Host: `localhost:${HTTPS_PORT}`,
+          Origin: `http://localhost:${HTTPS_PORT}`,
+          'Content-Type': 'application/json',
+        },
+        mcpBody,
+      );
+      assert.equal(downgrade.status, 403);
+
+      const adminReload = await tlsCall(
+        'POST',
+        '/coreminer-api/api/user-models/reload',
+        {
+          Host: `localhost:${HTTPS_PORT}`,
+          Origin: HTTPS_ORIGIN,
+          'Content-Type': 'application/json',
+        },
+        '{}',
+      );
+      assert.equal(adminReload.status, 403);
+    } finally {
+      httpsProxy?.kill();
+      rmSync(certDir, { recursive: true, force: true });
+    }
   });
 });
