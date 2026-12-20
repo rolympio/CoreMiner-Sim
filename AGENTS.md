@@ -2,7 +2,8 @@
 
 **Repositório:** `rolympio/CoreMiner-Sim` | **Mantenedor:** Ricardo Olympio de Freitas  
 **Base de conhecimento curada:** [docs/knowledge/COREMINER_OVERVIEW.md](docs/knowledge/COREMINER_OVERVIEW.md)  
-**Skill principal do projeto:** `.agents/skills/coreminer-project-expert/SKILL.md`
+**Governança multi-agente e ADRs:** [docs/governance/GOVERNANCE.md](docs/governance/GOVERNANCE.md) e [docs/adr/README.md](docs/adr/README.md)  
+**Skills principais:** `.agents/skills/coreminer-project-expert/SKILL.md`, `coreminer-agent-governance`, `coreminer-consultant-communication`
 
 Estas regras aplicam-se obrigatoriamente a todas as sessões futuras de agentes (Antigravity, Codex, Claude Code, GitHub Copilot, OpenCode ou equivalentes).
 
