@@ -582,7 +582,7 @@
         "csv_gt_500b": true
       },
       "actual": {
-        "xlsx_bytes": 11472,
+        "xlsx_bytes": 11473,
         "csv_bytes": 7422,
         "global_residual_tph": 2.842170943040401e-14
       },
@@ -623,6 +623,10 @@
           "max_candidates": {
             "requested": 60,
             "applied": 40
+          },
+          "evaluations_per_candidate": {
+            "requested": 30,
+            "applied": 10
           }
         },
         "budget_notice": "Orçamento rápido (exploratório, menos robusto): moagem da Etapa 1 com popsize 4 e maxiter 3. Avaliações por candidato: 10. O teto de tempo só é verificado entre candidatos: a fase de moagem não é interrompida.",

@@ -57,6 +57,7 @@ VALIDATION_NOTICE = (
 # acima deles é rebaixado numa cópia e o resultado informa.
 MCP_MAX_TIME_BUDGET_S = 120.0
 MCP_MAX_CANDIDATES = 40
+MCP_MAX_EVALUATIONS_PER_CANDIDATE = 100  # o mesmo teto do HTTP (/mcp usa este manipulador)
 # Orçamentos (popsize, maxiter) do projeto da moagem da Etapa 1, que não é coberto pelo
 # teto de tempo da síntese; o rápido da síntese é o dos benchmarks da Etapa 2.
 _OPT_FAST, _OPT_STANDARD = (5, 8), (8, 25)
@@ -308,19 +309,17 @@ def _tool_synthesize_circuit(args: dict[str, Any]) -> dict[str, Any]:
     fast = _fast_arg(args, default=True)
     overrides = {k: args[k] for k in ("time_budget_s", "max_candidates") if k in args}
     requested = ConcentrationRequest.model_validate({**raw, **overrides})
+    evals_cap = _SYNTH_FAST_EVALS if fast else MCP_MAX_EVALUATIONS_PER_CANDIDATE
     caps = {
         key: {"requested": getattr(requested, key), "applied": cap}
         for key, cap in (
             ("time_budget_s", MCP_MAX_TIME_BUDGET_S),
             ("max_candidates", MCP_MAX_CANDIDATES),
+            ("evaluations_per_candidate", evals_cap),
         )
         if getattr(requested, key) > cap
     }
     update: dict[str, Any] = {key: c["applied"] for key, c in caps.items()}
-    if fast:
-        update["evaluations_per_candidate"] = min(
-            requested.evaluations_per_candidate, _SYNTH_FAST_EVALS
-        )
     effective = requested.model_copy(update=update)
     popsize, maxiter = _SYNTH_FAST if fast else _OPT_STANDARD
     t0 = time.perf_counter()
@@ -606,7 +605,11 @@ TOOL_SPECS: list[dict[str, Any]] = [
         "description": (
             "Sintetiza circuitos de concentração de ferro (CCDS Etapa 2): moagem da Etapa 1, "
             "topologias da gramática, simulação no solver oficial e ranking comparativo. "
-            "Tetos do servidor: time_budget_s <= 120 e max_candidates <= 40 (informados)."
+            "Tetos do servidor: time_budget_s <= 120, max_candidates <= 40 e "
+            "evaluations_per_candidate <= 100 (10 no modo rápido), informados no resultado. "
+            "Uma chamada viável pode levar cerca de 2 min: a moagem roda antes e o teto de "
+            "tempo só é verificado entre candidatos; clientes com timeout de 60 s devem "
+            "reduzir time_budget_s."
         ),
         "inputSchema": {
             "type": "object",

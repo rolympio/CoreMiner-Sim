@@ -70,7 +70,8 @@ def test_synthesize_early_rejection_through_jsonrpc() -> None:
 
 def test_synthesize_caps_time_and_candidates_on_server() -> None:
     request = dict(IMPOSSIBLE, time_budget_s=3600.0, max_candidates=200)
-    out = _call("synthesize_circuit", {"request": request})["result"]["structuredContent"]
+    args = {"request": request, "fast": False}  # sem o corte do modo rápido
+    out = _call("synthesize_circuit", args)["result"]["structuredContent"]
     assert request["time_budget_s"] == 3600.0  # a cópia do chamador não é alterada
     search = out["result"]["search"]
     assert search["time_budget_s"] == mcp.MCP_MAX_TIME_BUDGET_S == 120.0
@@ -82,7 +83,8 @@ def test_synthesize_caps_time_and_candidates_on_server() -> None:
     assert sum("Teto do servidor MCP" in line for line in out["result"]["experimental"]) == 2
     # Argumentos de topo substituem o pedido e também passam pelos tetos.
     out = _call(
-        "synthesize_circuit", {"request": IMPOSSIBLE, "time_budget_s": 30.0, "max_candidates": 5}
+        "synthesize_circuit",
+        {"request": IMPOSSIBLE, "time_budget_s": 30.0, "max_candidates": 5, "fast": False},
     )["result"]["structuredContent"]
     assert out["result"]["search"]["time_budget_s"] == 30.0
     assert out["result"]["search"]["max_candidates"] == 5
@@ -105,8 +107,25 @@ def test_synthesize_fast_and_standard_budgets(monkeypatch: pytest.MonkeyPatch) -
         "structuredContent"
     ]
     assert calls == [(4, 3), (8, 25)]
+    assert body["evaluations_per_candidate"] == 200  # a cópia do chamador não é alterada
     assert fast["result"]["search"]["evaluations_per_candidate"] == 10
-    assert std["result"]["search"]["evaluations_per_candidate"] == 200
+    assert std["result"]["search"]["evaluations_per_candidate"] == 100
+    assert mcp.MCP_MAX_EVALUATIONS_PER_CANDIDATE == 100
+    evals = "evaluations_per_candidate"
+    assert fast["memory"]["mcp_caps"][evals] == {"requested": 200, "applied": 10}
+    assert std["memory"]["mcp_caps"][evals] == {"requested": 200, "applied": 100}
+    for out in (fast, std):
+        assert any(
+            "Teto do servidor MCP" in line and evals in line
+            for line in out["result"]["experimental"]
+        )
+    # Abaixo do teto, o modo padrão mantém o pedido e não informa teto.
+    below = itabirito_request(evaluations_per_candidate=50).model_dump(mode="json")
+    low = _call("synthesize_circuit", {"request": below, "fast": False})["result"][
+        "structuredContent"
+    ]
+    assert low["result"]["search"]["evaluations_per_candidate"] == 50
+    assert evals not in low["memory"]["mcp_caps"]
     assert fast["fast_budget"] is True
     assert std["fast_budget"] is False
     assert "padrão" in std["budget_notice"]
