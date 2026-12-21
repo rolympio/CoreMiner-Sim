@@ -1,0 +1,112 @@
+{
+  "registered_equipment_count": 55,
+  "validation_disclaimer": "Resultados de verificação de software e testes sintéticos. Modelos não validados com dados industriais reais de planta.",
+  "cases": [
+    {
+      "id": 1,
+      "name": "Balanço simples (mixer + splitter)",
+      "status": "OK",
+      "classification": "verificacao_numerica",
+      "elapsed_ms": 0.95,
+      "iterations": 0,
+      "global_residual_tph": 0.0,
+      "warnings": [],
+      "first_solids_tph": 40.0,
+      "second_solids_tph": 60.0,
+      "fe_percent": 0.0,
+      "sio2_percent": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Classificação Plitt (cyclone_battery, alertas hidráulicos)",
+      "status": "OK_ALERTA_HIDRAULICO_VERIFICADO",
+      "classification": "verificacao_numerica_nao_aprovacao_fisica",
+      "elapsed_ms": 0.6,
+      "iterations": 0,
+      "global_residual_tph": 0.0,
+      "warnings": [
+        "cyc: pressão alta (699.9 kPa > 250 kPa): confira a vazão por ciclone ou use uma bateria em paralelo",
+        "cyc: Cv no underflow alto (53.0% > 50%): risco de cordão (roping); aumente o ápex ou a diluição"
+      ],
+      "overflow_solids_tph": 6.6458,
+      "underflow_solids_tph": 293.3542
+    },
+    {
+      "id": 3,
+      "name": "Moagem aberta (ball_mill_pbm)",
+      "status": "OK",
+      "classification": "verificacao_numerica",
+      "elapsed_ms": 0.54,
+      "iterations": 0,
+      "global_residual_tph": 0.0,
+      "product_p80_um": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Circuito fechado de moagem (example_project)",
+      "status": "OK",
+      "classification": "verificacao_numerica",
+      "elapsed_ms": 2.52,
+      "iterations": 12,
+      "global_residual_tph": 2.2120474341136287e-09,
+      "product_solids_tph": 100.0,
+      "product_p80_um": 106.67
+    },
+    {
+      "id": 5,
+      "name": "Pelotamento fechado (pelletizing_project)",
+      "status": "OK",
+      "classification": "verificacao_numerica",
+      "elapsed_ms": 1.18,
+      "iterations": 3,
+      "global_residual_tph": 8.526512829121202e-14,
+      "product_solids_tph": 100.0,
+      "product_p80_um": 13516.84
+    },
+    {
+      "id": 6,
+      "name": "Minério de ferro 8 blocos (iron_ore_project)",
+      "status": "OK",
+      "classification": "verificacao_numerica",
+      "elapsed_ms": 3.8,
+      "iterations": 7,
+      "global_residual_tph": 2.842170943040401e-14,
+      "concentrate_solids_tph": 153.7035,
+      "concentrate_fe_pct": 68.78
+    },
+    {
+      "id": 7,
+      "name": "Falha de convergência intencional (reciclo 100%)",
+      "status": "EXPECTED_CONVERGENCE_ERROR",
+      "classification": "verificacao_fail_fast",
+      "elapsed_ms": 66.22,
+      "error_message": "O reciclo não convergiu (laço fechado em div → mix). Verifique se todo material tem por onde sair: divisor devolvendo 100%, ou corte menor que o produto que o circuito consegue gerar. Detalhe: Wegstein não convergiu em 1000 iterações; resíduo=50"
+    },
+    {
+      "id": 8,
+      "name": "Calibração Plitt sintética (calibrate_cyclone)",
+      "status": "OK",
+      "classification": "verificacao_sintetica",
+      "elapsed_ms": 3.87,
+      "rms_before_pct": 0.180171,
+      "rms_after_pct": 1e-06,
+      "factors": {
+        "d50_factor": 1.19009,
+        "split_factor": 1.0,
+        "sharpness_factor": 1.29511,
+        "pressure_factor": 1.0
+      }
+    },
+    {
+      "id": 9,
+      "name": "CCDS Projeto inverso (design_grinding, direct)",
+      "status": "infeasible",
+      "classification": "verificacao_experimental_ccds",
+      "elapsed_ms": 0.06,
+      "target_p80_um": 150.0,
+      "achieved_p80_um": 0.0,
+      "specific_energy_kwh_t": 0.0,
+      "circulating_load_pct": 0.0
+    }
+  ]
+}

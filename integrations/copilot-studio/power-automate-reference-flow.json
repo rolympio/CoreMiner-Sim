@@ -1,0 +1,41 @@
+{
+  "name": "CoreMiner-Lab-Report-Validation-Reference-Flow",
+  "status": "reference_template_not_deployed",
+  "requires_power_platform_premium": true,
+  "requires_human_approval": true,
+  "zero_cost_note": "Template documental de referência. Conectores HTTP/Custom Connector exigem Power Platform Premium e NÃO foram contratados nem implantados.",
+  "trigger": {
+    "connector": "SharePoint (Standard)",
+    "event": "When a file is created (properties only)",
+    "scope": "Biblioteca autorizada de relatórios sintéticos/laboratoriais (sem indexação indiscriminada)"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "action": "Get file content (SharePoint)",
+      "note": "Nunca sobrescreve o arquivo original."
+    },
+    {
+      "step": 2,
+      "action": "CoreMiner Custom Connector -> POST /mcp (inspect_dataset)",
+      "security": "Bloqueia file_path, aplica COREMINER_DISABLE_USER_MODELS=1 e sinaliza SUSPICIOUS_TEXT_IN_CELL."
+    },
+    {
+      "step": 3,
+      "action": "Teams -> Post adaptive card and wait for a response",
+      "card_template": "adaptive-card-human-approval.json",
+      "note": "Obrigatório antes de simular ou exportar."
+    },
+    {
+      "step": 4,
+      "condition": "decision == 'approve_simulation'",
+      "action": "CoreMiner Custom Connector -> POST /api/simulate + POST /api/export/xlsx",
+      "note": "Executa exclusivamente o solver oficial Wegstein."
+    },
+    {
+      "step": 5,
+      "action": "SharePoint -> Create file (nova pasta de resultados)",
+      "note": "Preserva o arquivo original intacto e inclui aviso de ausência de validação industrial."
+    }
+  ]
+}

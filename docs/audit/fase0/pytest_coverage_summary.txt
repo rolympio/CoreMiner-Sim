@@ -1,0 +1,40 @@
+CoreMiner-Sim — Reproducible Test & Coverage Summary (Fase Zero / Gate 0)
+==========================================================================
+Base commit: 6469e7500d944b3b1507787ca72f975587e79532 (package version 0.3.0)
+Audit date: 2026-12-20
+Environment: Windows 11, Python 3.12.10, pytest 9.2.0, uv 0.13.9, Node v26.13.1
+
+1. Standard Python Test Suite (`uv run --no-sync pytest -q`)
+--------------------------------------------------------------------------
+Result: 425 passed, 3 deselected (@pytest.mark.slow) in 206.70s
+Coverage: 95% total (5,057 statements, 261 missed)
+100% coverage modules:
+  api.py, project.py, sizing.py, stream.py, equipment.py, example.py,
+  solver/circuit.py, solver/fixed_point.py, design/schema.py,
+  design/search.py, design/mill.py, design/energy.py, design/diagnose.py,
+  design/completeness.py, equipments/grinding.py, pelletizing.py,
+  separation.py, custom.py
+
+2. Slow Test Suite (`uv run --no-sync pytest -m slow -v --no-cov`)
+--------------------------------------------------------------------------
+tests/test_design_benchmarks.py::test_benchmark_5_direct_ignores_seed_full_design PASSED [ 33%]
+tests/test_design_memory.py::test_default_budget_meets_target_for_several_seeds PASSED [ 66%]
+tests/test_design_search.py::test_shgo_designs_with_default_budget PASSED [100%]
+Result: 3 passed, 425/446 deselected in 35.72s
+
+Total Python tests passing: 428 / 428 (100% pass rate on Gate 0 base)
+
+3. Static Analysis & Frontend Verification
+--------------------------------------------------------------------------
+- uv run --no-sync ruff check: All checks passed!
+- uv run --no-sync ruff format --check: clean
+- uv run --no-sync mypy: Success: no issues found in 85 source files (strict=true)
+- web vitest (`npm test`): 9 test files, 47/47 passed (2.36s)
+- web lint (`npm run lint`): eslint --max-warnings 0 + prettier --check clean
+
+4. GitHub Actions CI on PR #51 (commit f34e7e9)
+--------------------------------------------------------------------------
+- core:            pass (2m45s) — https://github.com/rolympio/CoreMiner-Sim/actions/runs/50618952878/job/156191975215
+- inventory:       pass (18s)   — https://github.com/rolympio/CoreMiner-Sim/actions/runs/50618952865/job/156191974868
+- web:             pass (37s)   — https://github.com/rolympio/CoreMiner-Sim/actions/runs/50618952878/job/156191975340
+- windows-package: pass (1m49s) — https://github.com/rolympio/CoreMiner-Sim/actions/runs/50618952878/job/156192821757

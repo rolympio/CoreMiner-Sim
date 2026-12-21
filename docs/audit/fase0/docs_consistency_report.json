@@ -1,0 +1,28 @@
+{
+  "equipment_counts": {
+    "ok": true,
+    "runtime_registry_count": 55,
+    "pyproject_entry_points_count": 55,
+    "catalog_table_rows": 55,
+    "scientific_models_status_sum": 55,
+    "missing_in_catalog": [],
+    "extra_in_catalog": []
+  },
+  "code_references": {
+    "ok": true,
+    "references_checked": 64,
+    "missing": []
+  },
+  "maturity_math": {
+    "ok": true,
+    "dimensions": 12,
+    "sum": 39.0,
+    "mean": 3.25
+  },
+  "private_leaks": {
+    "ok": true,
+    "files_scanned": 65,
+    "leaks": []
+  },
+  "all_passed": true
+}

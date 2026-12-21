@@ -83,6 +83,16 @@ export const HELP: Record<string, Help> = {
     help: 'Número de equipamentos iguais dividindo a alimentação.',
     unit: 'unidades',
   },
+  rated_solids_tph: {
+    label: 'Capacidade de sólidos por unidade',
+    help: 'Limite nominal de sólidos secos de um equipamento. Use 0 se desconhecido. Apenas para avaliar sobrecarga.',
+    unit: 't/h',
+  },
+  rated_pulp_m3h: {
+    label: 'Capacidade de polpa por unidade',
+    help: 'Limite volumétrico de alimentação de um equipamento. Use 0 se desconhecido. Não altera a separação.',
+    unit: 'm³/h',
+  },
   // Separadores por recuperação
   recovery_to_concentrate: {
     label: 'Recuperação ao concentrado',

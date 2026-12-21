@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 from pydantic import model_validator
 
 from coreminer.equipment import Equipment, EquipmentParams
+from coreminer.equipments.capacity import CapacityEquipment, ParallelCapacityParams
 from coreminer.equipments.classification import terminal_settling_velocity_m_s
 from coreminer.equipments.iron_ore import _unit
 from coreminer.stream import Stream
@@ -720,7 +721,7 @@ class ReichertCone(Equipment[ReichertConeParams]):
 # ---------------------------------------------------------------------------
 # 8. KNEL — Concentrador centrífugo Knelson (Laplante)
 # ---------------------------------------------------------------------------
-class KnelsonConcentratorParams(EquipmentParams):
+class KnelsonConcentratorParams(ParallelCapacityParams):
     max_heavy_recovery_pct: float = _unit(
         "Recuperação máxima da espécie mais densa (ex.: ouro livre)", "%", ge=0, le=100
     )
@@ -730,14 +731,13 @@ class KnelsonConcentratorParams(EquipmentParams):
     concentrate_kg_per_l_water: float = _unit(
         "Concentração de sólidos no concentrado (kg sólidos / L água)", "kg/L", default=0.5, gt=0
     )
-    units_in_parallel: int = _unit("Número de unidades em paralelo", "-", default=1, ge=1, le=200)
 
 
-class KnelsonConcentrator(Equipment[KnelsonConcentratorParams]):
+class KnelsonConcentrator(CapacityEquipment[KnelsonConcentratorParams]):
     """Concentrador centrífugo Knelson segundo Laplante."""
 
     type_id = "concentration.knelson"
-    version = "1"
+    version = "2"
     name = "Concentrador Knelson"
     inputs = ("feed",)
     outputs = ("concentrate", "tailings")
