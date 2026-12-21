@@ -13,9 +13,12 @@ from coreminer.calibration import (
     calibrate_cyclone,
     fit_plitt_factors,
 )
+from coreminer.design.concentration_memory import concentration_memory
+from coreminer.design.concentration_schema import ConcentrationRequest, ConcentrationResult
 from coreminer.design.memory import calc_memory
 from coreminer.design.optimize import design_grinding
 from coreminer.design.schema import DesignRequest, DesignResult, Sourced
+from coreminer.design.synthesize import synthesize_circuit
 from coreminer.equipment import Equipment, EquipmentParams, load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.importers import (
@@ -62,6 +65,8 @@ __all__ = [
     "WATER_DENSITY_T_M3",
     "CellProvenance",
     "CircuitResult",
+    "ConcentrationRequest",
+    "ConcentrationResult",
     "Connection",
     "ConnectionSpec",
     "ConvergenceError",
@@ -100,6 +105,7 @@ __all__ = [
     "build_units",
     "calc_memory",
     "calibrate_cyclone",
+    "concentration_memory",
     "design_grinding",
     "example_project",
     "fit_plitt_factors",
@@ -118,6 +124,7 @@ __all__ = [
     "solve",
     "solve_circuit",
     "solve_fixed_point",
+    "synthesize_circuit",
     "to_csv",
     "to_xlsx",
     "validate_psd_values",

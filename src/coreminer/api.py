@@ -15,9 +15,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from coreminer.calibration import calibrate_cyclone
+from coreminer.design.concentration_memory import concentration_memory
+from coreminer.design.concentration_schema import ConcentrationRequest, ConcentrationResult
 from coreminer.design.memory import calc_memory
 from coreminer.design.optimize import design_grinding
 from coreminer.design.schema import DesignRequest, DesignResult
+from coreminer.design.synthesize import synthesize_circuit
 from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.mapping import Mapping, SheetView, inspect_sheet, read_mapped
@@ -224,6 +227,72 @@ def run_grinding_design(request: DesignRequest) -> DesignResponse:
     """
     result = design_grinding(request)
     return DesignResponse(**result.model_dump(), memory=calc_memory(request, result))
+
+
+# Tetos do HTTP (controles de engenharia, não são física): o esquema aceita até 3600 s e 2000
+# avaliações por candidato, o que prenderia um trabalhador do servidor por muito tempo.
+HTTP_MAX_TIME_BUDGET_S = 300.0
+HTTP_MAX_EVALUATIONS_PER_CANDIDATE = 100
+
+
+class ConcentrationResponse(ConcentrationResult):
+    memory: dict[str, Any]
+
+
+@app.post(
+    "/api/design/concentration",
+    responses={400: {"model": SimulationError}},
+    operation_id="designConcentration",
+)
+def run_concentration_design(request: ConcentrationRequest) -> ConcentrationResponse:
+    """Sintetiza circuitos de concentração candidatos, simula e ranqueia (Etapa 2).
+
+    Síncrono, sem cancelamento nem progresso. Tetos do servidor, aplicados a uma cópia do
+    pedido e informados no resultado: `time_budget_s` acima de 300 s vira 300 s e
+    `evaluations_per_candidate` acima de 100 vira 100.
+
+    O relógio do teto começa ANTES do projeto da moagem primária (Etapa 1, cerca de 1 a 2 min
+    no orçamento padrão), então a moagem consome o orçamento; mas o teto só é conferido ENTRE
+    candidatos, e um candidato já iniciado termina. Cota real: aproximadamente
+    max(moagem, 300 s) + um candidato. Um candidato tem até 100 avaliações nominais, e a evolução
+    diferencial avalia no mínimo uma população inicial inteira (max(5, 2n) pontos, n = variáveis
+    do candidato), então o número real de simulações pode passar do nominal (da ordem de 1 a 2
+    min no maior circuito). A malha tem no máximo 20 aberturas (acima disso: 422).
+
+    Com corte por tempo (`stopped_by == "time"`) o resultado não é reproduzível com a mesma
+    semente e o ranking é enviesado a favor dos circuitos simples, avaliados primeiro.
+    """
+    updates: dict[str, Any] = {}
+    if request.time_budget_s > HTTP_MAX_TIME_BUDGET_S:
+        updates["time_budget_s"] = HTTP_MAX_TIME_BUDGET_S
+    if request.evaluations_per_candidate > HTTP_MAX_EVALUATIONS_PER_CANDIDATE:
+        updates["evaluations_per_candidate"] = HTTP_MAX_EVALUATIONS_PER_CANDIDATE
+    effective = request.model_copy(update=updates) if updates else request
+    result = synthesize_circuit(effective)
+    memory_caps: dict[str, Any] = {}
+    if "time_budget_s" in updates:
+        result.experimental.append(
+            f"Teto de tempo do servidor HTTP: time_budget_s pedido {request.time_budget_s:g} s "
+            f"reduzido a {HTTP_MAX_TIME_BUDGET_S:g} s (controle de engenharia, não é física)."
+        )
+        result.search["http_time_budget_requested_s"] = request.time_budget_s
+        memory_caps["http_time_cap"] = {
+            "requested_s": request.time_budget_s,
+            "applied_s": HTTP_MAX_TIME_BUDGET_S,
+        }
+    if "evaluations_per_candidate" in updates:
+        result.experimental.append(
+            "Teto do servidor HTTP: avaliações por candidato pedidas "
+            f"{request.evaluations_per_candidate} reduzidas a "
+            f"{HTTP_MAX_EVALUATIONS_PER_CANDIDATE} (controle de engenharia, não é física)."
+        )
+        result.search["http_evaluations_requested"] = request.evaluations_per_candidate
+        memory_caps["http_evaluations_cap"] = {
+            "requested": request.evaluations_per_candidate,
+            "applied": HTTP_MAX_EVALUATIONS_PER_CANDIDATE,
+        }
+    memory = concentration_memory(effective, result) | memory_caps
+    return ConcentrationResponse(**result.model_dump(), memory=memory)
 
 
 @app.post("/api/export/{kind}", response_class=Response)

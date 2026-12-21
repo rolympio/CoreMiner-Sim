@@ -1,4 +1,4 @@
-"""Executor unificado das 20 demonstrações reproduzíveis do CoreMiner AI Integration."""
+"""Executor unificado das 21 demonstrações reproduzíveis do CoreMiner AI Integration."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from catalog_20_demos import ALL_DEMOS
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Executa o catálogo de 20 demonstrações CoreMiner AI."
+        description="Executa o catálogo de 21 demonstrações CoreMiner AI."
     )
     parser.add_argument(
         "--only", type=int, choices=range(1, len(ALL_DEMOS) + 1), help="Executa uma demonstração."

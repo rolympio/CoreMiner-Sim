@@ -2,6 +2,7 @@ import { CircleAlert, Copy, DraftingCompass, FolderOpen } from 'lucide-react';
 import { type ReactNode, type SyntheticEvent, useEffect, useId, useRef, useState } from 'react';
 import { api } from './api/client';
 import type { components } from './api/schema';
+import { ConcentrationStudio } from './ConcentrationStudio';
 import { format, parseMatrix, parseNumbers, problem, type Project } from './model';
 
 type DesignRequest = components['schemas']['DesignRequest'];
@@ -400,133 +401,144 @@ export function DesignStudio({ onOpen }: { onOpen: (project: Project) => void })
   };
 
   return (
-    <div className="design">
-      <form noValidate onSubmit={(event) => void submit(event)} aria-label="Dados do projeto">
-        <h2>Projeto inverso: moagem em circuito fechado</h2>
-        <p className="warning">
-          Estimativa preliminar de engenharia; não validada com dados de planta.
-        </p>
-        <Field
-          label="Malha (aberturas)"
-          unit="µm"
-          hint="Da maior para a menor, separadas por espaço."
-          error={errors.apertures}
-        >
-          {(w) => <input {...w} value={form.apertures} onChange={set('apertures')} />}
-        </Field>
-        <Field
-          label="Espécies (nome e densidade)"
-          unit="t/m³"
-          hint="Uma por linha, ex.: minério 3,5."
-          error={errors.species}
-        >
-          {(w) => <textarea {...w} rows={2} value={form.species} onChange={set('species')} />}
-        </Field>
-        <Field
-          label="Alimentação nova (sólidos por classe)"
-          unit="t/h"
-          hint="Uma linha por classe, da maior para o fundo; uma coluna por espécie. Pode colar da planilha."
-          error={errors.feed}
-        >
-          {(w) => <textarea {...w} rows={7} value={form.feed} onChange={set('feed')} />}
-        </Field>
-        <Field label="Sólidos da alimentação nova" unit="% em massa" error={errors.solids}>
-          {(w) => <input {...w} inputMode="decimal" value={form.solids} onChange={set('solids')} />}
-        </Field>
-        <div className="field-row">
-          <Field label="Bond Wi" unit="kWh/t" error={errors.wi}>
-            {(w) => <input {...w} inputMode="decimal" value={form.wi} onChange={set('wi')} />}
+    <>
+      <div className="design">
+        <form noValidate onSubmit={(event) => void submit(event)} aria-label="Dados do projeto">
+          <h2>Projeto inverso: moagem em circuito fechado</h2>
+          <p className="warning">
+            Estimativa preliminar de engenharia; não validada com dados de planta.
+          </p>
+          <Field
+            label="Malha (aberturas)"
+            unit="µm"
+            hint="Da maior para a menor, separadas por espaço."
+            error={errors.apertures}
+          >
+            {(w) => <input {...w} value={form.apertures} onChange={set('apertures')} />}
           </Field>
-          <Field label="Origem do Wi">
+          <Field
+            label="Espécies (nome e densidade)"
+            unit="t/m³"
+            hint="Uma por linha, ex.: minério 3,5."
+            error={errors.species}
+          >
+            {(w) => <textarea {...w} rows={2} value={form.species} onChange={set('species')} />}
+          </Field>
+          <Field
+            label="Alimentação nova (sólidos por classe)"
+            unit="t/h"
+            hint="Uma linha por classe, da maior para o fundo; uma coluna por espécie. Pode colar da planilha."
+            error={errors.feed}
+          >
+            {(w) => <textarea {...w} rows={7} value={form.feed} onChange={set('feed')} />}
+          </Field>
+          <Field label="Sólidos da alimentação nova" unit="% em massa" error={errors.solids}>
             {(w) => (
-              <select {...w} value={form.origin} onChange={set('origin')}>
-                {ORIGINS.map(([letter, text]) => (
-                  <option key={letter} value={letter}>
-                    {letter} {text}
+              <input {...w} inputMode="decimal" value={form.solids} onChange={set('solids')} />
+            )}
+          </Field>
+          <div className="field-row">
+            <Field label="Bond Wi" unit="kWh/t" error={errors.wi}>
+              {(w) => <input {...w} inputMode="decimal" value={form.wi} onChange={set('wi')} />}
+            </Field>
+            <Field label="Origem do Wi">
+              {(w) => (
+                <select {...w} value={form.origin} onChange={set('origin')}>
+                  {ORIGINS.map(([letter, text]) => (
+                    <option key={letter} value={letter}>
+                      {letter} {text}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+          </div>
+          <Field label="P80 alvo" unit="µm" error={errors.p80}>
+            {(w) => <input {...w} inputMode="decimal" value={form.p80} onChange={set('p80')} />}
+          </Field>
+          <Field label="Tolerância do P80" unit="%" hint="Padrão 2%." error={errors.tolerance}>
+            {(w) => (
+              <input
+                {...w}
+                inputMode="decimal"
+                value={form.tolerance}
+                onChange={set('tolerance')}
+              />
+            )}
+          </Field>
+          <Field
+            label="Potência máxima do moinho"
+            unit="kW"
+            hint="Opcional; vazio = sem limite."
+            error={errors.power}
+          >
+            {(w) => <input {...w} inputMode="decimal" value={form.power} onChange={set('power')} />}
+          </Field>
+          <Field
+            label="Carga circulante máxima"
+            unit="%"
+            hint="É um limite máximo; padrão 400% (hipótese, origem D). Vazio usa o padrão."
+            error={errors.load}
+          >
+            {(w) => <input {...w} inputMode="decimal" value={form.load} onChange={set('load')} />}
+          </Field>
+          <Field label="Método de busca" hint={method?.[2]}>
+            {(w) => (
+              <select {...w} value={form.method} onChange={set('method')}>
+                {METHODS.map(([value, name]) => (
+                  <option key={value} value={value}>
+                    {name}
                   </option>
                 ))}
               </select>
             )}
           </Field>
+          <p>
+            <small>O orçamento de busca é fixo (624 avaliações) nesta versão.</small>
+          </p>
+          <Field
+            label="Semente"
+            hint={
+              deterministic
+                ? 'Método determinístico: a semente não é usada.'
+                : 'Mesma semente, mesmo resultado.'
+            }
+            error={errors.seed}
+          >
+            {(w) => (
+              <input
+                {...w}
+                inputMode="numeric"
+                disabled={deterministic}
+                value={form.seed}
+                onChange={set('seed')}
+              />
+            )}
+          </Field>
+          <button type="submit" className="primary" disabled={busy} aria-busy={busy}>
+            <DraftingCompass aria-hidden size={16} /> Projetar
+          </button>
+          {busy && (
+            <p role="status">
+              Projetando… A busca pode levar de segundos a minutos; não há cancelamento nesta
+              versão.
+            </p>
+          )}
+        </form>
+        <div className="design-output">
+          {failure && (
+            <p role="alert" className="error">
+              <CircleAlert aria-hidden size={16} /> {failure}
+            </p>
+          )}
+          {outcome ? (
+            <Result result={outcome.result} request={outcome.request} onOpen={onOpen} />
+          ) : (
+            !failure && <p>Preencha os dados e clique em “Projetar”.</p>
+          )}
         </div>
-        <Field label="P80 alvo" unit="µm" error={errors.p80}>
-          {(w) => <input {...w} inputMode="decimal" value={form.p80} onChange={set('p80')} />}
-        </Field>
-        <Field label="Tolerância do P80" unit="%" hint="Padrão 2%." error={errors.tolerance}>
-          {(w) => (
-            <input {...w} inputMode="decimal" value={form.tolerance} onChange={set('tolerance')} />
-          )}
-        </Field>
-        <Field
-          label="Potência máxima do moinho"
-          unit="kW"
-          hint="Opcional; vazio = sem limite."
-          error={errors.power}
-        >
-          {(w) => <input {...w} inputMode="decimal" value={form.power} onChange={set('power')} />}
-        </Field>
-        <Field
-          label="Carga circulante máxima"
-          unit="%"
-          hint="É um limite máximo; padrão 400% (hipótese, origem D). Vazio usa o padrão."
-          error={errors.load}
-        >
-          {(w) => <input {...w} inputMode="decimal" value={form.load} onChange={set('load')} />}
-        </Field>
-        <Field label="Método de busca" hint={method?.[2]}>
-          {(w) => (
-            <select {...w} value={form.method} onChange={set('method')}>
-              {METHODS.map(([value, name]) => (
-                <option key={value} value={value}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        <p>
-          <small>O orçamento de busca é fixo (624 avaliações) nesta versão.</small>
-        </p>
-        <Field
-          label="Semente"
-          hint={
-            deterministic
-              ? 'Método determinístico: a semente não é usada.'
-              : 'Mesma semente, mesmo resultado.'
-          }
-          error={errors.seed}
-        >
-          {(w) => (
-            <input
-              {...w}
-              inputMode="numeric"
-              disabled={deterministic}
-              value={form.seed}
-              onChange={set('seed')}
-            />
-          )}
-        </Field>
-        <button type="submit" className="primary" disabled={busy} aria-busy={busy}>
-          <DraftingCompass aria-hidden size={16} /> Projetar
-        </button>
-        {busy && (
-          <p role="status">
-            Projetando… A busca pode levar de segundos a minutos; não há cancelamento nesta versão.
-          </p>
-        )}
-      </form>
-      <div className="design-output">
-        {failure && (
-          <p role="alert" className="error">
-            <CircleAlert aria-hidden size={16} /> {failure}
-          </p>
-        )}
-        {outcome ? (
-          <Result result={outcome.result} request={outcome.request} onOpen={onOpen} />
-        ) : (
-          !failure && <p>Preencha os dados e clique em “Projetar”.</p>
-        )}
       </div>
-    </div>
+      <ConcentrationStudio onOpen={onOpen} />
+    </>
   );
 }

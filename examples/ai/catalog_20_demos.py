@@ -1,4 +1,4 @@
-"""Catálogo completo das 20 demonstrações reproduzíveis do CoreMiner AI Integration.
+"""Catálogo completo das 21 demonstrações reproduzíveis do CoreMiner AI Integration.
 
 Cada demonstração executa EXCLUSIVAMENTE o núcleo oficial do CoreMiner-Sim
 (nunca simula funcionalidades inexistentes), registrando: dados originais,
@@ -874,6 +874,75 @@ def demo_20() -> dict[str, Any]:
     )
 
 
+def demo_21() -> dict[str, Any]:
+    # Itabirito real (o mesmo pedido dos testes da Etapa 2): 500 t/h, 60 % hematita.
+    sizes = [5.0, 15, 20, 20, 10, 10, 10, 6, 4]
+    request = {
+        "apertures_um": [25000.0, 12500.0, 6300.0, 2000.0, 1000.0, 500.0, 150.0, 45.0],
+        "species": [
+            {"id": "hematita", "density_t_m3": 5.26, "fe_percent": 69.9, "sio2_percent": 0},
+            {"id": "quartzo", "density_t_m3": 2.65, "fe_percent": 0, "sio2_percent": 100},
+        ],
+        "feed_solids_tph": [[5.0 * s * 0.6, 5.0 * s * 0.4] for s in sizes],
+        "feed_solids_percent": 60.0,
+        "bond_wi_kwh_t": {"value": 12.0, "origin": "D"},
+        "min_fe_percent": 67.0,
+        "max_sio2_percent": 1.5,
+        "product_p80_um": 45.0,
+    }
+    resp = handle_jsonrpc_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "method": "tools/call",
+            "params": {"name": "synthesize_circuit", "arguments": {"request": request}},
+        }
+    )
+    if resp is None:
+        raise RuntimeError("Resultado obrigatório ausente na demonstração (resp).")
+    out = resp["result"]["structuredContent"]
+    result = out["result"]
+    grinding = result["grinding"] or {}
+    passed = (
+        resp["result"]["isError"] is False
+        and result["status"] == "no_feasible"
+        and grinding.get("status") == "infeasible"
+        and result["alternatives"] == []
+        and out["fast_budget"] is True
+    )
+    return _demo_result(
+        demo_id=21,
+        slug="concentration_synthesis_mcp",
+        title="Síntese de circuito de concentração via MCP (CCDS Etapa 2, itabirito real)",
+        input_summary={
+            "min_fe_percent": 67.0,
+            "max_sio2_percent": 1.5,
+            "product_p80_um": 45.0,
+            "feed_tph": 500.0,
+            "fast": True,
+        },
+        hypotheses=[
+            "Cinética de moagem HF, flotação e separação de exemplo (origem D).",
+            "Wi 12 kWh/t com origem D; energia reportada só de cominuição.",
+        ],
+        model_used="MCP synthesize_circuit → coreminer.design.synthesize.synthesize_circuit",
+        expected={"status": "no_feasible", "grinding_status": "infeasible"},
+        actual={
+            "status": result["status"],
+            "grinding_status": grinding.get("status"),
+            "n_alternatives": len(result["alternatives"]),
+            "mcp_caps": out["memory"].get("mcp_caps"),
+            "budget_notice": out["budget_notice"],
+            "diagnosis": result["diagnosis"],
+        },
+        tolerance=(
+            "Limite honesto: P80 45 µm não é atingível com a cinética de moagem de exemplo; "
+            "faltam ensaios de moagem calibrados."
+        ),
+        passed=passed,
+    )
+
+
 ALL_DEMOS = [
     demo_01,
     demo_02,
@@ -895,4 +964,5 @@ ALL_DEMOS = [
     demo_18,
     demo_19,
     demo_20,
+    demo_21,
 ]

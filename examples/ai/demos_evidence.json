@@ -1,6 +1,6 @@
 {
-  "total": 20,
-  "passed": 20,
+  "total": 21,
+  "passed": 21,
   "failed": 0,
   "demos": [
     {
@@ -589,6 +589,56 @@
       "tolerance": "Arquivos íntegros + resíduo < 1e-8 t/h",
       "passed": true,
       "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 20",
+      "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
+    },
+    {
+      "id": 21,
+      "slug": "concentration_synthesis_mcp",
+      "title": "Síntese de circuito de concentração via MCP (CCDS Etapa 2, itabirito real)",
+      "input_summary": {
+        "min_fe_percent": 67.0,
+        "max_sio2_percent": 1.5,
+        "product_p80_um": 45.0,
+        "feed_tph": 500.0,
+        "fast": true
+      },
+      "hypotheses": [
+        "Cinética de moagem HF, flotação e separação de exemplo (origem D).",
+        "Wi 12 kWh/t com origem D; energia reportada só de cominuição."
+      ],
+      "model_used": "MCP synthesize_circuit → coreminer.design.synthesize.synthesize_circuit",
+      "expected": {
+        "status": "no_feasible",
+        "grinding_status": "infeasible"
+      },
+      "actual": {
+        "status": "no_feasible",
+        "grinding_status": "infeasible",
+        "n_alternatives": 0,
+        "mcp_caps": {
+          "time_budget_s": {
+            "requested": 900.0,
+            "applied": 120.0
+          },
+          "max_candidates": {
+            "requested": 60,
+            "applied": 40
+          },
+          "evaluations_per_candidate": {
+            "requested": 30,
+            "applied": 10
+          }
+        },
+        "budget_notice": "Orçamento rápido (exploratório, menos robusto): moagem da Etapa 1 com popsize 4 e maxiter 3. Avaliações por candidato: 10 nominais (no mínimo uma população da evolução diferencial). O tempo da moagem conta no teto de tempo, mas o teto só é verificado entre candidatos: a moagem e o candidato em curso não são interrompidos. Com corte por tempo o resultado não é reproduzível e o ranking favorece os circuitos simples.",
+        "diagnosis": [
+          "Moagem primária sem projeto para o P80 do produto de 45 µm (Etapa 1, status infeasible); nenhum candidato de concentração foi avaliado e nenhum outro moinho foi usado no lugar.",
+          "Restrição ativa: faixa de potência da busca, até 9000 kW (energia específica máxima vezes a alimentação nova; hipótese de projeto, origem D). O melhor ponto ficou no teto da faixa; melhor P80 obtido 98.632 µm. Poderia ser relaxado: informar max_mill_power_kw acima do teto (a busca vai até ele), aumentar o P80 alvo ou a tolerância.",
+          "Pontos da busca descartados: 21 (9 sem convergir, 10 por carga circulante acima de 400%, 2 por resíduo de massa, 0 por outros motivos)."
+        ]
+      },
+      "tolerance": "Limite honesto: P80 45 µm não é atingível com a cinética de moagem de exemplo; faltam ensaios de moagem calibrados.",
+      "passed": true,
+      "reproduce_cmd": "uv run python examples/ai/run_all_demos.py --only 21",
       "validation_notice": "Resultados gerados pelo solver oficial do CoreMiner-Sim. Modelos não validados com dados industriais reais de planta."
     }
   ]

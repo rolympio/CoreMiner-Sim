@@ -262,3 +262,52 @@ test('Abrir na simulação carrega o projeto projetado sem simular', async () =>
   expect(await screen.findByText('Projeto da moagem')).toBeDefined();
   expect(paths).not.toContain('/api/simulate');
 });
+
+test('Abrir na simulação (concentração) carrega a alternativa escolhida e troca de aba', async () => {
+  const chosen = {
+    ...example,
+    name: 'Alternativa de concentração',
+    measurements: [],
+    units: example.units.map((u) => ({ ...u, position: { x: 0, y: 0 } })),
+  };
+  const metrics = {
+    fe_grade_percent: 66,
+    sio2_grade_percent: 4,
+    fe_recovery_percent: 90,
+    mass_recovery_percent: 40,
+  };
+  vi.stubGlobal('fetch', (request: Request) => {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/api/equipment') return Promise.resolve(Response.json([spec]));
+    if (pathname === '/api/projects/example') return Promise.resolve(Response.json(example));
+    if (pathname === '/api/design/concentration') {
+      return Promise.resolve(
+        Response.json({
+          status: 'ok',
+          alternatives: [
+            {
+              topology_id: 'mag',
+              description: 'Magnética',
+              project: chosen,
+              metrics,
+              design_variables: {},
+              active_constraints: [],
+              missing_data: [],
+            },
+          ],
+          memory: {},
+        }),
+      );
+    }
+    return Promise.resolve(Response.json({}));
+  });
+  render(<App />);
+  await screen.findByRole('button', { name: 'Divisor ideal' });
+  fireEvent.click(screen.getByRole('tab', { name: 'Circuit Design & Optimization' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Sintetizar circuitos' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Abrir na simulação/ }));
+  expect(
+    screen.getByRole('tab', { name: 'Process Simulation' }).getAttribute('aria-selected'),
+  ).toBe('true');
+  expect(await screen.findByText('Alternativa de concentração')).toBeDefined();
+});

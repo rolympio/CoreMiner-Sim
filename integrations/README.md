@@ -6,7 +6,7 @@
 
 | Prioridade | Plataforma | Transporte / Mecanismo | Classificação Honesta Atual | Validação Real Executada | Pacote |
 |---|---|---|---|---|---|
-| **Core** | **Python API (`import coreminer`)** | In-process Python | **Implementada e validada** | 100% testada (`tests/test_public_api.py`, 20 demos) | `src/coreminer/__init__.py` |
+| **Core** | **Python API (`import coreminer`)** | In-process Python | **Implementada e validada** | 100% testada (`tests/test_public_api.py`, `tests/test_ai_concentration.py`, 21 demos) | `src/coreminer/__init__.py` |
 | **Core** | **CLI (`coreminer`)** | Shell / `--json` | **Implementada e validada** | 100% testada (`tests/test_cli.py`) | `src/coreminer/cli.py` |
 | **Core** | **MCP Server (`stdio` + `POST /mcp`)** | JSON-RPC 2.0 `2025-03-26` | **Implementada e validada localmente** | 100% cobertura (`tests/test_mcp_server.py`) + subprocesso real (`verify_mcp_connection.py`) | `src/coreminer/mcp_server.py` |
 | **P0** | **Microsoft 365 Copilot** | Declarative Agent + OpenAPI / MCP HTTP | **Pendente de validação corporativa (Gate 3)** | `operation_id`s sincronizados com `web/openapi.json`; **sem tenant M365 corporativo testado** | [microsoft/](./microsoft/README.md) |
@@ -19,6 +19,13 @@
 | **P2** | **OpenCode / Ollama / LM Studio (Air-Gapped)** | MCP `stdio` 100% offline (`OLLAMA_NO_CLOUD=1`) | **Compatível mediante configuração (protocolo offline validado)** | `opencode --version` (`1.19.6`) + `stdio` offline validados; daemon Ollama não ativo no ambiente | [opencode/](./opencode/README.md) |
 
 > **Nota sobre pré-requisitos para acesso remoto (M365, Excel Add-in, ChatGPT remoto, Claude Enterprise):** O servidor FastAPI local (`src/coreminer/api.py`) restringe por padrão `Host` e `Origin` a `127.0.0.1` / `localhost` / `[::1]` e **não** expõe serviço em rede pública antes da implementação de OAuth 2.1 / Entra ID e aprovação de segurança (Gate 3 / `SEC-R01`).
+
+## Síntese de circuitos de concentração (CCDS Etapa 2)
+
+- **MCP:** `synthesize_circuit` (`request` = `ConcentrationRequest`, `fast` padrão `true`, `max_candidates`, `time_budget_s`) e `list_topology_rules` (somente leitura). O servidor reduz `time_budget_s` a 120 s, `max_candidates` a 40 e `evaluations_per_candidate` (nominais) a 100 (10 no modo rápido) numa cópia do pedido e informa em `result.experimental` e `memory.mcp_caps`; `budget_notice` diz qual orçamento rodou (rápido: moagem 4×3 e 10 avaliações nominais por candidato, no mínimo uma população da evolução diferencial; padrão: 8×25). A malha aceita no máximo 20 aberturas (acima disso o pedido é recusado). O tempo da moagem conta no teto de tempo, mas o teto só é verificado entre candidatos e a moagem e o candidato em curso não são interrompidos; com corte por tempo o resultado não é reproduzível e o ranking favorece circuitos simples: uma chamada rápida típica vai de menos de 1 s (rejeição precoce) a cerca de 130 s; clientes com timeout de 60 s devem reduzir `time_budget_s`.
+- **REST:** `POST /api/design/concentration` (`designConcentration`, teto de 300 s). **CLI:** `coreminer synthesize <pedido.json> [--out]`. **Python:** `coreminer.synthesize_circuit`.
+- `run_optimization` (Etapa 1) passou a usar o orçamento padrão (8×25) quando `fast` não é informado.
+- Resultado é ranking comparativo, com energia só de cominuição e hipóteses de origem D; não validado com dados de planta. Com a cinética de moagem de exemplo, o P80 de 45 µm do itabirito real não é atingível.
 
 ## Verificação Unificada de Comunicação + Execução Real do Solver
 

@@ -47,3 +47,16 @@ A medido, B comparável, C literatura, D hipótese, E desconhecido. O Wi de Bond
 - **Limite de carga circulante padrão de 400 %.** Hipótese de projeto (origem D), sem fonte. É a restrição ativa no caso sintético e a energia depende dela. O usuário pode trocá-lo (`max_circulating_load_percent`); o padrão precisa de confirmação do dono.
 - **Orçamento da busca não exposto.** Pela API ele é sempre de 624 avaliações; expô-lo na requisição fica para decisão posterior.
 - **Tolerância do P80.** Padrão de ±2 % (decisão do plano, ajustável na requisição). O projeto aceita qualquer P80 dentro da faixa; não o centra no alvo.
+
+## Etapa 2: síntese de topologias de concentração
+
+Estimativa preliminar de engenharia; não validada com dados de planta. Detalhes em [models/sintese_de_topologias.md](models/sintese_de_topologias.md).
+
+- **Equações novas:** nenhuma de literatura. A síntese usa os modelos de exemplo do simulador (flotação, tambor magnético, espiral, moinho HF, ciclone de partição), todos com parâmetros de origem D. Nenhuma fonte nova foi citada ou lida.
+- **Linha de mistura (pré-checagem):** com 2 espécies, teor(f) = f · valiosa + (1 − f) · ganga, f em [0, 1]; a especificação só é possível se algum f atende Fe e SiO₂. É condição necessária, não suficiente (origem D).
+- **Hipóteses novas, origem D:** gramática e tetos de estágios, scavengers e remoagens; faixas das variáveis de cada bloco; diluição de entrada de 40/35/30/30 % de sólidos (flotação/espiral/magnético/deslamagem); misto da espiral e lamas como rejeito; folga de 2 % no P80 do produto; resíduo de massa relativo, max(1e-6 t/h; 1e-8 × (sólidos + água)); `magnetic_possible` fixo em verdadeiro.
+- **Experimental:** recuperações e teores. O modelo magnético dá cerca de 100 % de recuperação de Fe e a flotação do exemplo é muito seletiva; o ranking só compara circuitos sob os mesmos parâmetros de exemplo.
+- **Limites:** 2 espécies, só Fe e SiO₂; recuperação por espécie e não por classe; energia só de cominuição; diluição só na entrada; a remoagem não baixa o P80 do produto.
+- **O P80 de 45 µm do itabirito real não é atingível** com a cinética de moinho de exemplo (melhor P80 98,6 µm no teto de 9000 kW).
+- **Para validar:** calibração do moinho (S e B por classe) com o minério real; dados de planta de flotação, separação magnética e espirais (recuperação por espécie e por classe, energia, teores); comparação do circuito sugerido com o instalado.
+- **Decisões em aberto:** padrões `max_candidates` 60, `evaluations_per_candidate` 30 e `time_budget_s` 900 (a interface usa 300) e os tetos de HTTP e MCP são controles de engenharia, a confirmar com o dono.
