@@ -473,3 +473,23 @@ aside {
   border-color: var(--color-danger);
   color: var(--color-danger);
 }
+.concentration {
+  border-top: 1px solid var(--color-border);
+}
+.concentration fieldset {
+  margin: 0 0 var(--space-2);
+  border: 1px solid var(--color-border);
+}
+.concentration .check {
+  display: inline-block;
+  margin-right: var(--space-3);
+}
+.concentration table {
+  display: block;
+  overflow-x: auto;
+}
+.badge[data-status='infeasible_request'],
+.badge[data-status='no_feasible'] {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
