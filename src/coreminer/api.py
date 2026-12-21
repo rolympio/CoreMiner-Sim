@@ -251,11 +251,16 @@ def run_concentration_design(request: ConcentrationRequest) -> ConcentrationResp
     pedido e informados no resultado: `time_budget_s` acima de 300 s vira 300 s e
     `evaluations_per_candidate` acima de 100 vira 100.
 
-    O teto de tempo é conferido só ENTRE candidatos: um candidato já iniciado termina (com
-    até 100 avaliações, da ordem de 1 min a 2 min no maior circuito). O projeto da moagem
-    primária (Etapa 1, cerca de 1 a 2 min no orçamento padrão) roda antes e não é coberto
-    pelo teto, embora conte no tempo gasto. Pior caso aproximado: moagem (1 a 2 min) + 300 s
-    + um candidato (até 2 min), isto é, cerca de 10 min.
+    O relógio do teto começa ANTES do projeto da moagem primária (Etapa 1, cerca de 1 a 2 min
+    no orçamento padrão), então a moagem consome o orçamento; mas o teto só é conferido ENTRE
+    candidatos, e um candidato já iniciado termina. Cota real: aproximadamente
+    max(moagem, 300 s) + um candidato. Um candidato tem até 100 avaliações nominais, e a evolução
+    diferencial avalia no mínimo uma população inicial inteira (max(5, 2n) pontos, n = variáveis
+    do candidato), então o número real de simulações pode passar do nominal (da ordem de 1 a 2
+    min no maior circuito). A malha tem no máximo 20 aberturas (acima disso: 422).
+
+    Com corte por tempo (`stopped_by == "time"`) o resultado não é reproduzível com a mesma
+    semente e o ranking é enviesado a favor dos circuitos simples, avaliados primeiro.
     """
     updates: dict[str, Any] = {}
     if request.time_budget_s > HTTP_MAX_TIME_BUDGET_S:

@@ -216,3 +216,24 @@ def test_diagnosis_with_missing_facts_does_not_raise() -> None:
         ConcentrationReason.NO_TOPOLOGY,
     ):
         assert concentration_diagnosis(req, r)
+
+
+def test_time_budget_diagnosis_warns_about_bias_and_non_reproducibility() -> None:
+    t = " ".join(
+        concentration_diagnosis(
+            itabirito_request(), ConcentrationReason.TIME_BUDGET, evaluated=7, total=30
+        )
+    )
+    assert "não é reproduzível" in t  # o conjunto avaliado depende da carga da máquina
+    assert "mais simples" in t
+    assert "limpadoras" in t
+    assert "scavengers" in t
+    assert "remoagens" in t
+    assert "enviesa" in t
+    cap = " ".join(
+        concentration_diagnosis(
+            itabirito_request(), ConcentrationReason.CANDIDATE_CAP, evaluated=7, total=30
+        )
+    )
+    assert "mais simples" in cap  # o corte por candidatos também deixa de fora os complexos
+    assert "não é reproduzível" not in cap  # esse corte é determinístico

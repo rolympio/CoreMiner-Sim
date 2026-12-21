@@ -254,3 +254,10 @@ def test_rules_from_request_and_description() -> None:
 def test_rules_reject_limits_above_ceiling() -> None:
     with pytest.raises(ValueError, match="teto"):
         Rules(max_flotation_stages=9)
+
+
+def test_rule_text_is_honest_about_fixed_magnetic_option() -> None:
+    text = " ".join(rules_description())
+    assert "sempre permite o tambor magnético" in text
+    assert "não é refinado" in text
+    assert "só entra quando alguma espécie" not in text

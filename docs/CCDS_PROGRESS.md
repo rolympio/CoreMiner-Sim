@@ -27,7 +27,7 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 ## Pendente
 
 - Validação com dados de planta (nenhuma feita).
-- Etapa 2: síntese de topologias e concentração (flotação, magnética, gravítica).
+- Etapa 2: síntese de topologias e concentração (flotação, magnética, gravítica): feita no branch `feature/ccds-etapa2`, ver a seção da Etapa 2 abaixo (PR e CI pendentes).
 - Etapa 3: catálogo comercial verificável e custos (CAPEX/OPEX).
 - Etapa 4: IA (AI Engineer, base de conhecimento, modelos substitutos, active learning).
 - Etapa 5: Academy (exemplos, manual, vídeos, livro).
@@ -72,7 +72,7 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 
 Estimativa preliminar de engenharia; não validada com dados de planta. Texto de uso em [models/sintese_de_topologias.md](models/sintese_de_topologias.md).
 
-**Feito (implementado e testado, nada validado em planta):** pedido e resultado (`concentration_schema.py`); métricas de Fe (recuperação, teor, balanço); gramática com 47 topologias nas regras padrão e 131 nos tetos; montagem do `Project` por topologia (remoagem = misturador + moinho HF + ciclone; diluição na entrada 40/35/30/30 %); pré-checagem pela linha de mistura; avaliação com reconfirmação; ranking e Pareto de 3 objetivos; `POST /api/design/concentration` (teto 300 s e 100 avaliações); ferramentas MCP `synthesize_circuit` e `list_topology_rules` (tetos 120 s, 40 candidatos, 100 avaliações), comando `coreminer synthesize`; aba de concentração na interface; benchmarks sintéticos abaixo.
+**Feito (implementado e testado, nada validado em planta):** pedido e resultado (`concentration_schema.py`); métricas de Fe (recuperação, teor, balanço); gramática com 47 topologias nas regras padrão e 131 nos tetos; montagem do `Project` por topologia (remoagem = misturador + moinho HF + ciclone; diluição na entrada 40/35/30/30 %); pré-checagem pela linha de mistura; avaliação com reconfirmação; ranking e Pareto de 3 objetivos; `POST /api/design/concentration` (teto 300 s e 100 avaliações nominais; no máximo 20 aberturas); ferramentas MCP `synthesize_circuit` e `list_topology_rules` (tetos 120 s, 40 candidatos, 100 avaliações), comando `coreminer synthesize`; aba de concentração na interface; benchmarks sintéticos abaixo.
 
 **Decisões:** exatamente 2 espécies; THICKEN fora das topologias; padrões do pedido `max_candidates` 60, `evaluations_per_candidate` 30, `time_budget_s` 900 (a interface usa 300); folga de 2 % no P80 do produto; `magnetic_possible` fixo; tetos de HTTP e MCP como controles de engenharia; o P80 de 45 µm real não é suavizado.
 
@@ -86,8 +86,21 @@ Estimativa preliminar de engenharia; não validada com dados de planta. Texto de
 - Modelos de energia para flotação, separação magnética e espirais.
 - Catálogo e custos, CAPEX/OPEX (Etapa 3).
 - NSGA-II e Pareto completo.
-- Calcular `magnetic_possible` a partir das espécies.
+- Calcular `magnetic_possible` a partir das espécies (hoje fixo; o tambor úmido sobre hematita pode não ter sentido industrial: pergunta ao dono).
 - Diluição entre estágios.
+
+### Critérios de aceitação do spec (estado honesto)
+
+| # | Critério | Estado |
+|---|---|---|
+| 1 | Pedido real devolve ao menos 8 topologias simuladas com veredito, ou diagnóstico; pedido relaxado devolve viável | **Parcial.** O P80 real de 45 µm é inalcançável com o moinho de exemplo (melhor 98,6 µm), então o pedido real termina em `no_feasible` por moagem, sem candidato avaliado; o veredito das 47 topologias só aparece com P80 de 105 µm. O pedido relaxado devolve viáveis (30 de 47). |
+| 2 | Projeto devolvido converge, fecha massa e água e conserva Fe | Atendido (testes de avaliação e benchmarks). |
+| 3 | Propriedades da gramática (grafo válido, enumeração determinística sem duplicatas, filtros) | Atendido. |
+| 4 | Mesmo pedido e mesma semente dão o mesmo ranking | **Vale só sem corte por tempo.** Com `stopped_by == "time"` o conjunto avaliado depende da carga da máquina, e o corte tira primeiro os circuitos complexos (viés a favor dos simples). |
+| 5 | Pedido fisicamente impossível rejeitado cedo | Atendido (linha de mistura, 200 com `infeasible_request`). |
+| 6 | Alternativa exportada reabre e simula com o mesmo resultado | Atendido (núcleo e HTTP). |
+| 7 | Camada de IA (MCP, CLI, API pública, skill, endpoint) testada, com tetos | Atendido; malha limitada a 20 aberturas na síntese (recusa, não reduz). |
+| 8 | Testes antigos e CI verdes, incluindo a fumaça do executável | **Pendente do CI do PR.** Suíte local: contagens a registrar na verificação final. |
 
 ### Benchmarks sintéticos do caso itabirito → pellet feed (medidos em 2026-12-20)
 

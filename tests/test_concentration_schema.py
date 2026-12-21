@@ -3,8 +3,12 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from coreminer.design.concentration_schema import ConcentrationRequest, ConcentrationResult
-from design_fixtures import itabirito_request
+from coreminer.design.concentration_schema import (
+    SYNTHESIS_MAX_APERTURES,
+    ConcentrationRequest,
+    ConcentrationResult,
+)
+from design_fixtures import itabirito_request, wide_grid_body
 
 
 def _dump(**over: Any) -> dict[str, Any]:
@@ -68,8 +72,8 @@ def test_json_round_trip_equal() -> None:
 
 
 def test_rejects_too_many_apertures_and_species() -> None:
-    ap = [float(1000 - i) for i in range(101)]
-    with pytest.raises(ValidationError, match="no máximo 100 aberturas"):
+    ap = [float(1000 - i) for i in range(21)]
+    with pytest.raises(ValidationError, match="no máximo 20 aberturas"):
         ConcentrationRequest.model_validate(_dump(apertures_um=ap))
     sp = [
         {"id": f"s{i}", "density_t_m3": 3.0, "fe_percent": 1, "sio2_percent": 1} for i in range(51)
@@ -99,3 +103,10 @@ def test_result_defaults() -> None:
     assert res.alternatives == []
     assert res.grinding is None
     assert res.stopped_by is None
+
+
+def test_synthesis_accepts_20_apertures_and_rejects_21() -> None:
+    assert SYNTHESIS_MAX_APERTURES == 20
+    assert ConcentrationRequest.model_validate(wide_grid_body(20))
+    with pytest.raises(ValueError, match=r"Malha: a síntese aceita no máximo 20 aberturas.*21"):
+        ConcentrationRequest.model_validate(wide_grid_body(21))

@@ -72,7 +72,7 @@ def rules_from_request(request: ConcentrationRequest) -> Rules:
         max_regrinds=request.max_regrinds,
         allowed=None if allowed is None else frozenset(allowed),
         forbidden=frozenset(request.forbidden_technologies),
-        # Task 5 pode refinar: falso quando nenhuma espécie tem teor magnético distinto.
+        # Fixo: o tambor magnético úmido sempre é opção; não é refinado pelas espécies.
         magnetic_possible=True,
     )
 
@@ -84,7 +84,10 @@ def rules_description() -> list[str]:
         "Ordem fixa: deslamagem, depois pré-concentração, depois flotação reversa; "
         "deslamagem e pré-concentração entram no máximo uma vez e nunca depois da flotação.",
         "Pré-concentração: nenhuma, tambor magnético úmido ou espiral.",
-        "Separação magnética só entra quando alguma espécie tem teor magnético distinto.",
+        "A gramática sempre permite o tambor magnético úmido como opção de pré-concentração; "
+        "isso não é refinado a partir dos dados das espécies (hipótese, origem D). Os parâmetros "
+        "de exemplo dão à espécie de ferro teor magnético 1,0 (otimista), e um tambor úmido "
+        "sobre hematita pode não fazer sentido industrial: é uma pergunta para o dono.",
         "Flotação reversa de ferro: o concentrado de ferro sai pela porta `tails` "
         "e o quartzo pela espuma (`froth`).",
         f"Flotação: um rougher mais até {MAX_FLOTATION_STAGES - 1} cleaners em série "

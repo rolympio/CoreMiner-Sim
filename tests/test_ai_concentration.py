@@ -14,7 +14,7 @@ from coreminer.cli import main as cli_main
 from coreminer.design.schema import DesignResult
 from coreminer.design.topology import rules_description
 from coreminer.mcp_server import handle_jsonrpc_message
-from design_fixtures import itabirito_request
+from design_fixtures import itabirito_request, wide_grid_body
 
 # Fe 70 % acima da hematita (69,9 %): rejeição precoce, sem moagem nem simulação.
 IMPOSSIBLE = itabirito_request(min_fe_percent=70.0).model_dump(mode="json")
@@ -175,9 +175,78 @@ def test_cli_synthesize_prints_result_for_early_rejection(
     assert cli_main(["synthesize", str(bad)]) == 2
 
 
+def test_synthesize_accepts_20_apertures_and_rejects_21_through_mcp_and_cli(
+    tmp_path: Path,
+) -> None:
+    ok = _call("synthesize_circuit", {"request": wide_grid_body(20)})
+    assert ok["result"]["isError"] is False
+    assert ok["result"]["structuredContent"]["result"]["status"] == "infeasible_request"
+    bad = _call("synthesize_circuit", {"request": wide_grid_body(21)})
+    assert bad["result"]["isError"] is True
+    assert "no máximo 20 aberturas" in bad["result"]["content"][0]["text"]
+    big = tmp_path / "grande.json"
+    big.write_text(json.dumps(wide_grid_body(21)), encoding="utf-8")
+    assert cli_main(["synthesize", str(big)]) == 2
+
+
 def test_public_api_exports() -> None:
     for name in ("ConcentrationRequest", "ConcentrationResult", "synthesize_circuit"):
         assert name in coreminer.__all__
     result = coreminer.synthesize_circuit(coreminer.ConcentrationRequest.model_validate(IMPOSSIBLE))
     assert isinstance(result, coreminer.ConcentrationResult)
     assert result.status == "infeasible_request"
+
+
+def _fixed_grinding(monkeypatch: pytest.MonkeyPatch) -> None:
+    from coreminer.design import synthesize
+    from coreminer.design.circuit import grinding_project
+    from coreminer.design.synthesize import grinding_request
+    from test_api_concentration import CHEAP
+
+    project = grinding_project(grinding_request(itabirito_request(**CHEAP)), 6000.0, 100.0, 300.0)
+    fixed = DesignResult(status="ok", project=project)
+    monkeypatch.setattr(synthesize, "design_grinding", lambda *a, **k: fixed)
+
+
+def test_mcp_time_cut_end_to_end(monkeypatch: pytest.MonkeyPatch) -> None:
+    from coreminer.design import synthesize
+    from test_api_concentration import CHEAP
+
+    _fixed_grinding(monkeypatch)
+    ticks = iter(range(0, 10_000_000, 100))  # início 0; 1ª conferência 100 s < 120 s; 2ª corta
+    real = synthesize.synthesize_circuit
+    monkeypatch.setattr(
+        mcp, "synthesize_circuit", lambda r, **k: real(r, now=lambda: next(ticks), **k)
+    )
+    body = itabirito_request(**(CHEAP | {"time_budget_s": 900.0, "max_scavengers": 1})).model_dump(
+        mode="json"
+    )
+    before = dict(body)
+    out = _call("synthesize_circuit", {"request": body})["result"]["structuredContent"]
+    assert body == before
+    assert out["result"]["stopped_by"] == "time"
+    assert out["result"]["search"]["n_evaluated"] == 1
+    assert any("não é reproduzível" in line for line in out["result"]["diagnosis"])
+    assert out["memory"]["mcp_caps"]["time_budget_s"] == {"requested": 900.0, "applied": 120.0}
+    assert out["memory"]["search"]["stopped_by"] == "time"
+    assert "não é reproduzível" in out["budget_notice"]
+
+
+def test_mcp_same_seed_twice_gives_same_ranking_and_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    from test_api_concentration import CHEAP
+
+    _fixed_grinding(monkeypatch)
+    body = itabirito_request(**(CHEAP | {"seed": 3, "max_candidates": 2})).model_dump(mode="json")
+
+    def run() -> dict[str, Any]:
+        out = _call("synthesize_circuit", {"request": body})["result"]["structuredContent"]
+        out.pop("elapsed_ms")
+        out["memory"]["software"].pop("note", None)  # a nota do git depende do ambiente
+        return dict(out)
+
+    first, second = run(), run()
+    assert first["result"]["alternatives"], "o teste precisa de ao menos uma alternativa"
+    assert [a["topology_id"] for a in first["result"]["alternatives"]] == [
+        a["topology_id"] for a in second["result"]["alternatives"]
+    ]
+    assert first == second

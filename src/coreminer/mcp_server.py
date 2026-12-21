@@ -330,8 +330,11 @@ def _tool_synthesize_circuit(args: dict[str, Any]) -> dict[str, Any]:
         for key, c in caps.items()
     )
     notice = _budget_notice(fast, popsize, maxiter) + (
-        f" Avaliações por candidato: {effective.evaluations_per_candidate}. O teto de tempo "
-        "só é verificado entre candidatos: a fase de moagem não é interrompida."
+        f" Avaliações por candidato: {effective.evaluations_per_candidate} nominais (no mínimo "
+        "uma população da evolução diferencial). O tempo da moagem conta no teto de tempo, mas "
+        "o teto só é verificado entre candidatos: a moagem e o candidato em curso não são "
+        "interrompidos. Com corte por tempo o resultado não é reproduzível e o ranking "
+        "favorece os circuitos simples."
     )
     result.experimental.append(notice)
     memory = concentration_memory(effective, result)

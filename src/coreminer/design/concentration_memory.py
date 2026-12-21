@@ -78,6 +78,8 @@ def concentration_memory(
             "method": search.DESCRIPTIONS[request.search_method],
             "seed": request.seed,
             "evaluations_per_candidate": request.evaluations_per_candidate,
+            "evaluations_note": "nominais (no mínimo uma população da evolução diferencial, "
+            "max(5, 2n) pontos)",
             "max_candidates": request.max_candidates,
             "time_budget_s": request.time_budget_s,
             "stopped_by": result.stopped_by,

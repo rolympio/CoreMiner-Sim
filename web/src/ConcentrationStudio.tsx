@@ -42,6 +42,7 @@ const STOPPED: Record<NonNullable<Response_['stopped_by']>, string> = {
   max_candidates: 'o máximo de candidatos',
 };
 
+const MAX_APERTURES = 20; // espelha SYNTHESIS_MAX_APERTURES do servidor
 const OFFLINE = 'Núcleo indisponível. Inicie a API e tente de novo.';
 const POSITIVE = 'Informe um número maior que zero.';
 const PERCENT = 'Informe um número entre 0 e 100 (sem incluir o zero).';
@@ -107,6 +108,8 @@ export function buildRequest(
   const apertures = parseNumbers(form.apertures);
   if (!apertures?.every((a) => a > 0)) {
     errors.apertures = 'Informe aberturas maiores que zero, separadas por espaço.';
+  } else if (apertures.length > MAX_APERTURES) {
+    errors.apertures = `A síntese aceita no máximo ${String(MAX_APERTURES)} aberturas (informadas ${String(apertures.length)}).`;
   }
   const species = form.species
     .split('\n')
@@ -340,7 +343,7 @@ function Result({ result, onOpen }: { result: Response_; onOpen: (project: Proje
           </tbody>
         </table>
       )}
-      {alternatives.length > 0 && (
+      {alternatives.length > 0 && canOpen && (
         <small>
           Abrir substitui o projeto da aba de simulação; Ctrl+Z na aba de simulação desfaz. “Pareto”
           marca as alternativas não dominadas em teor, recuperação e energia.
@@ -557,7 +560,7 @@ export function ConcentrationStudio({ onOpen }: { onOpen: (project: Project) => 
         </Field>
         <Field
           label="Avaliações por candidato"
-          hint="Teto do servidor: 100 avaliações por candidato (valor maior é reduzido e informado no resultado)."
+          hint="Nominais, no mínimo uma população da evolução diferencial por candidato. Teto do servidor: 100 (valor maior é reduzido e informado no resultado)."
           error={errors.evaluations}
         >
           {text('evaluations', 'numeric')}
@@ -568,7 +571,7 @@ export function ConcentrationStudio({ onOpen }: { onOpen: (project: Project) => 
         <Field
           label="Orçamento de tempo"
           unit="s"
-          hint="Teto do servidor: 300 s (valor maior é reduzido e informado no resultado). O tempo da moagem primária não entra neste orçamento."
+          hint="Teto do servidor: 300 s (valor maior é reduzido e informado no resultado). O tempo do projeto da moagem primária é descontado deste orçamento (a moagem não é interrompida) e o teto só é conferido entre candidatos: a chamada pode passar dele em um candidato."
           error={errors.time}
         >
           {text('time')}

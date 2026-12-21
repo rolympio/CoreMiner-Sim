@@ -78,7 +78,7 @@ def git_state() -> dict[str, Any]:
     if not inside or not _git("ls-files", "--", "__init__.py"):
         return unknown | {
             "note": "commit desconhecido: o pacote em uso está fora do repositório git "
-            f"encontrado ({top.strip()}) ou não é versionado nele"
+            "encontrado ou não é versionado nele"
         }
     commit = _git("rev-parse", "HEAD")
     status = _git("status", "--porcelain", "--", ".")  # só a pasta do pacote

@@ -22,3 +22,11 @@ def itabirito_request(**over: object) -> ConcentrationRequest:
     }
     base.update(over)
     return ConcentrationRequest.model_validate(base)
+
+
+def wide_grid_body(n_apertures: int) -> dict[str, object]:
+    """Corpo com `n_apertures` peneiras e Fe 70 % (rejeição precoce, instantânea)."""
+    body = itabirito_request(min_fe_percent=70.0).model_dump(mode="json")
+    body["apertures_um"] = [25000.0 / 1.2**i for i in range(n_apertures)]
+    body["feed_solids_tph"] = [[1.0, 1.0] for _ in range(n_apertures + 1)]
+    return body

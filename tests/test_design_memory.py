@@ -147,6 +147,7 @@ def test_git_state_unknown_when_package_outside_repo(
     assert state["commit"] is None
     assert state["dirty"] is None
     assert "fora do repositório" in state["note"]
+    assert str(tmp_path) not in state["note"]  # a nota não vaza o caminho absoluto do checkout
     assert not any(c[1:3] == ["rev-parse", "HEAD"] for c in calls)
 
 

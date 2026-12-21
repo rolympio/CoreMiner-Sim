@@ -13,7 +13,7 @@ from coreminer.design.schema import DesignResult
 from coreminer.design.synthesize import grinding_request
 from coreminer.design.topology import Rules, generate_topologies, product_port
 from coreminer.project import Project, SimulationResult
-from design_fixtures import itabirito_request
+from design_fixtures import itabirito_request, wide_grid_body
 
 client = TestClient(app, base_url="http://127.0.0.1")
 
@@ -125,3 +125,38 @@ def test_http_evaluations_ceiling_silent_when_request_is_within_it() -> None:
     assert out.search["evaluations_per_candidate"] == 10
     assert "http_evaluations_cap" not in out.memory
     assert not any("avaliações por candidato" in line for line in out.experimental)
+
+
+def test_http_accepts_20_apertures_and_rejects_21() -> None:
+    ok = client.post("/api/design/concentration", json=wide_grid_body(20))
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["status"] == "infeasible_request"  # rejeição precoce: instantânea
+    bad = client.post("/api/design/concentration", json=wide_grid_body(21))
+    assert bad.status_code == 422
+    assert "no máximo 20 aberturas" in bad.text
+
+
+def _fake_clock_synthesize(monkeypatch: pytest.MonkeyPatch, module: Any, step: float) -> None:
+    """Relógio falso: cada leitura avança `step` s (início 0, uma conferência por candidato)."""
+    real = module.synthesize_circuit
+    ticks = iter(range(0, 10_000_000, int(step)))
+    monkeypatch.setattr(
+        module, "synthesize_circuit", lambda r, **k: real(r, now=lambda: next(ticks), **k)
+    )
+
+
+@pytest.mark.usefixtures("fast_grinding")
+def test_http_time_cut_end_to_end(monkeypatch: pytest.MonkeyPatch) -> None:
+    _fake_clock_synthesize(monkeypatch, api, 200.0)  # teto aplicado de 300 s: 1 candidato e corta
+    body = _body(time_budget_s=900.0, max_scavengers=1)  # >= 2 topologias
+    before = dict(body)
+    out = client.post("/api/design/concentration", json=body).json()
+    assert body == before  # o pedido do chamador não é alterado
+    assert out["stopped_by"] == "time"
+    assert out["search"]["n_evaluated"] == 1
+    assert any(
+        "teto de tempo" in line and "não é reproduzível" in line for line in out["diagnosis"]
+    )
+    assert out["memory"]["http_time_cap"] == {"requested_s": 900.0, "applied_s": 300.0}
+    assert out["memory"]["search"]["stopped_by"] == "time"
+    assert out["memory"]["search"]["time_budget_s"] == 300.0

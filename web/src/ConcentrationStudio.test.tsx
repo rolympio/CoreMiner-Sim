@@ -296,6 +296,19 @@ test('infeasible_request com alternativas não oferece abrir na simulação', as
   run();
   await screen.findByText('Pedido inviável (infeasible_request)');
   expect(screen.queryByRole('button', { name: /Abrir na simulação/ })).toBeNull();
+  expect(screen.queryByText(/Abrir substitui o projeto/)).toBeNull();
+});
+
+test('mais de 20 aberturas é recusado no cliente, sem chamar o servidor', () => {
+  const calls = serve(() => Response.json(ok));
+  render(<DesignStudio onOpen={vi.fn()} />);
+  const grid = Array.from({ length: 21 }, (_, i) => String(1000 - i * 10)).join(' ');
+  fireEvent.change(within(section()).getByLabelText('Malha da concentração (aberturas)'), {
+    target: { value: grid },
+  });
+  run();
+  expect(screen.getByText(/no máximo 20 aberturas/)).toBeTruthy();
+  expect(calls).toHaveLength(0);
 });
 
 test('no_feasible mostra o diagnóstico e nenhuma tabela', async () => {

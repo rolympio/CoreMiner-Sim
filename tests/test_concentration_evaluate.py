@@ -284,3 +284,18 @@ def test_every_search_method_runs_at_tiny_budget(
     assert isinstance(result, Alternative | RejectedCandidate)
     # Busca de fato rodou, dentro do orçamento (10) mais a reconfirmação do escolhido.
     assert 1 <= spy.calls <= 11
+
+
+def test_regrind_energy_is_primary_plus_regrind_kw_over_fresh_solids(
+    grinding: Project, flows: tuple[float, float]
+) -> None:
+    topology = TOPOLOGIES["ed05e59f"]  # rougher + 1 scavenger + 1 remoagem
+    request = relaxed()
+    result = evaluate_candidate(topology, grinding, request, seed=0, budget=10, entry_flows=flows)
+    assert isinstance(result, Alternative), result
+    regrind_kw = result.design_variables["remoagem1.power_kw"]
+    fresh_tph = sum(sum(row) for row in request.feed_solids_tph)  # 500 t/h, das unidades do pedido
+    expected = (PRIMARY_KW + regrind_kw) / fresh_tph
+    assert regrind_kw > 0
+    assert result.metrics.comminution_energy_kwh_t == pytest.approx(expected, rel=1e-6)
+    assert expected > PRIMARY_KW / fresh_tph  # a remoagem soma energia

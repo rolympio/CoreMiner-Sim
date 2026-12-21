@@ -6,7 +6,6 @@ from typing import Any, Literal
 from pydantic import Field, model_validator
 
 from coreminer.design.schema import (
-    MAX_APERTURES,
     MAX_BOND_WI_KWH_T,
     MAX_SPECIES,
     DesignResult,
@@ -16,6 +15,11 @@ from coreminer.design.schema import (
 )
 from coreminer.project import Project, SpeciesSpec
 from coreminer.sizing import SizeGrid
+
+# A simulação escala ~linearmente com as peneiras (0,4 s com 8, 14 s com 100 no maior circuito);
+# a síntese roda centenas de simulações, então aceita menos que a Etapa 1 (MAX_APERTURES = 100).
+# Controle de engenharia, não é física; acima disso o pedido é recusado, nunca reduzido.
+SYNTHESIS_MAX_APERTURES = 20
 
 Technology = Literal["magnetic", "spiral", "flotation", "deslime", "regrind"]
 
@@ -39,15 +43,18 @@ class ConcentrationRequest(_Model):
     seed: int = Field(default=0, ge=0)
     evaluations_per_candidate: int = Field(30, ge=10, le=2000)
     max_candidates: int = Field(60, ge=1, le=200)
-    # Teto da síntese inteira: o tempo do projeto da moagem (Etapa 1) também conta.
+    # Teto da síntese inteira: o tempo do projeto da moagem (Etapa 1) é descontado dele, e o teto
+    # só é conferido entre candidatos (um candidato iniciado termina).
     time_budget_s: float = Field(900.0, gt=0, le=3600)
 
     @model_validator(mode="after")
     def _consistent(self) -> "ConcentrationRequest":
         # Mesmas checagens de DesignRequest; limites antes da malha.
-        if len(self.apertures_um) > MAX_APERTURES:
+        if len(self.apertures_um) > SYNTHESIS_MAX_APERTURES:
             raise ValueError(
-                f"Malha: no máximo {MAX_APERTURES} aberturas (recebidas {len(self.apertures_um)})"
+                f"Malha: a síntese aceita no máximo {SYNTHESIS_MAX_APERTURES} aberturas "
+                f"(recebidas {len(self.apertures_um)}); reduza a malha, o pedido não é reduzido "
+                "sozinho"
             )
         if len(self.species) > MAX_SPECIES:
             raise ValueError(

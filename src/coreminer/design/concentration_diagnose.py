@@ -144,14 +144,20 @@ def concentration_diagnosis(
         case ConcentrationReason.TIME_BUDGET:
             lines = [
                 f"A lista foi interrompida pelo teto de tempo de {_n(request.time_budget_s)} s "
-                f"({ev} de {tot} candidatos avaliados); isso não "
-                "prova inviabilidade. Poderia ser relaxado: aumentar time_budget_s."
+                f"({ev} de {tot} candidatos avaliados); isso não prova inviabilidade. O "
+                "resultado com corte por tempo não é reproduzível, mesmo com a mesma semente: o "
+                "conjunto avaliado depende da carga da máquina. Os circuitos são avaliados dos "
+                "mais simples aos mais complexos, então o corte deixa de fora justamente os "
+                "com limpadoras (cleaners), scavengers e remoagens e enviesa o ranking a favor "
+                "dos circuitos simples. Poderia ser relaxado: aumentar time_budget_s."
             ]
         case ConcentrationReason.CANDIDATE_CAP:
             lines = [
                 f"A lista foi cortada pelo teto de {request.max_candidates} candidatos "
-                f"({ev} de {tot} avaliados); isso não prova "
-                "inviabilidade. Poderia ser relaxado: aumentar max_candidates."
+                f"({ev} de {tot} avaliados); isso não prova inviabilidade. Os circuitos são "
+                "avaliados dos mais simples aos mais complexos, então o corte deixa de fora os "
+                "mais complexos (limpadoras, scavengers e remoagens) e enviesa o ranking a "
+                "favor dos simples. Poderia ser relaxado: aumentar max_candidates."
             ]
         case _:  # motivos do pedido inteiro: ver check_request
             lines = check_request(request)
