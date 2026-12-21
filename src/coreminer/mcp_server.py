@@ -58,8 +58,9 @@ VALIDATION_NOTICE = (
 MCP_MAX_TIME_BUDGET_S = 120.0
 MCP_MAX_CANDIDATES = 40
 MCP_MAX_EVALUATIONS_PER_CANDIDATE = 100  # o mesmo teto do HTTP (/mcp usa este manipulador)
-# Orçamentos (popsize, maxiter) do projeto da moagem da Etapa 1, que não é coberto pelo
-# teto de tempo da síntese; o rápido da síntese é o dos benchmarks da Etapa 2.
+# Orçamentos (popsize, maxiter) do projeto da moagem da Etapa 1, que roda ANTES do laço de
+# candidatos e consome o orçamento de tempo da síntese (o teto só é verificado entre
+# candidatos); o rápido da síntese é o dos benchmarks da Etapa 2.
 _OPT_FAST, _OPT_STANDARD = (5, 8), (8, 25)
 _SYNTH_FAST, _SYNTH_FAST_EVALS = (4, 3), 10
 
@@ -608,11 +609,13 @@ TOOL_SPECS: list[dict[str, Any]] = [
         "description": (
             "Sintetiza circuitos de concentração de ferro (CCDS Etapa 2): moagem da Etapa 1, "
             "topologias da gramática, simulação no solver oficial e ranking comparativo. "
+            "O pedido aceita no máximo 20 aberturas de peneira (recusado, não reduzido). "
             "Tetos do servidor: time_budget_s <= 120, max_candidates <= 40 e "
-            "evaluations_per_candidate <= 100 (10 no modo rápido), informados no resultado. "
-            "Uma chamada viável pode levar cerca de 2 min: a moagem roda antes e o teto de "
-            "tempo só é verificado entre candidatos; clientes com timeout de 60 s devem "
-            "reduzir time_budget_s."
+            "evaluations_per_candidate <= 100 nominais (10 no modo rápido; a busca avalia "
+            "no mínimo uma população inicial), informados no resultado. "
+            "Uma chamada viável pode levar cerca de 2 min: a moagem roda antes e consome o "
+            "orçamento de tempo, que só é verificado entre candidatos; clientes com timeout "
+            "de 60 s devem reduzir time_budget_s."
         ),
         "inputSchema": {
             "type": "object",
@@ -622,7 +625,9 @@ TOOL_SPECS: list[dict[str, Any]] = [
                 "fast": {
                     "type": "boolean",
                     "default": True,
-                    "description": "true: moagem 4x3 e 10 avaliações/candidato; false: padrão",
+                    "description": (
+                        "true: moagem 4x3 e 10 avaliações nominais/candidato; false: padrão"
+                    ),
                 },
                 "max_candidates": {"type": "integer", "minimum": 1, "maximum": 200},
                 "time_budget_s": {"type": "number", "exclusiveMinimum": 0, "maximum": 3600},
