@@ -25,7 +25,7 @@ Todo vídeo tutorial de funcionalidade ou integração com IA **deve mostrar a t
 
 **É proibido** substituir a demonstração prática de um aplicativo por telas fictícias ou resultados simulados.
 
-## Como Reproduzir os Episódios (`EP01` a `EP04`)
+## Como Reproduzir os Episódios (`EP01` a `EP06`) e Pacote Social
 
 ```powershell
 # EP01 — Conceitos, Arquitetura 3 Camadas, Curva PSD e Wegstein (Lemo-Opuscar + Manim):
@@ -41,6 +41,15 @@ uv run --no-sync python academy/videos/build_ep03_claude_opencode.py
 # EP04 — Excel Add-in HTTPS (planilha desorganizada -> inspeção -> Plitt) + Microsoft 365 Copilot (manifestos/OpenAPI/proxy + Manim):
 # (Requer backend uvicorn em 127.0.0.1:8000 e dev-server HTTPS em localhost:3443)
 uv run --no-sync python academy/videos/build_ep04_excel_copilot.py
+
+# EP05 — VS Code, Cursor, OpenAI Codex e Google Antigravity via MCP + Agent Skills:
+uv run --no-sync python academy/videos/build_ep05_ides_codex_antigravity.py
+
+# EP06 — Síntese de Circuitos de Concentração (CCDS v0.4.0) ao vivo na Web UI + MCP:
+uv run --no-sync python academy/videos/build_ep06_ccds_synthesis.py
+
+# Pacote pronto para YouTube, LinkedIn e Instagram (capas 16:9, Reels/Shorts 9:16 e legendas):
+uv run --no-sync python academy/videos/build_social_pack.py
 ```
 
 ### Saídas geradas localmente em `academy/videos/out/` (ignoradas pelo Git para evitar binários grandes)
@@ -48,4 +57,7 @@ uv run --no-sync python academy/videos/build_ep04_excel_copilot.py
 - `CoreMiner_AI_EP02_Telas_Reais_PTBR.mp4` — telas reais do CoreMiner Web `v0.4.0`, painel Excel HTTPS e terminal MCP.
 - `CoreMiner_AI_EP03_Claude_OpenCode_PTBR.mp4` — tutorial dedicado **Claude Code + OpenCode** ao vivo via MCP stdio.
 - `CoreMiner_AI_EP04_Excel_Copilot365_PTBR.mp4` — tutorial dedicado **Excel Add-in + Microsoft 365 Copilot** ao vivo.
-- Legendas sincronizadas `.srt` e `.vtt` (versionadas nas pastas `subtitles/` de cada episódio) e grades `contact_sheet_ep01..04.png` para QA visual obrigatório (`NC-09`).
+- `CoreMiner_AI_EP05_IDEs_Codex_Antigravity_PTBR.mp4` — tutorial dedicado **VS Code, Cursor, Codex e Google Antigravity**.
+- `CoreMiner_AI_EP06_Sintese_CCDS_v040_PTBR.mp4` — tutorial dedicado **Síntese de Circuitos de Concentração CCDS v0.4.0**.
+- `out/social/` — capas `1280×720`, versões verticais `1080×1920` (Instagram Reels / YouTube Shorts) e textos prontos por rede (`PACOTE_EDITORIAL_PUBLICACAO.md`).
+- Legendas sincronizadas `.srt` e `.vtt` (versionadas nas pastas `subtitles/` de cada episódio) e grades `contact_sheet_ep01..06.png` para QA visual obrigatório (`NC-09`).
