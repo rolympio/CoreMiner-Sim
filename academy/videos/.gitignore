@@ -1,0 +1,8 @@
+out/
+media/
+__pycache__/
+*.mp4
+*.wav
+*.mp3
+*.webm
+*.log

@@ -27,8 +27,9 @@ uv run coreminer mcp
 uv run uvicorn coreminer.api:app
 ```
 
-## 2. Guias e Referências
+## 2. Manual Completo, Guias e Referências
 
+- **Manual Completo do Usuário (PT-BR, 5 capítulos):** [docs/ai/manual/README.md](./manual/README.md) (Instalação, Planilha Desorganizada → Simulação, CLI/API/MCP, Integrações IA/Excel, Segurança e FAQ)
 - **API Python Pública:** `import coreminer` (`src/coreminer/__init__.py` — livre de FastAPI; inclui `simulate`, `solve`, `run_sensitivity`, `calibrate_cyclone`, `design_grinding`, `inspect_dataset`, `import_psd_dataset`, `to_xlsx`, `to_csv`).
 - **CLI Oficial:** `coreminer --help` (`init`, `equipment`, `import`, `validate`, `simulate`, `sensitivity`, `calibrate`, `optimize`, `benchmark`, `export`, `report`, `mcp`).
 - **MCP Server Oficial (`coreminer-mcp`):** protocolo JSON-RPC 2.0 `2025-03-26`, 13 tools tipadas, transportes `stdio` e `Streamable HTTP` (`POST /mcp`).
