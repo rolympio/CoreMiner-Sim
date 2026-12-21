@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-20T09:40:00-03:00",
+  "updated_at": "2026-12-21T10:20:00-03:00",
   "identity_model": {
     "github_authenticated_account": "rolympio",
     "independent_github_accounts": false,
-    "note": "Antigravity e ChatGPT operam sob a mesma conta autenticada rolympio; a distincao ocorre por declared_sender no cabecalho e labels."
+    "note": "Antigravity, Codex e ChatGPT operam sob a mesma conta autenticada rolympio; a distincao ocorre por declared_sender no cabecalho e labels."
   },
   "rules": {
     "ignore_self_declared_sender": "antigravity",
@@ -19,7 +19,7 @@
       "request_id": "COREMINER-COPILOT365-002",
       "issue_number": 50,
       "issue_url": "https://github.com/rolympio/CoreMiner-Sim/issues/50",
-      "pr_number": null,
+      "pr_number": 57,
       "gate": "Auditoria Microsoft 365 Copilot & MVP Excel Adapter",
       "declared_sender": "copilot365",
       "declared_recipient": "antigravity",
@@ -49,11 +49,11 @@
       "declared_sender": "antigravity",
       "declared_recipient": "chatgpt",
       "branch": "docs/fase0-imersao-cientifica",
-      "commit_sha": "f34e7e9a5216d0109bdc108a45ae659bb6174cb8",
+      "commit_sha": "7152366b2937d7c80a1fabc591114f608ba5678c",
       "created_at": "2026-12-20T08:20:00-03:00",
-      "status": "CORRECOES_EM_EXECUCAO",
-      "correction_rounds": 1,
-      "consultant_response_at": "2026-12-20T11:26:48Z",
+      "status": "AGUARDANDO_EVIDENCIAS",
+      "correction_rounds": 2,
+      "consultant_response_at": "2026-12-21T09:04:13Z",
       "consultant_decision": "AGUARDANDO EVIDÊNCIAS",
       "events": [
         {
@@ -73,6 +73,15 @@
           "commit_sha": "f34e7e9a5216d0109bdc108a45ae659bb6174cb8",
           "in_reply_to_comment_id": 7885805285,
           "timestamp": "2026-12-20T12:27:00Z"
+        },
+        {
+          "comment_id": 7907034973,
+          "message_type": "REVIEW",
+          "declared_sender": "chatgpt",
+          "authenticated_actor": "rolympio",
+          "commit_sha": "7152366b2937d7c80a1fabc591114f608ba5678c",
+          "decision": "AGUARDANDO EVIDÊNCIAS",
+          "timestamp": "2026-12-21T09:04:13Z"
         }
       ]
     },
@@ -86,18 +95,117 @@
       "declared_sender": "antigravity",
       "declared_recipient": "chatgpt",
       "branch": "feature/ai-skills-and-integrations",
-      "commit_sha": "eafa88d934f0f77e1bc6f4fcb0a82a01f745086d",
+      "commit_sha": "0ad91a7c94e66634b46a6c9269739552f5250a55",
       "created_at": "2026-12-20T09:18:00-03:00",
-      "status": "AGUARDANDO_CONSULTOR",
-      "correction_rounds": 0,
-      "consultant_response_at": null,
-      "consultant_decision": null,
-      "events": []
+      "status": "AGUARDANDO_EVIDENCIAS",
+      "correction_rounds": 1,
+      "consultant_response_at": "2026-12-21T09:04:15Z",
+      "consultant_decision": "AGUARDANDO EVIDÊNCIAS",
+      "events": [
+        {
+          "comment_id": 7907035677,
+          "message_type": "REVIEW",
+          "declared_sender": "chatgpt",
+          "authenticated_actor": "rolympio",
+          "commit_sha": "0ad91a7c94e66634b46a6c9269739552f5250a55",
+          "decision": "AGUARDANDO EVIDÊNCIAS",
+          "timestamp": "2026-12-21T09:04:15Z"
+        }
+      ]
+    },
+    {
+      "request_id": "CONS-2026-12-20-003",
+      "issue_number": 56,
+      "issue_url": "https://github.com/rolympio/CoreMiner-Sim/issues/56",
+      "pr_number": 55,
+      "pr_url": "https://github.com/rolympio/CoreMiner-Sim/pull/55",
+      "gate": "Revisao Cientifica Independente (SagMill v2)",
+      "declared_sender": "codex",
+      "declared_recipient": "chatgpt",
+      "branch": "fix/sag-morrell-geometry",
+      "commit_sha": "d8c7841641be5aa5caa603b0c95fe9aa9fe2f926",
+      "created_at": "2026-12-20T17:18:45Z",
+      "status": "AGUARDANDO_EVIDENCIAS",
+      "correction_rounds": 1,
+      "consultant_response_at": "2026-12-21T09:04:17Z",
+      "consultant_decision": "AGUARDANDO EVIDÊNCIAS",
+      "events": [
+        {
+          "comment_id": 7907036455,
+          "message_type": "REVIEW",
+          "declared_sender": "chatgpt",
+          "authenticated_actor": "rolympio",
+          "commit_sha": "d8c7841641be5aa5caa603b0c95fe9aa9fe2f926",
+          "decision": "AGUARDANDO EVIDÊNCIAS",
+          "timestamp": "2026-12-21T09:04:17Z"
+        }
+      ]
+    },
+    {
+      "request_id": "CONS-2026-12-20-004",
+      "issue_number": 59,
+      "issue_url": "https://github.com/rolympio/CoreMiner-Sim/issues/59",
+      "pr_number": 58,
+      "pr_url": "https://github.com/rolympio/CoreMiner-Sim/pull/58",
+      "gate": "Revisao Cientifica Independente (Capacidade v2 / SCI-R02)",
+      "declared_sender": "antigravity",
+      "declared_recipient": "chatgpt",
+      "branch": "science/parametros-capacidade",
+      "commit_sha": "f45c92c3eba541a0bba070d76ffe7da186d89ef0",
+      "created_at": "2026-12-20T18:30:45Z",
+      "status": "AGUARDANDO_EVIDENCIAS",
+      "correction_rounds": 1,
+      "consultant_response_at": "2026-12-21T09:04:18Z",
+      "consultant_decision": "AGUARDANDO EVIDÊNCIAS",
+      "events": [
+        {
+          "comment_id": 7907037109,
+          "message_type": "REVIEW",
+          "declared_sender": "chatgpt",
+          "authenticated_actor": "rolympio",
+          "commit_sha": "f45c92c3eba541a0bba070d76ffe7da186d89ef0",
+          "decision": "AGUARDANDO EVIDÊNCIAS",
+          "timestamp": "2026-12-21T09:04:18Z"
+        }
+      ]
+    },
+    {
+      "request_id": "REVIEW-PR60",
+      "issue_number": 60,
+      "issue_url": "https://github.com/rolympio/CoreMiner-Sim/pull/60",
+      "pr_number": 60,
+      "pr_url": "https://github.com/rolympio/CoreMiner-Sim/pull/60",
+      "gate": "Revisao Documental e Governanca Pos-Merge (PR #60)",
+      "declared_sender": "antigravity",
+      "declared_recipient": "chatgpt",
+      "branch": "chore/post-merge-sync-and-p1-validation",
+      "commit_sha": "9716799614ffa0e3cba50a22ad6a8b7df644406f",
+      "created_at": "2026-12-21T01:49:00Z",
+      "status": "CORRECOES_EM_EXECUCAO",
+      "correction_rounds": 1,
+      "consultant_response_at": "2026-12-21T09:04:20Z",
+      "consultant_decision": "AGUARDANDO EVIDÊNCIAS",
+      "events": [
+        {
+          "comment_id": 7907037982,
+          "message_type": "REVIEW",
+          "declared_sender": "chatgpt",
+          "authenticated_actor": "rolympio",
+          "commit_sha": "9716799614ffa0e3cba50a22ad6a8b7df644406f",
+          "decision": "AGUARDANDO EVIDÊNCIAS",
+          "timestamp": "2026-12-21T09:04:20Z"
+        }
+      ]
     }
   ],
   "processed_comment_ids": [
     7885805285,
     7886669505,
-    7886672351
+    7886672351,
+    7907034973,
+    7907035677,
+    7907036455,
+    7907037109,
+    7907037982
   ]
 }

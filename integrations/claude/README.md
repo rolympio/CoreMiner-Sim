@@ -1,11 +1,11 @@
 # CoreMiner + Anthropic Claude (Desktop, Code e Enterprise)
 
 > **Status:**
-> - **Claude Code (`2.1.332`):** **Validado localmente** — servidor MCP `coreminer` (`stdio`, `COREMINER_DISABLE_USER_MODELS=1`) registrado e verificado em tempo real (`claude mcp list` → `coreminer: uv --directory ... run --no-sync coreminer mcp - √ Connected`).
-> - **Claude Desktop:** **Compatível mediante configuração** (mesmo servidor `stdio` `2025-03-26`, 13 tools).
-> - **Claude for Teams / Enterprise (remoto):** **Pendente de OAuth 2.1 (Gate 3)**.
+> - **Claude Code (`2.1.332`):** **Conexão MCP `stdio` verificada localmente** — servidor `coreminer` (`COREMINER_DISABLE_USER_MODELS=1`) registrado e listado como saudável (`claude mcp list` → `coreminer: uv --directory ... run --no-sync coreminer mcp - √ Connected`). **Limite da evidência:** `mcp list` comprova apenas handshake/saúde do servidor MCP `stdio`, **não** comprova invocação autônoma de ferramentas por um LLM nem isolamento de rede.
+> - **Claude Desktop:** **Compatível mediante configuração** (mesmo servidor `stdio` `2025-03-26`, 13 tools; não testado no aplicativo desktop).
+> - **Claude for Teams / Enterprise (remoto):** **Bloqueado / Pendente de OAuth 2.1 (Gate 3)**.
 
-## Claude Code (Instalação Validada)
+## Claude Code (Configuração de Conexão MCP)
 
 Em bash/zsh ou via Node/JSON no Windows (evite `--` sem escape em PowerShell 5.1):
 
@@ -15,7 +15,7 @@ claude mcp add --scope local --transport stdio coreminer \
   uv --directory /CAMINHO/PARA/CoreMiner-Sim run --no-sync coreminer mcp
 ```
 
-Verificação de conectividade (sem consumir créditos de LLM):
+Verificação de conexão MCP (sem consumir créditos de LLM):
 
 ```bash
 claude mcp get coreminer
