@@ -1,50 +1,67 @@
 ---
 status: active
-updated_at: 2026-12-20T09:45:00-03:00
-branch: docs/fase0-imersao-cientifica
-base_commit: 6469e7500d944b3b1507787ca72f975587e79532
+updated_at: 2026-12-20T22:25:00-03:00
+branch: chore/post-merge-sync-and-p1-validation
+base_commit: 1c10efe8445485dbe2303182f14172a704113f8c
 ---
 
 # Status do Projeto — CoreMiner-Sim (`PROJECT_STATUS.md`)
 
 **Última atualização:** 2026-12-20 (`America/Sao_Paulo`)  
-**Mantenedor:** Ricardo Olympio de Freitas | **Coordenador Dev:** Google Antigravity | **Consultor:** ChatGPT | **Agente Corporativo M365:** Microsoft 365 Copilot | **Editorial:** Muse
+**Mantenedor:** Ricardo Olympio de Freitas | **Coordenador Dev:** Google Antigravity | **Implementação Core/Ciência:** OpenAI Codex | **Consultor:** ChatGPT | **Agente Corporativo M365:** Microsoft 365 Copilot | **Editorial:** Muse
 
 ---
 
-## 1. Atividades Concluídas
+## 1. Entregas Integradas na `main` (`1c10efe` — CI 100% Verde)
 
-- **Fase Zero — Imersão Científica e Computacional (`docs/fase0-imersao-cientifica`, PR #51):**
-  - Auditoria completa do repositório (`6469e75`, `0.3.0`, **55 equipamentos nativos** reconciliados 1:1 com `pyproject.toml`, `load_equipment_types()`, `EQUIPMENT_CATALOG.md` e `SCIENTIFIC_MODELS.md`; 16 rotas REST; CCDS Etapa 1; transição de licença `RELEASE-GATES.md`).
-  - Execução real verificada da suíte completa: **425 passed** (padrão, 95% cobertura) + **3 `@pytest.mark.slow` passed** em `35.72s` = **428/428 passed**; `mypy --strict`: 0 erros em 85 arquivos; `ruff`: limpo; `vitest`: 47/47; `eslint`/`prettier`: limpos; **CI do PR #51 verde** (`core`, `inventory`, `web`, `windows-package`).
-  - Evidências versionadas em `docs/audit/fase0/` (relatório consolidado, plano E0–E7, exame + parecer 9,90/10, `run_fase0_simulations.py`, `simulation_evidence.json`, `pytest_coverage_summary.txt`, `NIGHTLY_SLOW_TESTS_PROPOSAL.md`, `docs_consistency_report.json`).
-  - Verificador automatizado de consistência documental (`scripts/check_docs_consistency.py`) implementado e aprovado (equipamentos, referências código/arquivo, média aritmética `39,0/12 = 3,25` e zero vazamento de IDs privados do Google Drive).
-- **Governança Multi-Agente & Atendimento ao Parecer do Gate 0 (Issue #52, `comment 7885805285`):**
-  - Handshake real concluído entre Antigravity e ChatGPT (ACK registrado em `comment 7886669505`).
-  - Todas as 9 pendências obrigatórias do parecer `7885805285` tratadas: artefatos versionados, 3 testes `slow` executados, contagens reconciliadas (`55` arquivos na rodada inicial do PR #51, e não `57`, pois `AGENTS.md` e `GEMINI.md` foram editados em 2 commits), script de drift, remoção integral de IDs privados do Drive, incorporação formal do Microsoft 365 Copilot + resposta na Issue #50 (`comment 7886672351`), distinção explícita de identidade declarada vs. autenticada (`rolympio`) + deduplicação `(request_id, commit_sha, message_type)`, correção de `OPENAI_AUTOMATION_PROPOSAL.md` e proposta de Ruleset `MAIN_BRANCH_RULESET_PROPOSAL.md`.
-- **CoreMiner AI Integration — Fase 1 (PR #53, `feature/ai-skills-and-integrations`, Issue #54):**
-  - Implementação completa da fundação computacional (hardening I/O + `user_models`, API Python pública, CLI `coreminer`, MCP Server `stdio`/`POST /mcp`, importador inteligente, 16 skills de usuário, pacotes de integração, demo E2E e currículo AI Academy) com CI verde e auditoria independente adicional em consolidação.
+Todos os 5 Pull Requests desta etapa foram incorporados à `main` com CI pós-merge aprovado (`core`, `inventory`, `web`, `windows-package`):
 
-## 2. Atividades em Execução
+| PR | Branch Incorporada | Commit de Merge | Escopo Consolidado | CI pós-merge |
+|---|---|---|---|---|
+| [#55](https://github.com/rolympio/CoreMiner-Sim/pull/55) | `fix/sag-morrell-geometry` | `b785c0a` | Correção científica do comprimento dos cones na potência de Morrell (`SagMill v2`) | **`success`** |
+| [#53](https://github.com/rolympio/CoreMiner-Sim/pull/53) | `feature/ai-skills-and-integrations` | `2b7c257` | CoreMiner AI Integration Fase 1: API Python, CLI `coreminer`, MCP Server (`100%` cobertura), importador inteligente, 16 Skills, 20 demos reproduzíveis e currículo da Academia (48 aulas) | **`success`** |
+| [#57](https://github.com/rolympio/CoreMiner-Sim/pull/57) | `feature/excel-copilot-validation` | `c2d76c6` | Excel Office.js Add-in MVP (`manifest.xml`, proxy mesma origem endurecido HTTP + HTTPS TLS real, 5 funções delegadas ao solver) e pacotes Microsoft 365 Copilot / Copilot Studio | **`success`** |
+| [#58](https://github.com/rolympio/CoreMiner-Sim/pull/58) | `science/parametros-capacidade` | `8c6c4a0` | Indicadores de capacidade e carregamento em peneiras e Knelson (`SCI-R02`, `capacity.py` `100%` cobertura) | **`success`** |
+| [#51](https://github.com/rolympio/CoreMiner-Sim/pull/51) | `docs/fase0-imersao-cientifica` | `1c10efe` | Base de conhecimento permanente (`docs/knowledge/`), Governança Multi-Agente (`docs/governance/`), evidências da Fase Zero e `scripts/check_docs_consistency.py` | **`success`** |
 
-- Reavaliação do **Gate 0** (PR #51 / Issue #52) após incorporação das 9 correções obrigatórias.
-- Consolidação da auditoria independente da **Fase 1** (PR #53 / Issue #54): elevação de cobertura MCP para ≥ 95%, hardening P0 adicional, expansão das 20 demos E2E, pacotes multiplataforma e PR científico separado para `SagMill` (`cone_morrell`).
+---
 
-## 3. Solicitações e Threads de Consultoria no GitHub
+## 2. Verificação Pós-Merge na `main` (`1c10efe`) e Validações Reais P0/P1/P2
 
-| ID | Issue / PR | Assunto | Status Atual |
-|---|---|---|---|
-| `COREMINER-COPILOT365-002` | Issue [#50](https://github.com/rolympio/CoreMiner-Sim/issues/50) | Microsoft 365 Copilot — Auditoria 002 e MVP Excel Adapter | `RESPONDIDO` (`comment 7886672351`; aguarda arquivos `.xlsx` sintéticos originais) |
-| `CONS-2026-12-20-001` | Issue [#52](https://github.com/rolympio/CoreMiner-Sim/issues/52) / PR [#51](https://github.com/rolympio/CoreMiner-Sim/pull/51) | Teste inicial + Revisão Gate 0 (Imersão & Governança) | `REVISÃO SOLICITADA (novo SHA após 9 correções)` |
-| `CONS-2026-12-20-002` | Issue [#54](https://github.com/rolympio/CoreMiner-Sim/issues/54) / PR [#53](https://github.com/rolympio/CoreMiner-Sim/pull/53) | Revisão Gate 1 (Arquitetura AI) e Gate 2 (Demo E2E) | `AGUARDANDO_CONSULTOR` (em consolidação de evidências) |
+| Verificação | Resultado Real | Evidência |
+|---|---|---|
+| `uv run --no-sync pytest -m "not slow" -q` | **520 passed** (3 `slow` desmarcados) | Cobertura total **94%** (`mcp_server.py`: **100%**, `capacity.py`: **100%**, `solver/`: **100%**, `api.py`: **98%**) |
+| `uv run --no-sync python scripts/check_docs_consistency.py` | **`all_passed: true`** | 55 equipamentos reconciliados 1:1, 64 referências de código válidas, média `39,0/12 = 3,25`, 66 arquivos escaneados com **0 vazamentos privados** |
+| `uv run --no-sync python integrations/verify_mcp_connection.py` | **`all_passed: true`** | MCP `2025-03-26`, 13 tools (`stdio` e `POST /mcp`), circuito exemplo `12` iter, `P80 = 106,671556 µm`, `stdio_vs_http_abs_diff_um = 0.0` |
+| **Claude Code `2.1.332` (P1)** | **Conexão MCP real validada** | `claude mcp add-json --scope local coreminer ...` + `claude mcp list` → `coreminer: uv ... coreminer mcp - √ Connected` (`COREMINER_DISABLE_USER_MODELS=1`) |
+| **OpenCode `1.19.6` (P2 Air-Gapped)** | **Conexão MCP offline real validada** | `opencode mcp list --pure` usando schema exato de `integrations/opencode/opencode.json` → `✓ coreminer connected` (`COREMINER_DISABLE_USER_MODELS=1`) |
+| **Excel Desktop `ProPlus2024Volume` (P0)** | **Infra local HTTPS + Catálogo SMB ativos; Nível 6 em confirmação interativa** | Certificado `localhost.pem` confiado no Windows (`Invoke-WebRequest` HTTPS `200 OK`), catálogo SMB somente-leitura ativo e log `uvicorn` com `200 OK` nas 5 rotas; aguarda confirmação visual de exportação de nova aba no Excel Desktop |
+| **Ollama `0.40.16` (P2)** | **Instalado, sem modelo local baixado** | Daemon parado; nenhum modelo baixado para evitar consumo inesperado de disco/banda |
+| **Coordenação Editorial (Muse)** | **Sincronizada (somente leitura)** | Último relatório semanal `MSG-20261220-001` lido na pasta oficial do Drive (estratégia `@coreminer.sim` em andamento; nenhuma escrita/alteração de permissão executada sem autorização) |
+
+---
+
+## 3. Solicitações e Threads de Consultoria no GitHub (Aguardando Parecer do ChatGPT)
+
+| ID | Issue | PR de Referência | Assunto | Status Atual |
+|---|---|---|---|---|
+| `COREMINER-COPILOT365-002` | Issue [#50](https://github.com/rolympio/CoreMiner-Sim/issues/50) | PR [#57](https://github.com/rolympio/CoreMiner-Sim/pull/57) (merged) | Microsoft 365 Copilot — Auditoria 002 e MVP Excel Adapter | `RESPONDIDO` (`comment 7886672351`; planilhas sintéticas recuperadas e validadas em `backend-integration.test.ts`) |
+| `CONS-2026-12-20-001` | Issue [#52](https://github.com/rolympio/CoreMiner-Sim/issues/52) | PR [#51](https://github.com/rolympio/CoreMiner-Sim/pull/51) (merged) | Teste inicial + Revisão Gate 0 (9 correções obrigatórias atendidas) | `AGUARDANDO_CONSULTOR` (último envio `comment 7888389931`) |
+| `CONS-2026-12-20-002` | Issue [#54](https://github.com/rolympio/CoreMiner-Sim/issues/54) | PR [#53](https://github.com/rolympio/CoreMiner-Sim/pull/53) (merged) | Revisão Gate 1 (Arquitetura AI) e Gate 2 (Demo E2E) | `AGUARDANDO_CONSULTOR` (última atualização `comment 7891497134`) |
+| `CONS-2026-12-20-003` | Issue [#56](https://github.com/rolympio/CoreMiner-Sim/issues/56) | PR [#55](https://github.com/rolympio/CoreMiner-Sim/pull/55) (merged) | Revisão científica independente — `SagMill v2` (`cone_morrell`) | `AGUARDANDO_CONSULTOR` |
+| `CONS-2026-12-20-004` | Issue [#59](https://github.com/rolympio/CoreMiner-Sim/issues/59) | PR [#58](https://github.com/rolympio/CoreMiner-Sim/pull/58) (merged) | Revisão científica independente — Indicadores de capacidade (`SCI-R02`) | `AGUARDANDO_CONSULTOR` |
+
+---
 
 ## 4. Decisões Pendentes do Mantenedor (`Ricardo`)
 
-1. **Ativação do Ruleset na branch `main` (`GOV-R01`):** revisar e aprovar `docs/governance/MAIN_BRANCH_RULESET_PROPOSAL.md` (Etapa A imediata sem deadlock sob conta única `rolympio`; Etapa B com conta revisora distinta).
-2. **Fechamento da trilha de licenciamento (`LIC-R01`):** `docs/licensing/RELEASE-GATES.md`, candidata `v0.4.0` e parecer jurídico da Licença Comercial + CLA.
-3. **Criação das pastas Drive `09`/`10`/`11`:** revisar `docs/governance/COPILOT365_COMMUNICATION_PLAN.md` (custo `\$0`, sem alteração de permissões) e confirmar se há tenant Microsoft 365 para o Gate 3.
-4. **Merge sequencial pós-aprovação dos Gates:** PR #51 (Gate 0) → PR #53 (Gates 1 e 2) → PR científico `SagMill`.
+1. **Ativação do Ruleset na branch `main` (`GOV-R01`):** revisar e ativar `docs/governance/MAIN_BRANCH_RULESET_PROPOSAL.md` (Etapa A imediata sem deadlock sob conta única `rolympio`; Etapa B quando houver conta revisora distinta).
+2. **Fechamento da trilha de licenciamento (`LIC-R01`):** `docs/licensing/RELEASE-GATES.md`, candidata `v0.4.0` e parecer jurídico da Licença Comercial + CLA antes de publicar nova release.
+3. **Pastas Drive `09`/`10`/`11` (Copilot 365) e handoff formal para o Muse:** aprovar a criação das pastas descritas em `docs/governance/COPILOT365_COMMUNICATION_PLAN.md` (custo `\$0`, sem alteração de permissões) e o envio do resumo de recursos validados da `main` para o planejamento das aulas da *CoreMiner AI Academy*.
+4. **Encerramento do Nível 6 no Excel Desktop:** confirmar visualmente a exportação de nova aba (`CoreMiner_HHMMSS`) e o alerta `SUSPICIOUS_TEXT_IN_CELL` dentro do Excel Desktop.
+
+---
 
 ## 5. Riscos e Bloqueios Ativos
 
-- `GOV-R01` (`main` desprotegida), `LIC-R01` (release bloqueada por `RELEASE-GATES.md`), `SEC-R01` (bloqueia exposição em rede antes de autenticação/OAuth), `SCI-R01` (zero validação industrial real), `SCI-R02` (`SagMill:468` `cone_morrell` + `vm:511` + 3 parâmetros inertes).
+- `GOV-R01` (`main` sem Ruleset ativo), `LIC-R01` (release `v0.4.0` bloqueada por `RELEASE-GATES.md`), `SEC-R01` (bloqueia exposição em rede antes de autenticação OAuth 2.1 / Entra ID — Gate 3), `SCI-R01` (modelos verificados em conservação de massa e paridade code-to-code, mas **não validados com dados industriais reais de planta**), `SCI-R02` (correções de `SagMill v2` e capacidade/carregamento já integradas na `main`, aguardando parecer científico independente do ChatGPT nas Issues #56 e #59).

@@ -2,10 +2,10 @@
 
 **Ponto de sincronização oficial com o OpenAI Codex**
 
-- **Data e hora:** `2026-12-20T15:38:00-03:00` (`2026-12-20T18:38:00Z`)
+- **Data e hora:** `2026-12-20T22:25:00-03:00`
 - **Worktree exclusivo:** `D:\Repos\CoreMiner-M365`
-- **Branch exclusiva:** `feature/excel-copilot-validation`
-- **Pull Request:** [#57](https://github.com/rolympio/CoreMiner-Sim/pull/57) (em **Draft**, base `main`, CI **4/4 VERDE** em `32acb04` — nova execução CI será acompanhada após este commit TLS)
+- **Branch atual:** `chore/post-merge-sync-and-p1-validation` (baseada em `main` `1c10efe`, após merge dos PRs #51, #53, #55, #57 e #58)
+- **PR anterior:** [#57](https://github.com/rolympio/CoreMiner-Sim/pull/57) (**MERGED** na `main` em `c2d76c6`, CI pós-merge `success`)
 - **Escopo modificado:** estritamente restrito a `integrations/excel/`, `integrations/microsoft/`, `integrations/copilot-studio/`, `docs/integrations/microsoft/`, `examples/microsoft/` e `tests/integrations/microsoft/` (**zero alterações em `src/coreminer/`, `science/parametros-capacidade`, PRs #51/#53/#55, `LICENSE` ou `pyproject.toml`**).
 
 ---
@@ -53,9 +53,11 @@ Em atendimento integral ao parecer técnico do Codex (`Parecer-backend-PR57.md` 
 
 ## 3. Separação Honesta de Níveis de Validação
 
-- **Validado agora (Node.js + backend Python real + proxy endurecido em HTTP e HTTPS TLS real):** comunicação HTTP/HTTPS/MCP, 5 funções do painel, paridade exata do circuito demonstrativo (`12` iter, `P80 = 106,67155647799014 µm`), Auditoria 002 (`Underflow!D16` e `NON_MONOTONIC_PASSING`), bloqueios de segurança de `Host`/`Origin`/downgrade `http://`/rotas/métodos/`file_path` no proxy e na API.
-- **Ainda NÃO validado nesta rodada (fronteira de ambiente verificada em `IS_ADMIN=False`):**
-  - Carregamento/sideload real do `manifest.xml` dentro do **Excel Desktop `ProPlus2024Volume`** via Office.js: serviço `LanmanServer` ativo e chave `HKCU:\Software\Microsoft\Office\16.0\WEF\TrustedCatalogs` presente, porém sem compartilhamento SMB de usuário e sem certificado raiz confiável instalado (ambos exigem aprovação interativa/elevação do mantenedor — **não** contornados nem criados automaticamente por segurança).
+- **Validado agora (Node.js + backend Python real + proxy endurecido em HTTP e HTTPS TLS real + infraestrutura local de sideload):**
+  - Comunicação HTTP/HTTPS/MCP, 5 funções do painel, paridade exata do circuito demonstrativo (`12` iter, `P80 = 106,67155647799014 µm`), Auditoria 002 (`Underflow!D16` e `NON_MONOTONIC_PASSING`), bloqueios de segurança de `Host`/`Origin`/downgrade `http://`/rotas/métodos/`file_path`.
+  - Na estação Windows (`ProPlus2024Volume` Build `16.0.17932.21222`): certificado local `localhost.pem` confiado no Windows (`Invoke-WebRequest` HTTPS `200 OK` sem aviso TLS), compartilhamento SMB somente-leitura (`\\NITROV15\ExcelCatalogoCoreMiner`, restrito ao usuário local, contendo apenas `manifest.xml`), catálogo confiável registrado no Excel (`Flags=1`) e sessão ao vivo no `uvicorn` com **`200 OK` nas 5 rotas permitidas**.
+- **Ainda em confirmação interativa / bloqueado por ambiente corporativo:**
+  - **Nível 6 (Excel Desktop):** confirmação visual pelo mantenedor da criação da nova aba `CoreMiner_HHMMSS` e do alerta `SUSPICIOUS_TEXT_IN_CELL` diretamente dentro do painel no Excel Desktop.
   - Autenticação **Microsoft Entra ID** (NAA no Excel / `OAuthPluginVault` no M365 Copilot).
   - Invocação autenticada do solver a partir do **Microsoft 365 Copilot** (conta pessoal MSA no Edge não suporta Agentes Declarativos nem API Plugins).
 

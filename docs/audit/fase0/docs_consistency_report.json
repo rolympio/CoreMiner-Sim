@@ -21,7 +21,7 @@
   },
   "private_leaks": {
     "ok": true,
-    "files_scanned": 65,
+    "files_scanned": 67,
     "leaks": []
   },
   "all_passed": true
