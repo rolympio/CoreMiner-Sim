@@ -18,7 +18,7 @@ Simulador de processos minerais em regime permanente: núcleo em Python e interf
 
 1. **Baixe** o arquivo `CoreMinerSim-Setup-<versão>.exe` pelo link acima (seção *Assets* da página da versão).
 2. **Execute** o arquivo baixado. Não precisa de administrador. Siga o assistente: ele cria o atalho no menu Iniciar e, se você marcar, na área de trabalho.
-3. **Abra o CoreMiner Sim** pelo atalho. O navegador abre sozinho em `http://127.0.0.1:8000`. Para encerrar, feche a janela preta que ficou aberta.
+3. **Abra o CoreMiner Sim** pelo atalho. Ele abre numa janela própria, sem janela de comandos e sem navegador; para encerrar, feche a janela. Se algo der errado, o motivo aparece numa caixa de diálogo e fica registrado em `%LOCALAPPDATA%\CoreMiner-Sim\coreminer.log`.
 
 **O Windows avisou "O Windows protegeu o computador"?** O instalador ainda não é assinado digitalmente, então o SmartScreen pode bloquear a primeira execução. Clique em **Mais informações** e depois em **Executar assim mesmo**. Se o antivírus bloquear, libere o arquivo manualmente.
 

@@ -29,3 +29,41 @@ def test_missing_interface_is_reported(tmp_path: Path, monkeypatch: pytest.Monke
     monkeypatch.setattr(desktop, "web_dir", lambda: tmp_path)
     with pytest.raises(SystemExit, match="Interface não encontrada"):
         desktop.main(["--no-browser"])
+
+
+def test_streams_go_to_a_log_when_there_is_no_console(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(sys, "stdout", None)
+    monkeypatch.setattr(sys, "stderr", None)
+    desktop.ensure_streams()
+    assert sys.stdout is not None
+    print("registro de teste", flush=True)
+    sys.stdout.close()
+    assert "registro de teste" in (tmp_path / "CoreMiner-Sim" / "coreminer.log").read_text("utf-8")
+
+
+def test_window_falls_back_when_the_embedded_browser_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(sys.modules, "webview", None)  # import levanta ImportError
+    assert desktop.open_window("http://127.0.0.1:1/") is False
+
+
+def test_server_starts_and_stops_on_a_free_port() -> None:
+    import urllib.error
+    import urllib.request
+
+    from fastapi import FastAPI
+
+    port = desktop.free_port(0)
+    server, thread = desktop.serve(FastAPI(), port)
+    try:
+        with pytest.raises(urllib.error.HTTPError) as miss:  # 404: o servidor respondeu
+            urllib.request.urlopen(f"http://{desktop.HOST}:{port}/", timeout=5)
+        assert miss.value.code == 404
+    finally:
+        server.should_exit = True
+        thread.join(timeout=5)
+    assert not thread.is_alive()
