@@ -16,7 +16,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,12 +34,22 @@ SEGMENTS = [
         "engine": "lemo",
         "scene": "hook",
         "tts": (
-            "Uma planilha de laboratório fora do padrão, com unidades misturadas e até uma instrução suspeita escondida na célula D dezesseis. "
-            "No CoreMiner AI Integration, a inspeção protege o arquivo original, detecta inconsistências e oculta conteúdo malicioso antes que ele chegue ao agente."
+            "Uma planilha de laboratório fora do padrão, com unidades misturadas e até uma "
+            "instrução suspeita escondida na célula D dezesseis. No CoreMiner AI Integration, "
+            "a inspeção protege o arquivo original, detecta inconsistências e oculta conteúdo "
+            "malicioso antes que ele chegue ao agente."
         ),
         "subtitles": [
-            (0.0, 0.45, "Planilha fora do padrão, unidades misturadas e instrução suspeita em Underflow!D16."),
-            (0.45, 1.0, "O CoreMiner preserva o original, detecta falhas e oculta texto suspeito antes do agente."),
+            (
+                0.0,
+                0.45,
+                "Planilha fora do padrão, unidades misturadas e alerta em Underflow!D16.",
+            ),
+            (
+                0.45,
+                1.0,
+                "O CoreMiner preserva o original, detecta falhas e oculta texto suspeito.",
+            ),
         ],
     },
     {
@@ -49,12 +58,21 @@ SEGMENTS = [
         "scene": "arch",
         "tts": (
             "O segredo está na separação científica em três camadas. "
-            "A inteligência artificial interpreta e propõe. O servidor MCP conecta treze ferramentas tipadas. "
-            "E o solver oficial do CoreMiner executa cem por cento dos cálculos com cinquenta e cinco modelos nativos e confirmação humana obrigatória."
+            "A inteligência artificial interpreta e propõe. O servidor MCP conecta ferramentas "
+            "tipadas. E o solver oficial do CoreMiner executa cem por cento dos cálculos com "
+            "cinquenta e cinco modelos nativos e confirmação humana obrigatória."
         ),
         "subtitles": [
-            (0.0, 0.45, "Separação em 3 camadas: IA interpreta, MCP 2025-03-26 conecta 13 ferramentas tipadas."),
-            (0.45, 1.0, "O solver oficial executa 100% dos cálculos (55 modelos) com confirmação humana."),
+            (
+                0.0,
+                0.45,
+                "Separação em 3 camadas: IA interpreta, MCP 2025-03-26 conecta tools tipadas.",
+            ),
+            (
+                0.45,
+                1.0,
+                "O solver oficial executa 100% dos cálculos (55 modelos) com aval humano.",
+            ),
         ],
     },
     {
@@ -62,11 +80,17 @@ SEGMENTS = [
         "engine": "manim",
         "scene": "CurvaGranulometricaP80",
         "tts": (
-            "Na análise granulométrica, o núcleo calcula o P oitenta exato da alimentação e do produto. "
-            "E se uma curva apresentar erro físico, como passar de quarenta e oito para cinquenta e cinco por cento numa malha mais fina, o sistema rejeita automaticamente sem jamais inventar dados."
+            "Na análise granulométrica, o núcleo calcula o P oitenta exato da alimentação e do "
+            "produto. E se uma curva apresentar erro físico, como passar de quarenta e oito "
+            "para cinquenta e cinco por cento numa malha mais fina, o sistema rejeita "
+            "automaticamente sem jamais inventar dados."
         ),
         "subtitles": [
-            (0.0, 0.48, "O núcleo SizeGrid calcula o P80 real: Feed 206,94 um -> Overflow 106,67 um."),
+            (
+                0.0,
+                0.48,
+                "O núcleo SizeGrid calcula o P80 real: Feed 206,94 um -> Overflow 106,67 um.",
+            ),
             (0.48, 1.0, "Curva não monotônica (48% -> 55%) é rejeitada: NON_MONOTONIC_PASSING."),
         ],
     },
@@ -75,11 +99,16 @@ SEGMENTS = [
         "engine": "manim",
         "scene": "ConvergenciaWegstein",
         "tts": (
-            "Em circuitos fechados de moagem e hidrociclone, o método de Wegstein resolve o reciclo em doze iterações, "
-            "atingindo resíduo global inferior a dez elevado a menos oito toneladas por hora, com paridade exata entre linha de comando, API e MCP."
+            "Em circuitos fechados de moagem e hidrociclone, o método de Wegstein resolve o "
+            "reciclo em doze iterações, atingindo resíduo global inferior a dez elevado a "
+            "menos oito toneladas por hora, com paridade exata entre linha de comando, API e MCP."
         ),
         "subtitles": [
-            (0.0, 0.52, "Circuito fechado: Wegstein converge em 12 iterações (5 correntes, P80 = 106,67 um)."),
+            (
+                0.0,
+                0.52,
+                "Circuito fechado: Wegstein converge em 12 iterações (P80 = 106,67 um).",
+            ),
             (0.52, 1.0, "Resíduo global de 2,21e-9 t/h com paridade exata entre CLI, API e MCP."),
         ],
     },
@@ -88,12 +117,22 @@ SEGMENTS = [
         "engine": "lemo",
         "scene": "outro",
         "tts": (
-            "Tudo reproduzível localmente pela linha de comando, com exportação segura para Excel protegida contra injeção de fórmulas e manual completo em português. "
-            "Lembre-se: os modelos são verificados em balanço de massa, mas ainda não validados em planta industrial real."
+            "Tudo reproduzível localmente pela linha de comando, com exportação segura para "
+            "Excel protegida contra injeção de fórmulas e manual completo em português. "
+            "Lembre-se: os modelos são verificados em balanço de massa, mas ainda não "
+            "validados em planta industrial real."
         ),
         "subtitles": [
-            (0.0, 0.52, "Reprodutível via CLI, API e MCP, com exportação .xlsx segura e manual completo."),
-            (0.52, 1.0, "Aviso científico: verificado em balanço de massa; ainda não validado em planta real."),
+            (
+                0.0,
+                0.52,
+                "Reprodutível via CLI, API e MCP, com exportação .xlsx segura e manual PT-BR.",
+            ),
+            (
+                0.52,
+                1.0,
+                "Aviso: verificado em balanço de massa; ainda não validado em planta real.",
+            ),
         ],
     },
 ]
@@ -101,13 +140,14 @@ SEGMENTS = [
 
 def run(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
     print("+", " ".join(str(c) for c in cmd), flush=True)
-    subprocess.run(cmd, cwd=cwd, env=env, check=True)
+    subprocess.run(cmd, cwd=cwd, env=env, check=True)  # noqa: S603
 
 
 def probe_duration(path: Path) -> float:
-    out = subprocess.check_output(
+    ffprobe_bin = shutil.which("ffprobe") or "ffprobe"
+    out = subprocess.check_output(  # noqa: S603
         [
-            "ffprobe",
+            ffprobe_bin,
             "-v",
             "error",
             "-show_entries",
@@ -122,7 +162,7 @@ def probe_duration(path: Path) -> float:
 
 
 def fmt_srt_time(sec: float) -> str:
-    ms = int(round(sec * 1000))
+    ms = round(sec * 1000)
     h, rem = divmod(ms, 3_600_000)
     m, rem = divmod(rem, 60_000)
     s, ms = divmod(rem, 1000)
@@ -267,7 +307,7 @@ sys.path.insert(0, r"{LEMO_DIR}")
 from core.audio import sfx
 
 SR = 48000
-items = json.loads(Path(r"{work / 'audio_manifest.json'}").read_text(encoding="utf-8"))
+items = json.loads(Path(r"{work / "audio_manifest.json"}").read_text(encoding="utf-8"))
 total_dur = sum(x["dur"] for x in items) + 0.25
 n = int(total_dur * SR)
 voice_buf = np.zeros((n, 2), dtype=np.float64)
@@ -414,7 +454,7 @@ def main() -> None:
         ]
     )
 
-    # Mixagem de áudio (voz + foley Lemo-Opuscar) e masterização loudnorm -14 LUFS + legendas queimadas
+    # Mixagem (voz + foley Lemo-Opuscar) e masterização loudnorm -14 LUFS + legendas queimadas
     mixed_wav = mix_audio_with_lemo_sfx(voice_wavs, work)
     final_mp4 = OUT_DIR / "CoreMiner_AI_EP01_Tutorial_PTBR.mp4"
     srt_escaped = srt_path.as_posix().replace(":", r"\:")
