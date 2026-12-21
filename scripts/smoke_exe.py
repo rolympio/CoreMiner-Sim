@@ -56,6 +56,28 @@ def check_design(base: str = BASE) -> None:
     assert design["memory"]["request"]["search_method"] == "direct", design["memory"]
 
 
+def check_concentration(base: str = BASE) -> None:
+    """Síntese pela API com o pedido mais barato: Fe acima do teto físico, recusado cedo."""
+    body = {
+        "apertures_um": [1000.0, 500.0, 250.0, 125.0, 63.0],
+        "species": [
+            {"id": "hematita", "density_t_m3": 5.26, "fe_percent": 69.9, "sio2_percent": 0},
+            {"id": "quartzo", "density_t_m3": 2.65, "fe_percent": 0, "sio2_percent": 100},
+        ],
+        "feed_solids_tph": [[6.0, 4.0]] * 6,
+        "feed_solids_percent": 60.0,
+        "bond_wi_kwh_t": {"value": 12.0, "origin": "D"},
+        "min_fe_percent": 70.0,
+        "max_sio2_percent": 1.5,
+        "product_p80_um": 105.0,
+    }
+    out = json.loads(get("/api/design/concentration", body, base, timeout=60))
+    assert out["status"] == "infeasible_request", out
+    assert out["alternatives"] == [], out
+    assert out["diagnosis"], out
+    assert out["memory"]["request"]["min_fe_percent"] == 70.0, out["memory"]
+
+
 def main() -> None:
     exe = Path(sys.argv[1]).resolve()
     assert (exe.parent / "THIRD_PARTY_LICENSES.txt").is_file(), "licenças ausentes"
@@ -84,6 +106,7 @@ def main() -> None:
         result = json.loads(get("/api/simulate", project))
         assert result["global_residual_tph"] < 1e-5, result
         check_design()
+        check_concentration()
         print("executável OK")
     finally:
         process.kill()

@@ -312,6 +312,55 @@
         }
       }
     },
+    "/api/design/concentration": {
+      "post": {
+        "summary": "Run Concentration Design",
+        "description": "Sintetiza circuitos de concentra\u00e7\u00e3o candidatos, simula e ranqueia (Etapa 2).\n\nS\u00edncrono, sem cancelamento nem progresso. Por seguran\u00e7a do servidor, `time_budget_s`\nacima de 300 s \u00e9 reduzido a 300 s (o resultado informa); o teto vale para a s\u00edntese\ninteira, moagem prim\u00e1ria inclu\u00edda.",
+        "operationId": "designConcentration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConcentrationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConcentrationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/export/{kind}": {
       "post": {
         "summary": "Export",
@@ -666,6 +715,115 @@
   },
   "components": {
     "schemas": {
+      "Alternative": {
+        "properties": {
+          "topology_id": {
+            "type": "string",
+            "title": "Topology Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/AlternativeMetrics"
+          },
+          "design_variables": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Design Variables"
+          },
+          "active_constraints": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Active Constraints"
+          },
+          "experimental": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Experimental"
+          },
+          "missing_data": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "topology_id",
+          "description",
+          "project",
+          "metrics",
+          "design_variables",
+          "active_constraints",
+          "missing_data"
+        ],
+        "title": "Alternative"
+      },
+      "AlternativeMetrics": {
+        "properties": {
+          "fe_grade_percent": {
+            "type": "number",
+            "title": "Fe Grade Percent"
+          },
+          "sio2_grade_percent": {
+            "type": "number",
+            "title": "Sio2 Grade Percent"
+          },
+          "fe_recovery_percent": {
+            "type": "number",
+            "title": "Fe Recovery Percent"
+          },
+          "mass_recovery_percent": {
+            "type": "number",
+            "title": "Mass Recovery Percent"
+          },
+          "p80_um": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P80 Um"
+          },
+          "comminution_energy_kwh_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comminution Energy Kwh T"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fe_grade_percent",
+          "sio2_grade_percent",
+          "fe_recovery_percent",
+          "mass_recovery_percent"
+        ],
+        "title": "AlternativeMetrics"
+      },
       "Appearance": {
         "properties": {
           "icon": {
@@ -764,6 +922,278 @@
           "rms_after_percent"
         ],
         "title": "CalibrationResult"
+      },
+      "ConcentrationRequest": {
+        "properties": {
+          "apertures_um": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Apertures Um"
+          },
+          "species": {
+            "items": {
+              "$ref": "#/components/schemas/SpeciesSpec"
+            },
+            "type": "array",
+            "title": "Species"
+          },
+          "feed_solids_tph": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Feed Solids Tph"
+          },
+          "feed_solids_percent": {
+            "type": "number",
+            "exclusiveMaximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Feed Solids Percent"
+          },
+          "bond_wi_kwh_t": {
+            "$ref": "#/components/schemas/Sourced_float_"
+          },
+          "min_fe_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Min Fe Percent"
+          },
+          "max_sio2_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Max Sio2 Percent"
+          },
+          "product_p80_um": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Product P80 Um"
+          },
+          "min_fe_recovery_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Fe Recovery Percent"
+          },
+          "allowed_technologies": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "magnetic",
+                    "spiral",
+                    "flotation",
+                    "deslime",
+                    "regrind"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Technologies"
+          },
+          "forbidden_technologies": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "magnetic",
+                "spiral",
+                "flotation",
+                "deslime",
+                "regrind"
+              ]
+            },
+            "type": "array",
+            "title": "Forbidden Technologies"
+          },
+          "max_flotation_stages": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Max Flotation Stages",
+            "default": 2
+          },
+          "max_scavengers": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Max Scavengers",
+            "default": 1
+          },
+          "max_regrinds": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Max Regrinds",
+            "default": 1
+          },
+          "search_method": {
+            "type": "string",
+            "enum": [
+              "differential_evolution",
+              "direct",
+              "shgo",
+              "dual_annealing",
+              "bayesian"
+            ],
+            "title": "Search Method",
+            "default": "differential_evolution"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Seed",
+            "default": 0
+          },
+          "evaluations_per_candidate": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 10.0,
+            "title": "Evaluations Per Candidate",
+            "default": 30
+          },
+          "max_candidates": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Max Candidates",
+            "default": 60
+          },
+          "time_budget_s": {
+            "type": "number",
+            "maximum": 3600.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Time Budget S",
+            "default": 900.0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "apertures_um",
+          "species",
+          "feed_solids_tph",
+          "feed_solids_percent",
+          "bond_wi_kwh_t",
+          "min_fe_percent",
+          "max_sio2_percent",
+          "product_p80_um"
+        ],
+        "title": "ConcentrationRequest"
+      },
+      "ConcentrationResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_feasible",
+              "infeasible_request"
+            ],
+            "title": "Status"
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/Alternative"
+            },
+            "type": "array",
+            "title": "Alternatives"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedCandidate"
+            },
+            "type": "array",
+            "title": "Rejected"
+          },
+          "pareto_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pareto Ids"
+          },
+          "diagnosis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diagnosis"
+          },
+          "missing_data": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Data"
+          },
+          "experimental": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Experimental"
+          },
+          "grinding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DesignResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "search": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Search"
+          },
+          "stopped_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "time",
+                  "max_candidates"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped By"
+          },
+          "memory": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Memory"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "memory"
+        ],
+        "title": "ConcentrationResponse"
       },
       "ConnectionSpec": {
         "properties": {
@@ -1072,6 +1502,136 @@
           "memory"
         ],
         "title": "DesignResponse"
+      },
+      "DesignResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_grinding_needed",
+              "infeasible"
+            ],
+            "title": "Status"
+          },
+          "mill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MillDesign"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cyclones": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CycloneDesign"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Project"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "achieved_p80_um": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achieved P80 Um"
+          },
+          "circulating_load_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Circulating Load Percent"
+          },
+          "cyclone_feed_solids_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cyclone Feed Solids Percent"
+          },
+          "specific_energy_kwh_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specific Energy Kwh T"
+          },
+          "bond_check_kwh_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bond Check Kwh T"
+          },
+          "diagnosis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diagnosis"
+          },
+          "missing_data": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Data"
+          },
+          "experimental": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Experimental"
+          },
+          "search": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Search"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "DesignResult"
       },
       "EquipmentType": {
         "properties": {
@@ -1647,6 +2207,42 @@
           "feeds"
         ],
         "title": "Project"
+      },
+      "RejectedCandidate": {
+        "properties": {
+          "topology_id": {
+            "type": "string",
+            "title": "Topology Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "reason_code": {
+            "type": "string",
+            "title": "Reason Code"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "best_values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Best Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "topology_id",
+          "description",
+          "reason_code",
+          "reason"
+        ],
+        "title": "RejectedCandidate"
       },
       "SheetView": {
         "properties": {

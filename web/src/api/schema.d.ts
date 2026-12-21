@@ -166,6 +166,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/design/concentration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Concentration Design
+         * @description Sintetiza circuitos de concentração candidatos, simula e ranqueia (Etapa 2).
+         *
+         *     Síncrono, sem cancelamento nem progresso. Por segurança do servidor, `time_budget_s`
+         *     acima de 300 s é reduzido a 300 s (o resultado informa); o teto vale para a síntese
+         *     inteira, moagem primária incluída.
+         */
+        post: operations["designConcentration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/export/{kind}": {
         parameters: {
             query?: never;
@@ -309,6 +333,40 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Alternative */
+        Alternative: {
+            /** Topology Id */
+            topology_id: string;
+            /** Description */
+            description: string;
+            project: components["schemas"]["Project"];
+            metrics: components["schemas"]["AlternativeMetrics"];
+            /** Design Variables */
+            design_variables: {
+                [key: string]: number;
+            };
+            /** Active Constraints */
+            active_constraints: string[];
+            /** Experimental */
+            experimental?: string[];
+            /** Missing Data */
+            missing_data: string[];
+        };
+        /** AlternativeMetrics */
+        AlternativeMetrics: {
+            /** Fe Grade Percent */
+            fe_grade_percent: number;
+            /** Sio2 Grade Percent */
+            sio2_grade_percent: number;
+            /** Fe Recovery Percent */
+            fe_recovery_percent: number;
+            /** Mass Recovery Percent */
+            mass_recovery_percent: number;
+            /** P80 Um */
+            p80_um?: number | null;
+            /** Comminution Energy Kwh T */
+            comminution_energy_kwh_t?: number | null;
+        };
         /**
          * Appearance
          * @description Aparência do bloco no desenho; não afeta o cálculo.
@@ -355,6 +413,102 @@ export interface components {
              * @default
              */
             warning: string;
+        };
+        /** ConcentrationRequest */
+        ConcentrationRequest: {
+            /** Apertures Um */
+            apertures_um: number[];
+            /** Species */
+            species: components["schemas"]["SpeciesSpec"][];
+            /** Feed Solids Tph */
+            feed_solids_tph: number[][];
+            /** Feed Solids Percent */
+            feed_solids_percent: number;
+            bond_wi_kwh_t: components["schemas"]["Sourced_float_"];
+            /** Min Fe Percent */
+            min_fe_percent: number;
+            /** Max Sio2 Percent */
+            max_sio2_percent: number;
+            /** Product P80 Um */
+            product_p80_um: number;
+            /** Min Fe Recovery Percent */
+            min_fe_recovery_percent?: number | null;
+            /** Allowed Technologies */
+            allowed_technologies?: ("magnetic" | "spiral" | "flotation" | "deslime" | "regrind")[] | null;
+            /** Forbidden Technologies */
+            forbidden_technologies?: ("magnetic" | "spiral" | "flotation" | "deslime" | "regrind")[];
+            /**
+             * Max Flotation Stages
+             * @default 2
+             */
+            max_flotation_stages: number;
+            /**
+             * Max Scavengers
+             * @default 1
+             */
+            max_scavengers: number;
+            /**
+             * Max Regrinds
+             * @default 1
+             */
+            max_regrinds: number;
+            /**
+             * Search Method
+             * @default differential_evolution
+             * @enum {string}
+             */
+            search_method: "differential_evolution" | "direct" | "shgo" | "dual_annealing" | "bayesian";
+            /**
+             * Seed
+             * @default 0
+             */
+            seed: number;
+            /**
+             * Evaluations Per Candidate
+             * @default 30
+             */
+            evaluations_per_candidate: number;
+            /**
+             * Max Candidates
+             * @default 60
+             */
+            max_candidates: number;
+            /**
+             * Time Budget S
+             * @default 900
+             */
+            time_budget_s: number;
+        };
+        /** ConcentrationResponse */
+        ConcentrationResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "no_feasible" | "infeasible_request";
+            /** Alternatives */
+            alternatives?: components["schemas"]["Alternative"][];
+            /** Rejected */
+            rejected?: components["schemas"]["RejectedCandidate"][];
+            /** Pareto Ids */
+            pareto_ids?: string[];
+            /** Diagnosis */
+            diagnosis?: string[];
+            /** Missing Data */
+            missing_data?: string[];
+            /** Experimental */
+            experimental?: string[];
+            grinding?: components["schemas"]["DesignResult"] | null;
+            /** Search */
+            search?: {
+                [key: string]: unknown;
+            };
+            /** Stopped By */
+            stopped_by?: ("time" | "max_candidates") | null;
+            /** Memory */
+            memory: {
+                [key: string]: unknown;
+            };
         };
         /** ConnectionSpec */
         ConnectionSpec: {
@@ -449,6 +603,37 @@ export interface components {
             };
             /** Memory */
             memory: {
+                [key: string]: unknown;
+            };
+        };
+        /** DesignResult */
+        DesignResult: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "no_grinding_needed" | "infeasible";
+            mill?: components["schemas"]["MillDesign"] | null;
+            cyclones?: components["schemas"]["CycloneDesign"] | null;
+            project?: components["schemas"]["Project"] | null;
+            /** Achieved P80 Um */
+            achieved_p80_um?: number | null;
+            /** Circulating Load Percent */
+            circulating_load_percent?: number | null;
+            /** Cyclone Feed Solids Percent */
+            cyclone_feed_solids_percent?: number | null;
+            /** Specific Energy Kwh T */
+            specific_energy_kwh_t?: number | null;
+            /** Bond Check Kwh T */
+            bond_check_kwh_t?: number | null;
+            /** Diagnosis */
+            diagnosis?: string[];
+            /** Missing Data */
+            missing_data?: string[];
+            /** Experimental */
+            experimental?: string[];
+            /** Search */
+            search?: {
                 [key: string]: unknown;
             };
         };
@@ -694,6 +879,21 @@ export interface components {
              * @default []
              */
             measurements: components["schemas"]["Measurement"][];
+        };
+        /** RejectedCandidate */
+        RejectedCandidate: {
+            /** Topology Id */
+            topology_id: string;
+            /** Description */
+            description: string;
+            /** Reason Code */
+            reason_code: string;
+            /** Reason */
+            reason: string;
+            /** Best Values */
+            best_values?: {
+                [key: string]: number;
+            };
         };
         /** SheetView */
         SheetView: {
@@ -1116,6 +1316,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DesignResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    designConcentration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcentrationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcentrationResponse"];
                 };
             };
             /** @description Bad Request */

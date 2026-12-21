@@ -15,9 +15,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from coreminer.calibration import calibrate_cyclone
+from coreminer.design.concentration_memory import concentration_memory
+from coreminer.design.concentration_schema import ConcentrationRequest, ConcentrationResult
 from coreminer.design.memory import calc_memory
 from coreminer.design.optimize import design_grinding
 from coreminer.design.schema import DesignRequest, DesignResult
+from coreminer.design.synthesize import synthesize_circuit
 from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.mapping import Mapping, SheetView, inspect_sheet, read_mapped
@@ -224,6 +227,46 @@ def run_grinding_design(request: DesignRequest) -> DesignResponse:
     """
     result = design_grinding(request)
     return DesignResponse(**result.model_dump(), memory=calc_memory(request, result))
+
+
+# Teto de tempo do HTTP (controle de engenharia, não é física): o esquema aceita até 3600 s,
+# mas uma chamada síncrona dessa duração prende um trabalhador do servidor.
+HTTP_MAX_TIME_BUDGET_S = 300.0
+
+
+class ConcentrationResponse(ConcentrationResult):
+    memory: dict[str, Any]
+
+
+@app.post(
+    "/api/design/concentration",
+    responses={400: {"model": SimulationError}},
+    operation_id="designConcentration",
+)
+def run_concentration_design(request: ConcentrationRequest) -> ConcentrationResponse:
+    """Sintetiza circuitos de concentração candidatos, simula e ranqueia (Etapa 2).
+
+    Síncrono, sem cancelamento nem progresso. Por segurança do servidor, `time_budget_s`
+    acima de 300 s é reduzido a 300 s (o resultado informa); o teto vale para a síntese
+    inteira, moagem primária incluída.
+    """
+    effective = request
+    if request.time_budget_s > HTTP_MAX_TIME_BUDGET_S:
+        effective = request.model_copy(update={"time_budget_s": HTTP_MAX_TIME_BUDGET_S})
+    result = synthesize_circuit(effective)
+    if effective is not request:
+        result.experimental.append(
+            f"Teto de tempo do servidor HTTP: time_budget_s pedido {request.time_budget_s:g} s "
+            f"reduzido a {HTTP_MAX_TIME_BUDGET_S:g} s (controle de engenharia, não é física)."
+        )
+        result.search["http_time_budget_requested_s"] = request.time_budget_s
+    memory = concentration_memory(effective, result)
+    if effective is not request:
+        memory["http_time_cap"] = {
+            "requested_s": request.time_budget_s,
+            "applied_s": HTTP_MAX_TIME_BUDGET_S,
+        }
+    return ConcentrationResponse(**result.model_dump(), memory=memory)
 
 
 @app.post("/api/export/{kind}", response_class=Response)
