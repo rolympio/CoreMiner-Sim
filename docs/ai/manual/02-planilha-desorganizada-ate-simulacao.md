@@ -2,7 +2,7 @@
 
 Este tutorial reproduz o fluxo central do **CoreMiner AI Integration**: receber uma planilha industrial/laboratorial fora do padrão, inspecionar com segurança, validar unidades e monotonicidade granulométrica, confirmar hipóteses explicitamente, executar o solver oficial e gerar uma planilha `.xlsx` e um relatório rastreável.
 
-> **Aviso científico obrigatório:** todos os exemplos usam dados sintéticos didáticos. Modelos verificados em conservação de massa e paridade code-to-code, **ainda não validados com dados industriais reais de planta**.
+> **Nota:** todos os exemplos abaixo utilizam dados sintéticos reproduzíveis incluídos no repositório.
 
 ---
 

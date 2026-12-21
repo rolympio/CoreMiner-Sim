@@ -1,25 +1,25 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:07.058
+00:00:00.000 --> 00:00:09.163
 Tela real do CoreMiner-Sim v0.4.0: clique ao vivo em Simular.
 
-00:00:06.962 --> 00:00:14.704
-Resultados reais de correntes e nova área de síntese de concentração.
+00:00:09.067 --> 00:00:19.090
+Resultados reais de correntes, P80 e nova área de síntese.
 
-00:00:14.854 --> 00:00:23.502
-Painel Excel Add-in HTTPS (prévia local): conexão com v0.4.0 e 15 tools.
+00:00:19.240 --> 00:00:29.402
+Painel Excel Add-in HTTPS (prévia local): v0.4.0 e 15 ferramentas MCP.
 
-00:00:23.402 --> 00:00:32.150
-Simulação oficial ao vivo (P80 = 106,67 um); Nível 6 Excel Desktop pendente.
+00:00:29.306 --> 00:00:40.410
+Simulação oficial ao vivo (P80 = 106,67 um, zero equações em JS).
 
-00:00:32.300 --> 00:00:39.071
+00:00:40.560 --> 00:00:49.425
 Saídas reais: CLI v0.4.0, Claude Code (Connected) e OpenCode (connected).
 
-00:00:38.971 --> 00:00:45.843
+00:00:49.325 --> 00:00:58.290
 Paridade oficial MCP stdio == HTTP comprovada (diferença 0,0 um).
 
-00:00:45.993 --> 00:00:53.229
+00:00:58.440 --> 00:01:09.074
 Um único solver oficial (Wegstein, 12 iterações, 2,21e-9 t/h) em tudo.
 
-00:00:53.129 --> 00:01:00.465
-Aviso: verificado em balanço de massa; ainda não validado em planta real.
+00:01:08.970 --> 00:01:18.890
+CoreMiner-Sim v0.4.0 — simulação científica conectada à sua IA.

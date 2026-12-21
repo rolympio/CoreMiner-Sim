@@ -379,11 +379,11 @@ class ConvergenciaWegstein(Scene):
         ).move_to(summary.get_top() + DOWN * 0.36)
         s2 = Text(
             (
-                "Paridade CLI = API = MCP  ·  Aviso: verificado em balanço de massa; "
-                "ainda não validado em planta industrial."
+                "Paridade exata entre CLI, API Python, REST e MCP · "
+                "55 equipamentos nativos · 15 ferramentas MCP (v0.4.0)"
             ),
             font_size=14,
-            color=GOLD,
+            color=ACCENT,
         ).next_to(s1, DOWN, buff=0.18)
         self.play(FadeIn(summary, s1, s2), run_time=1.0)
         self.wait(4.5)

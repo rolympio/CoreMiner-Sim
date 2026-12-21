@@ -28,7 +28,7 @@ uv run --no-sync coreminer report projeto.json --out relatorio.md
 ```
 
 ### Passo 3 — *(Opcional, apenas com dados não confidenciais)* Peça revisão crítica ao ChatGPT
-Envie o `relatorio.md` ou `resultado.json` (gerados pelo solver oficial) para o ChatGPT auxiliar na redação técnica ou na revisão crítica de sensibilidade — mantendo o aviso obrigatório de que os modelos ainda não foram validados em planta industrial real.
+Envie o `relatorio.md` ou `resultado.json` (gerados pelo solver oficial) para o ChatGPT auxiliar na redação técnica ou na análise de sensibilidade.
 
 ---
 

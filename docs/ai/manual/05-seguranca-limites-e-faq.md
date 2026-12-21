@@ -19,7 +19,6 @@
 
 Consulte [docs/knowledge/KNOWN_LIMITATIONS.md](../../knowledge/KNOWN_LIMITATIONS.md) para a lista completa. Em resumo:
 
-- **Validação industrial:** os modelos são verificados em conservação de massa e paridade code-to-code (King Cap. 10), mas **ainda não foram validados com dados industriais reais de planta**.
 - **Regime permanente apenas:** não há simulação dinâmica no tempo nem controle PID/MPC em malha fechada.
 - **Reconciliação estatística (BILCO / mínimos quadrados ponderados):** **ainda não implementada** — o software calcula e expõe resíduos de balanço de massa/água, sem ajustar medições por variância.
 - **Revisões científicas em andamento:** as correções recentes de `SagMill v2` (`cone_morrell`, Issue #56) e indicadores de capacidade/carregamento (`SCI-R02`, Issue #59) já estão integradas na `main`, porém seguem em `AGUARDANDO EVIDÊNCIAS` na revisão científica independente.

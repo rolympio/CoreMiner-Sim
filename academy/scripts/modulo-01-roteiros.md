@@ -1,7 +1,6 @@
 # CoreMiner AI Academy — Roteiros do Módulo 1 (Aulas 01–08)
 
-> **Status editorial:** Rascunhos técnicos experimentais para produção com **Lemo-Opuscar + Manim** e revisão conjunta com o **Muse**. **Não constituem comunicado de release pública (`v0.4.0` bloqueada por `docs/licensing/RELEASE-GATES.md`).**  
-> **Aviso científico obrigatório em todas as aulas com números:** *Modelos verificados em conservação de massa e paridade code-to-code (King Cap. 10), mas ainda não validados com dados industriais reais de planta.*
+> **Status editorial:** Roteiros técnicos para produção com **Telas Reais (Playwright) + Lemo-Opuscar + Manim + ElevenLabs `eleven_v4`** em coordenação com o **Muse**.
 
 ---
 

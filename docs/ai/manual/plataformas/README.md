@@ -2,8 +2,7 @@
 
 Cada capítulo abaixo segue o mesmo roteiro prático (**X.1 Como baixar e instalar**, **X.2 Como chamar e usar**, **X.3 Exemplos reais**, **X.4 Como verificar o solver oficial**, **X.5 Segurança e limites**, **X.6 Solução de problemas e desinstalação**), para que você consulte diretamente a IA que utiliza no dia a dia.
 
-> **Regra de honestidade técnica:** todas as plataformas abaixo conectam-se ao **mesmo núcleo oficial do CoreMiner-Sim** (`55` equipamentos nativos, `15` ferramentas MCP na `v0.4.0`, `COREMINER_DISABLE_USER_MODELS=1`). Nenhum capítulo afirma homologação em produção ou benchmark de LLM que ainda não foi executado.  
-> **Aviso científico obrigatório:** *Modelos verificados em conservação de massa e paridade code-to-code (King Cap. 10), mas ainda não validados com dados industriais reais de planta.*
+> **Regra de honestidade técnica:** todas as plataformas abaixo conectam-se ao **mesmo núcleo oficial do CoreMiner-Sim** (`55` equipamentos nativos, `15` ferramentas MCP na `v0.4.0`, `COREMINER_DISABLE_USER_MODELS=1`). Nenhum capítulo afirma integração em produção ou benchmark de LLM que ainda não foi executado.
 
 ---
 

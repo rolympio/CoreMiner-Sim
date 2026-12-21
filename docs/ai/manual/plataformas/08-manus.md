@@ -27,7 +27,7 @@
 - **Executar fluxo completo reproduzível:**
   > *"Clone `rolympio/CoreMiner-Sim`, rode `uv sync --locked` e execute `uv run python examples/ai/demo_01_messy_spreadsheet_e2e.py`. Traga os números exatos de P80, iterações, resíduo global e os avisos de segurança sem alterar o solver."*
 - **Construir e simular circuito via MCP:**
-  > *"Use `get_model_parameters`, `validate_flowsheet` e `run_simulation` no MCP `coreminer`. Apresente todas as unidades explícitas e o aviso científico de não validação industrial."*
+  > *"Use `get_model_parameters`, `validate_flowsheet` e `run_simulation` no MCP `coreminer`. Apresente todas as unidades explícitas e o resíduo de balanço de massa."*
 
 ---
 

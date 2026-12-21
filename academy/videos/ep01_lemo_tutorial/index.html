@@ -424,7 +424,7 @@
       drawBlueprintGrid(t, t * 5);
 
       const pTitle = easeOut(prog(t, 0.1, 0.8));
-      drawStepBadge('05', 'Resultados Reprodutíveis, Exportação Segura e Limite Científico', 88, 102, pTitle);
+      drawStepBadge('05', 'Resultados Reprodutíveis, Exportação Segura e Manual PT-BR', 88, 102, pTitle);
 
       // Bloco Terminal CLI esquerda
       const pTerm = easeOut(prog(t, 0.6, 1.5));
@@ -499,25 +499,25 @@
       });
       ctx.restore();
 
-      // Aviso Científico Obrigatório (acima da zona livre de legendas)
+      // Faixa de conclusão e acesso rápido (acima da zona livre de legendas)
       const pDisc = easeOut(prog(t, 4.8, 5.8));
       if (pDisc > 0) {
         ctx.save();
         ctx.globalAlpha = pDisc;
         roundRect(88, 650, 1744, 136, 16);
-        ctx.fillStyle = COL.goldSoft;
+        ctx.fillStyle = COL.accentSoft;
         ctx.fill();
-        ctx.strokeStyle = COL.gold;
+        ctx.strokeStyle = COL.accent;
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        ctx.fillStyle = COL.gold;
+        ctx.fillStyle = COL.accent;
         ctx.font = '800 23px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText('AVISO CIENTÍFICO OBRIGATÓRIO', 124, 694);
+        ctx.fillText('COREMINER-SIM v0.4.0 — AI-READY MINERAL PROCESSING', 124, 694);
         ctx.fillStyle = COL.text;
         ctx.font = '500 23px "Segoe UI", system-ui, sans-serif';
         ctx.fillText(
-          'Modelos verificados em conservação de massa e paridade code-to-code (King Cap. 10), mas ainda não validados com dados industriais reais de planta.',
+          'Manual completo por plataforma em docs/ai/manual/ · 55 equipamentos nativos · 15 ferramentas MCP oficiais.',
           124, 742
         );
         ctx.restore();

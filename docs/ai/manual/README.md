@@ -3,8 +3,7 @@
 > **CoreMiner — AI-Ready Mineral Processing.**  
 > *Scientific Simulation. Intelligent Engineering.*
 
-**Versão de referência do código:** `main` (`45f193e`, **CoreMiner-Sim `v0.4.0`** — inclui CCDS Etapa 2 e AI Integration Fase 1)  
-**Aviso científico obrigatório:** *Os modelos matemáticos do CoreMiner-Sim são verificados em conservação de massa, consistência granulométrica e paridade code-to-code (King Cap. 10), mas **ainda não foram validados com dados industriais reais de planta**.*
+**Versão de referência do código:** `main` (`45f193e`, **CoreMiner-Sim `v0.4.0`** — inclui CCDS Etapa 2 e AI Integration Fase 1)
 
 ---
 

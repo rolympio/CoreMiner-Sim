@@ -1,39 +1,39 @@
 1
-00:00:00,000 --> 00:00:08,345
-Planilha fora do padrão, unidades misturadas e instrução suspeita em Underflow!D16.
+00:00:00,000 --> 00:00:10,916
+Planilha fora do padrão, unidades misturadas e alerta em Underflow!D16.
 
 2
-00:00:08,255 --> 00:00:18,545
-O CoreMiner preserva o original, detecta falhas e oculta texto suspeito antes do agente.
+00:00:10,824 --> 00:00:23,730
+O CoreMiner preserva o original, detecta falhas e oculta texto suspeito.
 
 3
-00:00:18,695 --> 00:00:27,644
-Separação em 3 camadas: IA interpreta, MCP 2025-03-26 conecta 13 ferramentas tipadas.
+00:00:23,880 --> 00:00:35,826
+Separação em 3 camadas: IA interpreta, MCP 2025-03-26 conecta 15 ferramentas.
 
 4
-00:00:27,554 --> 00:00:38,582
-O solver oficial executa 100% dos cálculos (55 modelos) com confirmação humana.
+00:00:35,734 --> 00:00:49,850
+O solver oficial executa 100% dos cálculos (55 modelos) com aval humano.
 
 5
-00:00:38,732 --> 00:00:46,749
+00:00:50,000 --> 00:00:59,739
 O núcleo SizeGrid calcula o P80 real: Feed 206,94 um -> Overflow 106,67 um.
 
 6
-00:00:46,653 --> 00:00:55,433
+00:00:59,643 --> 00:01:10,290
 Curva não monotônica (48% -> 55%) é rejeitada: NON_MONOTONIC_PASSING.
 
 7
-00:00:55,583 --> 00:01:03,718
-Circuito fechado: Wegstein converge em 12 iterações (5 correntes, P80 = 106,67 um).
+00:01:10,440 --> 00:01:20,105
+Circuito fechado: Wegstein converge em 12 iterações (P80 = 106,67 um).
 
 8
-00:01:03,614 --> 00:01:11,228
+00:01:20,005 --> 00:01:29,770
 Resíduo global de 2,21e-9 t/h com paridade exata entre CLI, API e MCP.
 
 9
-00:01:11,378 --> 00:01:20,008
-Reprodutível via CLI, API e MCP, com exportação .xlsx segura e manual completo.
+00:01:29,920 --> 00:01:40,679
+Reprodutível via CLI, API e MCP, com exportação .xlsx segura e manual PT-BR.
 
 10
-00:01:19,904 --> 00:01:27,974
-Aviso científico: verificado em balanço de massa; ainda não validado em planta real.
+00:01:40,575 --> 00:01:50,610
+CoreMiner-Sim v0.4.0 — 55 equipamentos nativos e 15 ferramentas MCP.

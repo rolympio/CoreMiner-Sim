@@ -1,4 +1,4 @@
-"""Construtor reproduzível do Episódio Piloto EP01 (Lemo-Opuscar + Manim + edge-tts + FFmpeg).
+"""Construtor reproduzível do Episódio Piloto EP01 (Lemo-Opuscar + Manim + ElevenLabs v4 + FFmpeg).
 
 Uso:
     uv run --no-sync python academy/videos/build_ep01.py
@@ -18,14 +18,21 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tts_elevenlabs import (
+    DEFAULT_MODEL_ID,
+    DEFAULT_VOICE_ID,
+    probe_duration,
+    synthesize_elevenlabs_v4,
+)
+
 HERE = Path(__file__).resolve().parent
 OUT_DIR = HERE / "out"
+TTS_CACHE = OUT_DIR / "_tts_cache"
 LEMO_DIR = Path(os.environ.get("LEMO_OPUSCAR_DIR", r"D:\Repos\lemo-opuscar"))
 LEMO_PYTHON = LEMO_DIR / ".venv" / "Scripts" / "python.exe"
 LEMO_SCENE_DIR = HERE / "ep01_lemo_tutorial"
 MANIM_SCRIPT = HERE / "manim_scenes" / "ep01_math_scenes.py"
 
-VOICE = "pt-BR-AntonioNeural"
 FPS = 30
 
 SEGMENTS = [
@@ -34,19 +41,20 @@ SEGMENTS = [
         "engine": "lemo",
         "scene": "hook",
         "tts": (
-            "Uma planilha de laboratório fora do padrão, com unidades misturadas e até uma "
-            "instrução suspeita escondida na célula D dezesseis. No CoreMiner AI Integration, "
-            "a inspeção protege o arquivo original, detecta inconsistências e oculta conteúdo "
-            "malicioso antes que ele chegue ao agente."
+            "Imagine receber uma planilha de laboratório fora do padrão... "
+            "com unidades misturadas — e até uma instrução suspeita escondida em D dezesseis. "
+            "No CoreMiner AI Integration, a inspeção preserva o arquivo original, "
+            "identifica inconsistências automaticamente... "
+            "e oculta qualquer conteúdo malicioso antes que ele chegue ao agente."
         ),
         "subtitles": [
             (
                 0.0,
-                0.45,
+                0.46,
                 "Planilha fora do padrão, unidades misturadas e alerta em Underflow!D16.",
             ),
             (
-                0.45,
+                0.46,
                 1.0,
                 "O CoreMiner preserva o original, detecta falhas e oculta texto suspeito.",
             ),
@@ -57,19 +65,20 @@ SEGMENTS = [
         "engine": "lemo",
         "scene": "arch",
         "tts": (
-            "O segredo está na separação científica em três camadas. "
-            "A inteligência artificial interpreta e propõe. O servidor MCP conecta ferramentas "
-            "tipadas. E o solver oficial do CoreMiner executa cem por cento dos cálculos com "
-            "cinquenta e cinco modelos nativos e confirmação humana obrigatória."
+            "O segredo está na separação clara em três camadas. "
+            "Primeiro: a inteligência artificial interpreta os dados e propõe o mapeamento. "
+            "Depois, o servidor MCP conecta quinze ferramentas tipadas. "
+            "Por fim... o solver oficial do CoreMiner executa cem por cento dos cálculos, "
+            "com cinquenta e cinco modelos nativos — e sempre com confirmação humana."
         ),
         "subtitles": [
             (
                 0.0,
-                0.45,
-                "Separação em 3 camadas: IA interpreta, MCP 2025-03-26 conecta tools tipadas.",
+                0.46,
+                "Separação em 3 camadas: IA interpreta, MCP 2025-03-26 conecta 15 ferramentas.",
             ),
             (
-                0.45,
+                0.46,
                 1.0,
                 "O solver oficial executa 100% dos cálculos (55 modelos) com aval humano.",
             ),
@@ -80,10 +89,11 @@ SEGMENTS = [
         "engine": "manim",
         "scene": "CurvaGranulometricaP80",
         "tts": (
-            "Na análise granulométrica, o núcleo calcula o P oitenta exato da alimentação e do "
-            "produto. E se uma curva apresentar erro físico, como passar de quarenta e oito "
-            "para cinquenta e cinco por cento numa malha mais fina, o sistema rejeita "
-            "automaticamente sem jamais inventar dados."
+            "Na análise granulométrica, o núcleo SizeGrid calcula o P oitenta exato da alimentação "
+            "e do produto. "
+            "E se uma curva tiver um erro físico — como subir de quarenta e oito para cinquenta e "
+            "cinco por cento em uma malha mais fina... "
+            "o sistema rejeita na hora, sem jamais inventar dados."
         ),
         "subtitles": [
             (
@@ -100,16 +110,17 @@ SEGMENTS = [
         "scene": "ConvergenciaWegstein",
         "tts": (
             "Em circuitos fechados de moagem e hidrociclone, o método de Wegstein resolve o "
-            "reciclo em doze iterações, atingindo resíduo global inferior a dez elevado a "
-            "menos oito toneladas por hora, com paridade exata entre linha de comando, API e MCP."
+            "reciclo em doze iterações. "
+            "O resíduo global cai abaixo de dez elevado a menos oito toneladas por hora... "
+            "com paridade exata entre linha de comando, API Python e MCP."
         ),
         "subtitles": [
             (
                 0.0,
-                0.52,
+                0.50,
                 "Circuito fechado: Wegstein converge em 12 iterações (P80 = 106,67 um).",
             ),
-            (0.52, 1.0, "Resíduo global de 2,21e-9 t/h com paridade exata entre CLI, API e MCP."),
+            (0.50, 1.0, "Resíduo global de 2,21e-9 t/h com paridade exata entre CLI, API e MCP."),
         ],
     },
     {
@@ -117,10 +128,10 @@ SEGMENTS = [
         "engine": "lemo",
         "scene": "outro",
         "tts": (
-            "Tudo reproduzível localmente pela linha de comando, com exportação segura para "
-            "Excel protegida contra injeção de fórmulas e manual completo em português. "
-            "Lembre-se: os modelos são verificados em balanço de massa, mas ainda não "
-            "validados em planta industrial real."
+            "Tudo isso roda localmente, de forma reproduzível... "
+            "com exportação segura para Excel protegida contra injeção de fórmulas "
+            "e manual completo em português para cada plataforma de inteligência artificial. "
+            "CoreMiner-Sim versão zero ponto quatro — simulação científica pronta para IA."
         ),
         "subtitles": [
             (
@@ -131,7 +142,7 @@ SEGMENTS = [
             (
                 0.52,
                 1.0,
-                "Aviso: verificado em balanço de massa; ainda não validado em planta real.",
+                "CoreMiner-Sim v0.4.0 — 55 equipamentos nativos e 15 ferramentas MCP.",
             ),
         ],
     },
@@ -141,24 +152,6 @@ SEGMENTS = [
 def run(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
     print("+", " ".join(str(c) for c in cmd), flush=True)
     subprocess.run(cmd, cwd=cwd, env=env, check=True)  # noqa: S603
-
-
-def probe_duration(path: Path) -> float:
-    ffprobe_bin = shutil.which("ffprobe") or "ffprobe"
-    out = subprocess.check_output(  # noqa: S603
-        [
-            ffprobe_bin,
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=noprint_wrappers=1:nokey=1",
-            str(path),
-        ],
-        text=True,
-    ).strip()
-    return float(out)
 
 
 def fmt_srt_time(sec: float) -> str:
@@ -174,40 +167,7 @@ def fmt_vtt_time(sec: float) -> str:
 
 
 def synthesize_voice(seg_id: str, text: str, work: Path) -> tuple[Path, float]:
-    mp3_path = work / f"{seg_id}.mp3"
-    wav_path = work / f"{seg_id}.wav"
-    run(
-        [
-            str(LEMO_PYTHON),
-            "-m",
-            "edge_tts",
-            "--voice",
-            VOICE,
-            "--rate=+4%",
-            "--text",
-            text,
-            "--write-media",
-            str(mp3_path),
-        ]
-    )
-    run(
-        [
-            "ffmpeg",
-            "-y",
-            "-v",
-            "error",
-            "-i",
-            str(mp3_path),
-            "-ar",
-            "48000",
-            "-ac",
-            "2",
-            "-af",
-            "silenceremove=start_periods=1:start_threshold=-45dB,apad=pad_dur=0.65",
-            str(wav_path),
-        ]
-    )
-    return wav_path, probe_duration(wav_path)
+    return synthesize_elevenlabs_v4(seg_id, text, work, TTS_CACHE)
 
 
 def render_lemo_segment(seg_id: str, scene: str, dur: float, work: Path) -> Path:
@@ -520,7 +480,10 @@ def main() -> None:
         "contact_sheet": str(sheet_png),
         "duration_sec": round(total_final, 2),
         "size_mb": round(final_mp4.stat().st_size / (1024 * 1024), 2),
-        "voice": VOICE,
+        "voice": (
+            f"ElevenLabs {os.environ.get('COREMINER_ELEVEN_MODEL_ID', DEFAULT_MODEL_ID)} "
+            f"({os.environ.get('COREMINER_ELEVEN_VOICE_ID', DEFAULT_VOICE_ID)})"
+        ),
         "engines": ["lemo-opuscar (Playwright Chromium + sfx)", "manim 0.22+"],
     }
     (OUT_DIR / "ep01_build_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")

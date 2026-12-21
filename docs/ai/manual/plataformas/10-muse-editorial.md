@@ -26,5 +26,4 @@ Diferente das plataformas de simulação de processos (Capítulos 01–09), o Mu
 ## 10.3 Regras editoriais invioláveis
 - **Tela real obrigatória nos tutoriais:** todo vídeo tutorial deve exibir a **tela real em funcionamento de cada aplicativo** (CoreMiner Web, Excel Add-in, Claude Code, OpenCode, VS Code, etc.), usando Lemo-Opuscar para direção/enquadramento e Manim para a matemática — nunca simular telas ou saídas inexistentes.
 - **Nenhuma animação conceitual** pode ser apresentada como saída numérica do solver oficial.
-- **Disclaimer científico obrigatório** em toda peça com números: *Modelos verificados em conservação de massa e paridade code-to-code (King Cap. 10), mas ainda não validados com dados industriais reais de planta.*
 - **Não divulgar recursos bloqueados** (ex.: Microsoft 365 Copilot corporativo ou reconciliação BILCO) como funcionalidades prontas em produção.

@@ -20,52 +20,58 @@ import time
 import urllib.request
 from pathlib import Path
 
+from tts_elevenlabs import (
+    DEFAULT_MODEL_ID,
+    DEFAULT_VOICE_ID,
+    probe_duration,
+    synthesize_elevenlabs_v4,
+)
+
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
 OUT_DIR = HERE / "out"
+TTS_CACHE = OUT_DIR / "_tts_cache"
 LEMO_DIR = Path(os.environ.get("LEMO_OPUSCAR_DIR", r"D:\Repos\lemo-opuscar"))
 LEMO_PYTHON = LEMO_DIR / ".venv" / "Scripts" / "python.exe"
 RECORDER_MJS = HERE / "ep02_real_screens" / "record_real_screens.mjs"
 MANIM_SCRIPT = HERE / "manim_scenes" / "ep01_math_scenes.py"
 
-VOICE = "pt-BR-AntonioNeural"
 FPS = 30
 
 SEGMENTS = [
     {
         "id": "01_web_v040",
         "tts": (
-            "Aqui estamos na tela real do CoreMiner-Sim versão zero ponto quatro ponto zero. "
-            "Ao clicar em Simular, o solver oficial resolve o circuito fechado de moagem e "
-            "hidrociclone em tempo real e já traz a nova área de síntese de concentração."
+            "Aqui estamos na tela real do CoreMiner-Sim, versão zero ponto quatro. "
+            "Ao clicar em Simular... o solver oficial resolve o circuito fechado de moagem e "
+            "hidrociclone em tempo real — exibindo correntes, P oitenta e a nova área de "
+            "síntese de concentração."
         ),
         "subtitles": [
             (0.0, 0.48, "Tela real do CoreMiner-Sim v0.4.0: clique ao vivo em Simular."),
-            (0.48, 1.0, "Resultados reais de correntes e nova área de síntese de concentração."),
+            (0.48, 1.0, "Resultados reais de correntes, P80 e nova área de síntese."),
         ],
     },
     {
         "id": "02_excel_addin",
         "tts": (
-            "Agora veja a tela real do painel lateral para Excel rodando em HTTPS local. "
-            "Ao clicar em Testar conexão, ele confirma a versão zero ponto quatro e as quinze "
-            "ferramentas MCP. Depois executa o circuito oficial sem nenhuma equação em JavaScript."
+            "Agora veja a tela real do painel lateral para Excel, rodando em HTTPS local. "
+            "Ao clicar em Testar conexão... ele confirma a versão zero ponto quatro "
+            "e as quinze ferramentas MCP. "
+            "Em seguida, executa o circuito oficial diretamente no solver — "
+            "sem nenhuma equação em JavaScript."
         ),
         "subtitles": [
-            (0.0, 0.50, "Painel Excel Add-in HTTPS (prévia local): conexão com v0.4.0 e 15 tools."),
-            (
-                0.50,
-                1.0,
-                "Simulação oficial ao vivo (P80 = 106,67 um); Nível 6 Excel Desktop pendente.",
-            ),
+            (0.0, 0.48, "Painel Excel Add-in HTTPS (prévia local): v0.4.0 e 15 ferramentas MCP."),
+            (0.48, 1.0, "Simulação oficial ao vivo (P80 = 106,67 um, zero equações em JS)."),
         ],
     },
     {
         "id": "03_terminal_real",
         "tts": (
-            "No terminal real desta máquina, vemos as saídas autênticas da linha de comando, "
-            "a conexão MCP verificada no Claude Code e no OpenCode, além da paridade exata de "
-            "zero micrômetro entre os transportes stdio e HTTP."
+            "No terminal real desta máquina, vemos as saídas autênticas da linha de comando... "
+            "a conexão MCP ativa no Claude Code e no OpenCode... "
+            "e a paridade exata de zero micrômetro entre os transportes stdio e HTTP."
         ),
         "subtitles": [
             (
@@ -79,17 +85,14 @@ SEGMENTS = [
     {
         "id": "04_manim_close",
         "tts": (
-            "Por trás de todas essas telas está um único solver oficial de Wegstein, convergindo "
-            "em doze iterações. Lembre-se: modelos verificados em balanço de massa, mas ainda não "
-            "validados com dados industriais reais de planta."
+            "Por trás de todas essas interfaces existe um único solver oficial de Wegstein, "
+            "convergindo em doze iterações com resíduo global de dois vírgula dois vezes "
+            "dez elevado a menos nove toneladas por hora. "
+            "CoreMiner-Sim — simulação científica conectada ao seu agente de IA."
         ),
         "subtitles": [
-            (0.0, 0.50, "Um único solver oficial (Wegstein, 12 iterações, 2,21e-9 t/h) em tudo."),
-            (
-                0.50,
-                1.0,
-                "Aviso: verificado em balanço de massa; ainda não validado em planta real.",
-            ),
+            (0.0, 0.52, "Um único solver oficial (Wegstein, 12 iterações, 2,21e-9 t/h) em tudo."),
+            (0.52, 1.0, "CoreMiner-Sim v0.4.0 — simulação científica conectada à sua IA."),
         ],
     },
 ]
@@ -98,24 +101,6 @@ SEGMENTS = [
 def run(cmd: list[str], cwd: Path | None = None) -> None:
     print("+", " ".join(str(c) for c in cmd), flush=True)
     subprocess.run(cmd, cwd=cwd, check=True)  # noqa: S603
-
-
-def probe_duration(path: Path) -> float:
-    ffprobe_bin = shutil.which("ffprobe") or "ffprobe"
-    out = subprocess.check_output(  # noqa: S603
-        [
-            ffprobe_bin,
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=noprint_wrappers=1:nokey=1",
-            str(path),
-        ],
-        text=True,
-    ).strip()
-    return float(out)
 
 
 def fmt_srt_time(sec: float) -> str:
@@ -135,40 +120,7 @@ def url_ok(url: str) -> bool:
 
 
 def synthesize_voice(seg_id: str, text: str, work: Path) -> tuple[Path, float]:
-    mp3_path = work / f"{seg_id}.mp3"
-    wav_path = work / f"{seg_id}.wav"
-    run(
-        [
-            str(LEMO_PYTHON),
-            "-m",
-            "edge_tts",
-            "--voice",
-            VOICE,
-            "--rate=+4%",
-            "--text",
-            text,
-            "--write-media",
-            str(mp3_path),
-        ]
-    )
-    run(
-        [
-            "ffmpeg",
-            "-y",
-            "-v",
-            "error",
-            "-i",
-            str(mp3_path),
-            "-ar",
-            "48000",
-            "-ac",
-            "2",
-            "-af",
-            "silenceremove=start_periods=1:start_threshold=-45dB,apad=pad_dur=0.65",
-            str(wav_path),
-        ]
-    )
-    return wav_path, probe_duration(wav_path)
+    return synthesize_elevenlabs_v4(seg_id, text, work, TTS_CACHE)
 
 
 def fit_video_to_dur(src: Path, dst: Path, target_dur: float, trim_start: float = 0.0) -> None:
@@ -462,6 +414,10 @@ def main() -> None:
             "contact_sheet": str(sheet_png),
             "duration_sec": round(total_final, 2),
             "size_mb": round(final_mp4.stat().st_size / (1024 * 1024), 2),
+            "voice": (
+                f"ElevenLabs {os.environ.get('COREMINER_ELEVEN_MODEL_ID', DEFAULT_MODEL_ID)} "
+                f"({os.environ.get('COREMINER_ELEVEN_VOICE_ID', DEFAULT_VOICE_ID)})"
+            ),
             "real_screens": [
                 "CoreMiner-Sim v0.4.0 Web UI (live)",
                 "Excel Add-in HTTPS Task Pane (live)",

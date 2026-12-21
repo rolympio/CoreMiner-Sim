@@ -1,7 +1,7 @@
 # Treatment — EP01: Da Planilha Desorganizada ao Solver Oficial (`CoreMiner AI Integration`)
 
 **Ferramentas:** Lemo-Opuscar (`ep01_lemo_tutorial/`) + Manim 0.22 (`manim_scenes/ep01_math_scenes.py`)  
-**Formato:** 1920×1080, 30 fps, PT-BR (`pt-BR-AntonioNeural`), legendas queimadas + `.srt`/`.vtt`, master `-14 LUFS`.
+**Formato:** 1920×1080, 30 fps, PT-BR (**ElevenLabs `eleven_v4`**, voz `Scheila`, pausas naturais), legendas queimadas + `.srt`/`.vtt`, master `-14 LUFS`.
 
 ## 1. Três Estruturas Candidatas & Escolha
 1. *Lista de recursos (API → CLI → MCP → Skills):* descartada — ritmo burocrático sem conflito real.
