@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:10.465
+EP03: conectando Claude Code e OpenCode ao CoreMiner-Sim v0.4.0.
+
+00:00:10.525 --> 00:00:20.990
+Registro MCP stdio local: 1 comando, sem expor servidor na rede.
+
+00:00:21.400 --> 00:00:31.559
+Tela real: claude mcp get coreminer confirmado e conectado.
+
+00:00:31.619 --> 00:00:42.630
+Catálogo MCP JSON-RPC real: 15 ferramentas oficiais na v0.4.0.
+
+00:00:43.040 --> 00:00:53.967
+Tela real: opencode mcp list confirmado com coreminer connected.
+
+00:00:54.027 --> 00:01:05.870
+Solver oficial via MCP: 12 iterações, P80 = 106,67 um, CCDS ativo.
+
+00:01:06.280 --> 00:01:16.168
+Claude Code, OpenCode e modelos locais usam o mesmo solver Wegstein.
+
+00:01:16.228 --> 00:01:25.350
+Privacidade local total e paridade comprovada (0,0 um stdio == HTTP).

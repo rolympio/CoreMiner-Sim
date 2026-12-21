@@ -25,7 +25,7 @@ Todo vídeo tutorial de funcionalidade ou integração com IA **deve mostrar a t
 
 **É proibido** substituir a demonstração prática de um aplicativo por telas fictícias ou resultados simulados.
 
-## Como Reproduzir os Episódios Piloto (`EP01` e `EP02`)
+## Como Reproduzir os Episódios (`EP01` a `EP04`)
 
 ```powershell
 # EP01 — Conceitos, Arquitetura 3 Camadas, Curva PSD e Wegstein (Lemo-Opuscar + Manim):
@@ -34,9 +34,18 @@ uv run --no-sync python academy/videos/build_ep01.py
 # EP02 — Telas Reais dos Aplicativos (CoreMiner Web v0.4.0 + Excel Add-in HTTPS + Terminal Claude/OpenCode + Manim):
 # (Requer backend uvicorn em 127.0.0.1:8000 e dev-server HTTPS em localhost:3443)
 uv run --no-sync python academy/videos/build_ep02_real_screens.py
+
+# EP03 — Claude Code + OpenCode ao vivo com CoreMiner MCP v0.4.0 (15 ferramentas + CCDS + Manim):
+uv run --no-sync python academy/videos/build_ep03_claude_opencode.py
+
+# EP04 — Excel Add-in HTTPS (planilha desorganizada -> inspeção -> Plitt) + Microsoft 365 Copilot (manifestos/OpenAPI/proxy + Manim):
+# (Requer backend uvicorn em 127.0.0.1:8000 e dev-server HTTPS em localhost:3443)
+uv run --no-sync python academy/videos/build_ep04_excel_copilot.py
 ```
 
 ### Saídas geradas localmente em `academy/videos/out/` (ignoradas pelo Git para evitar binários grandes)
-- `CoreMiner_AI_EP01_Tutorial_PTBR.mp4` — vídeo tutorial masterizado (1080p, 30 fps, áudio `-14 LUFS`, legendas PT-BR).
-- `CoreMiner_AI_EP01_Tutorial_PTBR.srt` e `.vtt` — legendas sincronizadas para YouTube e Central de Ajuda.
-- `contact_sheet_ep01.png` — grade de 12 quadros-chave para inspeção visual obrigatória de qualidade.
+- `CoreMiner_AI_EP01_Tutorial_PTBR.mp4` — fundamentos, 3 camadas, curva PSD e Wegstein.
+- `CoreMiner_AI_EP02_Telas_Reais_PTBR.mp4` — telas reais do CoreMiner Web `v0.4.0`, painel Excel HTTPS e terminal MCP.
+- `CoreMiner_AI_EP03_Claude_OpenCode_PTBR.mp4` — tutorial dedicado **Claude Code + OpenCode** ao vivo via MCP stdio.
+- `CoreMiner_AI_EP04_Excel_Copilot365_PTBR.mp4` — tutorial dedicado **Excel Add-in + Microsoft 365 Copilot** ao vivo.
+- Legendas sincronizadas `.srt` e `.vtt` (versionadas nas pastas `subtitles/` de cada episódio) e grades `contact_sheet_ep01..04.png` para QA visual obrigatório (`NC-09`).
