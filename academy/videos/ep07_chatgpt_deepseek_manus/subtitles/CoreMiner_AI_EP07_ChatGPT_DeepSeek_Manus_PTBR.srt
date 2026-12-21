@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:10,585
+EP07: integrando ChatGPT, DeepSeek e Manus ao CoreMiner-Sim v0.4.0.
+
+2
+00:00:10,645 --> 00:00:21,230
+ChatGPT: contrato OpenAPI 3.1 ao vivo conectado ao POST /api/simulate.
+
+3
+00:00:21,640 --> 00:00:30,825
+DeepSeek local via Ollama: privacidade total para dados industriais.
+
+4
+00:00:30,885 --> 00:00:40,070
+CLI coreminer --json: mesma convergência (12 iterações, P80 = 106,67 um).
+
+5
+00:00:40,480 --> 00:00:50,665
+Manus via MCP: inspeção segura, validação, simulação e relatório Excel.
+
+6
+00:00:50,725 --> 00:01:00,910
+Manual PT-BR completo: 10 capítulos dedicados em docs/ai/manual/.
+
+7
+00:01:01,320 --> 00:01:09,544
+ChatGPT, DeepSeek e Manus conectados ao mesmo Gateway oficial.
+
+8
+00:01:09,604 --> 00:01:17,190
+Nuvem ou 100% offline — zero dependência de fornecedor de IA.

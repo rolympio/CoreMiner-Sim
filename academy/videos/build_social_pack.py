@@ -16,6 +16,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -197,6 +198,59 @@ EPISODES = [
             "#Otimizacao #MCP #InteligenciaArtificial"
         ),
     },
+    {
+        "code": "EP07",
+        "mp4": "CoreMiner_AI_EP07_ChatGPT_DeepSeek_Manus_PTBR.mp4",
+        "srt": "CoreMiner_AI_EP07_ChatGPT_DeepSeek_Manus_PTBR.srt",
+        "cover_time": 12.0,
+        "badge": "EP07 · CHATGPT, DEEPSEEK & MANUS",
+        "title_short": "ChatGPT, DeepSeek e Manus:\nOpenAPI, Ollama Offline e MCP",
+        "youtube_title": (
+            "CoreMiner-Sim no ChatGPT, DeepSeek e Manus (EP07): "
+            "REST OpenAPI, Modelos Locais Offline (Ollama) e Manual de 10 Plataformas"
+        ),
+        "linkedin_hook": (
+            "Nuvem ou 100% offline: conecte ChatGPT, DeepSeek e Manus ao solver oficial do "
+            "CoreMiner-Sim v0.4.0.\n\n"
+            "No EP07 demonstramos ao vivo:\n"
+            "• ChatGPT via contrato OpenAPI 3.1 (18 endpoints FastAPI + POST /api/simulate)\n"
+            "• DeepSeek local via Ollama + CLI coreminer --json (zero envio de dados de planta)\n"
+            "• Manus via MCP seguro + manual PT-BR dedicado com 10 capítulos por plataforma."
+        ),
+        "instagram_caption": (
+            "ChatGPT, DeepSeek offline (Ollama) e Manus conectados ao CoreMiner-Sim!\n\n"
+            "OpenAPI 3.1, CLI JSON e MCP: a mesma simulação científica em qualquer IA.\n\n"
+            "github.com/rolympio/CoreMiner-Sim\n\n"
+            "#ChatGPT #DeepSeek #Manus #Ollama #CoreMinerSim #EngenhariaMineral #MCP"
+        ),
+    },
+    {
+        "code": "EP08",
+        "mp4": "CoreMiner_AI_EP08_Calibracao_Plitt_Otimizacao_PTBR.mp4",
+        "srt": "CoreMiner_AI_EP08_Calibracao_Plitt_Otimizacao_PTBR.srt",
+        "cover_time": 12.0,
+        "badge": "EP08 · CALIBRAÇÃO PLITT & OTIMIZAÇÃO",
+        "title_short": "Calibração Plitt (F1–F4), Otimização\ne Benchmarks Tier-1 via MCP",
+        "youtube_title": (
+            "CoreMiner-Sim v0.4.0 (EP08): Calibração de Hidrociclone Plitt (F1–F4), "
+            "Otimização de Moagem e Benchmarks Tier-1 ao Vivo"
+        ),
+        "linkedin_hook": (
+            "Três ferramentas científicas avançadas do CoreMiner-Sim v0.4.0 acionadas via MCP:\n\n"
+            "1) run_calibration: ajuste dos fatores F1 a F4 do hidrociclone Plitt sobre "
+            "curva medida no underflow\n"
+            "2) run_optimization: evolução diferencial acoplada ao solver dimensionando "
+            "moinho de bolas e hidrociclone para P80 alvo\n"
+            "3) run_benchmark: verificação Tier-1 em milissegundos (resíduos < 1e-8 t/h)."
+        ),
+        "instagram_caption": (
+            "Calibração de Hidrociclone Plitt (F1-F4), otimização de moagem e benchmarks "
+            "científicos Tier-1 — ao vivo no CoreMiner-Sim v0.4.0!\n\n"
+            "github.com/rolympio/CoreMiner-Sim\n\n"
+            "#Hidrociclone #Plitt #Moagem #CoreMinerSim #EngenhariaMineral "
+            "#ProcessamentoMineral #Otimizacao #Python"
+        ),
+    },
 ]
 
 
@@ -319,6 +373,7 @@ def main() -> None:
         "",
     ]
 
+    only_codes = {a.upper() for a in sys.argv[1:]}
     for ep in EPISODES:
         src_mp4 = OUT_DIR / str(ep["mp4"])
         if not src_mp4.exists():
@@ -329,59 +384,60 @@ def main() -> None:
         bg_png = SOCIAL_DIR / f"_{code}_bg_9x16.png"
         reel_mp4 = SOCIAL_DIR / f"{code}_Reels_Shorts_1080x1920.mp4"
 
-        # Extrai frame limpo para capa
-        run(
-            [
-                ffmpeg_bin,
-                "-y",
-                "-v",
-                "error",
-                "-ss",
-                f"{ep['cover_time']}",
-                "-i",
-                str(src_mp4),
-                "-frames:v",
-                "1",
-                str(frame_png),
-            ]
-        )
-        make_cover_and_bg(ep, frame_png, cover_jpg, bg_png)
+        if not only_codes or code in only_codes or not reel_mp4.exists():
+            # Extrai frame limpo para capa
+            run(
+                [
+                    ffmpeg_bin,
+                    "-y",
+                    "-v",
+                    "error",
+                    "-ss",
+                    f"{ep['cover_time']}",
+                    "-i",
+                    str(src_mp4),
+                    "-frames:v",
+                    "1",
+                    str(frame_png),
+                ]
+            )
+            make_cover_and_bg(ep, frame_png, cover_jpg, bg_png)
 
-        # Renderiza versão vertical 1080x1920 (tela 16:9 inteira em 1080x608 centralizada em y=566)
-        run(
-            [
-                ffmpeg_bin,
-                "-y",
-                "-v",
-                "error",
-                "-loop",
-                "1",
-                "-i",
-                str(bg_png),
-                "-i",
-                str(src_mp4),
-                "-filter_complex",
-                "[1:v]scale=1080:608:flags=lanczos[fg];[0:v][fg]overlay=0:566:shortest=1[v]",
-                "-map",
-                "[v]",
-                "-map",
-                "1:a",
-                "-c:v",
-                "libx264",
-                "-pix_fmt",
-                "yuv420p",
-                "-crf",
-                "20",
-                "-c:a",
-                "copy",
-                "-movflags",
-                "+faststart",
-                "-shortest",
-                str(reel_mp4),
-            ]
-        )
-        frame_png.unlink(missing_ok=True)
-        bg_png.unlink(missing_ok=True)
+            # Renderiza versão vertical 1080x1920 (tela 16:9 em 1080x608 centralizada em y=566)
+            run(
+                [
+                    ffmpeg_bin,
+                    "-y",
+                    "-v",
+                    "error",
+                    "-loop",
+                    "1",
+                    "-i",
+                    str(bg_png),
+                    "-i",
+                    str(src_mp4),
+                    "-filter_complex",
+                    "[1:v]scale=1080:608:flags=lanczos[fg];[0:v][fg]overlay=0:566:shortest=1[v]",
+                    "-map",
+                    "[v]",
+                    "-map",
+                    "1:a",
+                    "-c:v",
+                    "libx264",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-crf",
+                    "20",
+                    "-c:a",
+                    "copy",
+                    "-movflags",
+                    "+faststart",
+                    "-shortest",
+                    str(reel_mp4),
+                ]
+            )
+            frame_png.unlink(missing_ok=True)
+            bg_png.unlink(missing_ok=True)
 
         # Legendas de texto individuais por plataforma
         (SOCIAL_DIR / f"{code}_youtube.txt").write_text(

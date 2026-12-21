@@ -25,7 +25,7 @@ Todo vídeo tutorial de funcionalidade ou integração com IA **deve mostrar a t
 
 **É proibido** substituir a demonstração prática de um aplicativo por telas fictícias ou resultados simulados.
 
-## Como Reproduzir os Episódios (`EP01` a `EP06`) e Pacote Social
+## Como Reproduzir os Episódios (`EP01` a `EP08`) e Pacote Social
 
 ```powershell
 # EP01 — Conceitos, Arquitetura 3 Camadas, Curva PSD e Wegstein (Lemo-Opuscar + Manim):
@@ -48,6 +48,12 @@ uv run --no-sync python academy/videos/build_ep05_ides_codex_antigravity.py
 # EP06 — Síntese de Circuitos de Concentração (CCDS v0.4.0) ao vivo na Web UI + MCP:
 uv run --no-sync python academy/videos/build_ep06_ccds_synthesis.py
 
+# EP07 — ChatGPT (OpenAPI), DeepSeek (Ollama offline) e Manus (MCP):
+uv run --no-sync python academy/videos/build_ep07_chatgpt_deepseek_manus.py
+
+# EP08 — Calibração de Hidrociclone Plitt (F1-F4), Otimização de Moagem e Benchmarks Tier-1:
+uv run --no-sync python academy/videos/build_ep08_calibration_optimization.py
+
 # Pacote pronto para YouTube, LinkedIn e Instagram (capas 16:9, Reels/Shorts 9:16 e legendas):
 uv run --no-sync python academy/videos/build_social_pack.py
 ```
@@ -59,5 +65,7 @@ uv run --no-sync python academy/videos/build_social_pack.py
 - `CoreMiner_AI_EP04_Excel_Copilot365_PTBR.mp4` — tutorial dedicado **Excel Add-in + Microsoft 365 Copilot** ao vivo.
 - `CoreMiner_AI_EP05_IDEs_Codex_Antigravity_PTBR.mp4` — tutorial dedicado **VS Code, Cursor, Codex e Google Antigravity**.
 - `CoreMiner_AI_EP06_Sintese_CCDS_v040_PTBR.mp4` — tutorial dedicado **Síntese de Circuitos de Concentração CCDS v0.4.0**.
+- `CoreMiner_AI_EP07_ChatGPT_DeepSeek_Manus_PTBR.mp4` — tutorial dedicado **ChatGPT, DeepSeek (Ollama offline) e Manus**.
+- `CoreMiner_AI_EP08_Calibracao_Plitt_Otimizacao_PTBR.mp4` — tutorial dedicado **Calibração Plitt (F1-F4), Otimização e Benchmarks Tier-1**.
 - `out/social/` — capas `1280×720`, versões verticais `1080×1920` (Instagram Reels / YouTube Shorts) e textos prontos por rede (`PACOTE_EDITORIAL_PUBLICACAO.md`).
-- Legendas sincronizadas `.srt` e `.vtt` (versionadas nas pastas `subtitles/` de cada episódio) e grades `contact_sheet_ep01..06.png` para QA visual obrigatório (`NC-09`).
+- Legendas sincronizadas `.srt` e `.vtt` (versionadas nas pastas `subtitles/` de cada episódio) e grades `contact_sheet_ep01..08.png` para QA visual obrigatório (`NC-09`).

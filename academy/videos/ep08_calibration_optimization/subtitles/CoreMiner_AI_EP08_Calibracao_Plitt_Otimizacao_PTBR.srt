@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:11,625
+EP08: calibração Plitt (F1-F4), otimização e benchmarks via MCP.
+
+2
+00:00:11,685 --> 00:00:23,310
+run_calibration ao vivo: redução real do erro RMS sobre o underflow.
+
+3
+00:00:23,720 --> 00:00:34,345
+run_optimization ao vivo: evolução diferencial + solver oficial.
+
+4
+00:00:34,405 --> 00:00:45,030
+Dimensionamento completo do moinho e ciclone para P80 = 150 um.
+
+5
+00:00:45,440 --> 00:00:54,787
+run_benchmark Tier-1 ao vivo: moagem, pelotização e concentração.
+
+6
+00:00:54,847 --> 00:01:03,470
+Resíduos globais < 1e-8 t/h comprovados em milissegundos.
+
+7
+00:01:03,880 --> 00:01:11,563
+Curva de partição de Plitt (d50c, m, Rf) calibrada com rigor.
+
+8
+00:01:11,623 --> 00:01:18,710
+CoreMiner-Sim v0.4.0 — Scientific Simulation. Intelligent Engineering.
