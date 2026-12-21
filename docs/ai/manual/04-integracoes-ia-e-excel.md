@@ -1,6 +1,17 @@
 # Capítulo 4 — Integrações com Plataformas de IA e Excel
 
-Este capítulo apresenta os procedimentos verificados para conectar clientes de IA ao **CoreMiner-Sim**, distinguindo com total clareza o que já foi testado localmente do que ainda depende de validação complementar ou ambiente corporativo.
+Este capítulo oferece um resumo rápido. Para o passo a passo completo (**como baixar, instalar, chamar, usar, verificar segurança e desinstalar**) de cada ferramenta, abra o capítulo dedicado em **[Guia por Plataforma de IA (`plataformas/`)](./plataformas/README.md)**:
+
+1. [Microsoft 365 Copilot & Excel](./plataformas/01-microsoft-365-copilot.md)
+2. [Claude Code & Claude Desktop](./plataformas/02-claude-code.md)
+3. [OpenAI Codex](./plataformas/03-openai-codex.md)
+4. [VS Code (GitHub Copilot), Cursor, Windsurf & Cline](./plataformas/04-vscode-cursor-windsurf.md)
+5. [Google Antigravity & Google Gemini](./plataformas/05-google-antigravity.md)
+6. [ChatGPT](./plataformas/06-chatgpt.md)
+7. [DeepSeek](./plataformas/07-deepseek.md)
+8. [Manus](./plataformas/08-manus.md)
+9. [OpenCode, Ollama & LM Studio (Execução Local)](./plataformas/09-opencode-e-modelos-locais.md)
+10. [Muse (Coordenação Editorial & AI Academy)](./plataformas/10-muse-editorial.md)
 
 ---
 
