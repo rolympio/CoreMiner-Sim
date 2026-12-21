@@ -24,9 +24,12 @@ from pydantic import ValidationError
 
 from coreminer.analysis import run_sensitivity
 from coreminer.calibration import calibrate_cyclone
+from coreminer.design.concentration_memory import concentration_memory
+from coreminer.design.concentration_schema import ConcentrationRequest
 from coreminer.design.memory import calc_memory
 from coreminer.design.optimize import design_grinding
 from coreminer.design.schema import DesignRequest
+from coreminer.design.synthesize import synthesize_circuit
 from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.importers import DistributionKind, SizeUnit, import_psd_dataset, inspect_dataset
@@ -217,6 +220,33 @@ def _cmd_optimize(args: argparse.Namespace) -> int:
             f"Energia={result.specific_energy_kwh_t} kWh/t (Bond={result.bond_check_kwh_t})"
         ],
     )
+    return 0
+
+
+def _cmd_synthesize(args: argparse.Namespace) -> int:
+    req_path = Path(args.request)
+    if not req_path.is_file():
+        raise FileNotFoundError(f"Pedido não encontrado: {req_path}")
+    req = ConcentrationRequest.model_validate_json(req_path.read_text(encoding="utf-8"))
+    result = synthesize_circuit(req)
+    memory = concentration_memory(req, result)
+    payload = {"result": result.model_dump(mode="json"), "memory": memory}
+    if args.out:
+        Path(args.out).write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+    best = result.alternatives[0].metrics if result.alternatives else None
+    lines = [
+        f"Síntese status={result.status} | alternativas={len(result.alternatives)} | "
+        f"rejeitados={len(result.rejected)}"
+    ]
+    if best is not None:
+        lines.append(
+            f"Melhor: Fe={best.fe_grade_percent:.2f}% SiO2={best.sio2_grade_percent:.2f}% "
+            f"recuperação Fe={best.fe_recovery_percent:.1f}%"
+        )
+    lines += result.diagnosis
+    _emit(payload, args.json, lines)
     return 0
 
 
@@ -420,6 +450,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_opt.add_argument("--out", help="Grava resultado + memória JSON")
     p_opt.add_argument("--json", action="store_true")
     p_opt.set_defaults(func=_cmd_optimize)
+
+    p_syn = sub.add_parser("synthesize", help="Sintetiza circuitos de concentração (Etapa 2)")
+    p_syn.add_argument("request", help="Pedido ConcentrationRequest em JSON")
+    p_syn.add_argument("--out", help="Grava resultado + memória JSON")
+    p_syn.add_argument("--json", action="store_true")
+    p_syn.set_defaults(func=_cmd_synthesize)
 
     p_imp = sub.add_parser("import", help="Inspeciona ou importa planilha .xlsx/.csv/.tsv")
     p_imp.add_argument("file")

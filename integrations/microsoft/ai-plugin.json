@@ -23,6 +23,10 @@
       "description": "Executa projeto inverso de circuito de moagem fechada (CCDS Etapa 1) com memória auditável."
     },
     {
+      "name": "designConcentration",
+      "description": "Sintetiza e ranqueia circuitos de concentração de ferro (CCDS Etapa 2); ranking comparativo, energia só de cominuição, não validado em planta."
+    },
+    {
       "name": "mcpCall",
       "description": "Chama diretamente o servidor MCP Streamable HTTP oficial (/mcp) para inspeção/importação de planilhas, sensibilidade e benchmarks."
     }
@@ -42,6 +46,7 @@
         "simulateProject",
         "calibratePlitt",
         "designGrinding",
+        "designConcentration",
         "mcpCall"
       ]
     }

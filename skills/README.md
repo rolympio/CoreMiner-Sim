@@ -23,7 +23,7 @@ Todas as skills seguem o padrão aberto **Agent Skills (`agentskills.io`)** com 
 | 13 | [coreminer-excel-assistant](./coreminer-excel-assistant/SKILL.md) | `inspect_dataset`, `import_dataset`, `export_project_report` | Implementada (integrável com `integrations/excel/`) |
 | 14 | [coreminer-process-diagnostics](./coreminer-process-diagnostics/SKILL.md) | `run_simulation` (`warnings`, `unit_indicators`, `example_units`) | Implementada (alertas hidráulicos, roping, inertes, sobrecarga Kynch) |
 | 15 | [coreminer-uncertainty](./coreminer-uncertainty/SKILL.md) | `run_sensitivity_analysis` / `coreminer sensitivity` | Parcial (varredura paramétrica 1D; Monte Carlo planejado) |
-| 16 | [coreminer-circuit-design](./coreminer-circuit-design/SKILL.md) | `run_optimization`, `run_simulation`, `run_sensitivity_analysis` | Experimental (CCDS Etapa 1 + comparação de cenários) |
+| 16 | [coreminer-circuit-design](./coreminer-circuit-design/SKILL.md) | `run_optimization`, `synthesize_circuit`, `list_topology_rules`, `run_simulation`, `run_sensitivity_analysis` / `coreminer synthesize` | Experimental (CCDS Etapas 1 e 2: moagem e síntese de concentração de ferro; ranking comparativo, não validado em planta) |
 
 ## Regras Comuns a Todas as Skills
 1. **A IA interpreta e propõe; o CoreMiner calcula; o engenheiro valida.**

@@ -29,9 +29,9 @@ uv run uvicorn coreminer.api:app
 
 ## 2. Guias e Referências
 
-- **API Python Pública:** `import coreminer` (`src/coreminer/__init__.py` — livre de FastAPI; inclui `simulate`, `solve`, `run_sensitivity`, `calibrate_cyclone`, `design_grinding`, `inspect_dataset`, `import_psd_dataset`, `to_xlsx`, `to_csv`).
-- **CLI Oficial:** `coreminer --help` (`init`, `equipment`, `import`, `validate`, `simulate`, `sensitivity`, `calibrate`, `optimize`, `benchmark`, `export`, `report`, `mcp`).
-- **MCP Server Oficial (`coreminer-mcp`):** protocolo JSON-RPC 2.0 `2025-03-26`, 13 tools tipadas, transportes `stdio` e `Streamable HTTP` (`POST /mcp`).
+- **API Python Pública:** `import coreminer` (`src/coreminer/__init__.py` — livre de FastAPI; inclui `simulate`, `solve`, `run_sensitivity`, `calibrate_cyclone`, `design_grinding`, `synthesize_circuit`, `inspect_dataset`, `import_psd_dataset`, `to_xlsx`, `to_csv`).
+- **CLI Oficial:** `coreminer --help` (`init`, `equipment`, `import`, `validate`, `simulate`, `sensitivity`, `calibrate`, `optimize`, `synthesize`, `benchmark`, `export`, `report`, `mcp`).
+- **MCP Server Oficial (`coreminer-mcp`):** protocolo JSON-RPC 2.0 `2025-03-26`, 15 tools tipadas (inclui `synthesize_circuit`, com tetos de 120 s e 40 candidatos no servidor, e `list_topology_rules`), transportes `stdio` e `Streamable HTTP` (`POST /mcp`).
 - **Catálogo de 16 Agent Skills (Usuário Final):** [skills/README.md](../../skills/README.md)
 - **Integrações & Matriz de Compatibilidade:** [integrations/README.md](../../integrations/README.md) (Microsoft 365 Copilot, Excel Add-in, Copilot Studio, GitHub Copilot, Claude, ChatGPT, Gemini/Antigravity, OpenCode + Ollama/vLLM air-gapped).
 - **Casos de Demonstração:** [examples/ai/README.md](../../examples/ai/README.md)

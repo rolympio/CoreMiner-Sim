@@ -5,7 +5,8 @@ Suporta transporte local `stdio` (air-gapped / zero rede) e transporte remoto
 
 Princípios obrigatórios:
 - Usa exclusivamente o solver oficial (`coreminer.project.simulate`, `calibrate_cyclone`,
-  `design_grinding`, `importers`, `spreadsheet`). Nunca duplica equações ou solver.
+  `design_grinding`, `synthesize_circuit`, `importers`, `spreadsheet`).
+  Nunca duplica equações ou solver.
 - Desabilita modelos personalizados do usuário no escopo de cada chamada via `ContextVar`
   (`disable_user_models()`), bloqueando `exec()` arbitrário sem mutar estado global.
 - Propaga sempre `warnings`, `example_units` e o aviso de ausência de validação industrial.
@@ -25,9 +26,13 @@ from typing import Any
 
 from coreminer.analysis import run_sensitivity
 from coreminer.calibration import calibrate_cyclone
+from coreminer.design.concentration_memory import concentration_memory, grammar_version
+from coreminer.design.concentration_schema import ConcentrationRequest
 from coreminer.design.memory import calc_memory
 from coreminer.design.optimize import design_grinding
 from coreminer.design.schema import DesignRequest
+from coreminer.design.synthesize import synthesize_circuit
+from coreminer.design.topology import rules_description
 from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.importers import (
@@ -48,6 +53,14 @@ VALIDATION_NOTICE = (
     "Resultados gerados pelo solver oficial do CoreMiner-Sim. "
     "Modelos não validados com dados industriais reais de planta."
 )
+# Tetos do servidor MCP para a síntese (controles de engenharia, não física): o pedido
+# acima deles é rebaixado numa cópia e o resultado informa.
+MCP_MAX_TIME_BUDGET_S = 120.0
+MCP_MAX_CANDIDATES = 40
+# Orçamentos (popsize, maxiter) do projeto da moagem da Etapa 1, que não é coberto pelo
+# teto de tempo da síntese; o rápido da síntese é o dos benchmarks da Etapa 2.
+_OPT_FAST, _OPT_STANDARD = (5, 8), (8, 25)
+_SYNTH_FAST, _SYNTH_FAST_EVALS = (4, 3), 10
 
 try:
     _VERSION = version("coreminer")
@@ -259,20 +272,84 @@ def _tool_run_calibration(args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _fast_arg(args: dict[str, Any], default: bool) -> bool:
+    fast = args.get("fast", default)
+    if not isinstance(fast, bool):
+        raise ValueError("fast deve ser booleano (true ou false)")
+    return fast
+
+
+def _budget_notice(fast: bool, popsize: int, maxiter: int) -> str:
+    kind = "rápido (exploratório, menos robusto)" if fast else "padrão"
+    return f"Orçamento {kind}: moagem da Etapa 1 com popsize {popsize} e maxiter {maxiter}."
+
+
 def _tool_run_optimization(args: dict[str, Any]) -> dict[str, Any]:
     req = DesignRequest.model_validate(args["request"])
-    fast = bool(args.get("fast", True))
-    popsize, maxiter = (5, 8) if fast else (8, 25)
+    fast = _fast_arg(args, default=False)
+    popsize, maxiter = _OPT_FAST if fast else _OPT_STANDARD
     t0 = time.perf_counter()
     result = design_grinding(req, popsize=popsize, maxiter=maxiter)
     memory = calc_memory(req, result)
     return {
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
         "fast_budget": fast,
+        "budget_notice": _budget_notice(fast, popsize, maxiter),
         "result": result.model_dump(mode="json"),
         "memory": memory,
         "validation_notice": VALIDATION_NOTICE,
     }
+
+
+def _tool_synthesize_circuit(args: dict[str, Any]) -> dict[str, Any]:
+    raw = args.get("request")
+    if not isinstance(raw, dict):
+        raise ValueError("Informe 'request' como objeto ConcentrationRequest")
+    fast = _fast_arg(args, default=True)
+    overrides = {k: args[k] for k in ("time_budget_s", "max_candidates") if k in args}
+    requested = ConcentrationRequest.model_validate({**raw, **overrides})
+    caps = {
+        key: {"requested": getattr(requested, key), "applied": cap}
+        for key, cap in (
+            ("time_budget_s", MCP_MAX_TIME_BUDGET_S),
+            ("max_candidates", MCP_MAX_CANDIDATES),
+        )
+        if getattr(requested, key) > cap
+    }
+    update: dict[str, Any] = {key: c["applied"] for key, c in caps.items()}
+    if fast:
+        update["evaluations_per_candidate"] = min(
+            requested.evaluations_per_candidate, _SYNTH_FAST_EVALS
+        )
+    effective = requested.model_copy(update=update)
+    popsize, maxiter = _SYNTH_FAST if fast else _OPT_STANDARD
+    t0 = time.perf_counter()
+    result = synthesize_circuit(effective, popsize=popsize, maxiter=maxiter)
+    result.experimental.extend(
+        f"Teto do servidor MCP: {key} pedido {c['requested']:g} reduzido a {c['applied']:g} "
+        "(controle de engenharia, não é física)."
+        for key, c in caps.items()
+    )
+    notice = _budget_notice(fast, popsize, maxiter) + (
+        f" Avaliações por candidato: {effective.evaluations_per_candidate}. O teto de tempo "
+        "só é verificado entre candidatos: a fase de moagem não é interrompida."
+    )
+    result.experimental.append(notice)
+    memory = concentration_memory(effective, result)
+    if caps:
+        memory["mcp_caps"] = caps
+    return {
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        "fast_budget": fast,
+        "budget_notice": notice,
+        "result": result.model_dump(mode="json"),
+        "memory": memory,
+        "validation_notice": VALIDATION_NOTICE,
+    }
+
+
+def _tool_list_topology_rules(_: dict[str, Any]) -> dict[str, Any]:
+    return {"grammar_version": grammar_version(), "rules": rules_description()}
 
 
 def _tool_run_benchmark(_: dict[str, Any]) -> dict[str, Any]:
@@ -514,10 +591,44 @@ TOOL_SPECS: list[dict[str, Any]] = [
             "required": ["request"],
             "properties": {
                 "request": {"type": "object"},
-                "fast": {"type": "boolean", "default": True},
+                "fast": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "true: orçamento curto (5x8); padrão: núcleo (8x25)",
+                },
             },
             "additionalProperties": False,
         },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
+        "name": "synthesize_circuit",
+        "description": (
+            "Sintetiza circuitos de concentração de ferro (CCDS Etapa 2): moagem da Etapa 1, "
+            "topologias da gramática, simulação no solver oficial e ranking comparativo. "
+            "Tetos do servidor: time_budget_s <= 120 e max_candidates <= 40 (informados)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["request"],
+            "properties": {
+                "request": {"type": "object", "description": "ConcentrationRequest"},
+                "fast": {
+                    "type": "boolean",
+                    "default": True,
+                    "description": "true: moagem 4x3 e 10 avaliações/candidato; false: padrão",
+                },
+                "max_candidates": {"type": "integer", "minimum": 1, "maximum": 200},
+                "time_budget_s": {"type": "number", "exclusiveMinimum": 0, "maximum": 3600},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
+        "name": "list_topology_rules",
+        "description": "Lista as regras da gramática de topologias de concentração (Etapa 2).",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"readOnlyHint": True, "destructiveHint": False},
     },
     {
@@ -556,6 +667,8 @@ _HANDLERS: dict[str, ToolHandler] = {
     "run_sensitivity_analysis": _tool_run_sensitivity,
     "run_calibration": _tool_run_calibration,
     "run_optimization": _tool_run_optimization,
+    "synthesize_circuit": _tool_synthesize_circuit,
+    "list_topology_rules": _tool_list_topology_rules,
     "run_benchmark": _tool_run_benchmark,
     "export_project_report": _tool_export_report,
 }
