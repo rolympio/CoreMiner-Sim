@@ -68,15 +68,36 @@ Atualizado em 2026-12-15, branch `feature/circuit-design-studio` (base `main` c9
 - Smoke do executável: a chamada nova a `/api/design/grinding` (direct) foi conferida contra um uvicorn local (200, `ok`, 5,8 s); o executável não foi empacotado localmente.
 - Linha de base em c9b92be: pytest 241 passaram; vitest 33 passaram.
 
-## Etapa 2: benchmarks sintéticos do caso itabirito → pellet feed (medidos em 2026-12-20)
+## Etapa 2: síntese de topologias de concentração (branch `feature/ccds-etapa2`)
+
+Estimativa preliminar de engenharia; não validada com dados de planta. Texto de uso em [models/sintese_de_topologias.md](models/sintese_de_topologias.md).
+
+**Feito (implementado e testado, nada validado em planta):** pedido e resultado (`concentration_schema.py`); métricas de Fe (recuperação, teor, balanço); gramática com 47 topologias nas regras padrão e 131 nos tetos; montagem do `Project` por topologia (remoagem = misturador + moinho HF + ciclone; diluição na entrada 40/35/30/30 %); pré-checagem pela linha de mistura; avaliação com reconfirmação; ranking e Pareto de 3 objetivos; `POST /api/design/concentration` (teto 300 s e 100 avaliações); ferramentas MCP `synthesize_circuit` e `list_topology_rules` (tetos 120 s, 40 candidatos, 100 avaliações), comando `coreminer synthesize`; aba de concentração na interface; benchmarks sintéticos abaixo.
+
+**Decisões:** exatamente 2 espécies; THICKEN fora das topologias; padrões do pedido `max_candidates` 60, `evaluations_per_candidate` 30, `time_budget_s` 900 (a interface usa 300); folga de 2 % no P80 do produto; `magnetic_possible` fixo; tetos de HTTP e MCP como controles de engenharia; o P80 de 45 µm real não é suavizado.
+
+**Hipóteses novas, origem D:** gramática e tetos de estágios; faixas das variáveis de cada bloco; diluição de entrada; destino do misto da espiral e das lamas; folga do P80 de 2 %; limite do resíduo relativo; todos os parâmetros de exemplo de flotação, magnético e espiral.
+
+**Pendente:**
+
+- Validação com dados de planta.
+- Calibração da cinética do moinho para o minério real (sem ela o P80 de 45 µm não é atingível).
+- Mais de 2 espécies e química por classe de tamanho.
+- Modelos de energia para flotação, separação magnética e espirais.
+- Catálogo e custos, CAPEX/OPEX (Etapa 3).
+- NSGA-II e Pareto completo.
+- Calcular `magnetic_possible` a partir das espécies.
+- Diluição entre estágios.
+
+### Benchmarks sintéticos do caso itabirito → pellet feed (medidos em 2026-12-20)
 
 Tudo abaixo é **sintético** (hipótese, origem D: modelos de exemplo, nada validado em planta). Medido com `tests/test_concentration_benchmarks.py`, moagem da Etapa 1 com orçamento reduzido (`popsize` 4, `maxiter` 3) e 10 avaliações por candidato, nesta máquina carregada; 47 topologias enumeradas, nenhuma interrompida por teto.
 
 | Pedido | Candidatos avaliados | Viáveis | Rejeitados | Melhor resultado | Tempo |
 |---|---|---|---|---|---|
-| Especificação relaxada da regressão (Fe ≥ 55 %, SiO₂ ≤ 8 %, P80 105 µm) | 47 | 30 | 17 (14 por P80, 3 por especificação) | maior recuperação: Fe 67,78 %, SiO₂ 3,04 %, recuperação 100,0 %; maior teor: Fe 69,9 % | 290 s |
-| Teores reais (Fe ≥ 67 %, SiO₂ ≤ 1,5 %) com P80 relaxado a 105 µm ("só teor") | 47 | 28 | 19 (14 por P80, 5 por especificação) | maior recuperação: Fe 69,9 %, SiO₂ 0,0 %, recuperação 99,6 % | 289 s |
-| **Pedido real** (Fe ≥ 67 %, SiO₂ ≤ 1,5 %, P80 45 µm) | 0 | 0 | 0 | `no_feasible` pela moagem; melhor P80 da moagem 98,6 µm no teto de 9000 kW | 18 s |
+| Especificação relaxada da regressão (Fe ≥ 55 %, SiO₂ ≤ 8 %, P80 105 µm) | 47 | 30 | 17 (na medição da Tarefa 6, com 60 avaliações: 14 por P80, 3 por especificação; a divisão não foi registrada nesta corrida) | maior recuperação: Fe 67,78 %, SiO₂ 3,04 %, recuperação 100,0 % | 290 s |
+| Teores reais (Fe ≥ 67 %, SiO₂ ≤ 1,5 %) com P80 relaxado a 105 µm ("só teor") | 47 | 28 | 19 (divisão por motivo não registrada) | maior recuperação: Fe 69,9 %, SiO₂ 0,0 %, recuperação 99,6 % | 289 s |
+| **Pedido real** (Fe ≥ 67 %, SiO₂ ≤ 1,5 %, P80 45 µm) | 0 | 0 | 0 | `no_feasible` pela moagem; melhor P80 da moagem 98,6 µm no teto de 9000 kW (18 kWh/t × 500 t/h, `SPECIFIC_ENERGY_RANGE_KWH_T`) | 18 s |
 
 - O P80 de 45 µm **não é atingível com a cinética do moinho de exemplo** (origem D, não calibrada): a busca de moagem bateu no teto de 9000 kW com P80 de 98,6 µm, e o diagnóstico diz isso. Nada foi afrouxado para esse pedido; nenhum candidato de concentração foi avaliado. Para tratá-lo são necessários dados de calibração do moinho (item para o dono).
 - O caso "só teor" afrouxa apenas o P80 (para 105 µm, o que o moinho de exemplo alcança); por isso é rotulado como benchmark de teor, não como atendimento do pedido real.
@@ -92,4 +113,4 @@ Tudo abaixo é **sintético** (hipótese, origem D: modelos de exemplo, nada val
 - Abrir o PR da Etapa 1 com o CI verde e pedir a revisão do dono.
 - Dono: confirmar o limite padrão de carga circulante de 400 % e decidir se expõe o orçamento da busca na requisição.
 - Obter dados de planta de um circuito de moagem para a primeira validação.
-- Escrever o spec da Etapa 2.
+- Abrir o PR da Etapa 2 com o CI verde; dono decide sobre a calibração do moinho para o P80 de 45 µm.

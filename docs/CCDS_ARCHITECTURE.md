@@ -63,3 +63,26 @@ Todas aparecem em `DesignResult.experimental` e na memória de cálculo.
 - Nenhuma validação com dados de planta; os modelos são marcados como experimentais.
 - O orçamento da busca (`popsize`, `maxiter`) é fixo pela API em 624 avaliações; só muda chamando `design_grinding` diretamente.
 - A chamada da API é síncrona: sem cancelamento e sem indicação de progresso. Leva de segundos a minutos conforme o método.
+
+## Etapa 2: síntese de topologias de concentração
+
+Dado o pedido (`ConcentrationRequest`), o programa projeta a moagem primária (Etapa 1), gera as topologias da gramática, ajusta e simula cada uma e devolve alternativas ordenadas, rejeitadas com motivo e o Pareto. Uso e regras: [models/sintese_de_topologias.md](models/sintese_de_topologias.md).
+
+| Módulo (`src/coreminer/design/`) | Responsabilidade |
+|---|---|
+| `concentration_schema.py` | `ConcentrationRequest`, `Alternative`, `AlternativeMetrics`, `RejectedCandidate`, `ConcentrationResult`. Padrões: `max_candidates` 60, `evaluations_per_candidate` 30, `time_budget_s` 900. |
+| `metrics.py` | Teor e recuperação de Fe, SiO₂, balanço de Fe. |
+| `topology/blocks.py` | Papéis, portas e variáveis de projeto com faixas (origem D). |
+| `topology/grammar.py` | `Rules`, enumeração (47 topologias padrão, 131 nos tetos), validação, descrição das regras. |
+| `topology/build.py` | Monta o `Project` de cada topologia (diluição de entrada, remoagem = misturador + moinho HF + ciclone). |
+| `evaluate.py` | Avaliação de um candidato; `_check_candidate` decide, a penalidade só guia; reconfirmação por simulação nova. |
+| `synthesize.py` | `synthesize_circuit`: pré-checagem, moagem primária, laço de candidatos, ranking, Pareto, teto de tempo. |
+| `concentration_diagnose.py`, `concentration_memory.py` | Diagnóstico em português e memória de cálculo. |
+
+Fluxo: pré-checagem pela linha de mistura (recusa pedidos impossíveis) → moagem primária → enumeração → por candidato, busca + simulação + reconfirmação → ranking (recuperação de Fe, energia de cominuição, id) e Pareto.
+
+Interfaces: `POST /api/design/concentration` (`api.py`; tetos de 300 s e 100 avaliações aplicados numa cópia e reportados), ferramentas MCP `synthesize_circuit` e `list_topology_rules` (`mcp_server.py`; tetos de 120 s, 40 candidatos, 100 avaliações; modo rápido com 10 avaliações e moagem `popsize` 4 / `maxiter` 3), `coreminer synthesize` (`cli.py`) e a aba `web/src/ConcentrationStudio.tsx`.
+
+Hipóteses de origem D desta etapa: faixas das variáveis em `topology/blocks.py`; diluição de entrada em `topology/build.py` (`ENTRY_SOLIDS_PERCENT`); folga do P80 (`P80_ALLOWANCE`, 2 %) e resíduo relativo em `evaluate.py`; tetos de `grammar.py`.
+
+Limites: exatamente 2 espécies; química só Fe e SiO₂; energia só de cominuição; diluição só na entrada; `magnetic_possible` fixo; o teto de tempo só é conferido entre candidatos e a moagem primária (1 a 2 min) fica fora dele.
