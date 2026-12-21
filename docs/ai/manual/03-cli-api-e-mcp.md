@@ -18,6 +18,7 @@ Execute `uv run --no-sync coreminer --help` para listar os comandos. Todos os co
 | `coreminer sensitivity` | Varre um parâmetro numérico do equipamento | `uv run coreminer sensitivity exemplo.json --equip ... --param ...` |
 | `coreminer calibrate` | Calibra fatores `F1..F4` do hidrociclone Plitt | `uv run coreminer calibrate --help` |
 | `coreminer optimize` | Executa otimização de circuito (CCDS Etapa 1) | `uv run coreminer optimize --help` |
+| `coreminer synthesize` | Sintetiza topologias de concentração (CCDS Etapa 2) | `uv run coreminer synthesize --help` |
 | `coreminer benchmark` | Reproduz benchmarks científicos internos | `uv run coreminer benchmark --json` |
 | `coreminer export` | Exporta projeto/resultados para `.xlsx` ou `.csv` | `uv run coreminer export exemplo.json --out saida.xlsx` |
 | `coreminer report` | Gera relatório técnico rastreável em Markdown | `uv run coreminer report exemplo.json --out relatorio.md` |
@@ -44,7 +45,7 @@ for stream_id, stream in result.streams.items():
     print(stream_id, f"sólidos={stream.total_solids_tph:.2f} t/h", f"P80={stream.p80_um}")
 ```
 
-**Principais funções públicas exportadas:** `example_project`, `simulate`, `solve`, `run_sensitivity`, `calibrate_cyclone`, `design_grinding`, `inspect_dataset`, `import_psd_dataset`, `to_xlsx`, `to_csv`, `list_equipment_types`.
+**Principais funções públicas exportadas:** `example_project`, `simulate`, `solve`, `run_sensitivity`, `calibrate_cyclone`, `design_grinding`, `synthesize_circuit`, `inspect_dataset`, `import_psd_dataset`, `to_xlsx`, `to_csv`, `list_equipment_types`.
 
 ---
 
@@ -56,7 +57,7 @@ for stream_id, stream in result.streams.items():
   2. **`Streamable HTTP` (loopback local):** `POST http://127.0.0.1:8000/mcp` (via `uvicorn coreminer.api:app`)
 - **Cobertura de testes:** `100%` em `src/coreminer/mcp_server.py` + verificação de paridade `stdio == HTTP` (`0,0 µm` de diferença no circuito exemplo).
 
-### As 13 Ferramentas MCP Tipadas
+### As 15 Ferramentas MCP Tipadas (`v0.4.0`)
 
 | Ferramenta MCP | Função |
 |---|---|
@@ -70,7 +71,9 @@ for stream_id, stream in result.streams.items():
 | `run_simulation` | Executa o solver oficial Wegstein e retorna correntes + resíduos |
 | `run_sensitivity_analysis` | Executa varredura paramétrica controlada |
 | `run_calibration` | Calibra fatores do modelo de Plitt contra dados experimentais |
-| `run_optimization` | Executa busca/otimização dentro dos limites do CCDS |
+| `run_optimization` | Executa busca/otimização dentro dos limites do CCDS (Etapa 1) |
+| `synthesize_circuit` | Sintetiza e ranqueia topologias de concentração (CCDS Etapa 2, tetos de 120 s, 40 candidatos e 20 aberturas) |
+| `list_topology_rules` | Lista gramática e regras de síntese de circuitos de concentração |
 | `run_benchmark` | Executa benchmarks de referência (ex.: paridade King Cap. 10) |
 | `generate_report` | Gera relatório técnico com proveniência e aviso científico obrigatório |
 

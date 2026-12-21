@@ -15,7 +15,7 @@ Otimizar circuitos de moagem fechada (minimização de energia específica para 
 
 ## Procedimento
 1. **Definir entradas com origem explícita (`A–E`):** `apertures_um`, `species`, `feed_solids_tph`, `feed_solids_percent`, `bond_wi_kwh_t: {value, origin}`, `target_p80_um`, `max_circulating_load_percent` (padrão `400%`, origem D) e `search_method` (`differential_evolution`, `direct`, `shgo`, `dual_annealing`, `bayesian`).
-2. **Orçamento seguro:** use `fast: true` (`5×8`, ~6 s) para exploração interativa e `fast: false` (`8×25`, 624 avaliações, ~20–30 s em `direct`/`differential_evolution`, ~230 s em `bayesian`) para estudo final.
+2. **Orçamento:** sem `fast` explícito o MCP usa o orçamento padrão (`8×25`, 624 avaliações, ~20–30 s em `direct`/`differential_evolution`, ~230 s em `bayesian`); `fast: true` (`5×8`, ~6 s) serve só para exploração interativa, e o resultado avisa em `budget_notice`.
 3. **Reportar integralmente:** `status` (`ok`/`infeasible`/`no_grinding_needed`), `achieved_p80_um`, `specific_energy_kwh_t` vs `bond_check_kwh_t`, `circulating_load_percent`, dimensões do moinho, bateria de ciclones, `diagnosis` (se inviável) e todas as notas `experimental` e `missing_data` da `memory`.
 
 ## Limitações Científicas Obrigatórias

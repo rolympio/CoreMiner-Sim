@@ -130,11 +130,16 @@ def cap_notes(
     ]
 
 
+def residual_limit_tph(fresh_pulp_tph: float) -> float:
+    """Tolerância do resíduo global para uma polpa nova (sólidos + água) [t/h]."""
+    return max(MIN_GLOBAL_RESIDUAL_TPH, RESIDUAL_RELATIVE * fresh_pulp_tph)
+
+
 def max_residual_tph(request: DesignRequest) -> float:
     """Tolerância do resíduo global de massa para esta alimentação [t/h]."""
     solids = sum(map(sum, request.feed_solids_tph))
     water = solids * (100 / request.feed_solids_percent - 1)
-    return max(MIN_GLOBAL_RESIDUAL_TPH, RESIDUAL_RELATIVE * (solids + water))
+    return residual_limit_tph(solids + water)
 
 
 @dataclass(frozen=True)

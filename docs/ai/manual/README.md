@@ -3,7 +3,7 @@
 > **CoreMiner — AI-Ready Mineral Processing.**  
 > *Scientific Simulation. Intelligent Engineering.*
 
-**Versão de referência do código:** `main` (`1c10efe`, CoreMiner-Sim `0.3.0` em desenvolvimento pré-`v0.4.0`)  
+**Versão de referência do código:** `main` (`45f193e`, **CoreMiner-Sim `v0.4.0`** — inclui CCDS Etapa 2 e AI Integration Fase 1)  
 **Aviso científico obrigatório:** *Os modelos matemáticos do CoreMiner-Sim são verificados em conservação de massa, consistência granulométrica e paridade code-to-code (King Cap. 10), mas **ainda não foram validados com dados industriais reais de planta**.*
 
 ---
@@ -24,7 +24,7 @@ O CoreMiner AI Integration segue uma separação estrita de papéis:
 |---|---|---|
 | [01 — Instalação e Início Rápido](./01-instalacao-e-inicio-rapido.md) | Requisitos, instalação via `uv`, verificação da CLI `coreminer`, execução do primeiro circuito e desinstalação | Todos os usuários |
 | [02 — Planilha Desorganizada até a Simulação](./02-planilha-desorganizada-ate-simulacao.md) | Tutorial passo a passo: inspeção segura, bloqueio de `Prompt Injection` (`SUSPICIOUS_TEXT_IN_CELL`), rejeição de curva não monotônica (`NON_MONOTONIC_PASSING`), cálculo de `P80`, simulação oficial e exportação `.xlsx` | Engenheiros de processos, pesquisadores e estudantes |
-| [03 — CLI, API Python e Servidor MCP](./03-cli-api-e-mcp.md) | Referência prática de todos os comandos `coreminer`, SDK Python (`import coreminer`) e servidor MCP `2025-03-26` (`stdio` e `POST /mcp`, 13 ferramentas tipadas) | Engenheiros, cientistas de dados e desenvolvedores |
+| [03 — CLI, API Python e Servidor MCP](./03-cli-api-e-mcp.md) | Referência prática de todos os comandos `coreminer` (incl. `synthesize`), SDK Python (`import coreminer`) e servidor MCP `2025-03-26` (`stdio` e `POST /mcp`, **15 ferramentas tipadas**) | Engenheiros, cientistas de dados e desenvolvedores |
 | [04 — Integrações com Plataformas de IA e Excel](./04-integracoes-ia-e-excel.md) | Configuração passo a passo para **Claude Code / Desktop**, **OpenCode / modelos locais**, **GitHub Copilot (VS Code)**, **Excel Add-in (prévia local HTTPS)** e status honesto do **Microsoft 365 Copilot** | Usuários de agentes de IA e equipes técnicas |
 | [05 — Segurança, Limites Científicos e FAQ](./05-seguranca-limites-e-faq.md) | Proteção de dados industriais (modo local `stdio`, bloqueio de `user_models`, Formula Injection), funcionalidades inexistentes (ex.: BILCO), limites dos modelos e solução de problemas | Administradores, revisores técnicos e usuários |
 
@@ -40,10 +40,10 @@ O CoreMiner AI Integration segue uma separação estrita de papéis:
 
 ## Transparência sobre Estado Atual de Validação
 
-| Recurso | Estado Real na `main` (`1c10efe`) |
+| Recurso | Estado Real na `main` (`45f193e`, `v0.4.0`) |
 |---|---|
-| API Python (`import coreminer`), CLI `coreminer`, 16 Skills, 20 demos locais | **Implementados e testados localmente** (`520 passed`, 94% cobertura; Gates 1 e 2 aguardando evidências complementares na Issue #54) |
-| MCP Server (`stdio` e `POST /mcp`, 13 tools) | **Implementado com 100% de cobertura** + paridade `stdio == HTTP` (`0,0 µm`); conexão MCP `stdio` verificada em **Claude Code `2.1.332`** e **OpenCode `1.19.6`** (execução autônoma por LLM ainda não benchmarkada) |
+| Instalador Windows **`CoreMinerSim-Setup-0.4.0.exe`** (GitHub Releases) | **Publicado em `2026-12-21`** (`40,35 MB`, inclui app desktop/web, backend FastAPI + `POST /mcp`, CCDS Etapa 1 e Etapa 2, `SagMill v2` e Capacidade v2; para CLI `coreminer` / `stdio` MCP e `skills/`, use também o ambiente `uv`) |
+| API Python (`import coreminer`), CLI `coreminer`, 16 Skills, 20 demos locais | **Implementados e testados localmente** (Gates 1 e 2 aguardando evidências complementares na Issue #54) |
+| MCP Server (`stdio` e `POST /mcp`, **15 tools** incl. `synthesize_circuit` e `list_topology_rules`) | **Implementado** + conexão MCP `stdio` verificada em **Claude Code `2.1.332`** e **OpenCode `1.19.6`** (execução autônoma por LLM ainda não benchmarkada) |
 | Excel Office.js Add-in (`integrations/excel/`) | **Prévia de desenvolvimento local** (HTTP e HTTPS TLS real validados; Nível 6 dentro do Excel Desktop permanece `PENDENTE`) |
 | Microsoft 365 Copilot / Teams / SharePoint / Power Automate | **Bloqueado por ambiente corporativo** (requer tenant Entra ID + OAuth 2.1 — Gate 3) |
-| Instalador oficial `v0.4.0` no GitHub Releases | **Ainda não publicado** (última release pública: `v0.3.0`; publicação aguarda encerramento dos Gates e `docs/licensing/RELEASE-GATES.md`) |

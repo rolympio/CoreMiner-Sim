@@ -12,7 +12,7 @@ Este capítulo mostra como instalar o ambiente local do **CoreMiner-Sim** com to
 - **Git:** para clonar o repositório oficial.
 - *(Opcional, apenas para interface web ou suplemento Excel local)* **Node.js 20+**.
 
-> **Nota sobre o instalador Windows (`.exe`):** a última release pública no GitHub (`v0.3.0`, de 14/12/2026) ainda não inclui a camada AI Integration. Até a publicação oficial da `v0.4.0` (condicionada aos Gates de revisão e licenciamento), utilize a instalação local via `uv` abaixo.
+> **Instalador Windows `v0.4.0` (app desktop/web + backend HTTP `/mcp`):** já está disponível em [GitHub Releases — CoreMiner-Sim v0.4.0](https://github.com/rolympio/CoreMiner-Sim/releases/tag/v0.4.0) (`CoreMinerSim-Setup-0.4.0.exe`). Para utilizar a **CLI `coreminer`**, o servidor **MCP `stdio`**, a **API Python (`import coreminer`)**, as **16 Agent Skills** e o **Excel Add-in local**, utilize a instalação via `uv` abaixo.
 
 ---
 
@@ -30,7 +30,7 @@ uv sync --locked
 uv run --no-sync coreminer --version
 ```
 
-**Saída esperada:** `coreminer 0.3.0` (ou a versão vigente em `pyproject.toml`).
+**Saída esperada:** `coreminer 0.4.0` (ou a versão vigente em `pyproject.toml`).
 
 ---
 
@@ -66,7 +66,7 @@ uv run --no-sync coreminer simulate circuito_exemplo.json --json
 uv run --no-sync python integrations/verify_mcp_connection.py
 ```
 
-**Saída esperada:** `"all_passed": true`, `13` ferramentas expostas em `stdio` e `HTTP`, e `"stdio_vs_http_abs_diff_um": 0.0`.
+**Saída esperada:** `"all_passed": true`, `15` ferramentas expostas em `stdio` e `HTTP` na `v0.4.0`, e `"stdio_vs_http_abs_diff_um": 0.0`.
 
 ---
 

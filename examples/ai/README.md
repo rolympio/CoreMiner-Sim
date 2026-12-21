@@ -1,21 +1,21 @@
-# Catálogo de 20 Demonstrações Ponta a Ponta — CoreMiner AI Integration
+# Catálogo de 21 Demonstrações Ponta a Ponta — CoreMiner AI Integration
 
-Todas as 20 demonstrações executam **exclusivamente o núcleo matemático oficial do CoreMiner-Sim** (sem simular funcionalidades inexistentes), registrando entradas originais, hipóteses, modelo utilizado, resultado esperado, resultado obtido, tolerância e aviso de ausência de validação industrial real.
+Todas as 21 demonstrações executam **exclusivamente o núcleo matemático oficial do CoreMiner-Sim** (sem simular funcionalidades inexistentes), registrando entradas originais, hipóteses, modelo utilizado, resultado esperado, resultado obtido, tolerância e aviso de ausência de validação industrial real.
 
 ## Execução Completa Reproduzível
 
 ```bash
-# Executar todas as 20 demonstrações e validar todas as tolerâncias
+# Executar todas as 21 demonstrações e validar todas as tolerâncias
 uv run python examples/ai/run_all_demos.py
 
-# Executar uma demonstração específica (1 a 20)
+# Executar uma demonstração específica (1 a 21)
 uv run python examples/ai/run_all_demos.py --only 18
 
 # Executar a demonstração 01 isolada (planilha desorganizada -> solver -> relatório .xlsx)
 uv run python examples/ai/demo_01_messy_spreadsheet_e2e.py
 ```
 
-## Índice das 20 Demonstrações Implementadas e Testadas
+## Índice das 21 Demonstrações Implementadas e Testadas
 
 | # | Slug | Demonstração | Módulo / Modelo Oficial |
 |---:|---|---|---|
@@ -39,3 +39,4 @@ uv run python examples/ai/demo_01_messy_spreadsheet_e2e.py
 | 18 | `mcp_real_client` | Subprocesso `stdio` e `POST /mcp` em memória com TestClient | `mcp_server` + `api` |
 | 19 | `ai_agent_mcp_workflow` | Chamadas MCP locais por script, sem agente externo ou LLM | Cadeia `inspect → import → simulate` |
 | 20 | `technical_report_export` | Exportação técnica `.xlsx` (5 abas) + `.csv` pt-BR (OWASP) | `spreadsheet.to_xlsx` + `to_csv` |
+| 21 | `concentration_synthesis_mcp` | Síntese de concentração via MCP no itabirito real: termina em `no_feasible` porque P80 45 µm não é atingível com a cinética de exemplo (origem D) | MCP `synthesize_circuit` (rápido) |
