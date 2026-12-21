@@ -105,3 +105,23 @@ def test_http_time_ceiling_silent_when_request_is_within_it() -> None:
     assert out.search["time_budget_s"] == 120.0
     assert "http_time_cap" not in out.memory
     assert not any("Teto de tempo do servidor" in line for line in out.experimental)
+
+
+@pytest.mark.usefixtures("fast_grinding")
+def test_http_evaluations_ceiling_is_applied_reported_and_does_not_mutate_request() -> None:
+    request = itabirito_request(**(CHEAP | {"evaluations_per_candidate": 2000}))
+    out = api.run_concentration_design(request)
+    assert request.evaluations_per_candidate == 2000  # o pedido do chamador não é alterado
+    assert out.search["evaluations_per_candidate"] == api.HTTP_MAX_EVALUATIONS_PER_CANDIDATE == 100
+    assert out.search["http_evaluations_requested"] == 2000
+    assert any("avaliações por candidato" in line for line in out.experimental)
+    assert out.memory["request"]["evaluations_per_candidate"] == 100
+    assert out.memory["http_evaluations_cap"] == {"requested": 2000, "applied": 100}
+
+
+@pytest.mark.usefixtures("fast_grinding")
+def test_http_evaluations_ceiling_silent_when_request_is_within_it() -> None:
+    out = api.run_concentration_design(itabirito_request(**CHEAP))
+    assert out.search["evaluations_per_candidate"] == 10
+    assert "http_evaluations_cap" not in out.memory
+    assert not any("avaliações por candidato" in line for line in out.experimental)

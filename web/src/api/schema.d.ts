@@ -179,9 +179,15 @@ export interface paths {
          * Run Concentration Design
          * @description Sintetiza circuitos de concentração candidatos, simula e ranqueia (Etapa 2).
          *
-         *     Síncrono, sem cancelamento nem progresso. Por segurança do servidor, `time_budget_s`
-         *     acima de 300 s é reduzido a 300 s (o resultado informa); o teto vale para a síntese
-         *     inteira, moagem primária incluída.
+         *     Síncrono, sem cancelamento nem progresso. Tetos do servidor, aplicados a uma cópia do
+         *     pedido e informados no resultado: `time_budget_s` acima de 300 s vira 300 s e
+         *     `evaluations_per_candidate` acima de 100 vira 100.
+         *
+         *     O teto de tempo é conferido só ENTRE candidatos: um candidato já iniciado termina (com
+         *     até 100 avaliações, da ordem de 1 min a 2 min no maior circuito). O projeto da moagem
+         *     primária (Etapa 1, cerca de 1 a 2 min no orçamento padrão) roda antes e não é coberto
+         *     pelo teto, embora conte no tempo gasto. Pior caso aproximado: moagem (1 a 2 min) + 300 s
+         *     + um candidato (até 2 min), isto é, cerca de 10 min.
          */
         post: operations["designConcentration"];
         delete?: never;

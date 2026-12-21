@@ -229,9 +229,10 @@ def run_grinding_design(request: DesignRequest) -> DesignResponse:
     return DesignResponse(**result.model_dump(), memory=calc_memory(request, result))
 
 
-# Teto de tempo do HTTP (controle de engenharia, não é física): o esquema aceita até 3600 s,
-# mas uma chamada síncrona dessa duração prende um trabalhador do servidor.
+# Tetos do HTTP (controles de engenharia, não são física): o esquema aceita até 3600 s e 2000
+# avaliações por candidato, o que prenderia um trabalhador do servidor por muito tempo.
 HTTP_MAX_TIME_BUDGET_S = 300.0
+HTTP_MAX_EVALUATIONS_PER_CANDIDATE = 100
 
 
 class ConcentrationResponse(ConcentrationResult):
@@ -246,26 +247,46 @@ class ConcentrationResponse(ConcentrationResult):
 def run_concentration_design(request: ConcentrationRequest) -> ConcentrationResponse:
     """Sintetiza circuitos de concentração candidatos, simula e ranqueia (Etapa 2).
 
-    Síncrono, sem cancelamento nem progresso. Por segurança do servidor, `time_budget_s`
-    acima de 300 s é reduzido a 300 s (o resultado informa); o teto vale para a síntese
-    inteira, moagem primária incluída.
+    Síncrono, sem cancelamento nem progresso. Tetos do servidor, aplicados a uma cópia do
+    pedido e informados no resultado: `time_budget_s` acima de 300 s vira 300 s e
+    `evaluations_per_candidate` acima de 100 vira 100.
+
+    O teto de tempo é conferido só ENTRE candidatos: um candidato já iniciado termina (com
+    até 100 avaliações, da ordem de 1 min a 2 min no maior circuito). O projeto da moagem
+    primária (Etapa 1, cerca de 1 a 2 min no orçamento padrão) roda antes e não é coberto
+    pelo teto, embora conte no tempo gasto. Pior caso aproximado: moagem (1 a 2 min) + 300 s
+    + um candidato (até 2 min), isto é, cerca de 10 min.
     """
-    effective = request
+    updates: dict[str, Any] = {}
     if request.time_budget_s > HTTP_MAX_TIME_BUDGET_S:
-        effective = request.model_copy(update={"time_budget_s": HTTP_MAX_TIME_BUDGET_S})
+        updates["time_budget_s"] = HTTP_MAX_TIME_BUDGET_S
+    if request.evaluations_per_candidate > HTTP_MAX_EVALUATIONS_PER_CANDIDATE:
+        updates["evaluations_per_candidate"] = HTTP_MAX_EVALUATIONS_PER_CANDIDATE
+    effective = request.model_copy(update=updates) if updates else request
     result = synthesize_circuit(effective)
-    if effective is not request:
+    memory_caps: dict[str, Any] = {}
+    if "time_budget_s" in updates:
         result.experimental.append(
             f"Teto de tempo do servidor HTTP: time_budget_s pedido {request.time_budget_s:g} s "
             f"reduzido a {HTTP_MAX_TIME_BUDGET_S:g} s (controle de engenharia, não é física)."
         )
         result.search["http_time_budget_requested_s"] = request.time_budget_s
-    memory = concentration_memory(effective, result)
-    if effective is not request:
-        memory["http_time_cap"] = {
+        memory_caps["http_time_cap"] = {
             "requested_s": request.time_budget_s,
             "applied_s": HTTP_MAX_TIME_BUDGET_S,
         }
+    if "evaluations_per_candidate" in updates:
+        result.experimental.append(
+            "Teto do servidor HTTP: avaliações por candidato pedidas "
+            f"{request.evaluations_per_candidate} reduzidas a "
+            f"{HTTP_MAX_EVALUATIONS_PER_CANDIDATE} (controle de engenharia, não é física)."
+        )
+        result.search["http_evaluations_requested"] = request.evaluations_per_candidate
+        memory_caps["http_evaluations_cap"] = {
+            "requested": request.evaluations_per_candidate,
+            "applied": HTTP_MAX_EVALUATIONS_PER_CANDIDATE,
+        }
+    memory = concentration_memory(effective, result) | memory_caps
     return ConcentrationResponse(**result.model_dump(), memory=memory)
 
 
