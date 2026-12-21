@@ -16,11 +16,23 @@ Este diretório contém o pipeline 100% em código (zero geração de vídeo por
 - `uv` e `ffmpeg` no `PATH`.
 - Variável opcional `LEMO_OPUSCAR_DIR` (padrão: `D:\Repos\lemo-opuscar`).
 
-## Como Reproduzir o Episódio Piloto (`EP01`)
+## Regra Obrigatória de Tela Real dos Aplicativos
+Todo vídeo tutorial de funcionalidade ou integração com IA **deve mostrar a tela real do aplicativo alvo em operação** (gravada via Playwright Chromium com cursor visível e cliques reais ou captura real do terminal/app), reservando:
+- **Tela real (Playwright / captura real):** operação prática do CoreMiner Web `v0.4.0`, Excel Add-in, VS Code, Claude Code, OpenCode, ChatGPT ou Copilot.
+- **Lemo-Opuscar:** enquadramento editorial, chamadas de passo, síntese visual e áudio/narração.
+- **Manim 0.22+:** explicações matemáticas (curvas `P80`, balanços, convergência Wegstein).
+
+**É proibido** substituir a demonstração prática de um aplicativo por telas fictícias ou resultados simulados.
+
+## Como Reproduzir os Episódios Piloto (`EP01` e `EP02`)
 
 ```powershell
-# A partir da raiz do repositório CoreMiner-Sim:
+# EP01 — Conceitos, Arquitetura 3 Camadas, Curva PSD e Wegstein (Lemo-Opuscar + Manim):
 uv run --no-sync python academy/videos/build_ep01.py
+
+# EP02 — Telas Reais dos Aplicativos (CoreMiner Web v0.4.0 + Excel Add-in HTTPS + Terminal Claude/OpenCode + Manim):
+# (Requer backend uvicorn em 127.0.0.1:8000 e dev-server HTTPS em localhost:3443)
+uv run --no-sync python academy/videos/build_ep02_real_screens.py
 ```
 
 ### Saídas geradas localmente em `academy/videos/out/` (ignoradas pelo Git para evitar binários grandes)
