@@ -37,6 +37,7 @@ RECORDER_MJS = HERE / "ep02_real_screens" / "record_real_screens.mjs"
 MANIM_SCRIPT = HERE / "manim_scenes" / "ep01_math_scenes.py"
 
 FPS = 30
+XFADE_DUR = 0.40
 
 SEGMENTS = [
     {
@@ -123,13 +124,73 @@ def synthesize_voice(seg_id: str, text: str, work: Path) -> tuple[Path, float]:
     return synthesize_elevenlabs_v4(seg_id, text, work, TTS_CACHE)
 
 
+def detect_first_nonwhite_sec(src: Path, min_trim: float = 0.0) -> float:
+    """Detecta automaticamente o fim de qualquer tela branca inicial (about:blank / loading)."""
+    ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
+    raw = subprocess.check_output(  # noqa: S603
+        [
+            ffmpeg_bin,
+            "-v",
+            "error",
+            "-i",
+            str(src),
+            "-vf",
+            "fps=10,scale=64:36,format=gray",
+            "-f",
+            "rawvideo",
+            "-",
+        ]
+    )
+    frame_size = 64 * 36
+    n_frames = len(raw) // frame_size
+    for idx in range(n_frames):
+        chunk = raw[idx * frame_size : (idx + 1) * frame_size]
+        mean_luma = sum(chunk) / frame_size
+        if mean_luma < 210.0:
+            detected = idx / 10.0 + 0.25
+            return max(min_trim, detected)
+    return min_trim
+
+
+def assert_no_white_frames(video_path: Path, max_luma: float = 220.0) -> None:
+    """Garante automaticamente que nenhum frame branco escapou no vídeo final."""
+    ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
+    raw = subprocess.check_output(  # noqa: S603
+        [
+            ffmpeg_bin,
+            "-v",
+            "error",
+            "-i",
+            str(video_path),
+            "-vf",
+            "fps=4,scale=64:36,format=gray",
+            "-f",
+            "rawvideo",
+            "-",
+        ]
+    )
+    frame_size = 64 * 36
+    n_frames = len(raw) // frame_size
+    bad = []
+    for idx in range(n_frames):
+        chunk = raw[idx * frame_size : (idx + 1) * frame_size]
+        mean_luma = sum(chunk) / frame_size
+        if mean_luma > max_luma:
+            bad.append((round(idx / 4.0, 2), round(mean_luma, 1)))
+    if bad:
+        raise RuntimeError(f"Frames brancos detectados em {video_path.name}: {bad[:8]}")
+
+
 def fit_video_to_dur(src: Path, dst: Path, target_dur: float, trim_start: float = 0.0) -> None:
     raw_dur = max(0.1, probe_duration(src) - trim_start)
     if raw_dur < target_dur:
         pad = target_dur - raw_dur
-        vf = f"tpad=stop_mode=clone:stop_duration={pad:.3f},fps={FPS},scale=1920:1080:flags=lanczos"
+        vf = (
+            f"tpad=stop_mode=clone:stop_duration={pad:.3f},"
+            f"fps={FPS},scale=1920:1080:flags=lanczos,setsar=1"
+        )
     else:
-        vf = f"fps={FPS},scale=1920:1080:flags=lanczos"
+        vf = f"fps={FPS},scale=1920:1080:flags=lanczos,setsar=1"
     cmd = ["ffmpeg", "-y", "-v", "error"]
     if trim_start > 0:
         cmd.extend(["-ss", f"{trim_start:.3f}"])
@@ -250,9 +311,10 @@ def main() -> None:
             wav, dur = synthesize_voice(seg["id"], seg["tts"], work)
             voice_wavs.append((wav, dur))
             for rel_a, rel_b, line in seg["subtitles"]:
-                t0 = cursor + rel_a * (dur - 0.35)
-                t1 = cursor + rel_b * (dur - 0.15)
-                srt_entries.append((t0, max(t0 + 1.8, t1), line))
+                span = max(2.0, dur - 0.35)
+                t0 = cursor + rel_a * span
+                t1 = cursor + rel_b * span - 0.06
+                srt_entries.append((t0, max(t0 + 1.5, t1), line))
             cursor += dur
 
         d_web, d_excel, d_term, d_manim = [d for _, d in voice_wavs]
@@ -294,19 +356,34 @@ def main() -> None:
         )
         manim_mp4 = next(manim_dir.rglob("ConvergenciaWegstein.mp4"))
 
-        # Normaliza todos os 4 blocos para 1920x1080 30 fps (remove 1,1s inicial de about:blank)
+        # Normaliza todos os 4 blocos para 1920x1080 30 fps removendo 100% da tela branca inicial
+        half_f = XFADE_DUR / 2.0
+        web_trim = detect_first_nonwhite_sec(
+            Path(rec_paths["webVid"]), min_trim=float(rec_paths.get("webReadySec", 1.1))
+        )
+        excel_trim = detect_first_nonwhite_sec(
+            Path(rec_paths["excelVid"]), min_trim=float(rec_paths.get("excelReadySec", 1.4))
+        )
+        term_trim = detect_first_nonwhite_sec(
+            Path(rec_paths["termVid"]), min_trim=float(rec_paths.get("termReadySec", 0.8))
+        )
+        print(
+            f"Trims detectados (zero branco): web={web_trim:.2f}s, "
+            f"excel={excel_trim:.2f}s, term={term_trim:.2f}s",
+            flush=True,
+        )
+
         norm_parts = []
-        for idx, (src, dur, trim_s) in enumerate(
-            [
-                (Path(rec_paths["webVid"]), d_web, 1.1),
-                (Path(rec_paths["excelVid"]), d_excel, 1.4),
-                (Path(rec_paths["termVid"]), d_term, 0.8),
-                (manim_mp4, d_manim, 0.0),
-            ],
-            start=1,
-        ):
+        part_specs = [
+            (Path(rec_paths["webVid"]), d_web + half_f, web_trim),
+            (Path(rec_paths["excelVid"]), d_excel + XFADE_DUR, excel_trim),
+            (Path(rec_paths["termVid"]), d_term + XFADE_DUR, term_trim),
+            (manim_mp4, d_manim + half_f, 0.0),
+        ]
+        for idx, (src, dur, trim_s) in enumerate(part_specs, start=1):
             dst = work / f"part_{idx:02d}.mp4"
             fit_video_to_dur(src, dst, dur, trim_start=trim_s)
+            assert_no_white_frames(dst)
             norm_parts.append(dst)
 
         # Exporta legendas .srt e .vtt
@@ -322,9 +399,14 @@ def main() -> None:
         srt_path.write_text("\n".join(srt_lines), encoding="utf-8")
         vtt_path.write_text("\n".join(vtt_lines), encoding="utf-8")
 
-        concat_txt = work / "concat.txt"
-        concat_txt.write_text(
-            "\n".join(f"file '{p.as_posix()}'" for p in norm_parts), encoding="utf-8"
+        # Une os 4 blocos com transição suave (crossfade de 0,40s centralizada na troca de cena)
+        off1 = d_web - half_f
+        off2 = d_web + d_excel - half_f
+        off3 = d_web + d_excel + d_term - half_f
+        xfade_filter = (
+            f"[0:v][1:v]xfade=transition=fade:duration={XFADE_DUR:.2f}:offset={off1:.3f}[v01];"
+            f"[v01][2:v]xfade=transition=fade:duration={XFADE_DUR:.2f}:offset={off2:.3f}[v012];"
+            f"[v012][3:v]xfade=transition=fade:duration={XFADE_DUR:.2f}:offset={off3:.3f},format=yuv420p[vout]"
         )
         concat_mp4 = work / "concat_silent.mp4"
         run(
@@ -333,12 +415,18 @@ def main() -> None:
                 "-y",
                 "-v",
                 "error",
-                "-f",
-                "concat",
-                "-safe",
-                "0",
                 "-i",
-                str(concat_txt),
+                str(norm_parts[0]),
+                "-i",
+                str(norm_parts[1]),
+                "-i",
+                str(norm_parts[2]),
+                "-i",
+                str(norm_parts[3]),
+                "-filter_complex",
+                xfade_filter,
+                "-map",
+                "[vout]",
                 "-c:v",
                 "libx264",
                 "-pix_fmt",
@@ -388,6 +476,7 @@ def main() -> None:
             ]
         )
 
+        assert_no_white_frames(final_mp4)
         total_final = probe_duration(final_mp4)
         sheet_png = OUT_DIR / "contact_sheet_ep02.png"
         fps_sample = 12.0 / max(1.0, total_final)

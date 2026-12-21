@@ -107,6 +107,10 @@ async function recordWebApp(browser) {
 
   await page.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
   await injectBanner(page, '01', 'Tela Real · CoreMiner-Sim v0.4.0 (Web UI)');
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
+  const readySec = (Date.now() - tStart) / 1000;
   await page.mouse.move(960, 540, { steps: 10 });
   await sleep(1600);
 
@@ -131,13 +135,14 @@ async function recordWebApp(browser) {
   }
 
   const elapsed = (Date.now() - tStart) / 1000;
-  if (elapsed < DUR_WEB + 2.0) {
-    await sleep((DUR_WEB + 2.0 - elapsed) * 1000);
+  const targetTotal = readySec + DUR_WEB + 2.0;
+  if (elapsed < targetTotal) {
+    await sleep((targetTotal - elapsed) * 1000);
   }
 
   const vidPath = await page.video().path();
   await ctx.close();
-  return vidPath;
+  return { path: vidPath, readySec };
 }
 
 async function recordExcelAddin(browser) {
@@ -154,13 +159,18 @@ async function recordExcelAddin(browser) {
 
   // Abre a página real do suplemento Excel HTTPS em janela limpa com zoom confortável para leitura em 1080p
   await page.goto('https://localhost:3443/taskpane.html', { waitUntil: 'domcontentloaded' });
-  await sleep(1400);
+  await page.waitForSelector('#btn-test-conn', { state: 'visible', timeout: 15000 });
   await page.evaluate(() => {
     document.body.style.maxWidth = '860px';
     document.body.style.margin = '0 auto';
     document.body.style.paddingBottom = '130px';
   });
   await injectBanner(page, '02', 'Tela Real · Painel Excel Add-in (HTTPS Prévia Local)');
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
+  await sleep(350);
+  const readySec = (Date.now() - tStart) / 1000;
   await page.mouse.move(960, 320, { steps: 12 });
   await sleep(1200);
 
@@ -186,13 +196,14 @@ async function recordExcelAddin(browser) {
   }
 
   const elapsed = (Date.now() - tStart) / 1000;
-  if (elapsed < DUR_EXCEL + 2.0) {
-    await sleep((DUR_EXCEL + 2.0 - elapsed) * 1000);
+  const targetTotal = readySec + DUR_EXCEL + 2.0;
+  if (elapsed < targetTotal) {
+    await sleep((targetTotal - elapsed) * 1000);
   }
 
   const vidPath = await page.video().path();
   await ctx.close();
-  return vidPath;
+  return { path: vidPath, readySec };
 }
 
 function captureRealCliOutputs() {
@@ -343,26 +354,41 @@ async function recordRealTerminal(browser) {
   const page = await ctx.newPage();
   const tStart = Date.now();
   await page.goto(`file:///${htmlPath.replace(/\\/g, '/')}`, { waitUntil: 'load' });
-  await sleep(600);
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
+  await sleep(250);
+  const readySec = (Date.now() - tStart) / 1000;
+  await sleep(400);
   for (let i = 0; i < blocks.length; i += 1) {
     await page.evaluate((idx) => document.getElementById(`t${idx}`)?.classList.add('show'), i);
     await sleep(2400);
   }
   const elapsed = (Date.now() - tStart) / 1000;
-  if (elapsed < DUR_TERM + 2.0) {
-    await sleep((DUR_TERM + 2.0 - elapsed) * 1000);
+  const targetTotal = readySec + DUR_TERM + 2.0;
+  if (elapsed < targetTotal) {
+    await sleep((targetTotal - elapsed) * 1000);
   }
   const vidPath = await page.video().path();
   await ctx.close();
-  return vidPath;
+  return { path: vidPath, readySec };
 }
 
 const browser = await chromium.launch();
 try {
-  const webVid = await recordWebApp(browser);
-  const excelVid = await recordExcelAddin(browser);
-  const termVid = await recordRealTerminal(browser);
-  console.log(JSON.stringify({ webVid, excelVid, termVid }));
+  const webRec = await recordWebApp(browser);
+  const excelRec = await recordExcelAddin(browser);
+  const termRec = await recordRealTerminal(browser);
+  console.log(
+    JSON.stringify({
+      webVid: webRec.path,
+      webReadySec: Number(webRec.readySec.toFixed(3)),
+      excelVid: excelRec.path,
+      excelReadySec: Number(excelRec.readySec.toFixed(3)),
+      termVid: termRec.path,
+      termReadySec: Number(termRec.readySec.toFixed(3)),
+    }),
+  );
 } finally {
   await browser.close();
 }
