@@ -51,15 +51,15 @@ const TWO_SPECIES =
 
 const ALL = TECHNOLOGIES.map(([id]) => id);
 const DEFAULTS = {
-  apertures: '300 150 75 45 25',
+  apertures: '1000 500 250 125 63',
   species: 'magnetita 5,2 72,4 0,5\nganga 2,65 0,5 95',
-  feed: '10 8\n18 10\n22 12\n14 9\n9 6\n6 4',
+  feed: '8 6\n14 10\n22 12\n20 10\n10 6\n6 4',
   solids: '35',
   wi: '12',
   origin: 'D' as Origin,
   minFe: '65',
   maxSio2: '6',
-  p80: '45',
+  p80: '150',
   recovery: '',
   flotation: '2',
   scavengers: '1',
@@ -68,7 +68,7 @@ const DEFAULTS = {
   seed: '0',
   evaluations: '30',
   candidates: '60',
-  time: '900',
+  time: '300',
 };
 type Form = typeof DEFAULTS;
 type Errors = Partial<Record<keyof Form, string>>;
@@ -279,6 +279,7 @@ function Result({ result, onOpen }: { result: Response_; onOpen: (project: Proje
   const alternatives = result.alternatives ?? [];
   const pareto = new Set(result.pareto_ids ?? []);
   const rejected = result.rejected ?? [];
+  const canOpen = result.status !== 'infeasible_request';
   const memory = JSON.stringify(result.memory, null, 2);
   return (
     <section className="design-result" aria-label="Resultado da síntese">
@@ -322,15 +323,17 @@ function Result({ result, onOpen }: { result: Response_; onOpen: (project: Proje
                   <code>{alt.topology_id}</code>
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    aria-label={`Abrir na simulação: alternativa ${String(i + 1)}`}
-                    onClick={() => {
-                      onOpen(alt.project);
-                    }}
-                  >
-                    <FolderOpen aria-hidden size={16} /> Abrir na simulação
-                  </button>
+                  {canOpen && (
+                    <button
+                      type="button"
+                      aria-label={`Abrir na simulação: alternativa ${String(i + 1)}`}
+                      onClick={() => {
+                        onOpen(alt.project);
+                      }}
+                    >
+                      <FolderOpen aria-hidden size={16} /> Abrir na simulação
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
@@ -478,7 +481,12 @@ export function ConcentrationStudio({ onOpen }: { onOpen: (project: Project) => 
         <Field label="SiO₂ máximo no produto" unit="%" error={errors.maxSio2}>
           {text('maxSio2')}
         </Field>
-        <Field label="P80 do produto" unit="µm" error={errors.p80}>
+        <Field
+          label="P80 do produto"
+          unit="µm"
+          hint="A moagem primária é projetada para este P80 e pode ser inviável com a cinética de exemplo (origem D); o caso itabirito real de 45 µm não é atingível com ela."
+          error={errors.p80}
+        >
           {text('p80')}
         </Field>
         <Field

@@ -14,7 +14,7 @@ afterEach(() => {
 const projectOf = (name: string): Project => ({
   format_version: 1,
   name,
-  apertures_um: [300, 150, 75, 45, 25],
+  apertures_um: [1000, 500, 250, 125, 63],
   species: [
     { id: 'magnetita', density_t_m3: 5.2 },
     { id: 'ganga', density_t_m3: 2.65 },
@@ -100,6 +100,7 @@ test('renders_concentration_section_inside_design_tab', () => {
   expect(box.getByText(/exatamente duas espécies/)).toBeTruthy();
   expect(box.getByText(/Teto do servidor: 300 s/)).toBeTruthy();
   expect(box.getByText(/Teto do servidor: 100/)).toBeTruthy();
+  expect(box.getByText(/caso itabirito real de 45 µm não é atingível/)).toBeTruthy();
 });
 
 test('submits_expected_request_body', async () => {
@@ -115,24 +116,24 @@ test('submits_expected_request_body', async () => {
     {
       path: '/api/design/concentration',
       body: {
-        apertures_um: [300, 150, 75, 45, 25],
+        apertures_um: [1000, 500, 250, 125, 63],
         species: [
           { id: 'magnetita', density_t_m3: 5.2, fe_percent: 72.4, sio2_percent: 0.5 },
           { id: 'ganga', density_t_m3: 2.65, fe_percent: 0.5, sio2_percent: 95 },
         ],
         feed_solids_tph: [
-          [10, 8],
-          [18, 10],
+          [8, 6],
+          [14, 10],
           [22, 12],
-          [14, 9],
-          [9, 6],
+          [20, 10],
+          [10, 6],
           [6, 4],
         ],
         feed_solids_percent: 35,
         bond_wi_kwh_t: { value: 12, origin: 'A' },
         min_fe_percent: 65,
         max_sio2_percent: 6,
-        product_p80_um: 45,
+        product_p80_um: 150,
         min_fe_recovery_percent: null,
         allowed_technologies: ['magnetic', 'spiral', 'deslime', 'regrind'],
         forbidden_technologies: ['regrind'],
@@ -143,7 +144,7 @@ test('submits_expected_request_body', async () => {
         seed: 0,
         evaluations_per_candidate: 30,
         max_candidates: 60,
-        time_budget_s: 900,
+        time_budget_s: 300,
       },
     },
   ]);
@@ -287,4 +288,64 @@ test('a11y: todos os campos têm rótulo e o botão de rodar é um botão', () =
   expect(box.getByRole('group', { name: 'Tecnologias permitidas' })).toBeTruthy();
   expect(box.getByRole('group', { name: 'Tecnologias proibidas' })).toBeTruthy();
   expect(box.getByRole('button', { name: 'Sintetizar circuitos' })).toBeTruthy();
+});
+
+test('infeasible_request com alternativas não oferece abrir na simulação', async () => {
+  serve(() => Response.json({ ...ok, status: 'infeasible_request' }));
+  render(<DesignStudio onOpen={vi.fn()} />);
+  run();
+  await screen.findByText('Pedido inviável (infeasible_request)');
+  expect(screen.queryByRole('button', { name: /Abrir na simulação/ })).toBeNull();
+});
+
+test('no_feasible mostra o diagnóstico e nenhuma tabela', async () => {
+  serve(() =>
+    Response.json({
+      status: 'no_feasible',
+      alternatives: [],
+      diagnosis: ['Nenhum candidato atingiu as especificações.'],
+      memory: {},
+    }),
+  );
+  render(<DesignStudio onOpen={vi.fn()} />);
+  run();
+  expect(await screen.findByText('Nenhum circuito viável (no_feasible)')).toBeTruthy();
+  expect(screen.getByRole('list', { name: 'Diagnóstico' })).toBeTruthy();
+  expect(screen.queryByRole('table', { name: 'Alternativas ranqueadas' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Abrir na simulação/ })).toBeNull();
+});
+
+test('energia nula aparece como traço', async () => {
+  const [first, second] = ok.alternatives ?? [];
+  serve(() =>
+    Response.json({
+      ...ok,
+      alternatives: [{ ...first, metrics: metrics(67.5, 91.2, null) }, second],
+    }),
+  );
+  render(<DesignStudio onOpen={vi.fn()} />);
+  run();
+  const table = await screen.findByRole('table', { name: 'Alternativas ranqueadas' });
+  expect(within(within(table).getAllByRole('row')[1] as HTMLElement).getByText('—')).toBeTruthy();
+});
+
+test('ok com listas vazias não quebra', async () => {
+  serve(() => Response.json({ status: 'ok', alternatives: [], rejected: [], memory: {} }));
+  render(<DesignStudio onOpen={vi.fn()} />);
+  run();
+  expect(await screen.findByText('Projeto encontrado (ok)')).toBeTruthy();
+  expect(screen.queryByRole('table', { name: 'Alternativas ranqueadas' })).toBeNull();
+  expect(screen.queryByText(/Candidatos rejeitados/)).toBeNull();
+});
+
+test('erro 5xx e falha de rede aparecem em alerta', async () => {
+  serve(() => Response.json({ detail: 'boom' }, { status: 500 }));
+  render(<DesignStudio onOpen={vi.fn()} />);
+  run();
+  expect((await screen.findByRole('alert')).textContent).toContain('Dados inválidos');
+  cleanup();
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('network')));
+  render(<DesignStudio onOpen={vi.fn()} />);
+  run();
+  expect((await screen.findByRole('alert')).textContent).toContain('Núcleo indisponível');
 });
