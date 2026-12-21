@@ -100,7 +100,7 @@ Estimativa preliminar de engenharia; não validada com dados de planta. Texto de
 | 5 | Pedido fisicamente impossível rejeitado cedo | Atendido (linha de mistura, 200 com `infeasible_request`). |
 | 6 | Alternativa exportada reabre e simula com o mesmo resultado | Atendido (núcleo e HTTP). |
 | 7 | Camada de IA (MCP, CLI, API pública, skill, endpoint) testada, com tetos | Atendido; malha limitada a 20 aberturas na síntese (recusa, não reduz). |
-| 8 | Testes antigos e CI verdes, incluindo a fumaça do executável | **Pendente do CI do PR.** Suíte local: contagens a registrar na verificação final. |
+| 8 | Testes antigos e CI verdes, incluindo a fumaça do executável | **Pendente do CI do PR e do executável empacotado.** Verificação local de 2026-12-21: ruff, formatação e mypy limpos; pytest 593 passaram (10 lentos fora); lentos 10 passaram (936 s); web: lint ok, vitest 65 passaram, build ok. O executável não foi empacotado localmente e o orçamento padrão completo (300 s, 60 candidatos) não foi rodado de ponta a ponta. |
 
 ### Benchmarks sintéticos do caso itabirito → pellet feed (medidos em 2026-12-20)
 
