@@ -11,9 +11,13 @@ a = Analysis(
     hiddenimports=[*collect_submodules("coreminer"), *collect_submodules("uvicorn"), "defusedxml"],
     excludes=["tkinter", "pytest", "mypy"],
 )
-exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name="CoreMinerSim", console=True,
+pyz = PYZ(a.pure)
+# Aplicativo de janela (sem console) e, ao lado, a versão de terminal para `--testar-modelo`.
+exe = EXE(pyz, a.scripts, exclude_binaries=True, name="CoreMinerSim", console=False,
           icon="installer/coreminer.ico")
-COLLECT(exe, a.binaries, a.datas, name="CoreMinerSim")
+exe_console = EXE(pyz, a.scripts, exclude_binaries=True, name="CoreMinerSim-console", console=True,
+                  icon="installer/coreminer.ico")
+COLLECT(exe, exe_console, a.binaries, a.datas, name="CoreMinerSim")
 
 # Pasta dos modelos do usuário, com o exemplo desativado (nomes com _ são ignorados).
 models = Path(DISTPATH) / "CoreMinerSim" / "modelos"

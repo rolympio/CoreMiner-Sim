@@ -3,7 +3,7 @@
 
 #define MyAppName "CoreMiner-Sim"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.4.0"
+  #define MyAppVersion "0.4.1"
 #endif
 #define MyAppPublisher "CoreMiner-Sim"
 #define MyAppURL "https://github.com/rolympio/CoreMiner-Sim"
@@ -40,6 +40,11 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+
+[InstallDelete]
+; Atualização por cima: remove as bibliotecas da versão anterior (metadados velhos faziam o
+; programa anunciar a versão antiga). A pasta "modelos" do usuário não é tocada.
+Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
 Source: "..\dist\CoreMinerSim\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

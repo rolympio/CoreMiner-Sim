@@ -1,0 +1,8 @@
+proxy_tools 0.1.0 (Jonathan Tushman) — https://github.com/jtushman/proxy_tools
+
+Licença declarada: MIT (metadados do pacote: campo "License: MIT" e classificador
+"License :: OSI Approved :: MIT License").
+
+O pacote publicado e o repositório de origem não trazem arquivo com o texto da licença nem
+a linha de copyright; por isso nenhum texto é reproduzido aqui. Esta nota registra apenas o que
+o pacote declara. É dependência do pywebview (janela do aplicativo).

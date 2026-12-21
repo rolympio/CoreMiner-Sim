@@ -1,5 +1,5 @@
 """Ponto de entrada do executável."""
 
-from coreminer.desktop import main
+from coreminer.desktop import run
 
-main()
+run()

@@ -17,6 +17,8 @@ _NAMES = re.compile(r"(licen[cs]e|copying|notice)", re.IGNORECASE)
 
 # Publicados sem o arquivo; ambos MIT, do mesmo repositório do pacote indicado.
 _SAME_LICENSE_AS = {"react-compiler-runtime": "react"}
+# Sem texto de licença publicado: só a declaração dos metadados pode ser registrada (ver o arquivo).
+_DECLARED_ONLY = {"proxy-tools": ROOT / "scripts" / "licenses" / "proxy-tools.txt"}
 
 
 def _run(*command: str, cwd: Path = ROOT) -> str:
@@ -38,11 +40,14 @@ def python_components() -> dict[str, list[Path]]:
             dist = distribution(name)
         except ModuleNotFoundError:  # dependência de outro sistema operacional
             continue
-        components[f"{name} {dist.version}"] = [
+        found = [
             Path(str(dist.locate_file(f)))
             for f in dist.files or []
             if _NAMES.search(f.name) and f.suffix not in {".py", ".pyc"}
         ]
+        components[f"{name} {dist.version}"] = found or (
+            [_DECLARED_ONLY[name]] if name in _DECLARED_ONLY else []
+        )
     python = Path(sys.base_prefix)
     components[f"Python {sys.version.split()[0]}"] = [
         p for p in (python / "LICENSE.txt", python / "LICENSE") if p.is_file()
