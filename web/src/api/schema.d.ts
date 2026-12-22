@@ -495,6 +495,34 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** CapexAdder */
+        CapexAdder: {
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "civil" | "eletrica" | "instrumentacao" | "indiretos" | "contingencia" | "outros";
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "fixo" | "pct_equipamentos" | "pct_subtotal";
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "1-cotacao" | "2-preco-publico" | "3-historico-indexado" | "4-parametrico" | "5-benchmark" | "6-hipotese";
+            /** Source */
+            source: string;
+            /** Base Date */
+            base_date: string;
+        };
         /** CapexLine */
         CapexLine: {
             /** Item Id */
@@ -1078,6 +1106,10 @@ export interface components {
             capex: components["schemas"]["CapexLine"][];
             /** Capex Total */
             capex_total: number;
+            /** Capex Adders Total */
+            capex_adders_total: number;
+            /** Capex Grand Total */
+            capex_grand_total: number;
             benchmark: components["schemas"]["CammEstimate"] | null;
             /** Sheets */
             sheets: components["schemas"]["EquipmentDatasheet"][];
@@ -1131,6 +1163,11 @@ export interface components {
              * @default []
              */
             opex_items: components["schemas"]["OpexItem"][];
+            /**
+             * Capex Adders
+             * @default []
+             */
+            capex_adders: components["schemas"]["CapexAdder"][];
             /**
              * Study Name
              * @default Estudo sem nome

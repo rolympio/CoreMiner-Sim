@@ -248,6 +248,29 @@ def build_xlsx(study: PlantStudy) -> bytes:
         pe.cell(last_row + 2, 1, "Custo por t alimentada")
         pe.cell(last_row + 2, 9, f"=I{last_row + 1}/{crit_ref}B3").fill = CALC
 
+    if r.capex_adders:
+        ca = wb.create_sheet("17 CAPEX adicionais")
+        _header(ca, 1, ("Item", "Categoria", "Base", "Valor", "Nível de preço", "Custo",
+                        "Fonte", "Data-base"))  # fmt: skip
+        eq_total = f"'16 CAPEX equipamentos'!S{cl + 1}"
+        for arow, adder in enumerate(r.capex_adders, 2):
+            base_f = {
+                "fixo": "1",
+                "pct_equipamentos": eq_total,
+                "pct_subtotal": f"({eq_total}+SUM(F$1:F{arow - 1}))",
+            }[adder.basis]
+            ca.append((
+                adder.name, adder.category, adder.basis, adder.amount, adder.level,
+                f"=D{arow}*{base_f}", adder.source, adder.base_date,
+            ))  # fmt: skip
+            ca[f"D{arow}"].fill = INPUT
+            ca[f"F{arow}"].fill = CALC
+        add_last = len(r.capex_adders) + 1
+        ca.cell(add_last + 1, 1, "Total adicionais")
+        ca.cell(add_last + 1, 6, f"=SUM(F2:F{add_last})").fill = CALC
+        ca.cell(add_last + 2, 1, "CAPEX total (equipamentos + adicionais)")
+        ca.cell(add_last + 2, 6, f"={eq_total}+F{add_last + 1}").fill = CALC
+
     if r.opex_items:
         ot = wb.create_sheet("24 OPEX insumos e manutenção")
         _header(ot, 1, ("Item", "Categoria", "Base", "Valor", "Nível de preço", "Custo anual",

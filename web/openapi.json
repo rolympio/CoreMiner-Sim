@@ -1097,6 +1097,82 @@
         ],
         "title": "CammEstimate"
       },
+      "CapexAdder": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "civil",
+              "eletrica",
+              "instrumentacao",
+              "indiretos",
+              "contingencia",
+              "outros"
+            ],
+            "title": "Category"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "fixo",
+              "pct_equipamentos",
+              "pct_subtotal"
+            ],
+            "title": "Basis"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "1-cotacao",
+              "2-preco-publico",
+              "3-historico-indexado",
+              "4-parametrico",
+              "5-benchmark",
+              "6-hipotese"
+            ],
+            "title": "Level"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "category",
+          "basis",
+          "amount",
+          "currency",
+          "level",
+          "source",
+          "base_date"
+        ],
+        "title": "CapexAdder"
+      },
       "CapexLine": {
         "properties": {
           "item_id": {
@@ -2806,6 +2882,14 @@
             "type": "number",
             "title": "Capex Total"
           },
+          "capex_adders_total": {
+            "type": "number",
+            "title": "Capex Adders Total"
+          },
+          "capex_grand_total": {
+            "type": "number",
+            "title": "Capex Grand Total"
+          },
           "benchmark": {
             "anyOf": [
               {
@@ -2890,6 +2974,8 @@
           "energy",
           "capex",
           "capex_total",
+          "capex_adders_total",
+          "capex_grand_total",
           "benchmark",
           "sheets",
           "missing_power",
@@ -2974,6 +3060,14 @@
             },
             "type": "array",
             "title": "Opex Items",
+            "default": []
+          },
+          "capex_adders": {
+            "items": {
+              "$ref": "#/components/schemas/CapexAdder"
+            },
+            "type": "array",
+            "title": "Capex Adders",
             "default": []
           },
           "study_name": {

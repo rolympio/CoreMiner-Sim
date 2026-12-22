@@ -5,6 +5,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from coreminer.design.schema import Sourced
+from coreminer.plant.capex_adders import CapexAdder, apply_adders
 from coreminer.plant.costs import CapexLine, EquipmentPrice, capex_lines
 from coreminer.plant.criteria import DesignCriteria
 from coreminer.plant.datasheet import EquipmentDatasheet, bond_sheet
@@ -36,6 +37,7 @@ class PlantStudyRequest(BaseModel):
     prices: list[EquipmentPrice] = []
     personnel: list[Position] = []
     opex_items: list[OpexItem] = []
+    capex_adders: list[CapexAdder] = []
     study_name: str = "Estudo sem nome"
     location: str | None = None  # prioridade sobre a localização do usuário (aba 39)
     # Benchmark paramétrico (Camm, 1991) em USD; as duas entradas vêm juntas.
@@ -50,8 +52,12 @@ class PlantStudyRequest(BaseModel):
             raise ValueError("informe tarifa OU preço único de energia, não os dois")
         if self.tariff is not None and self.tariff.currency != self.currency:
             raise ValueError("moeda da tarifa difere da moeda do estudo; informe o câmbio")
-        if any(x.currency != self.currency for x in self.opex_items):
-            raise ValueError("moeda dos itens de OPEX difere da moeda do estudo; informe o câmbio")
+        item_currencies = [
+            *(x.currency for x in self.opex_items),
+            *(a.currency for a in self.capex_adders),
+        ]
+        if any(c != self.currency for c in item_currencies):
+            raise ValueError("moeda de item de OPEX ou CAPEX difere da do estudo; informe o câmbio")
         if any(p.currency != self.currency for p in self.personnel):
             raise ValueError("moeda do pessoal difere da moeda do estudo; informe o câmbio")
         if (self.benchmark_model is None) != (self.benchmark_index is None):
@@ -67,6 +73,8 @@ class PlantStudy(BaseModel):
     energy: PlantEnergy
     capex: list[CapexLine]
     capex_total: float
+    capex_adders_total: float
+    capex_grand_total: float
     benchmark: CammEstimate | None
     sheets: list[EquipmentDatasheet]
     missing_power: list[str]
@@ -103,14 +111,16 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
         cost = annual_energy_cost(req.tariff, energy.annual_kwh, energy.simultaneous_demand_kw)
     notes = [
         "Estimativa conceitual; não é orçamento nem cotação.",
-        "CAPEX cobre só equipamentos e instalação por fator do usuário; "
-        "civil, elétrica, indiretos e contingência não estão incluídos.",
+        "CAPEX = equipamentos com instalação por fator do usuário, mais os itens adicionais "
+        "informados (civil, elétrica, indiretos, contingência); o que não foi informado "
+        "não está incluído.",
         "OPEX cobre só energia, pessoal e os itens informados pelo usuário; o que não foi "
         "informado (reagentes, consumíveis, manutenção, água) não está incluído.",
     ]
     personnel_cost = sum(p.annual_cost for p in req.personnel)
     feed_t = req.criteria.annual_feed_t
     capex_total = sum(x.total for x in lines)
+    adders_total = sum(apply_adders(capex_total, req.capex_adders))
     items_cost = sum(x.annual_cost(feed_t, capex_total) for x in req.opex_items)
     if bench is not None:
         notes.append(
@@ -126,6 +136,8 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
         energy=energy,
         capex=lines,
         capex_total=capex_total,
+        capex_adders_total=adders_total,
+        capex_grand_total=capex_total + adders_total,
         benchmark=bench,
         sheets=sheets,
         missing_power=missing_power,
