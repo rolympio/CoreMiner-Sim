@@ -711,6 +711,132 @@
           }
         }
       }
+    },
+    "/api/plant/study": {
+      "post": {
+        "summary": "Plant Study",
+        "operationId": "plantStudy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantStudyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantStudy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plant/study/xlsx": {
+      "post": {
+        "summary": "Plant Study Xlsx",
+        "operationId": "plant_study_xlsx_api_plant_study_xlsx_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantStudyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plant/prompt": {
+      "get": {
+        "summary": "Plant Prompt",
+        "operationId": "plant_prompt_api_plant_prompt_get",
+        "parameters": [
+          {
+            "name": "fmt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "txt",
+                "md"
+              ],
+              "type": "string",
+              "default": "md",
+              "title": "Fmt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -922,6 +1048,73 @@
           "rms_after_percent"
         ],
         "title": "CalibrationResult"
+      },
+      "CapexLine": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "number",
+            "title": "Unit Price"
+          },
+          "purchase": {
+            "type": "number",
+            "title": "Purchase"
+          },
+          "installation": {
+            "type": "number",
+            "title": "Installation"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "1-cotacao",
+              "2-preco-publico",
+              "3-historico-indexado",
+              "4-parametrico",
+              "5-benchmark",
+              "6-hipotese"
+            ],
+            "title": "Level"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item_id",
+          "tag",
+          "quantity",
+          "unit_price",
+          "purchase",
+          "installation",
+          "total",
+          "currency",
+          "level",
+          "source"
+        ],
+        "title": "CapexLine"
       },
       "ConcentrationRequest": {
         "properties": {
@@ -1255,6 +1448,92 @@
           "d50c_um"
         ],
         "title": "CycloneDesign"
+      },
+      "DesignCriteria": {
+        "properties": {
+          "nominal_tph": {
+            "$ref": "#/components/schemas/Sourced_float_"
+          },
+          "operating_days": {
+            "type": "number",
+            "maximum": 366.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Operating Days",
+            "default": 365
+          },
+          "hours_per_day": {
+            "type": "number",
+            "maximum": 24.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Hours Per Day",
+            "default": 24
+          },
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "utilization": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilization"
+          },
+          "effective_hours_per_year": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 8784.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Hours Per Year"
+          },
+          "design_factor": {
+            "type": "number",
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Design Factor",
+            "default": 1.0
+          },
+          "peak_factor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 3.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Factor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nominal_tph"
+        ],
+        "title": "DesignCriteria"
       },
       "DesignRequest": {
         "properties": {
@@ -1632,6 +1911,136 @@
           "status"
         ],
         "title": "DesignResult"
+      },
+      "EquipmentEnergy": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "electrical_kw": {
+            "type": "number",
+            "title": "Electrical Kw"
+          },
+          "load_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Factor"
+          },
+          "annual_kwh": {
+            "type": "number",
+            "title": "Annual Kwh"
+          },
+          "kwh_per_t_feed": {
+            "type": "number",
+            "title": "Kwh Per T Feed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tag",
+          "area",
+          "electrical_kw",
+          "load_factor",
+          "annual_kwh",
+          "kwh_per_t_feed"
+        ],
+        "title": "EquipmentEnergy"
+      },
+      "EquipmentPrice": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tag"
+          },
+          "unit_price": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Unit Price"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "1-cotacao",
+              "2-preco-publico",
+              "3-historico-indexado",
+              "4-parametrico",
+              "5-benchmark",
+              "6-hipotese"
+            ],
+            "title": "Level"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "novo",
+              "usado"
+            ],
+            "title": "Condition",
+            "default": "novo"
+          },
+          "used_justification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used Justification"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tag",
+          "unit_price",
+          "currency",
+          "base_date",
+          "level",
+          "source"
+        ],
+        "title": "EquipmentPrice",
+        "description": "Pre\u00e7o de aquisi\u00e7\u00e3o de UMA unidade, identificado pela tag do equipamento."
       },
       "EquipmentType": {
         "properties": {
@@ -2015,6 +2424,204 @@
           "critical_speed_fraction"
         ],
         "title": "MillDesign"
+      },
+      "PlantEnergy": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EquipmentEnergy"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "by_area_kwh": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "By Area Kwh"
+          },
+          "installed_kw": {
+            "type": "number",
+            "title": "Installed Kw"
+          },
+          "simultaneous_demand_kw": {
+            "type": "number",
+            "title": "Simultaneous Demand Kw"
+          },
+          "annual_kwh": {
+            "type": "number",
+            "title": "Annual Kwh"
+          },
+          "kwh_per_t_feed": {
+            "type": "number",
+            "title": "Kwh Per T Feed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "by_area_kwh",
+          "installed_kw",
+          "simultaneous_demand_kw",
+          "annual_kwh",
+          "kwh_per_t_feed"
+        ],
+        "title": "PlantEnergy"
+      },
+      "PlantStudy": {
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/PlantStudyRequest"
+          },
+          "simulation": {
+            "$ref": "#/components/schemas/SimulationResult"
+          },
+          "energy": {
+            "$ref": "#/components/schemas/PlantEnergy"
+          },
+          "capex": {
+            "items": {
+              "$ref": "#/components/schemas/CapexLine"
+            },
+            "type": "array",
+            "title": "Capex"
+          },
+          "capex_total": {
+            "type": "number",
+            "title": "Capex Total"
+          },
+          "missing_power": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Power"
+          },
+          "missing_prices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Prices"
+          },
+          "energy_cost_annual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Cost Annual"
+          },
+          "energy_cost_per_t_feed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Cost Per T Feed"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request",
+          "simulation",
+          "energy",
+          "capex",
+          "capex_total",
+          "missing_power",
+          "missing_prices",
+          "energy_cost_annual",
+          "energy_cost_per_t_feed",
+          "notes"
+        ],
+        "title": "PlantStudy"
+      },
+      "PlantStudyRequest": {
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/DesignCriteria"
+          },
+          "drive_efficiency": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Drive Efficiency"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "installation_factor": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Installation Factor",
+            "default": 0.0
+          },
+          "electricity_price_per_kwh": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Price Per Kwh"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/EquipmentPrice"
+            },
+            "type": "array",
+            "title": "Prices",
+            "default": []
+          },
+          "study_name": {
+            "type": "string",
+            "title": "Study Name",
+            "default": "Estudo sem nome"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project",
+          "criteria",
+          "drive_efficiency",
+          "currency"
+        ],
+        "title": "PlantStudyRequest"
       },
       "PlittCycloneParams": {
         "properties": {

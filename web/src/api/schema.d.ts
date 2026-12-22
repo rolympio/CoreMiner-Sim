@@ -340,6 +340,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plant/study": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plant Study */
+        post: operations["plantStudy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plant/study/xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plant Study Xlsx */
+        post: operations["plant_study_xlsx_api_plant_study_xlsx_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plant/prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Prompt */
+        get: operations["plant_prompt_api_plant_prompt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -424,6 +475,32 @@ export interface components {
              * @default
              */
             warning: string;
+        };
+        /** CapexLine */
+        CapexLine: {
+            /** Item Id */
+            item_id: string;
+            /** Tag */
+            tag: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit Price */
+            unit_price: number;
+            /** Purchase */
+            purchase: number;
+            /** Installation */
+            installation: number;
+            /** Total */
+            total: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "1-cotacao" | "2-preco-publico" | "3-historico-indexado" | "4-parametrico" | "5-benchmark" | "6-hipotese";
+            /** Source */
+            source: string;
         };
         /** ConcentrationRequest */
         ConcentrationRequest: {
@@ -543,6 +620,33 @@ export interface components {
             /** Warnings */
             warnings?: string[];
         };
+        /** DesignCriteria */
+        DesignCriteria: {
+            nominal_tph: components["schemas"]["Sourced_float_"];
+            /**
+             * Operating Days
+             * @default 365
+             */
+            operating_days: number;
+            /**
+             * Hours Per Day
+             * @default 24
+             */
+            hours_per_day: number;
+            /** Availability */
+            availability?: number | null;
+            /** Utilization */
+            utilization?: number | null;
+            /** Effective Hours Per Year */
+            effective_hours_per_year?: number | null;
+            /**
+             * Design Factor
+             * @default 1
+             */
+            design_factor: number;
+            /** Peak Factor */
+            peak_factor?: number | null;
+        };
         /** DesignRequest */
         DesignRequest: {
             /** Apertures Um */
@@ -647,6 +751,52 @@ export interface components {
             search?: {
                 [key: string]: unknown;
             };
+        };
+        /** EquipmentEnergy */
+        EquipmentEnergy: {
+            /** Tag */
+            tag: string;
+            /** Area */
+            area: string;
+            /** Electrical Kw */
+            electrical_kw: number;
+            /** Load Factor */
+            load_factor: number | null;
+            /** Annual Kwh */
+            annual_kwh: number;
+            /** Kwh Per T Feed */
+            kwh_per_t_feed: number;
+        };
+        /**
+         * EquipmentPrice
+         * @description Preço de aquisição de UMA unidade, identificado pela tag do equipamento.
+         */
+        EquipmentPrice: {
+            /** Tag */
+            tag: string;
+            /** Unit Price */
+            unit_price: number;
+            /** Currency */
+            currency: string;
+            /** Base Date */
+            base_date: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "1-cotacao" | "2-preco-publico" | "3-historico-indexado" | "4-parametrico" | "5-benchmark" | "6-hipotese";
+            /** Source */
+            source: string;
+            /** Url */
+            url?: string | null;
+            /**
+             * Condition
+             * @default novo
+             * @enum {string}
+             */
+            condition: "novo" | "usado";
+            /** Used Justification */
+            used_justification?: string | null;
         };
         /** EquipmentType */
         EquipmentType: {
@@ -789,6 +939,71 @@ export interface components {
              * @default 1
              */
             n_mills: number;
+        };
+        /** PlantEnergy */
+        PlantEnergy: {
+            /** Items */
+            items: components["schemas"]["EquipmentEnergy"][];
+            /** By Area Kwh */
+            by_area_kwh: {
+                [key: string]: number;
+            };
+            /** Installed Kw */
+            installed_kw: number;
+            /** Simultaneous Demand Kw */
+            simultaneous_demand_kw: number;
+            /** Annual Kwh */
+            annual_kwh: number;
+            /** Kwh Per T Feed */
+            kwh_per_t_feed: number;
+        };
+        /** PlantStudy */
+        PlantStudy: {
+            request: components["schemas"]["PlantStudyRequest"];
+            simulation: components["schemas"]["SimulationResult"];
+            energy: components["schemas"]["PlantEnergy"];
+            /** Capex */
+            capex: components["schemas"]["CapexLine"][];
+            /** Capex Total */
+            capex_total: number;
+            /** Missing Power */
+            missing_power: string[];
+            /** Missing Prices */
+            missing_prices: string[];
+            /** Energy Cost Annual */
+            energy_cost_annual: number | null;
+            /** Energy Cost Per T Feed */
+            energy_cost_per_t_feed: number | null;
+            /** Notes */
+            notes: string[];
+        };
+        /** PlantStudyRequest */
+        PlantStudyRequest: {
+            project: components["schemas"]["Project"];
+            criteria: components["schemas"]["DesignCriteria"];
+            /** Drive Efficiency */
+            drive_efficiency: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Installation Factor
+             * @default 0
+             */
+            installation_factor: number;
+            /** Electricity Price Per Kwh */
+            electricity_price_per_kwh?: number | null;
+            /**
+             * Prices
+             * @default []
+             */
+            prices: components["schemas"]["EquipmentPrice"][];
+            /**
+             * Study Name
+             * @default Estudo sem nome
+             */
+            study_name: string;
+            /** Location */
+            location?: string | null;
         };
         /** PlittCycloneParams */
         PlittCycloneParams: {
@@ -1655,6 +1870,117 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SimulationError"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plantStudy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlantStudyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantStudy"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_study_xlsx_api_plant_study_xlsx_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlantStudyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_prompt_api_plant_prompt_get: {
+        parameters: {
+            query?: {
+                fmt?: "txt" | "md";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

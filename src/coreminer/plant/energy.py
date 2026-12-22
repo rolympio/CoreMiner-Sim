@@ -92,10 +92,11 @@ _POWER_KEYS = (
 def equipment_from_simulation(
     project: Project, result: SimulationResult, drive_efficiency: float
 ) -> tuple[list[EquipmentPower], list[str]]:
-    """Potências do circuito simulado e as tags sem potência publicada (o usuário deve informá-las).
+    """Potências do circuito simulado e as tags sem potência publicada (a informar).
 
-    A eficiência é única e vem do chamador (origem D: hipótese). A área é o tipo do equipamento
-    até o primeiro ponto. Potência instalada não é inferida: continua None.
+    Potência líquida do modelo (ex.: "Potência (kW)" do Herbst-Fuerstenau) é tratada como
+    absorvida no eixo, sem perdas mecânicas. A eficiência é única e vem do chamador (origem D).
+    A área é o tipo do equipamento até o primeiro ponto. Potência instalada não é inferida.
     """
     found: list[EquipmentPower] = []
     missing: list[str] = []

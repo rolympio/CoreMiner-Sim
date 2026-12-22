@@ -1,0 +1,182 @@
+"""Planilha de engenharia (XLSX, sem macros, com fórmulas). Subconjunto das abas do escopo:
+00, 03, 13, 16, 22, 34, 38 e 39. As demais dependem de módulos ainda não implementados."""
+
+from datetime import date
+from importlib.metadata import version
+from io import BytesIO
+
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill
+from openpyxl.worksheet.worksheet import Worksheet
+
+from coreminer.plant.prompt_master import PROMPT_MASTER
+from coreminer.plant.study import PlantStudy
+
+INPUT = PatternFill("solid", fgColor="FFF2CC")  # entrada / campo autorizado para atualização
+CALC = PatternFill("solid", fgColor="E2EFDA")  # calculado: preservar a fórmula
+BOLD = Font(bold=True)
+
+# Colunas da aba 16 (ordem fixa; o dicionário de dados da aba 39 as descreve).
+CAPEX_COLS = (
+    "ID do item", "Tag", "Quantidade", "Preço original", "Moeda", "Data-base original",
+    "Nível (hierarquia)", "Fonte original", "Preço atualizado", "Nova fonte",
+    "Data da atualização", "Método", "Confiança", "Justificativa", "Preço vigente",
+    "Variação %", "Aquisição", "Instalação", "Total",
+)  # fmt: skip
+UPDATABLE = ("I", "J", "K", "L", "M", "N")  # só estas colunas da aba 16 podem ser atualizadas
+
+
+def _header(ws: Worksheet, row: int, titles: tuple[str, ...]) -> None:
+    for c, t in enumerate(titles, 1):
+        ws.cell(row, c, t).font = BOLD
+
+
+def prompt_text(study: PlantStudy | None = None) -> str:
+    """Prompt Master + bloco de contexto do estudo (para TXT/Markdown)."""
+    if study is None:
+        return PROMPT_MASTER
+    r = study.request
+    ctx = (
+        f"\n---\n## Contexto do estudo\n- Projeto: {r.study_name}\n"
+        f"- Localização cadastrada: {r.location or 'não informada (solicitar confirmação)'}\n"
+        f"- Moeda: {r.currency}\n- CoreMiner-Sim: {version('coreminer')}\n"
+    )
+    return PROMPT_MASTER + ctx
+
+
+def build_xlsx(study: PlantStudy) -> bytes:
+    r = study.request
+    wb = Workbook()
+    cap = wb.active
+    if cap is None:
+        raise RuntimeError("planilha sem aba ativa")
+    cap.title = "00 Capa"
+    meta = [
+        ("Estudo", r.study_name),
+        ("Localização cadastrada", r.location or "não informada"),
+        ("Moeda", r.currency),
+        ("Versão do CoreMiner-Sim", version("coreminer")),
+        ("Data de geração", date.today().isoformat()),
+        ("Aviso", "Estimativa conceitual; não é orçamento, cotação nem estudo de viabilidade."),
+    ]
+    for i, (k, mv) in enumerate(meta, 1):
+        cap.cell(i, 1, k).font = BOLD
+        cap.cell(i, 2, mv)
+
+    # 03 — critérios: células de entrada referenciadas pelas fórmulas das outras abas
+    crit = wb.create_sheet("03 Critérios de projeto")
+    c = r.criteria
+    rows = [
+        ("Capacidade nominal (t/h, sólidos secos)", c.nominal_tph.value, INPUT),
+        ("Horas efetivas por ano (h)", c.effective_hours, INPUT),
+        ("Alimentação anual (t)", "=B1*B2", CALC),
+        ("Fator de projeto (só dimensionamento)", c.design_factor, INPUT),
+        ("Capacidade de projeto (t/h)", "=B1*B4", CALC),
+        ("Eficiência do acionamento (hipótese, origem D)", r.drive_efficiency, INPUT),
+        ("Fator de instalação (hipótese do usuário)", r.installation_factor, INPUT),
+        ("Preço da energia (moeda/kWh)", r.electricity_price_per_kwh, INPUT),
+    ]
+    for i, (k, v, fill) in enumerate(rows, 1):
+        crit.cell(i, 1, k)
+        cell = crit.cell(i, 2, v)
+        cell.fill = fill
+    crit_ref = "'03 Critérios de projeto'!"
+
+    en = wb.create_sheet("13 Consumo energético")
+    _header(en, 1, ("Tag", "Área", "Potência absorvida (kW)", "Eficiência", "Elétrica (kW)",
+                    "Horas/ano", "kWh/ano", "kWh/t alimentada"))  # fmt: skip
+    for i, it in enumerate(study.energy.items, 2):
+        absorbed = it.electrical_kw * r.drive_efficiency
+        en.cell(i, 1, it.tag)
+        en.cell(i, 2, it.area)
+        en.cell(i, 3, absorbed).fill = INPUT
+        en.cell(i, 4, f"={crit_ref}B6")
+        en.cell(i, 5, f"=C{i}/D{i}").fill = CALC
+        en.cell(i, 6, f"={crit_ref}B2")
+        en.cell(i, 7, f"=E{i}*F{i}").fill = CALC
+        en.cell(i, 8, f"=G{i}/{crit_ref}B3").fill = CALC
+    last = len(study.energy.items) + 1
+    tot = last + 1
+    en.cell(tot, 1, "Total").font = BOLD
+    en.cell(tot, 7, f"=SUM(G2:G{last})").fill = CALC
+    en.cell(tot, 8, f"=G{tot}/{crit_ref}B3").fill = CALC
+    if study.missing_power:
+        en.cell(
+            tot + 2,
+            1,
+            "Sem potência publicada pelo modelo (informar): " + ", ".join(study.missing_power),
+        )
+
+    cx = wb.create_sheet("16 CAPEX equipamentos")
+    _header(cx, 1, CAPEX_COLS)
+    prices = {p.tag: p for p in r.prices}
+    for i, ln in enumerate(study.capex, 2):
+        p = prices[ln.tag]
+        vals: tuple[str | float, ...] = (
+            ln.item_id, ln.tag, ln.quantity, p.unit_price, p.currency, p.base_date,
+            p.level, p.source,
+        )  # fmt: skip
+        for col, val in enumerate(vals, 1):
+            cx.cell(i, col, val)
+        for letter in UPDATABLE:
+            cx[f"{letter}{i}"].fill = INPUT
+        cx[f"O{i}"] = f'=IF(I{i}="",D{i},I{i})'
+        cx[f"P{i}"] = f'=IF(I{i}="","",I{i}/D{i}-1)'
+        cx[f"Q{i}"] = f"=C{i}*O{i}"
+        cx[f"R{i}"] = f"=Q{i}*{crit_ref}B7"
+        cx[f"S{i}"] = f"=Q{i}+R{i}"
+        for letter in "OPQRS":
+            cx[f"{letter}{i}"].fill = CALC
+    cl = len(study.capex) + 1
+    cx.cell(cl + 1, 1, "Total").font = BOLD
+    cx[f"S{cl + 1}"] = f"=SUM(S2:S{max(cl, 2)})"
+    if study.missing_prices:
+        cx.cell(cl + 3, 1, "Itens que necessitam de cotação: " + ", ".join(study.missing_prices))
+
+    ox = wb.create_sheet("22 OPEX energia")
+    ox["A1"], ox["B1"] = "Energia anual (kWh)", f"='13 Consumo energético'!G{tot}"
+    ox["A2"], ox["B2"] = "Preço (moeda/kWh)", f"={crit_ref}B8"
+    ox["A3"], ox["B3"] = "Custo anual de energia", '=IF(B2="","preço não informado",B1*B2)'
+    ox["A4"], ox["B4"] = "Custo por t alimentada", f'=IF(B2="","",B3/{crit_ref}B3)'
+    for a in ("B1", "B3", "B4"):
+        ox[a].fill = CALC
+
+    pr = wb.create_sheet("34 Premissas e exclusões")
+    for i, n in enumerate(study.notes, 1):
+        pr.cell(i, 1, n)
+
+    hist = wb.create_sheet("38 Histórico")
+    _header(hist, 1, ("Versão", "Data", "Descrição", "Responsável"))
+    hist.append(
+        ("v1", date.today().isoformat(), "Geração original pelo CoreMiner-Sim", "CoreMiner-Sim")
+    )
+
+    ia = wb.create_sheet("39 Atualizar custos com IA")
+    ia["A1"] = "Instruções: anexe esta planilha à IA e envie o prompt abaixo."
+    ia["A1"].font = BOLD
+    ia["A2"] = (
+        f"Projeto: {r.study_name} | Local: {r.location or 'não informado'} | Moeda: {r.currency}"
+    )
+    ia["A3"] = f"CoreMiner-Sim {version('coreminer')} | Gerada em {date.today().isoformat()}"
+    ia["A4"] = "Células autorizadas (fundo amarelo): aba 16, colunas " + ", ".join(UPDATABLE)
+    ia["A5"] = "Fórmulas a preservar (fundo verde): todas as abas; nunca sobrescrever com valores."
+    ia["A6"] = "Preço original (aba 16, coluna D) nunca é apagado; o preço vigente é a coluna O."
+    ia["A8"] = "DICIONÁRIO DE DADOS (aba 16)"
+    ia["A8"].font = BOLD
+    row = 9
+    for col_letter, title in zip("ABCDEFGHIJKLMNOPQRS", CAPEX_COLS, strict=True):
+        kind = "atualizável" if col_letter in UPDATABLE else "não alterar"
+        ia.cell(row, 1, f"{col_letter}: {title} ({kind})")
+        row += 1
+    row += 1
+    ia.cell(row, 1, "PROMPT MASTER").font = BOLD
+    for line in PROMPT_MASTER.splitlines():
+        row += 1
+        ia.cell(row, 1, line)
+    ia.column_dimensions["A"].width = 120
+
+    for ws in wb.worksheets[1:]:
+        ws.column_dimensions["A"].width = max(ws.column_dimensions["A"].width or 0, 40)
+    buf = BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
