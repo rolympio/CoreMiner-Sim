@@ -132,3 +132,38 @@ def test_benchmark_needs_both_inputs_and_range() -> None:
         request(benchmark_model="flot1")
     with pytest.raises(ValueError, match="fora da faixa"):
         run_plant_study(request(benchmark_model="gravity", benchmark_index=911.9))
+
+
+def test_bond_fills_power_and_sheet_for_unpublished_mill() -> None:
+    from io import BytesIO
+
+    from openpyxl import load_workbook
+
+    from coreminer.design.energy import bond_specific_energy_kwh_t
+    from coreminer.project import _solve_with_units
+    from coreminer.solver.circuit import Port
+
+    body = request().model_dump(mode="json")
+    body["project"] = example_project().model_dump(mode="json")  # moinho PBM sem potência
+    body["prices"] = []
+    body["bond_wi_kwh_t"] = {"moinho": 12.0}
+    s = run_plant_study(PlantStudyRequest.model_validate(body))
+    _, _, _, res = _solve_with_units(example_project())
+    feed, out = res.unit_inputs["moinho"]["feed"], res.streams[Port("moinho", "product")]
+    f80 = feed.grid.size_at_passing(feed.solids_by_size_tph, 0.8)
+    p80 = out.grid.size_at_passing(out.solids_by_size_tph, 0.8)
+    assert f80 is not None
+    assert p80 is not None
+    expected_kw = bond_specific_energy_kwh_t(12.0, f80, p80) * feed.solids_total_tph
+    assert s.sheets[0].absorbed_kw_per_unit == pytest.approx(expected_kw)
+    item = next(i for i in s.energy.items if i.tag == "moinho")
+    assert item.electrical_kw == pytest.approx(expected_kw / 0.95)
+    assert "moinho" not in s.missing_power
+    ws = load_workbook(BytesIO(build_xlsx(s)))["10 Dimensionamento"]
+    assert ws["A2"].value == "moinho"
+    assert ws["N2"].value == "sim"
+
+
+def test_bond_unknown_tag_is_refused() -> None:
+    with pytest.raises(ValueError, match="inexistente"):
+        run_plant_study(request(bond_wi_kwh_t={"fantasma": 10.0}))

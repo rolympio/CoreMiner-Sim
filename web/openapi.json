@@ -1960,6 +1960,108 @@
         ],
         "title": "DesignResult"
       },
+      "EquipmentDatasheet": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tag"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "function": {
+            "type": "string",
+            "title": "Function"
+          },
+          "design_tph_total": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Design Tph Total"
+          },
+          "unit_capacity_tph": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Unit Capacity Tph"
+          },
+          "operating_units": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Operating Units"
+          },
+          "standby_units": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Standby Units"
+          },
+          "absorbed_kw_per_unit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absorbed Kw Per Unit"
+          },
+          "specific_energy_kwh_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specific Energy Kwh T"
+          },
+          "model_equation": {
+            "type": "string",
+            "title": "Model Equation"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "commercial_models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Commercial Models",
+            "default": []
+          },
+          "needs_vendor_confirmation": {
+            "type": "boolean",
+            "title": "Needs Vendor Confirmation",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tag",
+          "kind",
+          "function",
+          "design_tph_total",
+          "unit_capacity_tph",
+          "operating_units",
+          "standby_units",
+          "model_equation",
+          "source",
+          "limitations"
+        ],
+        "title": "EquipmentDatasheet"
+      },
       "EquipmentEnergy": {
         "properties": {
           "tag": {
@@ -2549,6 +2651,13 @@
               }
             ]
           },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/EquipmentDatasheet"
+            },
+            "type": "array",
+            "title": "Sheets"
+          },
           "missing_power": {
             "items": {
               "type": "string"
@@ -2601,6 +2710,7 @@
           "capex",
           "capex_total",
           "benchmark",
+          "sheets",
           "missing_power",
           "missing_prices",
           "energy_cost_annual",
@@ -2670,6 +2780,14 @@
               }
             ],
             "title": "Location"
+          },
+          "bond_wi_kwh_t": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Bond Wi Kwh T",
+            "default": {}
           },
           "benchmark_model": {
             "anyOf": [

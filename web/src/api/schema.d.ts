@@ -771,6 +771,43 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** EquipmentDatasheet */
+        EquipmentDatasheet: {
+            /** Tag */
+            tag: string;
+            /** Kind */
+            kind: string;
+            /** Function */
+            function: string;
+            /** Design Tph Total */
+            design_tph_total: number;
+            /** Unit Capacity Tph */
+            unit_capacity_tph: number;
+            /** Operating Units */
+            operating_units: number;
+            /** Standby Units */
+            standby_units: number;
+            /** Absorbed Kw Per Unit */
+            absorbed_kw_per_unit?: number | null;
+            /** Specific Energy Kwh T */
+            specific_energy_kwh_t?: number | null;
+            /** Model Equation */
+            model_equation: string;
+            /** Source */
+            source: string;
+            /** Limitations */
+            limitations: string[];
+            /**
+             * Commercial Models
+             * @default []
+             */
+            commercial_models: string[];
+            /**
+             * Needs Vendor Confirmation
+             * @default true
+             */
+            needs_vendor_confirmation: boolean;
+        };
         /** EquipmentEnergy */
         EquipmentEnergy: {
             /** Tag */
@@ -986,6 +1023,8 @@ export interface components {
             /** Capex Total */
             capex_total: number;
             benchmark: components["schemas"]["CammEstimate"] | null;
+            /** Sheets */
+            sheets: components["schemas"]["EquipmentDatasheet"][];
             /** Missing Power */
             missing_power: string[];
             /** Missing Prices */
@@ -1024,6 +1063,13 @@ export interface components {
             study_name: string;
             /** Location */
             location?: string | null;
+            /**
+             * Bond Wi Kwh T
+             * @default {}
+             */
+            bond_wi_kwh_t: {
+                [key: string]: number;
+            };
             /** Benchmark Model */
             benchmark_model?: string | null;
             /** Benchmark Index */

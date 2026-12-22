@@ -4,11 +4,20 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from coreminer.design.schema import Sourced
 from coreminer.plant.costs import CapexLine, EquipmentPrice, capex_lines
 from coreminer.plant.criteria import DesignCriteria
-from coreminer.plant.energy import PlantEnergy, equipment_from_simulation, plant_energy
+from coreminer.plant.datasheet import EquipmentDatasheet, bond_sheet
+from coreminer.plant.energy import (
+    EquipmentPower,
+    PlantEnergy,
+    equipment_from_simulation,
+    mill_absorbed_kw,
+    plant_energy,
+)
 from coreminer.plant.parametric import CammEstimate, camm_mill_estimate
-from coreminer.project import Project, SimulationResult, simulate
+from coreminer.project import Project, SimulationResult, _solve_with_units, simulate
+from coreminer.solver.circuit import Port
 
 
 class PlantStudyRequest(BaseModel):
@@ -24,6 +33,8 @@ class PlantStudyRequest(BaseModel):
     study_name: str = "Estudo sem nome"
     location: str | None = None  # prioridade sobre a localização do usuário (aba 39)
     # Benchmark paramétrico (Camm, 1991) em USD; as duas entradas vêm juntas.
+    # Wi de Bond (kWh/t) por tag de cominuição: dá potência e ficha onde o modelo não publica.
+    bond_wi_kwh_t: dict[str, float] = {}
     benchmark_model: str | None = None
     benchmark_index: float | None = Field(default=None, gt=0)  # M&S da data-alvo, do usuário
 
@@ -43,6 +54,7 @@ class PlantStudy(BaseModel):
     capex: list[CapexLine]
     capex_total: float
     benchmark: CammEstimate | None
+    sheets: list[EquipmentDatasheet]
     missing_power: list[str]
     missing_prices: list[str]
     energy_cost_annual: float | None
@@ -53,6 +65,10 @@ class PlantStudy(BaseModel):
 def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
     sim = simulate(req.project)
     equipment, missing_power = equipment_from_simulation(req.project, sim, req.drive_efficiency)
+    sheets, extra, bond_notes = _bond_equipment(req)
+    published = {e.tag for e in equipment}
+    equipment += [e for e in extra if e.tag not in published]
+    missing_power = [t for t in missing_power if t not in {e.tag for e in extra}]
     energy = plant_energy(equipment, req.criteria)
     # uma unidade por equipamento com potência: quantidades vêm do circuito simulado
     lines, missing_prices = capex_lines(
@@ -77,6 +93,7 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
             "Benchmark paramétrico (Camm, 1991) em USD, nível 4: usina completa, já com capital "
             "de giro de 2 meses; não somar ao CAPEX por equipamento nem converter sem câmbio."
         )
+    notes += bond_notes
     if missing_power:
         notes.append("Sem potência publicada pelo modelo: " + ", ".join(missing_power))
     return PlantStudy(
@@ -86,9 +103,48 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
         capex=lines,
         capex_total=sum(x.total for x in lines),
         benchmark=bench,
+        sheets=sheets,
         missing_power=missing_power,
         missing_prices=missing_prices,
         energy_cost_annual=cost,
         energy_cost_per_t_feed=None if cost is None else cost / req.criteria.annual_feed_t,
         notes=notes,
     )
+
+
+def _bond_equipment(
+    req: PlantStudyRequest,
+) -> tuple[list[EquipmentDatasheet], list[EquipmentPower], list[str]]:
+    """Ficha e potência de Bond para os tags com Wi informado, usando F80/P80 simulados."""
+    if not req.bond_wi_kwh_t:
+        return [], [], []
+    _, _, units, result = _solve_with_units(req.project)
+    types = {u.id: u.type for u in req.project.units}
+    sheets: list[EquipmentDatasheet] = []
+    powers: list[EquipmentPower] = []
+    notes: list[str] = []
+    for tag, wi in req.bond_wi_kwh_t.items():
+        if tag not in units:
+            raise ValueError(f"Wi de Bond para tag inexistente: {tag}")
+        feed = result.unit_inputs[tag].get("feed")
+        out = result.streams.get(Port(tag, units[tag].outputs[0]))
+        f80 = None if feed is None else feed.grid.size_at_passing(feed.solids_by_size_tph, 0.8)
+        p80 = None if out is None else out.grid.size_at_passing(out.solids_by_size_tph, 0.8)
+        if feed is None or f80 is None or p80 is None:
+            raise ValueError(f"{tag}: sem F80/P80 simulados para aplicar Bond")
+        sheet = bond_sheet(tag, feed.solids_total_tph, wi, f80, p80)
+        sheets.append(sheet)
+        if sheet.absorbed_kw_per_unit is not None:
+            kw = mill_absorbed_kw(wi, f80, p80, feed.solids_total_tph)
+            powers.append(
+                EquipmentPower(
+                    tag=tag,
+                    area=types[tag].split(".")[0],
+                    absorbed_kw=Sourced(value=kw, origin="C"),
+                    drive_efficiency=Sourced(value=req.drive_efficiency, origin="D"),
+                )
+            )
+        notes.append(
+            f"{tag}: potência por Bond (Wi {wi:g} kWh/t, informado) sobre a vazão simulada"
+        )
+    return sheets, powers, notes

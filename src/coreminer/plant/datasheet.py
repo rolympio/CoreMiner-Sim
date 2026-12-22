@@ -33,26 +33,26 @@ class EquipmentDatasheet(BaseModel):
     needs_vendor_confirmation: bool = True
 
 
-def grinding_mill_sheet(
+def bond_sheet(
     tag: str,
-    criteria: DesignCriteria,
+    total_tph: float,
     wi_kwh_t: float,
     f80_um: float,
     p80_um: float,
+    kind: str = "moinho",
     operating_units: int = 1,
     standby_units: int = 0,
 ) -> EquipmentDatasheet:
-    """Ficha de moagem: capacidade de projeto repartida entre as unidades em operação."""
+    """Ficha de cominuição pela lei de Bond para a vazão total dada, repartida entre unidades."""
     if operating_units < 1 or standby_units < 0:
         raise ValueError("unidades em operação ≥ 1 e reserva ≥ 0")
-    total = criteria.design_tph
-    unit = total / operating_units
+    unit = total_tph / operating_units
     power = mill_absorbed_kw(wi_kwh_t, f80_um, p80_um, unit)
     return EquipmentDatasheet(
         tag=tag,
-        kind="moinho",
+        kind=kind,
         function=f"redução de F80 {f80_um:g} µm para P80 {p80_um:g} µm",
-        design_tph_total=total,
+        design_tph_total=total_tph,
         unit_capacity_tph=unit,
         operating_units=operating_units,
         standby_units=standby_units,
@@ -66,6 +66,21 @@ def grinding_mill_sheet(
             "não dimensiona diâmetro e comprimento do moinho",
             "não prevê a distribuição granulométrica do produto",
         ],
+    )
+
+
+def grinding_mill_sheet(
+    tag: str,
+    criteria: DesignCriteria,
+    wi_kwh_t: float,
+    f80_um: float,
+    p80_um: float,
+    operating_units: int = 1,
+    standby_units: int = 0,
+) -> EquipmentDatasheet:
+    """Ficha de moagem: capacidade de projeto repartida entre as unidades em operação."""
+    return bond_sheet(
+        tag, criteria.design_tph, wi_kwh_t, f80_um, p80_um, "moinho", operating_units, standby_units
     )
 
 

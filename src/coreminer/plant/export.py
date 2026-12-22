@@ -84,6 +84,21 @@ def build_xlsx(study: PlantStudy) -> bytes:
         cell.fill = fill
     crit_ref = "'03 Critérios de projeto'!"
 
+    ds = wb.create_sheet("10 Dimensionamento")
+    _header(ds, 1, ("Tag", "Tipo", "Função", "Vazão total (t/h)", "Unid. operando", "Reserva",
+                    "Capacidade unitária (t/h)", "Potência por unidade (kW)", "kWh/t", "Equação",
+                    "Fonte", "Limitações", "Modelos comerciais",
+                    "Confirmar com fabricante"))  # fmt: skip
+    for i, sh in enumerate(study.sheets, 2):
+        for col, val in enumerate(
+            (sh.tag, sh.kind, sh.function, sh.design_tph_total, sh.operating_units,
+             sh.standby_units, sh.unit_capacity_tph, sh.absorbed_kw_per_unit,
+             sh.specific_energy_kwh_t, sh.model_equation, sh.source, "; ".join(sh.limitations),
+             ", ".join(sh.commercial_models) or "nenhum consultado",
+             "sim" if sh.needs_vendor_confirmation else "não"), 1,
+        ):  # fmt: skip
+            ds.cell(i, col, val)
+
     en = wb.create_sheet("13 Consumo energético")
     _header(en, 1, ("Tag", "Área", "Potência absorvida (kW)", "Eficiência", "Elétrica (kW)",
                     "Horas/ano", "kWh/ano", "kWh/t alimentada"))  # fmt: skip
