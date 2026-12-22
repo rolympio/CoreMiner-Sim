@@ -16,6 +16,7 @@ from coreminer.plant.energy import (
     plant_energy,
 )
 from coreminer.plant.parametric import CammEstimate, camm_mill_estimate
+from coreminer.plant.tariff import EnergyTariff, annual_energy_cost
 from coreminer.project import Project, SimulationResult, _solve_with_units, simulate
 from coreminer.solver.circuit import Port
 
@@ -29,6 +30,7 @@ class PlantStudyRequest(BaseModel):
     currency: str = Field(min_length=3, max_length=3)
     installation_factor: float = Field(default=0.0, ge=0)
     electricity_price_per_kwh: float | None = Field(default=None, ge=0)
+    tariff: EnergyTariff | None = None  # alternativa ao preço único
     prices: list[EquipmentPrice] = []
     study_name: str = "Estudo sem nome"
     location: str | None = None  # prioridade sobre a localização do usuário (aba 39)
@@ -40,6 +42,10 @@ class PlantStudyRequest(BaseModel):
 
     @model_validator(mode="after")
     def _benchmark_inputs_together(self) -> Self:
+        if self.tariff is not None and self.electricity_price_per_kwh is not None:
+            raise ValueError("informe tarifa OU preço único de energia, não os dois")
+        if self.tariff is not None and self.tariff.currency != self.currency:
+            raise ValueError("moeda da tarifa difere da moeda do estudo; informe o câmbio")
         if (self.benchmark_model is None) != (self.benchmark_index is None):
             raise ValueError("benchmark: informe o modelo e o índice de custo da data-alvo")
         return self
@@ -81,6 +87,8 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
         )
     price = req.electricity_price_per_kwh
     cost = None if price is None else energy.annual_kwh * price
+    if req.tariff is not None:
+        cost = annual_energy_cost(req.tariff, energy.annual_kwh, energy.simultaneous_demand_kw)
     notes = [
         "Estimativa conceitual; não é orçamento nem cotação.",
         "CAPEX cobre só equipamentos e instalação por fator do usuário; "

@@ -190,6 +190,41 @@ def build_xlsx(study: PlantStudy) -> bytes:
     ox["A2"], ox["B2"] = "Preço (moeda/kWh)", f"={crit_ref}B8"
     ox["A3"], ox["B3"] = "Custo anual de energia", '=IF(B2="","preço não informado",B1*B2)'
     ox["A4"], ox["B4"] = "Custo por t alimentada", f'=IF(B2="","",B3/{crit_ref}B3)'
+    if r.tariff is not None:
+        t = r.tariff
+        tf = wb.create_sheet("14 Tarifas de energia")
+        trows: list[tuple[str, Any]] = [
+            ("Energia ponta (moeda/kWh)", t.energy_peak_per_kwh),
+            ("Energia fora de ponta (moeda/kWh)", t.energy_offpeak_per_kwh),
+            ("Demanda ponta (moeda/kW·mês)", t.demand_peak_per_kw_month),
+            ("Demanda fora de ponta (moeda/kW·mês)", t.demand_offpeak_per_kw_month),
+            ("Fração dos kWh na ponta", t.peak_share_of_energy),
+            ("Tributos (por dentro)", t.tax_rate),
+            ("Demanda ponta (kW)", t.contracted_demand_peak_kw
+             or f"=SUM('13 Consumo energético'!E2:E{last})"),
+            ("Demanda fora de ponta (kW)", t.contracted_demand_offpeak_kw
+             or f"=SUM('13 Consumo energético'!E2:E{last})"),
+            ("Fonte", t.source),
+            ("Data-base", t.base_date),
+        ]  # fmt: skip
+        for i, (k, v) in enumerate(trows, 1):
+            tf.cell(i, 1, k)
+            tf.cell(i, 2, v).fill = INPUT
+        ox["A3"] = "Custo anual de energia (tarifa da aba 14)"
+        ox["B3"] = (
+            "=(B1*(B5_*B1_+(1-B5_)*B2_)+12*(B7_*B3_+B8_*B4_))/(1-B6_)".replace(
+                "B1_", "'14 Tarifas de energia'!B1"
+            )
+            .replace("B2_", "'14 Tarifas de energia'!B2")
+            .replace("B3_", "'14 Tarifas de energia'!B3")
+            .replace("B4_", "'14 Tarifas de energia'!B4")
+            .replace("B5_", "'14 Tarifas de energia'!B5")
+            .replace("B6_", "'14 Tarifas de energia'!B6")
+            .replace("B7_", "'14 Tarifas de energia'!B7")
+            .replace("B8_", "'14 Tarifas de energia'!B8")
+        )
+        ox["A2"], ox["B2"] = "Preço único", "não usado (tarifa na aba 14)"
+        ox["B4"] = f"=B3/{crit_ref}B3"
     for a in ("B1", "B3", "B4"):
         ox[a].fill = CALC
 

@@ -771,6 +771,34 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** EnergyTariff */
+        EnergyTariff: {
+            /** Currency */
+            currency: string;
+            /** Energy Peak Per Kwh */
+            energy_peak_per_kwh: number;
+            /** Energy Offpeak Per Kwh */
+            energy_offpeak_per_kwh: number;
+            /** Demand Peak Per Kw Month */
+            demand_peak_per_kw_month: number;
+            /** Demand Offpeak Per Kw Month */
+            demand_offpeak_per_kw_month: number;
+            /** Peak Share Of Energy */
+            peak_share_of_energy: number;
+            /**
+             * Tax Rate
+             * @default 0
+             */
+            tax_rate: number;
+            /** Contracted Demand Peak Kw */
+            contracted_demand_peak_kw?: number | null;
+            /** Contracted Demand Offpeak Kw */
+            contracted_demand_offpeak_kw?: number | null;
+            /** Source */
+            source: string;
+            /** Base Date */
+            base_date: string;
+        };
         /** EquipmentDatasheet */
         EquipmentDatasheet: {
             /** Tag */
@@ -1051,6 +1079,7 @@ export interface components {
             installation_factor: number;
             /** Electricity Price Per Kwh */
             electricity_price_per_kwh?: number | null;
+            tariff?: components["schemas"]["EnergyTariff"] | null;
             /**
              * Prices
              * @default []

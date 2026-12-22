@@ -1960,6 +1960,96 @@
         ],
         "title": "DesignResult"
       },
+      "EnergyTariff": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "energy_peak_per_kwh": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Energy Peak Per Kwh"
+          },
+          "energy_offpeak_per_kwh": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Energy Offpeak Per Kwh"
+          },
+          "demand_peak_per_kw_month": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Demand Peak Per Kw Month"
+          },
+          "demand_offpeak_per_kw_month": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Demand Offpeak Per Kw Month"
+          },
+          "peak_share_of_energy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Peak Share Of Energy"
+          },
+          "tax_rate": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Tax Rate",
+            "default": 0.0
+          },
+          "contracted_demand_peak_kw": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contracted Demand Peak Kw"
+          },
+          "contracted_demand_offpeak_kw": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contracted Demand Offpeak Kw"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "currency",
+          "energy_peak_per_kwh",
+          "energy_offpeak_per_kwh",
+          "demand_peak_per_kw_month",
+          "demand_offpeak_per_kw_month",
+          "peak_share_of_energy",
+          "source",
+          "base_date"
+        ],
+        "title": "EnergyTariff"
+      },
       "EquipmentDatasheet": {
         "properties": {
           "tag": {
@@ -2756,6 +2846,16 @@
               }
             ],
             "title": "Electricity Price Per Kwh"
+          },
+          "tariff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnergyTariff"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "prices": {
             "items": {
