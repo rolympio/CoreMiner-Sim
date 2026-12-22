@@ -549,6 +549,20 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** CapexUncertainty */
+        CapexUncertainty: {
+            /**
+             * Aace Class
+             * @enum {integer}
+             */
+            aace_class: 1 | 2 | 3 | 4 | 5;
+            /** Low Fraction */
+            low_fraction: number;
+            /** High Fraction */
+            high_fraction: number;
+            /** Source */
+            source: string;
+        };
         /** ConcentrationRequest */
         ConcentrationRequest: {
             /** Apertures Um */
@@ -1110,6 +1124,11 @@ export interface components {
             capex_adders_total: number;
             /** Capex Grand Total */
             capex_grand_total: number;
+            /** Capex Range */
+            capex_range: [
+                number,
+                number
+            ] | null;
             benchmark: components["schemas"]["CammEstimate"] | null;
             /** Sheets */
             sheets: components["schemas"]["EquipmentDatasheet"][];
@@ -1168,6 +1187,7 @@ export interface components {
              * @default []
              */
             capex_adders: components["schemas"]["CapexAdder"][];
+            capex_uncertainty?: components["schemas"]["CapexUncertainty"] | null;
             /**
              * Study Name
              * @default Estudo sem nome

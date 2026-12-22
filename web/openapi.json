@@ -1240,6 +1240,46 @@
         ],
         "title": "CapexLine"
       },
+      "CapexUncertainty": {
+        "properties": {
+          "aace_class": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "Aace Class"
+          },
+          "low_fraction": {
+            "type": "number",
+            "maximum": 0.0,
+            "exclusiveMinimum": -1.0,
+            "title": "Low Fraction"
+          },
+          "high_fraction": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "High Fraction"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "aace_class",
+          "low_fraction",
+          "high_fraction",
+          "source"
+        ],
+        "title": "CapexUncertainty"
+      },
       "ConcentrationRequest": {
         "properties": {
           "apertures_um": {
@@ -2890,6 +2930,27 @@
             "type": "number",
             "title": "Capex Grand Total"
           },
+          "capex_range": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capex Range"
+          },
           "benchmark": {
             "anyOf": [
               {
@@ -2976,6 +3037,7 @@
           "capex_total",
           "capex_adders_total",
           "capex_grand_total",
+          "capex_range",
           "benchmark",
           "sheets",
           "missing_power",
@@ -3069,6 +3131,16 @@
             "type": "array",
             "title": "Capex Adders",
             "default": []
+          },
+          "capex_uncertainty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapexUncertainty"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "study_name": {
             "type": "string",

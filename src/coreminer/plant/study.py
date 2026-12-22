@@ -20,6 +20,7 @@ from coreminer.plant.opex import OpexItem
 from coreminer.plant.parametric import CammEstimate, camm_mill_estimate
 from coreminer.plant.personnel import Position
 from coreminer.plant.tariff import EnergyTariff, annual_energy_cost
+from coreminer.plant.uncertainty import CapexUncertainty
 from coreminer.project import Project, SimulationResult, _solve_with_units, simulate
 from coreminer.solver.circuit import Port
 
@@ -38,6 +39,7 @@ class PlantStudyRequest(BaseModel):
     personnel: list[Position] = []
     opex_items: list[OpexItem] = []
     capex_adders: list[CapexAdder] = []
+    capex_uncertainty: CapexUncertainty | None = None
     study_name: str = "Estudo sem nome"
     location: str | None = None  # prioridade sobre a localização do usuário (aba 39)
     # Benchmark paramétrico (Camm, 1991) em USD; as duas entradas vêm juntas.
@@ -75,6 +77,7 @@ class PlantStudy(BaseModel):
     capex_total: float
     capex_adders_total: float
     capex_grand_total: float
+    capex_range: tuple[float, float] | None
     benchmark: CammEstimate | None
     sheets: list[EquipmentDatasheet]
     missing_power: list[str]
@@ -138,6 +141,11 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
         capex_total=capex_total,
         capex_adders_total=adders_total,
         capex_grand_total=capex_total + adders_total,
+        capex_range=(
+            None
+            if req.capex_uncertainty is None
+            else req.capex_uncertainty.bounds(capex_total + adders_total)
+        ),
         benchmark=bench,
         sheets=sheets,
         missing_power=missing_power,

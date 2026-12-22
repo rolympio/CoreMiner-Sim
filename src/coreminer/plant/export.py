@@ -271,6 +271,26 @@ def build_xlsx(study: PlantStudy) -> bytes:
         ca.cell(add_last + 2, 1, "CAPEX total (equipamentos + adicionais)")
         ca.cell(add_last + 2, 6, f"={eq_total}+F{add_last + 1}").fill = CALC
 
+    if r.capex_uncertainty is not None:
+        u = r.capex_uncertainty
+        un = wb.create_sheet("25 Incerteza CAPEX")
+        eq_ref = f"'16 CAPEX equipamentos'!S{cl + 1}"
+        total_ref = (
+            f"'17 CAPEX adicionais'!F{len(r.capex_adders) + 3}" if r.capex_adders else eq_ref
+        )
+        unc_rows: list[tuple[str, Any]] = [
+            ("Classe de estimativa (AACE)", u.aace_class),
+            ("Limite inferior (fração)", u.low_fraction),
+            ("Limite superior (fração)", u.high_fraction),
+            ("Fonte da faixa", u.source),
+            ("CAPEX estimado", f"={total_ref}"),
+            ("CAPEX mínimo", "=B5*(1+B2)"),
+            ("CAPEX máximo", "=B5*(1+B3)"),
+        ]
+        for urow, (label, val) in enumerate(unc_rows, 1):
+            un.cell(urow, 1, label)
+            un.cell(urow, 2, val).fill = INPUT if urow <= 4 else CALC
+
     if r.opex_items:
         ot = wb.create_sheet("24 OPEX insumos e manutenção")
         _header(ot, 1, ("Item", "Categoria", "Base", "Valor", "Nível de preço", "Custo anual",
