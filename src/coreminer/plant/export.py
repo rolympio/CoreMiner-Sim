@@ -228,6 +228,26 @@ def build_xlsx(study: PlantStudy) -> bytes:
     for a in ("B1", "B3", "B4"):
         ox[a].fill = CALC
 
+    if r.personnel:
+        pe = wb.create_sheet("23 OPEX pessoal")
+        _header(pe, 1, ("Cargo", "Postos", "Pessoas/posto", "Efetivo", "Salário mensal",
+                        "Meses pagos/ano", "Encargos", "Benefícios mensais", "Custo anual",
+                        "Fonte", "Data-base"))  # fmt: skip
+        for row, pos in enumerate(r.personnel, 2):
+            pe.append((
+                pos.role, pos.posts, pos.staff_per_post, f"=B{row}*C{row}", pos.monthly_salary,
+                pos.months_paid_per_year, pos.charges_rate, pos.monthly_benefits,
+                f"=D{row}*(E{row}*F{row}*(1+G{row})+H{row}*12)", pos.source, pos.base_date,
+            ))  # fmt: skip
+            for letter in "BCEFGH":
+                pe[f"{letter}{row}"].fill = INPUT
+            pe[f"D{row}"].fill = pe[f"I{row}"].fill = CALC
+        last_row = len(r.personnel) + 1
+        pe.cell(last_row + 1, 1, "Total anual")
+        pe.cell(last_row + 1, 9, f"=SUM(I2:I{last_row})").fill = CALC
+        pe.cell(last_row + 2, 1, "Custo por t alimentada")
+        pe.cell(last_row + 2, 9, f"=I{last_row + 1}/{crit_ref}B3").fill = CALC
+
     pr = wb.create_sheet("34 Premissas e exclusões")
     for i, n in enumerate(study.notes, 1):
         pr.cell(i, 1, n)

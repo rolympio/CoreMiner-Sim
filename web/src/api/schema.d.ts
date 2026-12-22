@@ -1061,6 +1061,10 @@ export interface components {
             energy_cost_annual: number | null;
             /** Energy Cost Per T Feed */
             energy_cost_per_t_feed: number | null;
+            /** Personnel Cost Annual */
+            personnel_cost_annual: number;
+            /** Personnel Cost Per T Feed */
+            personnel_cost_per_t_feed: number;
             /** Notes */
             notes: string[];
         };
@@ -1085,6 +1089,11 @@ export interface components {
              * @default []
              */
             prices: components["schemas"]["EquipmentPrice"][];
+            /**
+             * Personnel
+             * @default []
+             */
+            personnel: components["schemas"]["coreminer__plant__personnel__Position"][];
             /**
              * Study Name
              * @default Estudo sem nome
@@ -1162,19 +1171,6 @@ export interface components {
             unit: string;
             /** Port */
             port: string;
-        };
-        /** Position */
-        Position: {
-            /**
-             * X
-             * @default 0
-             */
-            x: number;
-            /**
-             * Y
-             * @default 0
-             */
-            y: number;
         };
         /** Project */
         Project: {
@@ -1350,7 +1346,7 @@ export interface components {
              *       "y": 0
              *     }
              */
-            position: components["schemas"]["Position"];
+            position: components["schemas"]["coreminer__project__Position"];
             /**
              * @default {
              *       "icon": "",
@@ -1390,6 +1386,45 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Position */
+        coreminer__plant__personnel__Position: {
+            /** Role */
+            role: string;
+            /** Posts */
+            posts: number;
+            /** Staff Per Post */
+            staff_per_post: number;
+            /** Monthly Salary */
+            monthly_salary: number;
+            /** Months Paid Per Year */
+            months_paid_per_year: number;
+            /** Charges Rate */
+            charges_rate: number;
+            /**
+             * Monthly Benefits
+             * @default 0
+             */
+            monthly_benefits: number;
+            /** Currency */
+            currency: string;
+            /** Source */
+            source: string;
+            /** Base Date */
+            base_date: string;
+        };
+        /** Position */
+        coreminer__project__Position: {
+            /**
+             * X
+             * @default 0
+             */
+            x: number;
+            /**
+             * Y
+             * @default 0
+             */
+            y: number;
         };
     };
     responses: never;

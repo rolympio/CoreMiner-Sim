@@ -2784,6 +2784,14 @@
             ],
             "title": "Energy Cost Per T Feed"
           },
+          "personnel_cost_annual": {
+            "type": "number",
+            "title": "Personnel Cost Annual"
+          },
+          "personnel_cost_per_t_feed": {
+            "type": "number",
+            "title": "Personnel Cost Per T Feed"
+          },
           "notes": {
             "items": {
               "type": "string"
@@ -2805,6 +2813,8 @@
           "missing_prices",
           "energy_cost_annual",
           "energy_cost_per_t_feed",
+          "personnel_cost_annual",
+          "personnel_cost_per_t_feed",
           "notes"
         ],
         "title": "PlantStudy"
@@ -2863,6 +2873,14 @@
             },
             "type": "array",
             "title": "Prices",
+            "default": []
+          },
+          "personnel": {
+            "items": {
+              "$ref": "#/components/schemas/coreminer__plant__personnel__Position"
+            },
+            "type": "array",
+            "title": "Personnel",
             "default": []
           },
           "study_name": {
@@ -3022,23 +3040,6 @@
           "port"
         ],
         "title": "PortRef"
-      },
-      "Position": {
-        "properties": {
-          "x": {
-            "type": "number",
-            "title": "X",
-            "default": 0
-          },
-          "y": {
-            "type": "number",
-            "title": "Y",
-            "default": 0
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "Position"
       },
       "Project": {
         "properties": {
@@ -3532,7 +3533,7 @@
             "default": {}
           },
           "position": {
-            "$ref": "#/components/schemas/Position",
+            "$ref": "#/components/schemas/coreminer__project__Position",
             "default": {
               "x": 0.0,
               "y": 0.0
@@ -3664,6 +3665,93 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "coreminer__plant__personnel__Position": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Role"
+          },
+          "posts": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Posts"
+          },
+          "staff_per_post": {
+            "type": "number",
+            "minimum": 1.0,
+            "title": "Staff Per Post"
+          },
+          "monthly_salary": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Monthly Salary"
+          },
+          "months_paid_per_year": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Months Paid Per Year"
+          },
+          "charges_rate": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Charges Rate"
+          },
+          "monthly_benefits": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Monthly Benefits",
+            "default": 0.0
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "posts",
+          "staff_per_post",
+          "monthly_salary",
+          "months_paid_per_year",
+          "charges_rate",
+          "currency",
+          "source",
+          "base_date"
+        ],
+        "title": "Position"
+      },
+      "coreminer__project__Position": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X",
+            "default": 0
+          },
+          "y": {
+            "type": "number",
+            "title": "Y",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Position"
       }
     }
   }
