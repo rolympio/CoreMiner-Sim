@@ -111,3 +111,24 @@ def test_api_plant_endpoints() -> None:
     assert x.content[:2] == b"PK"
     md = client.get("/api/plant/prompt?fmt=md")
     assert "Prompt Master".upper() in md.text.upper()
+
+
+def test_benchmark_flows_to_study_and_sheet() -> None:
+    from io import BytesIO
+
+    from openpyxl import load_workbook
+
+    s = run_plant_study(request(benchmark_model="flot1", benchmark_index=911.9))
+    assert s.benchmark is not None
+    assert s.benchmark.capacity_st_d == pytest.approx(105 * 24 / 0.9072, rel=1e-9)
+    ws = load_workbook(BytesIO(build_xlsx(s)))["21 Benchmark paramétrico"]
+    assert ws["B5"].value == 92_600
+    assert ws["B13"].value == "=B11*B12"
+    assert s.capex_total == pytest.approx(1_500_000)  # benchmark não entra no CAPEX
+
+
+def test_benchmark_needs_both_inputs_and_range() -> None:
+    with pytest.raises(ValidationError, match="benchmark"):
+        request(benchmark_model="flot1")
+    with pytest.raises(ValueError, match="fora da faixa"):
+        run_plant_study(request(benchmark_model="gravity", benchmark_index=911.9))

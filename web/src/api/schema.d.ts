@@ -476,6 +476,25 @@ export interface components {
              */
             warning: string;
         };
+        /** CammEstimate */
+        CammEstimate: {
+            /** Model */
+            model: string;
+            /** Capacity St D */
+            capacity_st_d: number;
+            /** Capital Usd 1989 */
+            capital_usd_1989: number;
+            /** Opex Usd Per St 1989 */
+            opex_usd_per_st_1989: number;
+            /** Capital Usd */
+            capital_usd: number;
+            /** Opex Usd Per St */
+            opex_usd_per_st: number;
+            /** Update Factor */
+            update_factor: number;
+            /** Source */
+            source: string;
+        };
         /** CapexLine */
         CapexLine: {
             /** Item Id */
@@ -966,6 +985,7 @@ export interface components {
             capex: components["schemas"]["CapexLine"][];
             /** Capex Total */
             capex_total: number;
+            benchmark: components["schemas"]["CammEstimate"] | null;
             /** Missing Power */
             missing_power: string[];
             /** Missing Prices */
@@ -1004,6 +1024,10 @@ export interface components {
             study_name: string;
             /** Location */
             location?: string | null;
+            /** Benchmark Model */
+            benchmark_model?: string | null;
+            /** Benchmark Index */
+            benchmark_index?: number | null;
         };
         /** PlittCycloneParams */
         PlittCycloneParams: {

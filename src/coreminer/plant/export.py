@@ -4,11 +4,13 @@
 from datetime import date
 from importlib.metadata import version
 from io import BytesIO
+from typing import Any
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.worksheet.worksheet import Worksheet
 
+from coreminer.plant.parametric import BASE_INDEX_MS_1989, CAMM_MILLS, SOURCE, ST_PER_T
 from coreminer.plant.prompt_master import PROMPT_MASTER
 from coreminer.plant.study import PlantStudy
 
@@ -132,6 +134,41 @@ def build_xlsx(study: PlantStudy) -> bytes:
     cx[f"S{cl + 1}"] = f"=SUM(S2:S{max(cl, 2)})"
     if study.missing_prices:
         cx.cell(cl + 3, 1, "Itens que necessitam de cotação: " + ", ".join(study.missing_prices))
+
+    if study.benchmark is not None:
+        m = CAMM_MILLS[study.benchmark.model]
+        bm = wb.create_sheet("21 Benchmark paramétrico")
+        bm_rows: list[tuple[str, Any, PatternFill | None]] = [
+            ("Modelo (Camm, 1991)", m.name, None),
+            ("Capacidade de projeto (st/d)", f"={crit_ref}B5*24*{ST_PER_T!r}", CALC),
+            ("Faixa de validade mín (st/d)", m.min_st_d, None),
+            ("Faixa de validade máx (st/d)", m.max_st_d, None),
+            ("Capital: A", m.capital_a, INPUT),
+            ("Capital: B", m.capital_b, INPUT),
+            ("OPEX: A (US$/st)", m.opex_a, INPUT),
+            ("OPEX: B", m.opex_b, INPUT),
+            ("Índice-base (M&S 1989)", BASE_INDEX_MS_1989, INPUT),
+            ("Índice da data-alvo (informado)", study.request.benchmark_index, INPUT),
+            ("Capital em US$ de 1989", "=B5*B2^B6", CALC),
+            ("Fator de atualização", "=B10/B9", CALC),
+            ("Capital atualizado (US$)", "=B11*B12", CALC),
+            ("OPEX em US$/st de 1989", "=B7*B2^B8", CALC),
+            ("OPEX atualizado (US$/st)", "=B14*B12", CALC),
+            ("OPEX anual atualizado (US$)", f"=B15*{crit_ref}B3*{ST_PER_T!r}", CALC),
+            ("Verificação da faixa", '=IF(AND(B2>=B3,B2<=B4),"dentro","FORA DA FAIXA")', CALC),
+        ]
+        for i, (k, v, bfill) in enumerate(bm_rows, 1):
+            bm.cell(i, 1, k)
+            cell = bm.cell(i, 2, v)
+            if bfill is not None:
+                cell.fill = bfill
+        bm.cell(19, 1, "Fonte: " + SOURCE)
+        bm.cell(
+            20,
+            1,
+            "USD, dólares de 1989 atualizados por índice; sem câmbio. Inclui capital de giro.",
+        )
+        bm.cell(21, 1, "Benchmark de ordem de grandeza (nível 4); não somar ao CAPEX da aba 16.")
 
     ox = wb.create_sheet("22 OPEX energia")
     ox["A1"], ox["B1"] = "Energia anual (kWh)", f"='13 Consumo energético'!G{tot}"

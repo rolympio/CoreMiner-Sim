@@ -1049,6 +1049,54 @@
         ],
         "title": "CalibrationResult"
       },
+      "CammEstimate": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "capacity_st_d": {
+            "type": "number",
+            "title": "Capacity St D"
+          },
+          "capital_usd_1989": {
+            "type": "number",
+            "title": "Capital Usd 1989"
+          },
+          "opex_usd_per_st_1989": {
+            "type": "number",
+            "title": "Opex Usd Per St 1989"
+          },
+          "capital_usd": {
+            "type": "number",
+            "title": "Capital Usd"
+          },
+          "opex_usd_per_st": {
+            "type": "number",
+            "title": "Opex Usd Per St"
+          },
+          "update_factor": {
+            "type": "number",
+            "title": "Update Factor"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "capacity_st_d",
+          "capital_usd_1989",
+          "opex_usd_per_st_1989",
+          "capital_usd",
+          "opex_usd_per_st",
+          "update_factor",
+          "source"
+        ],
+        "title": "CammEstimate"
+      },
       "CapexLine": {
         "properties": {
           "item_id": {
@@ -2491,6 +2539,16 @@
             "type": "number",
             "title": "Capex Total"
           },
+          "benchmark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CammEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "missing_power": {
             "items": {
               "type": "string"
@@ -2542,6 +2600,7 @@
           "energy",
           "capex",
           "capex_total",
+          "benchmark",
           "missing_power",
           "missing_prices",
           "energy_cost_annual",
@@ -2611,6 +2670,29 @@
               }
             ],
             "title": "Location"
+          },
+          "benchmark_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Model"
+          },
+          "benchmark_index": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Index"
           }
         },
         "additionalProperties": false,
