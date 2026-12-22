@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from coreminer.design.energy import bond_specific_energy_kwh_t
 from coreminer.design.schema import Sourced
 from coreminer.plant.criteria import DesignCriteria
+from coreminer.project import Project, SimulationResult
 
 
 class EquipmentPower(BaseModel):
@@ -75,3 +76,41 @@ def plant_energy(equipment: list[EquipmentPower], criteria: DesignCriteria) -> P
     total = sum(by_area.values())
     demand = sum(i.electrical_kw for i, e in zip(items, equipment, strict=True) if not e.standby)
     return PlantEnergy(items, dict(by_area), installed, demand, total, total / feed_t)
+
+
+# Indicadores de potência que os equipamentos já publicam, em ordem de preferência. Nenhum é
+# potência de motor: são potências do modelo (eixo, líquida ou de Bond).
+_POWER_KEYS = (
+    "Potência no eixo (kW)",
+    "Potência (kW)",
+    "Potência líquida Austin (kW)",
+    "Potência de Bond (kW)",
+    "Potência estimada (kW)",
+)
+
+
+def equipment_from_simulation(
+    project: Project, result: SimulationResult, drive_efficiency: float
+) -> tuple[list[EquipmentPower], list[str]]:
+    """Potências do circuito simulado e as tags sem potência publicada (o usuário deve informá-las).
+
+    A eficiência é única e vem do chamador (origem D: hipótese). A área é o tipo do equipamento
+    até o primeiro ponto. Potência instalada não é inferida: continua None.
+    """
+    found: list[EquipmentPower] = []
+    missing: list[str] = []
+    for spec in project.units:
+        shown = result.unit_indicators.get(spec.id, {})
+        key = next((k for k in _POWER_KEYS if k in shown), None)
+        if key is None:
+            missing.append(spec.id)
+            continue
+        found.append(
+            EquipmentPower(
+                tag=spec.id,
+                area=spec.type.split(".")[0],
+                absorbed_kw=Sourced(value=shown[key], origin="C"),
+                drive_efficiency=Sourced(value=drive_efficiency, origin="D"),
+            )
+        )
+    return found, missing
