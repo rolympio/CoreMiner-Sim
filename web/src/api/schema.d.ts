@@ -1024,6 +1024,34 @@ export interface components {
              */
             n_mills: number;
         };
+        /** OpexItem */
+        OpexItem: {
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "reagente" | "consumivel" | "manutencao" | "agua" | "outros";
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "por_t_alimentada" | "por_ano" | "pct_capex_ano";
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "1-cotacao" | "2-preco-publico" | "3-historico-indexado" | "4-parametrico" | "5-benchmark" | "6-hipotese";
+            /** Source */
+            source: string;
+            /** Base Date */
+            base_date: string;
+        };
         /** PlantEnergy */
         PlantEnergy: {
             /** Items */
@@ -1065,6 +1093,10 @@ export interface components {
             personnel_cost_annual: number;
             /** Personnel Cost Per T Feed */
             personnel_cost_per_t_feed: number;
+            /** Opex Items Annual */
+            opex_items_annual: number;
+            /** Opex Items Per T Feed */
+            opex_items_per_t_feed: number;
             /** Notes */
             notes: string[];
         };
@@ -1094,6 +1126,11 @@ export interface components {
              * @default []
              */
             personnel: components["schemas"]["coreminer__plant__personnel__Position"][];
+            /**
+             * Opex Items
+             * @default []
+             */
+            opex_items: components["schemas"]["OpexItem"][];
             /**
              * Study Name
              * @default Estudo sem nome

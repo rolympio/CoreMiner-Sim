@@ -248,6 +248,28 @@ def build_xlsx(study: PlantStudy) -> bytes:
         pe.cell(last_row + 2, 1, "Custo por t alimentada")
         pe.cell(last_row + 2, 9, f"=I{last_row + 1}/{crit_ref}B3").fill = CALC
 
+    if r.opex_items:
+        ot = wb.create_sheet("24 OPEX insumos e manutenção")
+        _header(ot, 1, ("Item", "Categoria", "Base", "Valor", "Nível de preço", "Custo anual",
+                        "Fonte", "Data-base"))  # fmt: skip
+        base_ref = {
+            "por_t_alimentada": f"{crit_ref}B3",
+            "por_ano": "1",
+            "pct_capex_ano": f"'16 CAPEX equipamentos'!S{cl + 1}",
+        }
+        for orow, oitem in enumerate(r.opex_items, 2):
+            ot.append((
+                oitem.name, oitem.category, oitem.basis, oitem.amount, oitem.level,
+                f"=D{orow}*{base_ref[oitem.basis]}", oitem.source, oitem.base_date,
+            ))  # fmt: skip
+            ot[f"D{orow}"].fill = INPUT
+            ot[f"F{orow}"].fill = CALC
+        opex_last = len(r.opex_items) + 1
+        ot.cell(opex_last + 1, 1, "Total anual")
+        ot.cell(opex_last + 1, 6, f"=SUM(F2:F{opex_last})").fill = CALC
+        ot.cell(opex_last + 2, 1, "Custo por t alimentada")
+        ot.cell(opex_last + 2, 6, f"=F{opex_last + 1}/{crit_ref}B3").fill = CALC
+
     pr = wb.create_sheet("34 Premissas e exclusões")
     for i, n in enumerate(study.notes, 1):
         pr.cell(i, 1, n)

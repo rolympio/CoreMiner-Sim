@@ -2665,6 +2665,81 @@
         ],
         "title": "MillDesign"
       },
+      "OpexItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "reagente",
+              "consumivel",
+              "manutencao",
+              "agua",
+              "outros"
+            ],
+            "title": "Category"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "por_t_alimentada",
+              "por_ano",
+              "pct_capex_ano"
+            ],
+            "title": "Basis"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "1-cotacao",
+              "2-preco-publico",
+              "3-historico-indexado",
+              "4-parametrico",
+              "5-benchmark",
+              "6-hipotese"
+            ],
+            "title": "Level"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "category",
+          "basis",
+          "amount",
+          "currency",
+          "level",
+          "source",
+          "base_date"
+        ],
+        "title": "OpexItem"
+      },
       "PlantEnergy": {
         "properties": {
           "items": {
@@ -2792,6 +2867,14 @@
             "type": "number",
             "title": "Personnel Cost Per T Feed"
           },
+          "opex_items_annual": {
+            "type": "number",
+            "title": "Opex Items Annual"
+          },
+          "opex_items_per_t_feed": {
+            "type": "number",
+            "title": "Opex Items Per T Feed"
+          },
           "notes": {
             "items": {
               "type": "string"
@@ -2815,6 +2898,8 @@
           "energy_cost_per_t_feed",
           "personnel_cost_annual",
           "personnel_cost_per_t_feed",
+          "opex_items_annual",
+          "opex_items_per_t_feed",
           "notes"
         ],
         "title": "PlantStudy"
@@ -2881,6 +2966,14 @@
             },
             "type": "array",
             "title": "Personnel",
+            "default": []
+          },
+          "opex_items": {
+            "items": {
+              "$ref": "#/components/schemas/OpexItem"
+            },
+            "type": "array",
+            "title": "Opex Items",
             "default": []
           },
           "study_name": {

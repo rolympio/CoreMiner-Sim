@@ -15,6 +15,7 @@ from coreminer.plant.energy import (
     mill_absorbed_kw,
     plant_energy,
 )
+from coreminer.plant.opex import OpexItem
 from coreminer.plant.parametric import CammEstimate, camm_mill_estimate
 from coreminer.plant.personnel import Position
 from coreminer.plant.tariff import EnergyTariff, annual_energy_cost
@@ -34,6 +35,7 @@ class PlantStudyRequest(BaseModel):
     tariff: EnergyTariff | None = None  # alternativa ao preço único
     prices: list[EquipmentPrice] = []
     personnel: list[Position] = []
+    opex_items: list[OpexItem] = []
     study_name: str = "Estudo sem nome"
     location: str | None = None  # prioridade sobre a localização do usuário (aba 39)
     # Benchmark paramétrico (Camm, 1991) em USD; as duas entradas vêm juntas.
@@ -48,6 +50,8 @@ class PlantStudyRequest(BaseModel):
             raise ValueError("informe tarifa OU preço único de energia, não os dois")
         if self.tariff is not None and self.tariff.currency != self.currency:
             raise ValueError("moeda da tarifa difere da moeda do estudo; informe o câmbio")
+        if any(x.currency != self.currency for x in self.opex_items):
+            raise ValueError("moeda dos itens de OPEX difere da moeda do estudo; informe o câmbio")
         if any(p.currency != self.currency for p in self.personnel):
             raise ValueError("moeda do pessoal difere da moeda do estudo; informe o câmbio")
         if (self.benchmark_model is None) != (self.benchmark_index is None):
@@ -71,6 +75,8 @@ class PlantStudy(BaseModel):
     energy_cost_per_t_feed: float | None
     personnel_cost_annual: float
     personnel_cost_per_t_feed: float
+    opex_items_annual: float
+    opex_items_per_t_feed: float
     notes: list[str]
 
 
@@ -99,10 +105,13 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
         "Estimativa conceitual; não é orçamento nem cotação.",
         "CAPEX cobre só equipamentos e instalação por fator do usuário; "
         "civil, elétrica, indiretos e contingência não estão incluídos.",
-        "OPEX cobre só energia elétrica e pessoal informados pelo usuário; sem reagentes, "
-        "consumíveis, manutenção, água nem outros custos.",
+        "OPEX cobre só energia, pessoal e os itens informados pelo usuário; o que não foi "
+        "informado (reagentes, consumíveis, manutenção, água) não está incluído.",
     ]
     personnel_cost = sum(p.annual_cost for p in req.personnel)
+    feed_t = req.criteria.annual_feed_t
+    capex_total = sum(x.total for x in lines)
+    items_cost = sum(x.annual_cost(feed_t, capex_total) for x in req.opex_items)
     if bench is not None:
         notes.append(
             "Benchmark paramétrico (Camm, 1991) em USD, nível 4: usina completa, já com capital "
@@ -116,7 +125,7 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
         simulation=sim,
         energy=energy,
         capex=lines,
-        capex_total=sum(x.total for x in lines),
+        capex_total=capex_total,
         benchmark=bench,
         sheets=sheets,
         missing_power=missing_power,
@@ -124,7 +133,9 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
         energy_cost_annual=cost,
         energy_cost_per_t_feed=None if cost is None else cost / req.criteria.annual_feed_t,
         personnel_cost_annual=personnel_cost,
-        personnel_cost_per_t_feed=personnel_cost / req.criteria.annual_feed_t,
+        personnel_cost_per_t_feed=personnel_cost / feed_t,
+        opex_items_annual=items_cost,
+        opex_items_per_t_feed=items_cost / feed_t,
         notes=notes,
     )
 
