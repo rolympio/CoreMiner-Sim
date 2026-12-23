@@ -26,7 +26,7 @@ def test_didactic_case_runs_end_to_end() -> None:
     assert s.benchmark.capital_usd > 0
     assert s.capex_total == 0
     assert s.request.currency == "BRL"
-    assert len(s.sheets) == 2
+    assert {x.tag for x in s.sheets} >= {"britador", "moinho"}  # as demais são fichas de processo
     assert build_xlsx(s)[:2] == b"PK"
 
 
