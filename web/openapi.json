@@ -711,6 +711,132 @@
           }
         }
       }
+    },
+    "/api/plant/study": {
+      "post": {
+        "summary": "Plant Study",
+        "operationId": "plantStudy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantStudyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantStudy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plant/study/xlsx": {
+      "post": {
+        "summary": "Plant Study Xlsx",
+        "operationId": "plant_study_xlsx_api_plant_study_xlsx_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantStudyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plant/prompt": {
+      "get": {
+        "summary": "Plant Prompt",
+        "operationId": "plant_prompt_api_plant_prompt_get",
+        "parameters": [
+          {
+            "name": "fmt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "txt",
+                "md"
+              ],
+              "type": "string",
+              "default": "md",
+              "title": "Fmt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -922,6 +1048,237 @@
           "rms_after_percent"
         ],
         "title": "CalibrationResult"
+      },
+      "CammEstimate": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "capacity_st_d": {
+            "type": "number",
+            "title": "Capacity St D"
+          },
+          "capital_usd_1989": {
+            "type": "number",
+            "title": "Capital Usd 1989"
+          },
+          "opex_usd_per_st_1989": {
+            "type": "number",
+            "title": "Opex Usd Per St 1989"
+          },
+          "capital_usd": {
+            "type": "number",
+            "title": "Capital Usd"
+          },
+          "opex_usd_per_st": {
+            "type": "number",
+            "title": "Opex Usd Per St"
+          },
+          "update_factor": {
+            "type": "number",
+            "title": "Update Factor"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "capacity_st_d",
+          "capital_usd_1989",
+          "opex_usd_per_st_1989",
+          "capital_usd",
+          "opex_usd_per_st",
+          "update_factor",
+          "source"
+        ],
+        "title": "CammEstimate"
+      },
+      "CapexAdder": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "civil",
+              "eletrica",
+              "instrumentacao",
+              "indiretos",
+              "contingencia",
+              "outros"
+            ],
+            "title": "Category"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "fixo",
+              "pct_equipamentos",
+              "pct_subtotal"
+            ],
+            "title": "Basis"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "1-cotacao",
+              "2-preco-publico",
+              "3-historico-indexado",
+              "4-parametrico",
+              "5-benchmark",
+              "6-hipotese"
+            ],
+            "title": "Level"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "category",
+          "basis",
+          "amount",
+          "currency",
+          "level",
+          "source",
+          "base_date"
+        ],
+        "title": "CapexAdder"
+      },
+      "CapexLine": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "number",
+            "title": "Unit Price"
+          },
+          "purchase": {
+            "type": "number",
+            "title": "Purchase"
+          },
+          "installation": {
+            "type": "number",
+            "title": "Installation"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "1-cotacao",
+              "2-preco-publico",
+              "3-historico-indexado",
+              "4-parametrico",
+              "5-benchmark",
+              "6-hipotese"
+            ],
+            "title": "Level"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item_id",
+          "tag",
+          "quantity",
+          "unit_price",
+          "purchase",
+          "installation",
+          "total",
+          "currency",
+          "level",
+          "source"
+        ],
+        "title": "CapexLine"
+      },
+      "CapexUncertainty": {
+        "properties": {
+          "aace_class": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "Aace Class"
+          },
+          "low_fraction": {
+            "type": "number",
+            "maximum": 0.0,
+            "exclusiveMinimum": -1.0,
+            "title": "Low Fraction"
+          },
+          "high_fraction": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "High Fraction"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "aace_class",
+          "low_fraction",
+          "high_fraction",
+          "source"
+        ],
+        "title": "CapexUncertainty"
       },
       "ConcentrationRequest": {
         "properties": {
@@ -1255,6 +1612,92 @@
           "d50c_um"
         ],
         "title": "CycloneDesign"
+      },
+      "DesignCriteria": {
+        "properties": {
+          "nominal_tph": {
+            "$ref": "#/components/schemas/Sourced_float_"
+          },
+          "operating_days": {
+            "type": "number",
+            "maximum": 366.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Operating Days",
+            "default": 365
+          },
+          "hours_per_day": {
+            "type": "number",
+            "maximum": 24.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Hours Per Day",
+            "default": 24
+          },
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "utilization": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilization"
+          },
+          "effective_hours_per_year": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 8784.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Hours Per Year"
+          },
+          "design_factor": {
+            "type": "number",
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Design Factor",
+            "default": 1.0
+          },
+          "peak_factor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 3.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Factor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nominal_tph"
+        ],
+        "title": "DesignCriteria"
       },
       "DesignRequest": {
         "properties": {
@@ -1632,6 +2075,328 @@
           "status"
         ],
         "title": "DesignResult"
+      },
+      "EnergyTariff": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "energy_peak_per_kwh": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Energy Peak Per Kwh"
+          },
+          "energy_offpeak_per_kwh": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Energy Offpeak Per Kwh"
+          },
+          "demand_peak_per_kw_month": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Demand Peak Per Kw Month"
+          },
+          "demand_offpeak_per_kw_month": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Demand Offpeak Per Kw Month"
+          },
+          "peak_share_of_energy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Peak Share Of Energy"
+          },
+          "tax_rate": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Tax Rate",
+            "default": 0.0
+          },
+          "contracted_demand_peak_kw": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contracted Demand Peak Kw"
+          },
+          "contracted_demand_offpeak_kw": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contracted Demand Offpeak Kw"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "currency",
+          "energy_peak_per_kwh",
+          "energy_offpeak_per_kwh",
+          "demand_peak_per_kw_month",
+          "demand_offpeak_per_kw_month",
+          "peak_share_of_energy",
+          "source",
+          "base_date"
+        ],
+        "title": "EnergyTariff"
+      },
+      "EquipmentDatasheet": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tag"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "function": {
+            "type": "string",
+            "title": "Function"
+          },
+          "design_tph_total": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Design Tph Total"
+          },
+          "unit_capacity_tph": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Unit Capacity Tph"
+          },
+          "operating_units": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Operating Units"
+          },
+          "standby_units": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Standby Units"
+          },
+          "absorbed_kw_per_unit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absorbed Kw Per Unit"
+          },
+          "specific_energy_kwh_t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specific Energy Kwh T"
+          },
+          "model_equation": {
+            "type": "string",
+            "title": "Model Equation"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "commercial_models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Commercial Models",
+            "default": []
+          },
+          "needs_vendor_confirmation": {
+            "type": "boolean",
+            "title": "Needs Vendor Confirmation",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tag",
+          "kind",
+          "function",
+          "design_tph_total",
+          "unit_capacity_tph",
+          "operating_units",
+          "standby_units",
+          "model_equation",
+          "source",
+          "limitations"
+        ],
+        "title": "EquipmentDatasheet"
+      },
+      "EquipmentEnergy": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "electrical_kw": {
+            "type": "number",
+            "title": "Electrical Kw"
+          },
+          "load_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Factor"
+          },
+          "annual_kwh": {
+            "type": "number",
+            "title": "Annual Kwh"
+          },
+          "kwh_per_t_feed": {
+            "type": "number",
+            "title": "Kwh Per T Feed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tag",
+          "area",
+          "electrical_kw",
+          "load_factor",
+          "annual_kwh",
+          "kwh_per_t_feed"
+        ],
+        "title": "EquipmentEnergy"
+      },
+      "EquipmentPrice": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tag"
+          },
+          "unit_price": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Unit Price"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "1-cotacao",
+              "2-preco-publico",
+              "3-historico-indexado",
+              "4-parametrico",
+              "5-benchmark",
+              "6-hipotese"
+            ],
+            "title": "Level"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "novo",
+              "usado"
+            ],
+            "title": "Condition",
+            "default": "novo"
+          },
+          "used_justification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used Justification"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tag",
+          "unit_price",
+          "currency",
+          "base_date",
+          "level",
+          "source"
+        ],
+        "title": "EquipmentPrice",
+        "description": "Pre\u00e7o de aquisi\u00e7\u00e3o de UMA unidade, identificado pela tag do equipamento."
       },
       "EquipmentType": {
         "properties": {
@@ -2016,6 +2781,425 @@
         ],
         "title": "MillDesign"
       },
+      "OpexItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "reagente",
+              "consumivel",
+              "manutencao",
+              "agua",
+              "outros"
+            ],
+            "title": "Category"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "por_t_alimentada",
+              "por_ano",
+              "pct_capex_ano"
+            ],
+            "title": "Basis"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "1-cotacao",
+              "2-preco-publico",
+              "3-historico-indexado",
+              "4-parametrico",
+              "5-benchmark",
+              "6-hipotese"
+            ],
+            "title": "Level"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "category",
+          "basis",
+          "amount",
+          "currency",
+          "level",
+          "source",
+          "base_date"
+        ],
+        "title": "OpexItem"
+      },
+      "PlantEnergy": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EquipmentEnergy"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "by_area_kwh": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "By Area Kwh"
+          },
+          "installed_kw": {
+            "type": "number",
+            "title": "Installed Kw"
+          },
+          "simultaneous_demand_kw": {
+            "type": "number",
+            "title": "Simultaneous Demand Kw"
+          },
+          "annual_kwh": {
+            "type": "number",
+            "title": "Annual Kwh"
+          },
+          "kwh_per_t_feed": {
+            "type": "number",
+            "title": "Kwh Per T Feed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "by_area_kwh",
+          "installed_kw",
+          "simultaneous_demand_kw",
+          "annual_kwh",
+          "kwh_per_t_feed"
+        ],
+        "title": "PlantEnergy"
+      },
+      "PlantStudy": {
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/PlantStudyRequest"
+          },
+          "simulation": {
+            "$ref": "#/components/schemas/SimulationResult"
+          },
+          "energy": {
+            "$ref": "#/components/schemas/PlantEnergy"
+          },
+          "capex": {
+            "items": {
+              "$ref": "#/components/schemas/CapexLine"
+            },
+            "type": "array",
+            "title": "Capex"
+          },
+          "capex_total": {
+            "type": "number",
+            "title": "Capex Total"
+          },
+          "capex_adders_total": {
+            "type": "number",
+            "title": "Capex Adders Total"
+          },
+          "capex_grand_total": {
+            "type": "number",
+            "title": "Capex Grand Total"
+          },
+          "capex_range": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capex Range"
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CammEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/EquipmentDatasheet"
+            },
+            "type": "array",
+            "title": "Sheets"
+          },
+          "missing_power": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Power"
+          },
+          "missing_prices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Prices"
+          },
+          "energy_cost_annual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Cost Annual"
+          },
+          "energy_cost_per_t_feed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Cost Per T Feed"
+          },
+          "personnel_cost_annual": {
+            "type": "number",
+            "title": "Personnel Cost Annual"
+          },
+          "personnel_cost_per_t_feed": {
+            "type": "number",
+            "title": "Personnel Cost Per T Feed"
+          },
+          "opex_items_annual": {
+            "type": "number",
+            "title": "Opex Items Annual"
+          },
+          "opex_items_per_t_feed": {
+            "type": "number",
+            "title": "Opex Items Per T Feed"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request",
+          "simulation",
+          "energy",
+          "capex",
+          "capex_total",
+          "capex_adders_total",
+          "capex_grand_total",
+          "capex_range",
+          "benchmark",
+          "sheets",
+          "missing_power",
+          "missing_prices",
+          "energy_cost_annual",
+          "energy_cost_per_t_feed",
+          "personnel_cost_annual",
+          "personnel_cost_per_t_feed",
+          "opex_items_annual",
+          "opex_items_per_t_feed",
+          "notes"
+        ],
+        "title": "PlantStudy"
+      },
+      "PlantStudyRequest": {
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/DesignCriteria"
+          },
+          "drive_efficiency": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Drive Efficiency"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "installation_factor": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Installation Factor",
+            "default": 0.0
+          },
+          "electricity_price_per_kwh": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Price Per Kwh"
+          },
+          "tariff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnergyTariff"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/EquipmentPrice"
+            },
+            "type": "array",
+            "title": "Prices",
+            "default": []
+          },
+          "personnel": {
+            "items": {
+              "$ref": "#/components/schemas/coreminer__plant__personnel__Position"
+            },
+            "type": "array",
+            "title": "Personnel",
+            "default": []
+          },
+          "opex_items": {
+            "items": {
+              "$ref": "#/components/schemas/OpexItem"
+            },
+            "type": "array",
+            "title": "Opex Items",
+            "default": []
+          },
+          "capex_adders": {
+            "items": {
+              "$ref": "#/components/schemas/CapexAdder"
+            },
+            "type": "array",
+            "title": "Capex Adders",
+            "default": []
+          },
+          "capex_uncertainty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapexUncertainty"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "study_name": {
+            "type": "string",
+            "title": "Study Name",
+            "default": "Estudo sem nome"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "bond_wi_kwh_t": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Bond Wi Kwh T",
+            "default": {}
+          },
+          "benchmark_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Model"
+          },
+          "benchmark_index": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Index"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "project",
+          "criteria",
+          "drive_efficiency",
+          "currency"
+        ],
+        "title": "PlantStudyRequest"
+      },
       "PlittCycloneParams": {
         "properties": {
           "cyclone_cm": {
@@ -2115,23 +3299,6 @@
           "port"
         ],
         "title": "PortRef"
-      },
-      "Position": {
-        "properties": {
-          "x": {
-            "type": "number",
-            "title": "X",
-            "default": 0
-          },
-          "y": {
-            "type": "number",
-            "title": "Y",
-            "default": 0
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "Position"
       },
       "Project": {
         "properties": {
@@ -2625,7 +3792,7 @@
             "default": {}
           },
           "position": {
-            "$ref": "#/components/schemas/Position",
+            "$ref": "#/components/schemas/coreminer__project__Position",
             "default": {
               "x": 0.0,
               "y": 0.0
@@ -2757,6 +3924,93 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "coreminer__plant__personnel__Position": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Role"
+          },
+          "posts": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Posts"
+          },
+          "staff_per_post": {
+            "type": "number",
+            "minimum": 1.0,
+            "title": "Staff Per Post"
+          },
+          "monthly_salary": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Monthly Salary"
+          },
+          "months_paid_per_year": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Months Paid Per Year"
+          },
+          "charges_rate": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Charges Rate"
+          },
+          "monthly_benefits": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Monthly Benefits",
+            "default": 0.0
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "base_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$",
+            "title": "Base Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "posts",
+          "staff_per_post",
+          "monthly_salary",
+          "months_paid_per_year",
+          "charges_rate",
+          "currency",
+          "source",
+          "base_date"
+        ],
+        "title": "Position"
+      },
+      "coreminer__project__Position": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X",
+            "default": 0
+          },
+          "y": {
+            "type": "number",
+            "title": "Y",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Position"
       }
     }
   }

@@ -25,6 +25,8 @@ from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.mapping import Mapping, SheetView, inspect_sheet, read_mapped
 from coreminer.mcp_server import handle_jsonrpc_message
+from coreminer.plant.export import build_xlsx, prompt_text
+from coreminer.plant.study import PlantStudy, PlantStudyRequest, run_plant_study
 from coreminer.project import SUPPORTED_FORMAT_VERSION, Project, SimulationResult, simulate
 from coreminer.solver.circuit import UnitError
 from coreminer.solver.fixed_point import ConvergenceError
@@ -398,4 +400,36 @@ def calibrate(request: CalibrationRequest) -> CalibrationResult:
         rms_before_percent=found.rms_before_percent,
         rms_after_percent=found.rms_after_percent,
         warning=found.warning,
+    )
+
+
+@app.post(
+    "/api/plant/study",
+    responses={400: {"model": SimulationError}},
+    operation_id="plantStudy",
+)
+def plant_study(request: PlantStudyRequest) -> PlantStudy:
+    return run_plant_study(request)
+
+
+@app.post(
+    "/api/plant/study/xlsx", response_class=Response, responses={400: {"model": SimulationError}}
+)
+def plant_study_xlsx(request: PlantStudyRequest) -> Response:
+    media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    disposition = 'attachment; filename="estudo-engenharia-coreminer.xlsx"'
+    return Response(
+        build_xlsx(run_plant_study(request)),
+        media_type=media,
+        headers={"Content-Disposition": disposition},
+    )
+
+
+@app.get("/api/plant/prompt", response_class=Response)
+def plant_prompt(fmt: Annotated[Literal["txt", "md"], Query()] = "md") -> Response:
+    media = "text/markdown" if fmt == "md" else "text/plain"
+    return Response(
+        prompt_text(),
+        media_type=f"{media}; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="prompt-atualizacao-custos.{fmt}"'},
     )
