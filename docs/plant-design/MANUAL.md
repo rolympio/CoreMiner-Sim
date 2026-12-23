@@ -39,5 +39,5 @@ insumos e manutenção · 25 Incerteza CAPEX · 34 Premissas · 35 Memória de c
 - Sem preços de equipamento: o CAPEX sai zerado e os itens aparecem como "necessitam cotação".
 - Faixas de precisão por classe AACE não são embutidas (norma não citável aqui).
 - Não há catálogo de normas, perfil regional pré-carregado nem otimização técnico-econômica; a aba
-  "Plant Economics" da interface cobre só vazão, horas, eficiência e moeda (sem preços, tarifa, pessoal).
+  "Plant Economics" da interface cobre vazão, horas, eficiência, moeda e um campo JSON para os demais campos (preços, tarifa, pessoal, OPEX, CAPEX adicional, incerteza).
 - Referências completas de Bond e Plitt ainda a completar (ver `FONTES.md`).

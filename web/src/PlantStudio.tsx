@@ -17,6 +17,7 @@ export function PlantStudio({ project }: { project: Project }) {
   const [efficiency, setEfficiency] = useState('0.95');
   const [currency, setCurrency] = useState('BRL');
   const [study, setStudy] = useState<PlantStudy | null>(null);
+  const [extra, setExtra] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -28,7 +29,20 @@ export function PlantStudio({ project }: { project: Project }) {
       setMessage(`${POSITIVE} Eficiência entre 0 e 1; moeda com 3 letras.`);
       return null;
     }
+    let more: Record<string, unknown> = {};
+    if (extra.trim()) {
+      try {
+        const parsed: unknown = JSON.parse(extra);
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
+          throw new Error();
+        more = parsed as Record<string, unknown>;
+      } catch {
+        setMessage('Campos adicionais: informe um objeto JSON válido.');
+        return null;
+      }
+    }
     return {
+      ...more,
       project,
       criteria: {
         nominal_tph: { value: nominal, origin: 'D' },
@@ -139,6 +153,17 @@ export function PlantStudio({ project }: { project: Project }) {
           />
         </label>
       </div>
+      <label>
+        Campos adicionais (JSON): prices, tariff, personnel, opex_items, capex_adders,
+        capex_uncertainty, bond_wi_kwh_t, installation_factor
+        <textarea
+          rows={6}
+          value={extra}
+          onChange={(e) => {
+            setExtra(e.target.value);
+          }}
+        />
+      </label>
       <div className="actions">
         <button type="button" disabled={busy} onClick={() => void run()}>
           Calcular

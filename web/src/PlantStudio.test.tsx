@@ -52,3 +52,21 @@ test('recusa eficiência fora de 0 a 1 sem chamar a API', () => {
   expect(screen.getByRole('alert').textContent).toContain('Eficiência');
   expect(fetchMock).not.toHaveBeenCalled();
 });
+
+test('recusa JSON adicional inválido e envia o válido junto com o estudo', async () => {
+  const fetchMock = vi.fn(() => Promise.resolve(new Response('{}', { status: 422 })));
+  vi.stubGlobal('fetch', fetchMock);
+  render(<PlantStudio project={project} />);
+  const extra = screen.getByLabelText(/Campos adicionais/);
+  fireEvent.change(extra, { target: { value: '[1]' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Calcular' }));
+  expect(screen.getByRole('alert').textContent).toContain('JSON');
+  expect(fetchMock).not.toHaveBeenCalled();
+  fireEvent.change(extra, { target: { value: '{"installation_factor": 0.3}' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Calcular' }));
+  await vi.waitFor(() => {
+    expect(fetchMock).toHaveBeenCalled();
+  });
+  const request = (fetchMock.mock.calls[0] as unknown as [Request])[0];
+  expect(await request.text()).toContain('"installation_factor":0.3');
+});
