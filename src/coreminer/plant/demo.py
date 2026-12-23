@@ -6,7 +6,7 @@ Nenhum preço é embutido: os equipamentos aparecem na lista de itens que precis
 
 import numpy as np
 
-from coreminer.example import iron_ore_project
+from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.plant.study import PlantStudyRequest
 
 # Hipóteses de engenharia (origem D), não medidas: ajuste com ensaios de laboratório.
@@ -34,5 +34,40 @@ def didactic_request() -> PlantStudyRequest:
             "benchmark_index": 911.9,  # = base de 1989: o resultado sai em US$ de 1989
             "study_name": "Caso didático 500 t/h (minério de ferro)",
             "location": "Brasil, Espírito Santo",
+        }
+    )
+
+
+def grinding_request() -> PlantStudyRequest:
+    """Moagem + ciclone do exemplo (100 t/h). Wi de Bond do moinho é hipótese (origem D)."""
+    return PlantStudyRequest.model_validate(
+        {
+            "project": example_project().model_dump(mode="json"),
+            "criteria": {
+                "nominal_tph": {"value": 100.0, "origin": "D"},
+                "effective_hours_per_year": 7000,
+            },
+            "drive_efficiency": 0.95,
+            "currency": "BRL",
+            "bond_wi_kwh_t": {"moinho": 13.0},
+            "study_name": "Caso didático: moagem em circuito fechado (100 t/h)",
+            "location": "Brasil",
+        }
+    )
+
+
+def pelletizing_request() -> PlantStudyRequest:
+    """Pelotização a frio do exemplo: nenhum equipamento publica potência (lacuna listada)."""
+    return PlantStudyRequest.model_validate(
+        {
+            "project": pelletizing_project().model_dump(mode="json"),
+            "criteria": {
+                "nominal_tph": {"value": 100.0, "origin": "D"},
+                "effective_hours_per_year": 7000,
+            },
+            "drive_efficiency": 0.95,
+            "currency": "BRL",
+            "study_name": "Caso didático: pelotização a frio (100 t/h)",
+            "location": "Brasil",
         }
     )

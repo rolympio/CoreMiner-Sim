@@ -313,6 +313,33 @@ def build_xlsx(study: PlantStudy) -> bytes:
         ot.cell(opex_last + 2, 1, "Custo por t alimentada")
         ot.cell(opex_last + 2, 6, f"=F{opex_last + 1}/{crit_ref}B3").fill = CALC
 
+    mem = wb.create_sheet("35 Memória de cálculo")
+    _header(mem, 1, ("Grandeza", "Como foi calculada", "Valor", "Unidade"))
+    c = study.request.criteria
+    memory: list[tuple[str, str, Any, str]] = [
+        ("Alimentação anual", "vazão nominal × horas efetivas", c.annual_feed_t, "t/ano"),
+        ("Horas efetivas", "informadas, ou horas programadas × disponibilidade × utilização",
+         c.effective_hours, "h/ano"),
+        ("Vazão de projeto", "vazão nominal × fator de projeto (não altera a produção)",
+         c.design_tph, "t/h"),
+        ("Energia anual", "Σ potência absorvida ÷ eficiência × horas efetivas (reserva fora)",
+         study.energy.annual_kwh, "kWh/ano"),
+        ("Demanda simultânea", "Σ potência elétrica dos equipamentos em operação",
+         study.energy.simultaneous_demand_kw, "kW"),
+        ("CAPEX de equipamentos", "Σ quantidade × preço × (1 + fator de instalação)",
+         study.capex_total, r.currency),
+        ("CAPEX adicional", "itens fixos ou percentuais, aplicados na ordem informada",
+         study.capex_adders_total, r.currency),
+        ("OPEX de energia", "preço único × kWh, ou tarifa com demanda e tributos por dentro",
+         study.energy_cost_annual, f"{r.currency}/ano"),
+        ("OPEX de pessoal", "Σ efetivo × (salário × meses × (1+encargos) + benefícios × 12)",
+         study.personnel_cost_annual, f"{r.currency}/ano"),
+        ("OPEX de insumos e manutenção", "por t alimentada, fixo, ou fração do CAPEX de equip.",
+         study.opex_items_annual, f"{r.currency}/ano"),
+    ]  # fmt: skip
+    for entry in memory:
+        mem.append(entry)
+
     pr = wb.create_sheet("34 Premissas e exclusões")
     for i, n in enumerate(study.notes, 1):
         pr.cell(i, 1, n)

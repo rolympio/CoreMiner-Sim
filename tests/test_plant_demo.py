@@ -28,3 +28,23 @@ def test_didactic_case_runs_end_to_end() -> None:
     assert s.request.currency == "BRL"
     assert len(s.sheets) == 2
     assert build_xlsx(s)[:2] == b"PK"
+
+
+def test_other_demos_run_and_list_gaps() -> None:
+    from io import BytesIO
+
+    from openpyxl import load_workbook
+
+    from coreminer.plant.demo import grinding_request, pelletizing_request
+    from coreminer.plant.export import build_xlsx
+    from coreminer.plant.study import run_plant_study
+
+    g = run_plant_study(grinding_request())
+    assert g.energy.annual_kwh > 0
+    assert "moinho" in {e.tag for e in g.energy.items}
+    p = run_plant_study(pelletizing_request())
+    assert p.energy.annual_kwh == 0
+    assert set(p.missing_power) == {"retorno", "alimentador", "disco", "peneira"}
+    mem = load_workbook(BytesIO(build_xlsx(g)))["35 Memória de cálculo"]
+    assert mem["A2"].value == "Alimentação anual"
+    assert mem["C2"].value == g.request.criteria.annual_feed_t
