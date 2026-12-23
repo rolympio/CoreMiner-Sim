@@ -8,7 +8,7 @@ from coreminer.design.schema import Sourced
 from coreminer.plant.capex_adders import CapexAdder, apply_adders
 from coreminer.plant.costs import CapexLine, EquipmentPrice, capex_lines
 from coreminer.plant.criteria import DesignCriteria
-from coreminer.plant.datasheet import EquipmentDatasheet, bond_sheet
+from coreminer.plant.datasheet import EquipmentDatasheet, bond_sheet, process_sheet
 from coreminer.plant.energy import (
     EquipmentPower,
     PlantEnergy,
@@ -95,6 +95,7 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
     sim = simulate(req.project)
     equipment, missing_power = equipment_from_simulation(req.project, sim, req.drive_efficiency)
     sheets, extra, bond_notes = _bond_equipment(req)
+    sheets += _process_sheets(req, {s.tag for s in sheets}, equipment + extra)
     published = {e.tag for e in equipment}
     equipment += [e for e in extra if e.tag not in published]
     missing_power = [t for t in missing_power if t not in {e.tag for e in extra}]
@@ -196,3 +197,24 @@ def _bond_equipment(
             f"{tag}: potência por Bond (Wi {wi:g} kWh/t, informado) sobre a vazão simulada"
         )
     return sheets, powers, notes
+
+
+def _process_sheets(
+    req: PlantStudyRequest, done: set[str], powered: list[EquipmentPower]
+) -> list[EquipmentDatasheet]:
+    """Fichas de processo para os equipamentos que ainda não têm ficha de dimensionamento."""
+    _, _, _, result = _solve_with_units(req.project)
+    kw = {e.tag: e.absorbed_kw.value for e in powered}
+    out: list[EquipmentDatasheet] = []
+    for spec in req.project.units:
+        feeds = result.unit_inputs.get(spec.id, {}).values()
+        solids = sum(f.solids_total_tph for f in feeds)
+        if spec.id in done or solids <= 0:
+            continue
+        water = sum(f.water_tph for f in feeds)
+        out.append(
+            process_sheet(
+                spec.id, spec.type, solids, water, req.criteria.design_factor, kw.get(spec.id)
+            )
+        )
+    return out

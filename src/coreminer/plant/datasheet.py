@@ -140,3 +140,36 @@ def cyclone_battery_sheet(
             "dimensões de entrada, vórtice e ápice seguem proporções de hipótese (origem D)",
         ],
     )
+
+
+def process_sheet(
+    tag: str,
+    equipment_type: str,
+    feed_solids_tph: float,
+    feed_water_tph: float,
+    design_factor: float,
+    published_kw: float | None,
+) -> EquipmentDatasheet:
+    """Ficha para equipamento sem modelo de dimensionamento: só o que a simulação calculou.
+
+    Capacidade = vazão de sólidos simulada × fator de projeto. Não inventa diâmetro, área,
+    número de unidades nem modelo comercial: tudo isso fica para catálogo ou cotação.
+    """
+    return EquipmentDatasheet(
+        tag=tag,
+        kind=equipment_type,
+        function=f"operação do modelo {equipment_type}; água na alim. {feed_water_tph:.1f} t/h",
+        design_tph_total=feed_solids_tph * design_factor,
+        unit_capacity_tph=feed_solids_tph * design_factor,
+        operating_units=1,
+        standby_units=0,
+        absorbed_kw_per_unit=published_kw,
+        model_equation="resultado do modelo no simulador (sem dimensionamento físico)",
+        source=f"simulação CoreMiner-Sim, tipo {equipment_type}",
+        limitations=[
+            "dimensões, número de unidades e reserva não dimensionados: exigem critério de "
+            "projeto e catálogo do fabricante",
+            "capacidade = vazão simulada × fator de projeto, sem margem de equipamento",
+            "potência só aparece se o modelo a publica",
+        ],
+    )

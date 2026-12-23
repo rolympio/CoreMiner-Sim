@@ -52,3 +52,16 @@ def test_cyclone_sheet_from_existing_design() -> None:
     assert s.unit_capacity_tph == pytest.approx(feed.solids_total_tph / s.operating_units)
     assert "Plitt" in s.model_equation
     assert s.needs_vendor_confirmation
+
+
+def test_every_fed_unit_gets_a_sheet_without_invented_sizing() -> None:
+    from coreminer.plant.demo import grinding_request, pelletizing_request
+    from coreminer.plant.study import run_plant_study
+
+    for req in (grinding_request(), pelletizing_request()):
+        study = run_plant_study(req)
+        tags = {s.tag for s in study.sheets}
+        assert tags == {u.id for u in req.project.units}
+        for sheet in study.sheets:
+            assert sheet.commercial_models == []
+            assert sheet.needs_vendor_confirmation
