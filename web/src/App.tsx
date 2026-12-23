@@ -14,6 +14,7 @@ import { api } from './api/client';
 import * as history from './history';
 import { EquipmentIcon, grouped } from './icons';
 import { DesignStudio } from './DesignStudio';
+import { PlantStudio } from './PlantStudio';
 import { ImportDialog } from './ImportDialog';
 import { MappingDialog, type Mapping, type SheetView } from './MappingDialog';
 import { applyImport, fileToBase64, type ImportPreview } from './importData';
@@ -51,6 +52,7 @@ const OFFLINE = 'Núcleo indisponível. Inicie a API e recarregue a página.';
 const TABS = [
   ['sim', 'Process Simulation'],
   ['design', 'Circuit Design & Optimization'],
+  ['plant', 'Plant Economics'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -711,6 +713,15 @@ export function App() {
             setTab('sim');
           }}
         />
+      </section>
+      <section
+        role="tabpanel"
+        id="painel-plant"
+        aria-labelledby="aba-plant"
+        className="design-panel"
+        hidden={tab !== 'plant'}
+      >
+        <PlantStudio project={project} />
       </section>
       <div
         role="tabpanel"
