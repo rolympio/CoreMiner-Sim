@@ -122,6 +122,21 @@ def test_rejected_da_writes_do_not_touch_runtime(plant_session: PlantSession) ->
     assert plant.write_log() == []
 
 
+ESCAPED = "Indicator.ciclone.Cv%20no%20underflow%20%28%25%29.TRUE"
+
+
+def test_da_reads_percent_escaped_itemid_and_unknown_is_rejected(
+    plant_session: PlantSession,
+) -> None:
+    code, out = client("x64", "read", ESCAPED)
+    assert code == 0, out
+    assert "quality=192" in out
+    assert plant_session.plant.read(ESCAPED)[1].quality == "Good"
+    code, out = client("x64", "read", "Indicator.ciclone.nao%20existe.TRUE")
+    assert code == 2
+    assert "0xC0040007" in out
+
+
 def test_pause_freezes_time_and_da_reconnects(plant_session: PlantSession) -> None:
     runtime, plant = plant_session.runtime, plant_session.plant
     time.sleep(1.5)

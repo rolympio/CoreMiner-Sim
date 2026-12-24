@@ -223,3 +223,14 @@ def test_instrument_quantization_delay_and_absolute_noise() -> None:
     assert val(noisy, truth) == val(reference, truth)  # ruído jamais altera o balanço físico
     with pytest.raises(ValueError, match="negativos"):
         VirtualPlant(example_project(), faults={PV: InstrumentFault(quantum=-1)})
+
+
+def test_level_names_with_dots_and_accents_are_escaped_not_split() -> None:
+    from coreminer.virtual_plant.engine import token
+
+    assert token("moinho.1") == "moinho%2E1"  # o ponto é o delimitador de NodeId/ItemID
+    assert "." not in token("a.b.c")
+    plant = VirtualPlant(example_project())
+    ids = [t.id for t in plant.tag_list() if t.id.startswith("Indicator.")]
+    assert ids
+    assert all(i.split(".")[0] == "Indicator" and len(i.split(".")) == 4 for i in ids)
