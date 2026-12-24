@@ -77,6 +77,11 @@ magnetic_bank = "coreminer.equipments.plant:MagneticBank"
 flotation_lines = "coreminer.equipments.plant:FlotationLines"
 custom = "coreminer.equipments.custom:CustomSeparator"
 
+[project.optional-dependencies]
+opc = [
+    "asyncua==3.0.1",
+]
+
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
@@ -99,6 +104,10 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 strict = true
 files = ["src", "tests", "scripts"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["coreminer.virtual_plant.opc_ua", "test_virtual_plant_ua", "tests.test_virtual_plant_ua"]
+disable_error_code = ["attr-defined", "union-attr"]  # reexports sem tipos do asyncua
 
 [[tool.mypy.overrides]]
 module = ["webview"]  # só é instalado no Windows (pywebview)

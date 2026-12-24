@@ -8,16 +8,20 @@ permissions:
   contents: read
 jobs:
   core:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv sync --locked
+      - run: uv sync --locked --extra opc
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run mypy
       - run: uv run pytest
-      - run: uv export --locked --no-emit-project -o requirements.txt && uvx pip-audit -r requirements.txt --disable-pip
+      - run: uv export --locked --extra opc --no-emit-project -o requirements.txt && uvx pip-audit -r requirements.txt --disable-pip
   web:
     runs-on: ubuntu-latest
     defaults:
@@ -49,7 +53,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci --prefix web
       - run: npm run build --prefix web
-      - run: uv sync --locked
+      - run: uv sync --locked --extra opc
       - run: uv run pyinstaller coreminer.spec --noconfirm
       - run: uv run python scripts/third_party_licenses.py dist/CoreMinerSim
       - run: uv run python scripts/smoke_exe.py dist/CoreMinerSim/CoreMinerSim.exe
