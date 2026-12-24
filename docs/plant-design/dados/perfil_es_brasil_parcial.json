@@ -1,0 +1,127 @@
+{
+  "name": "es-brasil-parcial",
+  "location": "Brasil, Espírito Santo",
+  "currency": "BRL",
+  "description": "Perfil parcial: só fatores de CAPEX adicional (benchmark canadense de 2012, Iron Hills) e incerteza AACE classe 5, fornecidos pelo usuário e não verificados nas fontes originais. Não contém tarifa, salários nem preços locais.",
+  "installation_in_adders": true,
+  "defaults": {
+    "capex_adders": [
+      {
+        "name": "Instalacao mecanica",
+        "category": "outros",
+        "basis": "pct_equipamentos",
+        "amount": 0.3,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 10/01/2012, Tabela 21-2, p. 176.",
+        "base_date": "2012-01"
+      },
+      {
+        "name": "Frete",
+        "category": "outros",
+        "basis": "pct_equipamentos",
+        "amount": 0.05,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 10/01/2012, Tabela 21-2, p. 176.",
+        "base_date": "2012-01"
+      },
+      {
+        "name": "Obras civis e estruturas",
+        "category": "civil",
+        "basis": "pct_equipamentos",
+        "amount": 0.6,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 10/01/2012, Tabela 21-2, p. 176.",
+        "base_date": "2012-01"
+      },
+      {
+        "name": "Tubulacoes",
+        "category": "outros",
+        "basis": "pct_equipamentos",
+        "amount": 0.15,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 10/01/2012, Tabela 21-2, p. 176.",
+        "base_date": "2012-01"
+      },
+      {
+        "name": "Instalacoes eletricas",
+        "category": "eletrica",
+        "basis": "pct_equipamentos",
+        "amount": 0.2,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 10/01/2012, Tabela 21-2, p. 176.",
+        "base_date": "2012-01"
+      },
+      {
+        "name": "Instrumentacao",
+        "category": "instrumentacao",
+        "basis": "pct_equipamentos",
+        "amount": 0.08,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 10/01/2012, Tabela 21-2, p. 176.",
+        "base_date": "2012-01"
+      },
+      {
+        "name": "Automacao e controle",
+        "category": "instrumentacao",
+        "basis": "pct_equipamentos",
+        "amount": 0.05,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 10/01/2012, Tabela 21-2, p. 176.",
+        "base_date": "2012-01"
+      },
+      {
+        "name": "Servicos auxiliares",
+        "category": "outros",
+        "basis": "pct_equipamentos",
+        "amount": 0.05,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 10/01/2012, Tabela 21-2, p. 176.",
+        "base_date": "2012-01"
+      },
+      {
+        "name": "Custos indiretos",
+        "category": "indiretos",
+        "basis": "pct_equipamentos",
+        "amount": 0.62,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 2012, p. 176. Normalizacao: 0.25 x 2.48 = 0.62.",
+        "base_date": "2012-01"
+      },
+      {
+        "name": "Contingencia",
+        "category": "contingencia",
+        "basis": "pct_equipamentos",
+        "amount": 0.62,
+        "currency": "BRL",
+        "level": "5-benchmark",
+        "source": "BBA. Iron Hills Scoping Study, NI 43-101, 2012, p. 176. Normalizacao: 0.20 x (2.48 + 0.62) = 0.62.",
+        "base_date": "2012-01"
+      }
+    ],
+    "capex_uncertainty": {
+      "aace_class": 5,
+      "low_fraction": -0.5,
+      "high_fraction": 1.0,
+      "source": "AACE International RP 47R-11, revisao 07/08/2020, Tabela 1, p. 5. Limites externos tipicos da Classe 5."
+    }
+  },
+  "pending": [
+    "tarifa A4 EDP-ES (energia e demanda, RH ANEEL 3.600)",
+    "tributos efetivos (ICMS, PIS, COFINS)",
+    "salários por cargo e convenção coletiva",
+    "escala de turnos",
+    "preços de equipamentos dimensionados para a planta",
+    "preços industriais de insumos",
+    "manutenção como fração do CAPEX",
+    "câmbio (PTAX) e índice de custo atual"
+  ]
+}

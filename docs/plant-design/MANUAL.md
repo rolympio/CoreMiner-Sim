@@ -41,3 +41,17 @@ insumos e manutenção · 25 Incerteza CAPEX · 34 Premissas · 35 Memória de c
 - Não há catálogo de normas, perfil regional pré-carregado nem otimização técnico-econômica; a aba
   "Plant Economics" da interface cobre vazão, horas, eficiência, moeda e um campo JSON para os demais campos (preços, tarifa, pessoal, OPEX, CAPEX adicional, incerteza).
 - Referências completas de Bond e Plitt ainda a completar (ver `FONTES.md`).
+
+## Perfil regional
+Um perfil é um arquivo JSON (`plant/profile.py`, `RegionalProfile`) com `name`, `location`,
+`currency`, `defaults` (tarifa, preço de energia, preços, pessoal, OPEX, CAPEX adicional,
+incerteza, fator de instalação, eficiência) e `pending` (o que ainda falta). Uso:
+`apply_profile(load_profile(caminho), corpo)` devolve o corpo da requisição com os padrões do perfil.
+
+- Cada chave informada na requisição, mesmo vazia (`[]`), substitui a do perfil por inteiro.
+  Um dump completo de `PlantStudyRequest` traz chaves vazias: remova as que devem vir do perfil.
+- Tarifa e preço único de energia são excludentes: informar um deles descarta os dois do perfil.
+- Moeda diferente da do perfil é recusada (informe o câmbio).
+- `installation_in_adders: true` recusa `installation_factor > 0` (evita contar a instalação duas vezes).
+- Perfil incluído: `dados/perfil_es_brasil_parcial.json` (só fatores de CAPEX do benchmark Iron
+  Hills 2012 e incerteza AACE classe 5; sem tarifa, salários nem preços locais; lista o que falta).
