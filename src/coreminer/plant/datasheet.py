@@ -9,7 +9,8 @@ from coreminer.stream import Stream
 
 BOND_SOURCE = (
     "Lei de Bond (terceira teoria da cominuição), como implementada em "
-    "coreminer.design.energy.bond_specific_energy_kwh_t; referência bibliográfica a completar"
+    "coreminer.design.energy.bond_specific_energy_kwh_t. BOND, F. C. The Third Theory of "
+    "Comminution. Transactions AIME, v. 193, p. 484-494, 1952 (referência informada pelo usuário)"
 )
 
 
@@ -133,7 +134,8 @@ def cyclone_battery_sheet(
             f"ΔP = {d.pressure_kpa:.1f} kPa; d50c = {d.d50c_um:.1f} µm"
         ),
         source="Correlações empíricas de Plitt, como implementadas em coreminer.equipments."
-        "cyclones.PlittCyclone; referência bibliográfica a completar",
+        "cyclones.PlittCyclone. PLITT, L. R. A Mathematical Model of the Hydrocyclone Classifier. "
+        "CIM Bulletin, v. 69, n. 776, p. 114-123, 1976 (referência informada pelo usuário)",
         limitations=[
             *d.warnings,
             "não prevê eficiência de partição completa nem roping",

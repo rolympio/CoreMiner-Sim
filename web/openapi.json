@@ -760,6 +760,58 @@
         }
       }
     },
+    "/api/plant/compare": {
+      "post": {
+        "summary": "Plant Compare",
+        "operationId": "plantCompare",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VariantResult"
+                  },
+                  "type": "array",
+                  "title": "Response Plantcompare"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/plant/study/xlsx": {
       "post": {
         "summary": "Plant Study Xlsx",
@@ -1683,6 +1735,39 @@
           "source"
         ],
         "title": "CapexUncertainty"
+      },
+      "CompareRequest": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/PlantStudyRequest"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/Variant"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Variants"
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "kwh_per_t",
+              "opex_per_t",
+              "capex_total"
+            ],
+            "title": "Metric",
+            "default": "kwh_per_t"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base",
+          "variants"
+        ],
+        "title": "CompareRequest"
       },
       "ConcentrationRequest": {
         "properties": {
@@ -2942,6 +3027,25 @@
             "type": "boolean",
             "title": "Dropout",
             "default": false
+          },
+          "noise_abs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Noise Abs",
+            "default": 0.0
+          },
+          "quantum": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Quantum",
+            "default": 0.0
+          },
+          "delay_s": {
+            "type": "number",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Delay S",
+            "default": 0.0
           }
         },
         "additionalProperties": false,
@@ -3639,6 +3743,16 @@
               }
             ]
           },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegionalProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "study_name": {
             "type": "string",
             "title": "Study Name",
@@ -3871,6 +3985,58 @@
           "feeds"
         ],
         "title": "Project"
+      },
+      "RegionalProfile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Location"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "installation_in_adders": {
+            "type": "boolean",
+            "title": "Installation In Adders",
+            "default": false
+          },
+          "defaults": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Defaults",
+            "default": {}
+          },
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "location",
+          "currency"
+        ],
+        "title": "RegionalProfile"
       },
       "RejectedCandidate": {
         "properties": {
@@ -4468,6 +4634,70 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Variant": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "overrides": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Overrides",
+            "default": {}
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "Variant"
+      },
+      "VariantResult": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kwh_per_t": {
+            "type": "number",
+            "title": "Kwh Per T"
+          },
+          "annual_kwh": {
+            "type": "number",
+            "title": "Annual Kwh"
+          },
+          "capex_total": {
+            "type": "number",
+            "title": "Capex Total"
+          },
+          "opex_per_t": {
+            "type": "number",
+            "title": "Opex Per T"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kwh_per_t",
+          "annual_kwh",
+          "capex_total",
+          "opex_per_t",
+          "value",
+          "rank"
+        ],
+        "title": "VariantResult"
       },
       "VirtualPlantConfig": {
         "properties": {

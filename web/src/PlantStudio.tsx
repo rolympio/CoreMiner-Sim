@@ -10,6 +10,19 @@ type PlantRequest = components['schemas']['PlantStudyRequest'];
 const OFFLINE = 'Núcleo indisponível. Inicie a API e tente de novo.';
 const POSITIVE = 'Informe um número maior que zero.';
 
+const TARIFF_FIELDS = [
+  ['energy_peak_per_kwh', 'Energia na ponta (moeda/kWh)'],
+  ['energy_offpeak_per_kwh', 'Energia fora de ponta (moeda/kWh)'],
+  ['demand_peak_per_kw_month', 'Demanda na ponta (moeda/kW·mês)'],
+  ['demand_offpeak_per_kw_month', 'Demanda fora de ponta (moeda/kW·mês)'],
+  ['peak_share_of_energy', 'Fração dos kWh na ponta (0–1)'],
+  ['tax_rate', 'Tributos por dentro (0 a menos de 1)'],
+  ['source', 'Fonte da tarifa'],
+  ['base_date', 'Data-base (AAAA-MM)'],
+] as const;
+type TariffKey = (typeof TARIFF_FIELDS)[number][0];
+const TEXT_FIELDS = new Set<TariffKey>(['source', 'base_date']);
+
 /** Estudo conceitual de planta sobre o circuito aberto: energia, CAPEX e OPEX de energia. */
 export function PlantStudio({ project }: { project: Project }) {
   const [tph, setTph] = useState('500');
@@ -18,6 +31,16 @@ export function PlantStudio({ project }: { project: Project }) {
   const [currency, setCurrency] = useState('BRL');
   const [study, setStudy] = useState<PlantStudy | null>(null);
   const [extra, setExtra] = useState('');
+  const [tariff, setTariff] = useState<Record<TariffKey, string>>({
+    energy_peak_per_kwh: '',
+    energy_offpeak_per_kwh: '',
+    demand_peak_per_kw_month: '',
+    demand_offpeak_per_kw_month: '',
+    peak_share_of_energy: '',
+    tax_rate: '',
+    source: '',
+    base_date: '',
+  });
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -41,8 +64,28 @@ export function PlantStudio({ project }: { project: Project }) {
         return null;
       }
     }
+    const filled = TARIFF_FIELDS.filter(([key]) => tariff[key].trim() !== '');
+    if (filled.length > 0 && filled.length < TARIFF_FIELDS.length) {
+      setMessage('Tarifa: preencha todos os campos ou nenhum.');
+      return null;
+    }
+    const tariffBody =
+      filled.length === 0
+        ? {}
+        : {
+            tariff: {
+              currency: currency.toUpperCase(),
+              ...Object.fromEntries(
+                TARIFF_FIELDS.map(([key]) => [
+                  key,
+                  TEXT_FIELDS.has(key) ? tariff[key].trim() : Number(tariff[key]),
+                ]),
+              ),
+            },
+          };
     return {
       ...more,
+      ...tariffBody,
       project,
       criteria: {
         nominal_tph: { value: nominal, origin: 'D' },
@@ -153,6 +196,20 @@ export function PlantStudio({ project }: { project: Project }) {
           />
         </label>
       </div>
+      <fieldset>
+        <legend>Tarifa de energia (opcional; prevalece sobre o JSON)</legend>
+        {TARIFF_FIELDS.map(([key, label]) => (
+          <label key={key}>
+            {label}
+            <input
+              value={tariff[key]}
+              onChange={(e) => {
+                setTariff({ ...tariff, [key]: e.target.value });
+              }}
+            />
+          </label>
+        ))}
+      </fieldset>
       <label>
         Campos adicionais (JSON): prices, tariff, personnel, opex_items, capex_adders,
         capex_uncertainty, bond_wi_kwh_t, installation_factor

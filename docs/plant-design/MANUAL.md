@@ -8,6 +8,8 @@ nível de preço (1 cotação · 2 preço público · 3 histórico indexado · 4
 ## Como usar
 - API: `POST /api/plant/study` (JSON), `POST /api/plant/study/xlsx` (planilha), `GET /api/plant/prompt`
   (prompt da aba 39 para atualizar custos com uma IA externa).
+- Aba web "Plant Economics": campos de vazão, horas, eficiência, moeda, tarifa de energia (todos os 8 campos ou nenhum) e JSON para o restante (perfil, pessoal, OPEX etc.).
+- Comparar variantes: `POST /api/plant/compare` (ou `compare_variants`): base + lista de variantes com `overrides` (chave inteira substitui) e métrica `kwh_per_t`, `opex_per_t` ou `capex_total`. O ranking vale só para os valores informados.
 - Em Python: `run_plant_study(PlantStudyRequest(...))` e `build_xlsx(study)`.
 - Exemplos prontos em `coreminer.plant.demo`: `didactic_request()` (500 t/h, minério de ferro),
   `grinding_request()` (moagem + ciclone) e `pelletizing_request()` (sem potência publicada).
@@ -41,3 +43,18 @@ insumos e manutenção · 25 Incerteza CAPEX · 34 Premissas · 35 Memória de c
 - Não há catálogo de normas, perfil regional pré-carregado nem otimização técnico-econômica; a aba
   "Plant Economics" da interface cobre vazão, horas, eficiência, moeda e um campo JSON para os demais campos (preços, tarifa, pessoal, OPEX, CAPEX adicional, incerteza).
 - Referências completas de Bond e Plitt ainda a completar (ver `FONTES.md`).
+
+## Perfil regional
+Um perfil é um arquivo JSON (`plant/profile.py`, `RegionalProfile`) com `name`, `location`,
+`currency`, `defaults` (tarifa, preço de energia, preços, pessoal, OPEX, CAPEX adicional,
+incerteza, fator de instalação, eficiência) e `pending` (o que ainda falta). Uso:
+`apply_profile(load_profile(caminho), corpo)` devolve o corpo da requisição com os padrões do perfil.
+
+- Cada chave informada na requisição, mesmo vazia (`[]`), substitui a do perfil por inteiro.
+  Um dump completo de `PlantStudyRequest` traz chaves vazias: remova as que devem vir do perfil.
+- Tarifa e preço único de energia são excludentes: informar um deles descarta os dois do perfil.
+- Moeda diferente da do perfil é recusada (informe o câmbio).
+- `installation_in_adders: true` recusa `installation_factor > 0` (evita contar a instalação duas vezes).
+- Perfil dentro da requisição: `{"profile": {...}}` (API ou campo JSON da aba) aplica os padrões e lista as pendências nas notas.
+- Perfil incluído: `dados/perfil_es_brasil_parcial.json` (só fatores de CAPEX do benchmark Iron
+  Hills 2012 e incerteza AACE classe 5; sem tarifa, salários nem preços locais; lista o que falta).
