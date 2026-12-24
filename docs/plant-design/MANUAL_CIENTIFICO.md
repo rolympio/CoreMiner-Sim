@@ -18,7 +18,7 @@ Caso didático do prompt: F = 500, f = 45 %, c = 65 %, R = 85 % → 294,23 t/h; 
 - Potência elétrica = potência absorvida ÷ eficiência do acionamento (hipótese do usuário).
 - Energia anual = potência elétrica × horas efetivas; equipamento reserva fica fora.
 - Demanda simultânea = soma das potências elétricas dos equipamentos em operação.
-- Comunição pela lei de Bond: W = 10·Wi·(1/√P80 − 1/√F80) kWh/t (tamanhos em µm); potência = W ×
+- Cominuição pela lei de Bond: W = 10·Wi·(1/√P80 − 1/√F80) kWh/t (tamanhos em µm); potência = W ×
   vazão. Sem correções de eficiência (Rowland). Referência informada pelo usuário: Bond, F. C.,
   Trans. AIME, v. 193, p. 484-494, 1952.
 - Hidrociclones: correlações de Plitt como implementadas em `coreminer.design.cyclone`.
