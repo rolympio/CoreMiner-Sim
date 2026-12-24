@@ -165,6 +165,11 @@ namespace CoreMiner.OpcDa
 
         public void MarkAllBad(EnumQuality quality)
         {
+            lock (_gate) MarkAllBadLocked(quality);
+        }
+
+        private void MarkAllBadLocked(EnumQuality quality)
+        {
             var elements = new List<DaAddressSpaceElement>();
             var values = new List<ValueQT>();
             foreach (KeyValuePair<string, PlantElement> kv in _elements)
@@ -194,7 +199,9 @@ namespace CoreMiner.OpcDa
                 if (outcome.Ok)
                 {
                     // leitura imediata após a escrita deve ver o novo valor (sem esperar o ciclo de 100 ms)
-                    if (_instance != null) _instance.Publish(_bridge.Snapshot());
+                    // falha na publicação NÃO desfaz a escrita aplicada: o próximo ciclo republica
+                    try { if (_instance != null) _instance.Publish(_bridge.Snapshot()); }
+                    catch (Exception) { }
                     return EnumResultCode.S_OK;
                 }
                 if (outcome.Status == 403) return EnumResultCode.E_BADRIGHTS;

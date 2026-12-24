@@ -73,6 +73,9 @@ def find_da_exe() -> Path | None:
     candidates = [os.environ.get(DA_EXE_ENV, "")]
     here = Path(sys.executable).resolve().parent
     candidates += [str(here / "CoreMiner.OpcDa.exe"), str(here / "opcda" / "CoreMiner.OpcDa.exe")]
+    program_files = os.environ.get("PROGRAMW6432") or os.environ.get("PROGRAMFILES", "")
+    if program_files:
+        candidates.append(str(Path(program_files) / "CoreMiner" / "opcda" / "CoreMiner.OpcDa.exe"))
     for candidate in candidates:
         if candidate and Path(candidate).is_file():
             return Path(candidate).resolve()

@@ -3,6 +3,10 @@
 // Código original; usa a API do Softing OPC Classic SDK (MIT, ver THIRD_PARTY_NOTICES_VIRTUAL_PLANT.md).
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Threading;
 using Softing.OPCToolbox;
 using Softing.OPCToolbox.Server;
@@ -43,6 +47,8 @@ namespace CoreMiner.OpcDa
             app.AddressSpaceDelimiter = '.'; // igual ao delimitador dos IDs de tag do runtime
             app.PropertyDelimiter = '#';
             app.ShutdownRequest += delegate { Stopped.Set(); return 0; };
+            // DCOM: padrões do toolkit (auth CONNECT, imp IDENTIFY) sobre os padrões de MÁQUINA do Windows.
+            // O produto NÃO endurece nem relaxa o DCOM; acesso remoto depende da configuração da máquina (ver ADR-004).
 
             var creator = new PlantCreator();
             int result = app.Initialize(creator);
@@ -85,19 +91,20 @@ namespace CoreMiner.OpcDa
             Console.WriteLine("COREMINER_DA_READY");
             Console.Out.Flush();
 
-            int failures = 0;
+            DateTime? downSince = null;
             while (!Stopped.WaitOne(100))
             {
                 try
                 {
                     ns.Publish(bridge.Snapshot());
-                    failures = 0;
+                    downSince = null;
                 }
                 catch (Exception)
                 {
-                    // IPC indisponível: tags viram BAD_COMM_FAILURE; sessão encerrada => sai
+                    // IPC indisponível: tags viram BAD_NOT_CONNECTED; sessão encerrada por mais de 3 s => sai
                     ns.MarkAllBad(EnumQuality.BAD_NOT_CONNECTED);
-                    if (++failures >= 30) break;
+                    if (downSince == null) downSince = DateTime.UtcNow;
+                    else if ((DateTime.UtcNow - downSince.Value).TotalSeconds >= 3) break;
                 }
             }
 

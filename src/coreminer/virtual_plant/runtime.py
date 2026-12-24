@@ -48,12 +48,24 @@ class Runtime:
             period = self.plant.settings.step_s / self._speed
             started = monotonic()
             try:
-                self.plant.step()
+                with self._lock:  # atomico com reset()/step_once()
+                    if not self.running.is_set():
+                        continue
+                    self.plant.step()
             except RuntimeError:
                 self.running.clear()  # falha do solver: tempo congelado, tags Bad
                 continue
-            if self.on_step is not None:
-                self.on_step()
+            except Exception as exc:
+                self.running.clear()
+                self.plant.freeze(f"Falha inesperada no relógio: {exc}")
+                continue
+            try:
+                if self.on_step is not None:
+                    self.on_step()
+            except Exception as exc:
+                self.running.clear()
+                self.plant.freeze(f"Falha na amostragem: {exc}")
+                continue
             duration = monotonic() - started
             self.max_step_ms = max(self.max_step_ms, duration * 1000)
             if duration > period:
@@ -69,9 +81,10 @@ class Runtime:
         self.running.clear()
 
     def step_once(self) -> None:
-        if self.running.is_set():
-            raise ValueError("Pause antes de avançar um passo")
-        self.plant.step()
+        with self._lock:
+            if self.running.is_set():
+                raise ValueError("Pause antes de avançar um passo")
+            self.plant.step()
         if self.on_step is not None:
             self.on_step()
 

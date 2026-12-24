@@ -26,8 +26,11 @@ if ($Client) {
   $session = Start-Process uv -ArgumentList 'run', 'python', '-m', 'coreminer.virtual_plant', '--protocol', 'da', '--noise', '0' -PassThru -WorkingDirectory $root -RedirectStandardOutput (Join-Path $tmp 'vp-session.out') -RedirectStandardError (Join-Path $tmp 'vp-session.err')
   try {
     $deadline = (Get-Date).AddSeconds(90)
-    while ((Get-Date) -lt $deadline -and -not (Select-String -Path (Join-Path $tmp 'vp-session.out') -Pattern 'READY' -Quiet -ErrorAction SilentlyContinue)) { Start-Sleep 1 }
+    $ready = $false
+    while ((Get-Date) -lt $deadline -and -not $ready) { Start-Sleep 1; $ready = (Select-String -Path (Join-Path $tmp 'vp-session.out') -Pattern 'READY' -Quiet -ErrorAction SilentlyContinue) }
+    Assert $ready 'sessão da planta virtual ficou pronta'
     $out = & $Client scenario
+    Assert ($LASTEXITCODE -eq 0) "cliente DA retornou $LASTEXITCODE"
     $out | ForEach-Object { Write-Host $_ }
     Assert (-not ($out -match 'FAIL')) 'cenário DA do cliente independente sem falhas (instalação via MSI)'
   } finally { Stop-Process -Id $session.Id -Force -ErrorAction SilentlyContinue; Get-Process CoreMiner.OpcDa -ErrorAction SilentlyContinue | Stop-Process -Force }

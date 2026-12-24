@@ -57,9 +57,13 @@ class PlantValueError(ValueError):
 def finite(value: object) -> float:
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise PlantValueError("Esperado número finito", "type")
-    if not isfinite(value):
+    try:
+        number = float(value)
+    except OverflowError:  # inteiro gigante (ex.: 10**400)
+        raise PlantValueError("Esperado número finito", "range") from None
+    if not isfinite(number):
         raise PlantValueError("Esperado número finito", "range")
-    return float(value)
+    return number
 
 
 @dataclass(frozen=True)
@@ -252,20 +256,24 @@ class VirtualPlant:
             tag = self._tags.get(event.tag)
             if tag is None or not tag.writable:
                 raise ValueError(f"Evento agendado para tag não gravável: {event.tag}")
+            if tag.low is None or tag.high is None or not tag.low <= event.value <= tag.high:
+                raise ValueError(f"Evento agendado fora dos limites de {event.tag}")
+        self._publish(self._last_result, initial=True)
         for key, fault in self._faults.items():
             if not key.endswith(".PV"):
                 raise ValueError(f"Falha de instrumento só se aplica a .PV: {key}")
+            if key not in self._tags:
+                raise ValueError(f"Falha de instrumento para PV inexistente: {key}")
             if min(fault.noise_abs, fault.quantum, fault.delay_s) < 0:
                 raise ValueError(f"Parâmetros de instrumento negativos: {key}")
-        self._publish(self._last_result, initial=True)
 
     def reset(self) -> None:
         """Volta ao estado inicial do projeto (também recupera de falha do solver)."""
         with self._lock:
-            log = self._frozen.log
+            log, revision = self._frozen.log, self._frozen.revision
             self._init_state()
             self._frozen.log = log
-            self._frozen.revision += 1
+            self._frozen.revision = revision + 1  # monotônica: UA/DA republicam o estado resetado
 
     @staticmethod
     def _solve(project: Project) -> SimulationResult:
@@ -407,7 +415,11 @@ class VirtualPlant:
                 raise RuntimeError(self._frozen.error)
             while self._pending and self._pending[0].at_s <= self.time_s:
                 event = self._pending.pop(0)
-                self.write(event.tag, event.value, source="schedule")
+                try:
+                    self.write(event.tag, event.value, source="schedule")
+                except (ValueError, PermissionError) as exc:
+                    self.freeze(f"Evento agendado recusado ({event.tag}): {exc}")
+                    raise RuntimeError(self._frozen.error) from exc
             project = self._project.model_copy(deep=True)
             effective: list[float] = []
             for control in self._controls:
@@ -433,18 +445,22 @@ class VirtualPlant:
             try:
                 result = self._solve(project)
             except Exception as exc:
-                self._frozen.error = str(exc)
-                for tag, sample in list(self._samples.items()):
-                    self._samples[tag] = Sample(
-                        sample.value, BAD, sample.timestamp, sample.sim_time_s
-                    )
-                self._frozen.revision += 1
+                self.freeze(str(exc))
                 raise RuntimeError(f"Solver: {exc}") from exc
             self._frozen.time_s += self.settings.step_s
             for control, value in zip(self._controls, effective, strict=True):
                 control.actual = value
             self._last_result = result
             self._publish(result)
+
+    def freeze(self, reason: str) -> None:
+        """Falha explícita: congela o tempo, marca todas as tags Bad e exige ``reset``."""
+        with self._lock:
+            if self._frozen.error is None:
+                self._frozen.error = reason
+            for tag, sample in list(self._samples.items()):
+                self._samples[tag] = Sample(sample.value, BAD, sample.timestamp, sample.sim_time_s)
+            self._frozen.revision += 1
 
     def tag_list(self) -> list[Tag]:
         with self._lock:

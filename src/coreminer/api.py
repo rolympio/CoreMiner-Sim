@@ -2,7 +2,8 @@
 
 import base64
 import os
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from importlib.metadata import version
 from typing import Annotated, Any, Literal
 from urllib.parse import urlparse
@@ -69,7 +70,15 @@ def _is_allowed_origin(origin: str) -> bool:
 
 
 init_models_dir_from_env()
-app = FastAPI(title="CoreMiner Sim", version=version("coreminer"))
+
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    SERVICE.shutdown()  # derruba UA, DA e IPC da planta virtual sem processos/portas órfãos
+
+
+app = FastAPI(title="CoreMiner Sim", version=version("coreminer"), lifespan=_lifespan)
 _allowed_hosts = [
     h.strip()
     for h in os.environ.get("COREMINER_ALLOWED_HOSTS", "127.0.0.1,localhost,[::1]").split(",")

@@ -31,7 +31,7 @@ cliente DA no lugar de servidor, gateway UA→DA, XML-DA, nem REST rotulado de O
    (`BadNotWritable/BadOutOfRange/BadTypeMismatch`), nunca Good para valor recusado. O ponto de extensão
    é a subclasse de `AttributeService.write` (API interna do asyncua; fixada na versão e coberta por teste).
    Endpoint `opc.tcp://127.0.0.1:<porta>/CoreMiner/VirtualPlant`, namespace `urn:coreminer:virtual-plant:1`,
-   NodeIds string = tag id, `EngineeringUnits`/`EURange` publicados.
+   NodeIds string = tag id, `EngineeringUnits`/`EURange` publicados. Dropout de instrumento ⇒ `BadSensorFailure`; falha do solver ⇒ `BadDeviceFailure`.
 4. **OPC DA nativo:** servidor COM **out-of-process** (`CoreMiner.OpcDa.exe`, .NET Framework 4.8, **x64**)
    sobre o *Softing OPC Classic SDK* (MIT, commit pinado `08f4b3e968acfce4b775299741cef1819e24fda1`;
    SDK em fim de vida desde 2022 — risco aceito e documentado). CLSID próprio
@@ -56,7 +56,7 @@ cliente DA no lugar de servidor, gateway UA→DA, XML-DA, nem REST rotulado de O
    Windows; nenhum redistribuível VC++ é necessário. O wrapper .NET exige .NET Framework 4.8 (presente no Windows 10/11).
 8. **Segurança.** Laboratório local por padrão; UA e IPC só em loopback — `host` fora de loopback é **recusado
    no código** até revisão do mantenedor (SignAndEncrypt, certificados/trust list, autenticação, ACL, DCOM
-   mínimo). Nenhuma regra de firewall, DCOM ou política Windows é alterada. Registro COM de teste é **por
+   mínimo). Nenhuma regra de firewall, DCOM ou política Windows é alterada. **Importante (revisão independente):** isso significa que o DCOM do servidor DA **herda os padrões de máquina do Windows** (auth CONNECT, impersonation IDENTIFY, permissões padrão); o produto **não** o restringe a acesso local. Uma tentativa de restringir via `CoInitializeSecurity` com SD local-only foi descartada (retornou `0x80070551` em todas as variantes testadas) e **não** está implementada. Antes de qualquer uso fora de uma máquina isolada: verificar `dcomcnfg` (permissões de acesso/ativação padrão), o firewall (porta 135/RPC dinâmico) e `netstat`. O IPC e o UA, esses sim, são loopback. Registro COM de teste é **por
    usuário (HKCU)**; registro de máquina (HKLM) só pelo instalador, por ação explícita.
 9. **Configuração.** `VirtualPlantConfig` (Pydantic, `extra="forbid"`, `format_version` próprio = 1),
    separada do `Project` (formato 1 intocado), salva/carregada pela UI como JSON.

@@ -175,7 +175,11 @@ class PlantService:
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow(["# PLANTA VIRTUAL / SIMULADO — " + WARNING])
         if history:
-            names = tags or [row["id"] for row in session.plant.snapshot()["tags"]]
+            known = {row["id"] for row in session.plant.snapshot()["tags"]}
+            names = tags or sorted(known)
+            unknown = [n for n in names if n not in known]
+            if unknown:
+                raise ValueError(f"Tags desconhecidas: {unknown[:3]}")
             writer.writerow(["sim_time_s", *names])
             with self._lock:
                 window = list(self._history)

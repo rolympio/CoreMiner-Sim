@@ -52,6 +52,10 @@ namespace CoreMiner.OpcDa
                 var doc = (Dictionary<string, object>)Json.DeserializeObject(File.ReadAllText(path, Encoding.UTF8));
                 url = (string)doc["url"];
                 token = (string)doc["token"];
+                // arquivo obsoleto (sessão que caiu): o processo dono precisa estar vivo
+                int pid = Convert.ToInt32(doc["pid"]);
+                try { System.Diagnostics.Process.GetProcessById(pid); }
+                catch (ArgumentException) { throw new InvalidOperationException("sessão obsoleta (processo " + pid + " não existe)"); }
             }
             var bridge = new PlantBridge(url, token);
             bridge.Snapshot(); // falha cedo e de forma explícita se o runtime não responde

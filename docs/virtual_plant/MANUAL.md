@@ -44,7 +44,7 @@ uv run python -m coreminer.virtual_plant --protocol both --ua-port 4840 --speed 
 
 ## 4. Modelo de tags
 
-IDs estáveis, níveis separados por `.` (um `.` dentro de um nome vira `%2E`):
+IDs estáveis, níveis separados por `.`. Os nomes de cada nível são **codificados em percentual** (RFC 3986): espaços, acentos, parênteses, `%` e o próprio `.` viram `%XX` (ex.: `Cv%20no%20underflow%20%28%25%29`; `moinho.1` vira `moinho%2E1`):
 
 | Padrão | Acesso | Significado |
 |---|---|---|
@@ -78,7 +78,7 @@ fe_percent, sio2_percent, fe_recovery_percent`.
 | tipo errado (texto) | `BadTypeMismatch` | `OPC_E_BADTYPE` ou `DISP_E_TYPEMISMATCH` (0x80020005) |
 | tag inexistente | `BadNodeIdUnknown` | `OPC_E_UNKNOWNITEMID` (0xC0040007) |
 | falha do solver | `BadDeviceFailure` (leitura) | qualidade `BAD_DEVICE_FAILURE` |
-| instrumento em *dropout* | `BadNoData` | qualidade `BAD_SENSOR_FAILURE` |
+| instrumento em *dropout* | `BadSensorFailure` | qualidade `BAD_SENSOR_FAILURE` |
 | IPC/sessão perdida | — | qualidade `BAD_NOT_CONNECTED` e o servidor DA encerra |
 
 Política de escrita: **último comando vence**, validado na fonte única e auditado (origem `ui|ua|da|schedule`).
@@ -108,7 +108,7 @@ Política de escrita: **último comando vence**, validado na fonte única e audi
 | Cliente x86 não conecta | o pacote deve conter o proxy/stub **x86** (MSI x86-x64) |
 | `BadDeviceFailure` em todas as tags | o solver falhou: veja o erro na aba, corrija e **Resetar** |
 | Porta UA ocupada | outra instância/aplicativo; mude a porta na configuração |
-| UA/DA exposto na rede | **não suportado** sem revisão de segurança (recusado por código) |
+| UA/DA exposto na rede | UA/IPC: **recusado por código** (loopback). DA: o DCOM usa os padrões de máquina do Windows (não endurecido pelo produto) — use apenas em máquina isolada e revise `dcomcnfg`/firewall |
 
 Remover o registro por usuário: `powershell -File native\opcda\register-user.ps1 -Exe <exe> -Unregister`.
 

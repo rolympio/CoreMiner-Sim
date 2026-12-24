@@ -1,7 +1,8 @@
 """IPC local (não é OPC) entre o runtime e o servidor OPC DA nativo (processo COM do CoreMiner).
 
 Contrato v1: HTTP em 127.0.0.1, porta efêmera, ``Authorization: Bearer <token>`` aleatório por
-sessão, entregue ao processo auxiliar só por variável de ambiente. O token nunca é servido em
+sessão, entregue ao processo auxiliar por variável de ambiente (ou, na ativação COM por um
+cliente DA, pelo arquivo ``ipc.json`` do usuário, validado por PID). O token nunca é servido em
 páginas, nem registrado em log. O DA lê/escreve o runtime diretamente — nunca consulta o UA.
 Rotas: GET /v1/snapshot, POST /v1/write {"id","value"}, GET /v1/status.
 """
@@ -24,6 +25,8 @@ MAX_BODY = 4096
 
 def _handler(runtime: Runtime, secret: str) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
+        timeout = 5  # cliente local que abre a conexão e não envia nada não prende a thread
+
         def log_message(self, format: str, *args: Any) -> None:
             return  # não registrar token nem valores de processo
 

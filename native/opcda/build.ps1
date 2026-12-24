@@ -29,8 +29,8 @@ Write-Host "Toolset: $Toolset"
 
 $sdk = Join-Path $b 'sdk'
 if (-not (Test-Path $sdk)) {
-  git config --global core.longpaths true
-  git clone https://github.com/SoftingIndustrial/OPC-Classic-SDK $sdk
+  git clone -c core.longpaths=true https://github.com/SoftingIndustrial/OPC-Classic-SDK $sdk
+  git -C $sdk config core.longpaths true
 }
 git -C $sdk checkout --quiet $SdkSha
 git -C $sdk restore --source=HEAD --staged --worktree :/ 2>$null

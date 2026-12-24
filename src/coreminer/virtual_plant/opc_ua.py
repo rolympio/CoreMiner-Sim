@@ -140,7 +140,8 @@ class UaPlantServer:
         if item.Value.StatusCode is not None and item.Value.StatusCode.is_bad():
             return ua.StatusCode(ua.StatusCodes.BadInvalidArgument)
         try:
-            self.plant.write(tag_id, value.Value, source="ua")
+            # fora do event loop: o solver roda sob o lock da planta e não pode travar o UA
+            await asyncio.to_thread(self.plant.write, tag_id, value.Value, "ua")
         except (PermissionError, ValueError) as exc:
             return ua.StatusCode(_status_for_write_error(exc))
         await self.publish()
@@ -150,7 +151,7 @@ class UaPlantServer:
         good = row["quality"] != BAD and row["value"] is not None
         code = ua.StatusCodes.Good
         if not good:
-            code = ua.StatusCodes.BadDeviceFailure if error else ua.StatusCodes.BadNoData
+            code = ua.StatusCodes.BadDeviceFailure if error else ua.StatusCodes.BadSensorFailure
         stamp = row["timestamp"]
         return ua.DataValue(
             Value=ua.Variant(row["value"] if good else None, ua.VariantType.Double)
@@ -161,7 +162,7 @@ class UaPlantServer:
         )
 
     async def publish(self, force: bool = False) -> None:
-        snapshot = self.plant.snapshot()
+        snapshot = await asyncio.to_thread(self.plant.snapshot)
         if not force and snapshot["revision"] == self._revision:
             return
         self._revision = snapshot["revision"]

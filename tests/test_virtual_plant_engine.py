@@ -234,3 +234,68 @@ def test_level_names_with_dots_and_accents_are_escaped_not_split() -> None:
     ids = [t.id for t in plant.tag_list() if t.id.startswith("Indicator.")]
     assert ids
     assert all(i.split(".")[0] == "Indicator" and len(i.split(".")) == 4 for i in ids)
+
+
+def test_scheduled_event_out_of_range_is_rejected_at_construction() -> None:
+    with pytest.raises(ValueError, match="fora dos limites"):
+        VirtualPlant(example_project(), events=(ScheduledWrite(1, SP, 9999),))
+
+
+def test_unknown_pv_fault_rejected() -> None:
+    with pytest.raises(ValueError, match="inexistente"):
+        VirtualPlant(example_project(), faults={"Stream.x.y.solids_tph.PV": InstrumentFault()})
+
+
+def test_huge_integer_is_range_error_not_crash() -> None:
+    plant = VirtualPlant(example_project())
+    with pytest.raises(ValueError, match="finito"):
+        plant.write(SP, 10**400)
+
+
+def test_revision_is_monotonic_across_reset() -> None:
+    plant = VirtualPlant(example_project())
+    seen = [plant.revision]
+    plant.step()
+    seen.append(plant.revision)
+    plant.reset()
+    seen.append(plant.revision)
+    plant.step()
+    seen.append(plant.revision)
+    assert seen == sorted(set(seen))
+
+
+def test_unexpected_clock_failure_is_explicit_not_silent(monkeypatch: pytest.MonkeyPatch) -> None:
+    plant = VirtualPlant(example_project(), Settings(step_s=0.1))
+    runtime = Runtime(plant, speed=10)
+
+    def boom() -> None:
+        raise OSError("falha de amostragem injetada")
+
+    runtime.on_step = boom
+    runtime.start()
+    try:
+        runtime.run()
+        deadline = time.monotonic() + 10
+        while plant.error is None and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert plant.error is not None
+        assert "amostragem" in plant.error
+        assert not runtime.running.is_set()
+        assert {r["quality"] for r in tags(plant).values()} == {"Bad"}
+    finally:
+        runtime.stop()
+
+
+def test_reset_during_run_never_leaves_partial_step() -> None:
+    plant = VirtualPlant(example_project(), Settings(step_s=0.1))
+    runtime = Runtime(plant, speed=10)
+    runtime.start()
+    try:
+        for _ in range(8):
+            runtime.run()
+            time.sleep(0.05)
+            runtime.reset()
+            assert plant.time_s == 0
+            assert not runtime.running.is_set()
+    finally:
+        runtime.stop()

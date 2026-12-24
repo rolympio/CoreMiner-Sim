@@ -50,6 +50,16 @@ jobs:
       - run: uv sync --locked --extra opc
       - name: WiX 5.0.2 (nunca o 7, que exige EULA OSMF)
         run: dotnet tool install --global wix --version 5.0.2
+      - name: Garantir ATL do toolset C++ (VS Installer)
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $setup = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe"
+          foreach ($id in "Microsoft.VisualStudio.Component.VC.ATL", "Microsoft.VisualStudio.Component.VC.14.44.17.14.ATL") {
+            $p = Start-Process $setup -ArgumentList "modify", "--installPath", "`"$vs`"", "--add", $id, "--quiet", "--norestart", "--noUpdateInstaller" -Wait -PassThru
+            Write-Host "$id -> $($p.ExitCode)"
+          }
+          Get-ChildItem "$vs\VC\Tools\MSVC" -Recurse -Filter atlbase.h | Select-Object -First 3 -ExpandProperty FullName
       - name: Compilar OPC Core Components (MIT) do fonte pinado
         shell: pwsh
         run: ./native/opcda/build-core-components.ps1
