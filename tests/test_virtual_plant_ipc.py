@@ -45,7 +45,7 @@ def call(
 def test_requires_token(ipc: tuple[IpcServer, VirtualPlant]) -> None:
     server, _ = ipc
     assert call(server, "/v1/snapshot", token=None)[0] == 401
-    assert call(server, "/v1/snapshot", token="errado")  # noqa: S106[0] == 401
+    assert call(server, "/v1/snapshot", token="errado")[0] == 401  # noqa: S106
     assert call(server, "/v1/snapshot")[0] == 200
 
 
