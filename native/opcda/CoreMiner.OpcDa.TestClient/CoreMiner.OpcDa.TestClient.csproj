@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget Condition="'$(Bitness)' == 'x86'">x86</PlatformTarget>
+    <PlatformTarget Condition="'$(Bitness)' != 'x86'">x64</PlatformTarget>
+    <AssemblyName>CoreMiner.OpcDa.TestClient</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <LangVersion>latest</LangVersion>
+    <DefineConstants>TRACE;NETCORE</DefineConstants>
+    <NoWarn>$(NoWarn);CS1591;CS0618;CS0649;CS0108;CS0105;CS8981</NoWarn>
+    <RcwDir Condition="'$(RcwDir)' == ''">$(MSBuildThisFileDirectory)..\.build\corecomponents\DotNetRCWs\OpcComRcw</RcwDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="$(RcwDir)\DataAccess.cs" />
+    <Compile Include="$(RcwDir)\Common.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

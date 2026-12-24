@@ -106,7 +106,13 @@ files = ["src", "tests", "scripts"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["coreminer.virtual_plant.opc_ua", "test_virtual_plant_ua", "tests.test_virtual_plant_ua"]
+module = [
+    "coreminer.virtual_plant.opc_ua",
+    "test_virtual_plant_ua",
+    "tests.test_virtual_plant_ua",
+    "test_virtual_plant_da",
+    "tests.test_virtual_plant_da",
+]
 disable_error_code = ["attr-defined", "union-attr"]  # reexports sem tipos do asyncua
 
 [[tool.mypy.overrides]]

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import os
 import subprocess
 import sys
@@ -24,6 +25,12 @@ from .runtime import Runtime
 DA_PROGID = "CoreMiner.VirtualPlant.DA.1"
 DA_READY = "COREMINER_DA_READY"
 DA_EXE_ENV = "COREMINER_DA_EXE"
+
+
+def discovery_file() -> Path:
+    """Arquivo do usuário atual (LOCALAPPDATA é privado) p/ ativação COM por clientes DA."""
+    base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share")
+    return base / "CoreMiner" / "VirtualPlant" / "ipc.json"
 
 
 class SessionError(RuntimeError):
@@ -129,6 +136,12 @@ class PlantSession:
                 f"(defina {DA_EXE_ENV} ou use o instalador)"
             )
         self.state["da"] = "starting"
+        info = discovery_file()
+        info.parent.mkdir(parents=True, exist_ok=True)
+        info.write_text(
+            json.dumps({"url": self.ipc.url, "token": self.ipc.token, "pid": os.getpid()}),
+            encoding="utf-8",
+        )
         env = {
             **os.environ,
             "COREMINER_IPC_URL": self.ipc.url,
@@ -140,10 +153,13 @@ class PlantSession:
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         self._da = process
         ready: list[bool] = []
+        tail: list[str] = []
 
         def drain() -> None:
             if process.stdout is None:
@@ -151,6 +167,9 @@ class PlantSession:
             for line in process.stdout:
                 if line.strip() == DA_READY:
                     ready.append(True)
+                else:
+                    tail.append(line.rstrip())
+                    del tail[:-20]
 
         Thread(target=drain, name="CoreMinerDAOut", daemon=True).start()
         import time
@@ -160,7 +179,10 @@ class PlantSession:
             time.sleep(0.05)
         if not ready:
             self.state["da"] = "failed"
-            raise SessionError("Servidor DA não confirmou prontidão")
+            detail = " | ".join(tail[-5:])
+            raise SessionError(
+                f"Servidor DA não confirmou prontidão (código {process.poll()}): {detail}"
+            )
         self.state["da"] = "ready"
 
     def health(self) -> dict[str, str]:
@@ -176,16 +198,20 @@ class PlantSession:
             self._ua = None
         if self.state["ua"] != "off":
             self.state["ua"] = "off"
+        with contextlib.suppress(Exception):
+            self.ipc.stop()  # o DA detecta a perda do IPC e encerra sozinho (COM limpo)
         if self._da is not None:
             if self._da.poll() is None:
-                self._da.terminate()
                 try:
-                    self._da.wait(timeout=10)
+                    self._da.wait(timeout=8)
                 except subprocess.TimeoutExpired:
-                    self._da.kill()
-                    self._da.wait(timeout=5)
+                    self._da.terminate()
+                    try:
+                        self._da.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        self._da.kill()
+                        self._da.wait(timeout=5)
             self._da = None
             self.state["da"] = "off"
-        with contextlib.suppress(Exception):
-            self.ipc.stop()
+        discovery_file().unlink(missing_ok=True)
         self.started = False

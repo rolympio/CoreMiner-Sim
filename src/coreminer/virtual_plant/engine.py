@@ -46,9 +46,19 @@ def lag(current: float, target: float, dt: float, tau: float) -> float:
     return target if tau == 0 else target + (current - target) * exp(-dt / tau)
 
 
+class PlantValueError(ValueError):
+    """Valor recusado; ``code`` é estável para os protocolos: type | range | fault."""
+
+    def __init__(self, message: str, code: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
 def finite(value: object) -> float:
-    if isinstance(value, bool) or not isinstance(value, int | float) or not isfinite(value):
-        raise ValueError("Esperado número finito")
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise PlantValueError("Esperado número finito", "type")
+    if not isfinite(value):
+        raise PlantValueError("Esperado número finito", "range")
     return float(value)
 
 
@@ -362,12 +372,12 @@ class VirtualPlant:
         number = finite(value)
         with self._lock:
             if self._frozen.error is not None:
-                raise ValueError("Simulação em falha; reinicie antes de escrever")
+                raise PlantValueError("Simulação em falha; reinicie antes de escrever", "fault")
             tag = self._tags.get(tag_id)
             if tag is None or not tag.writable:
                 raise PermissionError(f"Tag não gravável: {tag_id}")
             if tag.low is None or tag.high is None or not tag.low <= number <= tag.high:
-                raise ValueError(f"Valor fora dos limites de {tag_id}")
+                raise PlantValueError(f"Valor fora dos limites de {tag_id}", "range")
             control = next(c for c in self._controls if c.base + ".SP" == tag_id)
             control.desired = number
             stamp = _now()

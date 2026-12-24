@@ -21,7 +21,7 @@ from asyncua.common.node import Node
 from asyncua.crypto.permission_rules import UserRole
 from asyncua.server.address_space import AttributeService
 
-from .engine import BAD, VirtualPlant
+from .engine import BAD, PlantValueError, VirtualPlant
 
 NAMESPACE_URI = "urn:coreminer:virtual-plant:1"
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
@@ -35,9 +35,11 @@ def endpoint(host: str, port: int) -> str:
 def _status_for_write_error(exc: Exception) -> int:
     if isinstance(exc, PermissionError):
         return ua.StatusCodes.BadNotWritable
-    if "falha" in str(exc):
-        return ua.StatusCodes.BadDeviceFailure
-    return ua.StatusCodes.BadOutOfRange
+    code = exc.code if isinstance(exc, PlantValueError) else "range"
+    return {
+        "type": ua.StatusCodes.BadTypeMismatch,
+        "fault": ua.StatusCodes.BadDeviceFailure,
+    }.get(code, ua.StatusCodes.BadOutOfRange)
 
 
 class UaPlantServer:

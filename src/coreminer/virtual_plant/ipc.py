@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from typing import Any, cast
 
+from .engine import PlantValueError
 from .runtime import Runtime
 
 CONTRACT_VERSION = 1
@@ -71,6 +72,8 @@ def _handler(runtime: Runtime, secret: str) -> type[BaseHTTPRequestHandler]:
                 runtime.plant.write(body["id"], body["value"], source="da")
             except PermissionError as exc:
                 self._json(403, {"error": str(exc), "code": "not_writable"})
+            except PlantValueError as exc:
+                self._json(400, {"error": str(exc), "code": exc.code})
             except (TypeError, KeyError, ValueError, json.JSONDecodeError) as exc:
                 self._json(400, {"error": str(exc), "code": "invalid"})
             else:
