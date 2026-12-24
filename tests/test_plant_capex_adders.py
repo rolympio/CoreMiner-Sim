@@ -43,3 +43,18 @@ def test_study_and_sheet() -> None:
         PlantStudyRequest.model_validate(
             body | {"capex_adders": [adder(currency="USD").model_dump()]}
         )
+
+
+def test_iron_hills_factors_file_is_valid_and_totals_3_72() -> None:
+    import json
+    from pathlib import Path
+
+    data = json.loads(
+        Path("docs/plant-design/dados/capex_fatores_iron_hills_2012.json").read_text("utf-8")
+    )
+    items = [CapexAdder.model_validate(x) for x in data["capex_adders"]]
+    body = didactic_request().model_dump(mode="json")
+    s = run_plant_study(PlantStudyRequest.model_validate(body | data))
+    # equipamentos 100 → 100 + 272 = 372 (fator total 3,72 × E)
+    assert sum(apply_adders(100, items)) == pytest.approx(272)
+    assert s.capex_range is not None
