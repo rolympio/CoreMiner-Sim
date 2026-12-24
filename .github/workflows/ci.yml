@@ -40,6 +40,44 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm audit --audit-level=high
+  windows-opc-da:
+    # Servidor OPC DA nativo (COM) + instalador MSI + testes cruzados UA/DA. Core Components e SDK são
+    # compilados do fonte pinado (MIT); binários não assinados.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --extra opc
+      - name: WiX 5.0.2 (nunca o 7: EULA OSMF)
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Compilar OPC Core Components (MIT) do fonte pinado
+        shell: pwsh
+        run: ./native/opcda/build-core-components.ps1
+      - name: Instalar OPC Core Components (proxy/stub DCOM)
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem native/opcda/.build/cc-out/wix -Filter 'opc-core-components-redistributable-*-x86-x64.msi' | Select-Object -First 1
+          $p = Start-Process msiexec -ArgumentList '/i', "`"$($msi.FullName)`"", '/qn', '/norestart' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "msiexec retornou $($p.ExitCode)" }
+      - name: Compilar servidor OPC DA e clientes de teste
+        shell: pwsh
+        run: ./native/opcda/build.ps1
+      - name: Testes DA reais e cruzados UA/DA
+        run: uv run pytest tests/test_virtual_plant_da.py tests/test_virtual_plant_ua.py -v --no-cov
+      - name: Gerar, instalar, validar e desinstalar o MSI
+        shell: pwsh
+        run: |
+          ./installer/virtual-plant/build.ps1
+          $msi = (Get-ChildItem installer/virtual-plant/out -Filter *.msi | Select-Object -First 1).FullName
+          ./installer/virtual-plant/test-install.ps1 -Msi $msi -Client "$PWD/native/opcda/.build/client-x64/CoreMiner.OpcDa.TestClient.exe"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: CoreMiner-VirtualPlant-msi
+          path: |
+            installer/virtual-plant/out/*.msi
+            ${{ runner.temp }}/coreminer-vp-install.log*
+          if-no-files-found: warn
   windows-package:
     needs: [core, web]
     runs-on: windows-latest
