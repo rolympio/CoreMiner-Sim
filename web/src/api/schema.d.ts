@@ -1188,6 +1188,7 @@ export interface components {
              */
             capex_adders: components["schemas"]["CapexAdder"][];
             capex_uncertainty?: components["schemas"]["CapexUncertainty"] | null;
+            profile?: components["schemas"]["RegionalProfile"] | null;
             /**
              * Study Name
              * @default Estudo sem nome
@@ -1294,6 +1295,37 @@ export interface components {
              * @default []
              */
             measurements: components["schemas"]["Measurement"][];
+        };
+        /** RegionalProfile */
+        RegionalProfile: {
+            /** Name */
+            name: string;
+            /** Location */
+            location: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Installation In Adders
+             * @default false
+             */
+            installation_in_adders: boolean;
+            /**
+             * Defaults
+             * @default {}
+             */
+            defaults: {
+                [key: string]: unknown;
+            };
+            /**
+             * Pending
+             * @default []
+             */
+            pending: string[];
         };
         /** RejectedCandidate */
         RejectedCandidate: {
