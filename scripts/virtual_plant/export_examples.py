@@ -22,9 +22,13 @@ EXAMPLES = {
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    config = VirtualPlantConfig(settings=SettingsConfig(sensor_noise_relative=0.01), ua=True, da=True)
+    config = VirtualPlantConfig(
+        settings=SettingsConfig(sensor_noise_relative=0.01), ua=True, da=True
+    )
     for name, build in EXAMPLES.items():
-        (OUT / f"{name}.project.json").write_text(build().model_dump_json(indent=1), encoding="utf-8")
+        (OUT / f"{name}.project.json").write_text(
+            build().model_dump_json(indent=1), encoding="utf-8"
+        )
         (OUT / f"{name}.config.json").write_text(config.model_dump_json(indent=1), encoding="utf-8")
         print("gerado:", name)
 
