@@ -138,3 +138,9 @@ A API expõe **16 endpoints** documentados em `web/openapi.json` (OpenAPI 3.1.0,
 - **`release.yml`:** disparado em tags `v*` ou manual; compila instalador Inno Setup e publica Release no GitHub.
 - **`licensing-evidence.yml`:** em PRs para `main`, gera `python-metadata.json`, `npm-runtime.cdx.json` e `npm-all.spdx.json`.
 - **Lacunas no CI:** não checa drift `api.py → web/openapi.json` (só `openapi.json → schema.d.ts`), pula `@pytest.mark.slow` sem job *nightly* e não executa os testes da `central-de-ajuda/`.
+
+### 4.4 Planta Virtual (`coreminer.virtual_plant`, ADR-004)
+- **Núcleo puro** (`engine`, `runtime`, `ipc`, `config`, `schemas`, `session`, `service`): relógio determinístico sobre `coreminer.project.simulate` (nenhum solver novo), datastore de tags com qualidade/timestamp, auditoria de escritas, bloqueio de `usuario.*`. Importa `fastapi` apenas em `api.py` (rotas `/api/virtual-plant/*`).
+- **OPC UA** (`opc_ua.py`, extra opcional `opc`, `asyncua==3.0.1`): namespace `urn:coreminer:virtual-plant:1`, loopback, StatusCode por item.
+- **OPC DA Classic** (`native/opcda/`): servidor COM out-of-process em C# (Softing OPC Classic SDK, MIT, commit pinado) que consome o runtime por IPC local autenticado (nunca o UA). Instalador MSI em `installer/virtual-plant/`.
+- Modelo físico: quase-estacionário, classe D, **não validado com dados industriais reais** (`docs/models/virtual-plant-quasi-steady.md`). Manual: `docs/virtual_plant/MANUAL.md`.
