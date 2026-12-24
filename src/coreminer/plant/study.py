@@ -2,6 +2,7 @@
 
 from typing import Any, Self
 
+import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from coreminer.design.schema import Sourced
@@ -136,6 +137,14 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
     capex_total = sum(x.total for x in lines)
     adders_total = sum(apply_adders(capex_total, req.capex_adders))
     items_cost = sum(x.annual_cost(feed_t, capex_total) for x in req.opex_items)
+    simulated_feed = float(sum(np.sum(f.solids_tph) for f in req.project.feeds))
+    nominal = req.criteria.nominal_tph.value
+    if simulated_feed > 0 and abs(simulated_feed - nominal) > 0.01 * nominal:
+        notes.append(
+            f"ATENÇÃO: vazão nominal ({nominal:g} t/h) difere da alimentação simulada "
+            f"({simulated_feed:g} t/h). Energia e CAPEX vêm do circuito simulado; kWh/t e "
+            "OPEX por tonelada usam a vazão nominal: ajuste um dos dois."
+        )
     if req.profile is not None:
         notes.append(
             f"Perfil regional: {req.profile.name}. Pendências do perfil: "

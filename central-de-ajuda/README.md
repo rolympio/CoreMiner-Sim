@@ -1,6 +1,6 @@
 # Central de Ajuda do CoreMiner Sim
 
-Site estático em português, independente do simulador. Conteúdo: **12 aulas** (artigo + vídeo + exercício), catálogo gerado do núcleo (55 equipamentos), diagnóstico (mensagens reais) e glossário. Pendente (fase 3): capturas, exercícios e referências por equipamento no catálogo.
+Site estático em português, independente do simulador. Conteúdo: **15 aulas** (artigo + vídeo + exercício; a aula 15, estudo de planta, ainda sem vídeo gravado), catálogo gerado do núcleo (55 equipamentos), diagnóstico (mensagens reais) e glossário. Pendente (fase 3): capturas, exercícios e referências por equipamento no catálogo.
 
 Versão documentada: commit local `c9b6833` (main, ainda não publicado no GitHub) de 2026-12-12. O briefing citava `561f0bb`; as diferenças estão em `RELATORIO.md`.
 
