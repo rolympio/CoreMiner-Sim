@@ -1,6 +1,6 @@
 """Estudo integrado: simulação → potência → energia → CAPEX → OPEX de energia."""
 
-from typing import Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -19,6 +19,7 @@ from coreminer.plant.energy import (
 from coreminer.plant.opex import OpexItem
 from coreminer.plant.parametric import CammEstimate, camm_mill_estimate
 from coreminer.plant.personnel import Position
+from coreminer.plant.profile import RegionalProfile, apply_profile
 from coreminer.plant.tariff import EnergyTariff, annual_energy_cost
 from coreminer.plant.uncertainty import CapexUncertainty
 from coreminer.project import Project, SimulationResult, _solve_with_units, simulate
@@ -40,6 +41,7 @@ class PlantStudyRequest(BaseModel):
     opex_items: list[OpexItem] = []
     capex_adders: list[CapexAdder] = []
     capex_uncertainty: CapexUncertainty | None = None
+    profile: RegionalProfile | None = None  # padrões locais; o que a requisição informa vale
     study_name: str = "Estudo sem nome"
     location: str | None = None  # prioridade sobre a localização do usuário (aba 39)
     # Benchmark paramétrico (Camm, 1991) em USD; as duas entradas vêm juntas.
@@ -47,6 +49,14 @@ class PlantStudyRequest(BaseModel):
     bond_wi_kwh_t: dict[str, float] = {}
     benchmark_model: str | None = None
     benchmark_index: float | None = Field(default=None, gt=0)  # M&S da data-alvo, do usuário
+
+    @model_validator(mode="before")
+    @classmethod
+    def _merge_profile(cls, data: Any) -> Any:
+        if isinstance(data, dict) and data.get("profile") is not None:
+            prof = RegionalProfile.model_validate(data["profile"])
+            return apply_profile(prof, data) | {"profile": prof}
+        return data
 
     @model_validator(mode="after")
     def _benchmark_inputs_together(self) -> Self:
@@ -126,6 +136,11 @@ def run_plant_study(req: PlantStudyRequest) -> PlantStudy:
     capex_total = sum(x.total for x in lines)
     adders_total = sum(apply_adders(capex_total, req.capex_adders))
     items_cost = sum(x.annual_cost(feed_t, capex_total) for x in req.opex_items)
+    if req.profile is not None:
+        notes.append(
+            f"Perfil regional: {req.profile.name}. Pendências do perfil: "
+            + ("; ".join(req.profile.pending) or "nenhuma informada")
+        )
     if bench is not None:
         notes.append(
             "Benchmark paramétrico (Camm, 1991) em USD, nível 4: usina completa, já com capital "

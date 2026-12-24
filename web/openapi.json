@@ -3142,6 +3142,16 @@
               }
             ]
           },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegionalProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "study_name": {
             "type": "string",
             "title": "Study Name",
@@ -3374,6 +3384,58 @@
           "feeds"
         ],
         "title": "Project"
+      },
+      "RegionalProfile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Location"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "installation_in_adders": {
+            "type": "boolean",
+            "title": "Installation In Adders",
+            "default": false
+          },
+          "defaults": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Defaults",
+            "default": {}
+          },
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "location",
+          "currency"
+        ],
+        "title": "RegionalProfile"
       },
       "RejectedCandidate": {
         "properties": {

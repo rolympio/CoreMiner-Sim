@@ -53,5 +53,6 @@ incerteza, fator de instalação, eficiência) e `pending` (o que ainda falta). 
 - Tarifa e preço único de energia são excludentes: informar um deles descarta os dois do perfil.
 - Moeda diferente da do perfil é recusada (informe o câmbio).
 - `installation_in_adders: true` recusa `installation_factor > 0` (evita contar a instalação duas vezes).
+- Perfil dentro da requisição: `{"profile": {...}}` (API ou campo JSON da aba) aplica os padrões e lista as pendências nas notas.
 - Perfil incluído: `dados/perfil_es_brasil_parcial.json` (só fatores de CAPEX do benchmark Iron
   Hills 2012 e incerteza AACE classe 5; sem tarifa, salários nem preços locais; lista o que falta).

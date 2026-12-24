@@ -50,3 +50,18 @@ def test_bundled_es_profile_runs_the_didactic_study() -> None:
     assert len(s.request.capex_adders) == 10
     assert s.capex_range is not None
     assert prof.pending
+
+
+def test_profile_inside_the_request_fills_defaults_and_notes_pending() -> None:
+    prof = load_profile(REAL).model_dump(mode="json")
+    body = didactic_request().model_dump(mode="json")
+    for key in ("currency", "location", "installation_factor", "capex_adders", "capex_uncertainty"):
+        body.pop(key, None)
+    s = run_plant_study(PlantStudyRequest.model_validate(body | {"profile": prof}))
+    assert len(s.request.capex_adders) == 10
+    assert s.request.profile is not None
+    assert any("Perfil regional: es-brasil-parcial" in n for n in s.notes)
+    again = PlantStudyRequest.model_validate(s.request.model_dump(mode="json"))
+    assert len(again.capex_adders) == 10
+    with pytest.raises(ValidationError, match="câmbio"):
+        PlantStudyRequest.model_validate(body | {"profile": prof, "currency": "USD"})
