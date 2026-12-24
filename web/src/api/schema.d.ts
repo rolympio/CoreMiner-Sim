@@ -357,6 +357,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plant/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plant Compare */
+        post: operations["plantCompare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plant/study/xlsx": {
         parameters: {
             query?: never;
@@ -562,6 +579,18 @@ export interface components {
             high_fraction: number;
             /** Source */
             source: string;
+        };
+        /** CompareRequest */
+        CompareRequest: {
+            base: components["schemas"]["PlantStudyRequest"];
+            /** Variants */
+            variants: components["schemas"]["Variant"][];
+            /**
+             * Metric
+             * @default kwh_per_t
+             * @enum {string}
+             */
+            metric: "kwh_per_t" | "opex_per_t" | "capex_total";
         };
         /** ConcentrationRequest */
         ConcentrationRequest: {
@@ -1513,6 +1542,35 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** Variant */
+        Variant: {
+            /** Name */
+            name: string;
+            /**
+             * Overrides
+             * @default {}
+             */
+            overrides: {
+                [key: string]: unknown;
+            };
+        };
+        /** VariantResult */
+        VariantResult: {
+            /** Name */
+            name: string;
+            /** Kwh Per T */
+            kwh_per_t: number;
+            /** Annual Kwh */
+            annual_kwh: number;
+            /** Capex Total */
+            capex_total: number;
+            /** Opex Per T */
+            opex_per_t: number;
+            /** Value */
+            value: number;
+            /** Rank */
+            rank: number;
+        };
         /** Position */
         coreminer__plant__personnel__Position: {
             /** Role */
@@ -2162,6 +2220,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlantStudy"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plantCompare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariantResult"][];
                 };
             };
             /** @description Bad Request */

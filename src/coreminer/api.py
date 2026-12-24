@@ -25,6 +25,7 @@ from coreminer.equipment import load_equipment_types
 from coreminer.example import example_project, iron_ore_project, pelletizing_project
 from coreminer.mapping import Mapping, SheetView, inspect_sheet, read_mapped
 from coreminer.mcp_server import handle_jsonrpc_message
+from coreminer.plant.compare import CompareRequest, VariantResult, compare_variants
 from coreminer.plant.export import build_xlsx, prompt_text
 from coreminer.plant.study import PlantStudy, PlantStudyRequest, run_plant_study
 from coreminer.project import SUPPORTED_FORMAT_VERSION, Project, SimulationResult, simulate
@@ -410,6 +411,15 @@ def calibrate(request: CalibrationRequest) -> CalibrationResult:
 )
 def plant_study(request: PlantStudyRequest) -> PlantStudy:
     return run_plant_study(request)
+
+
+@app.post(
+    "/api/plant/compare",
+    responses={400: {"model": SimulationError}},
+    operation_id="plantCompare",
+)
+def plant_compare(request: CompareRequest) -> list[VariantResult]:
+    return compare_variants(request)
 
 
 @app.post(

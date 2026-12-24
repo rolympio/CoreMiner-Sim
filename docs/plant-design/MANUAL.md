@@ -8,6 +8,8 @@ nível de preço (1 cotação · 2 preço público · 3 histórico indexado · 4
 ## Como usar
 - API: `POST /api/plant/study` (JSON), `POST /api/plant/study/xlsx` (planilha), `GET /api/plant/prompt`
   (prompt da aba 39 para atualizar custos com uma IA externa).
+- Aba web "Plant Economics": campos de vazão, horas, eficiência, moeda, tarifa de energia (todos os 8 campos ou nenhum) e JSON para o restante (perfil, pessoal, OPEX etc.).
+- Comparar variantes: `POST /api/plant/compare` (ou `compare_variants`): base + lista de variantes com `overrides` (chave inteira substitui) e métrica `kwh_per_t`, `opex_per_t` ou `capex_total`. O ranking vale só para os valores informados.
 - Em Python: `run_plant_study(PlantStudyRequest(...))` e `build_xlsx(study)`.
 - Exemplos prontos em `coreminer.plant.demo`: `didactic_request()` (500 t/h, minério de ferro),
   `grinding_request()` (moagem + ciclone) e `pelletizing_request()` (sem potência publicada).
