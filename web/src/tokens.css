@@ -493,3 +493,37 @@ aside {
   border-color: var(--color-danger);
   color: var(--color-danger);
 }
+
+/* Aba Virtual Plant / Simulação Dinâmica */
+.virtual-plant .vp-banner {
+  border: 1px solid var(--color-warning);
+  color: var(--color-warning);
+  padding: var(--space-2);
+}
+
+.virtual-plant .vp-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+}
+
+.virtual-plant .vp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+.virtual-plant svg {
+  width: 100%;
+  max-width: 40rem;
+  background: var(--color-surface);
+}
+
+.virtual-plant .table-scroll {
+  max-height: 24rem;
+  overflow: auto;
+}

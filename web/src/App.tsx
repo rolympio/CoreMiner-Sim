@@ -15,6 +15,7 @@ import * as history from './history';
 import { EquipmentIcon, grouped } from './icons';
 import { DesignStudio } from './DesignStudio';
 import { PlantStudio } from './PlantStudio';
+import { VirtualPlant } from './VirtualPlant';
 import { ImportDialog } from './ImportDialog';
 import { MappingDialog, type Mapping, type SheetView } from './MappingDialog';
 import { applyImport, fileToBase64, type ImportPreview } from './importData';
@@ -53,6 +54,7 @@ const TABS = [
   ['sim', 'Process Simulation'],
   ['design', 'Circuit Design & Optimization'],
   ['plant', 'Plant Economics'],
+  ['vplant', 'Virtual Plant / Simulação Dinâmica'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -722,6 +724,15 @@ export function App() {
         hidden={tab !== 'plant'}
       >
         <PlantStudio project={project} />
+      </section>
+      <section
+        role="tabpanel"
+        id="painel-vplant"
+        aria-labelledby="aba-vplant"
+        className="design-panel"
+        hidden={tab !== 'vplant'}
+      >
+        <VirtualPlant project={project} />
       </section>
       <div
         role="tabpanel"
