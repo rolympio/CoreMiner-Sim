@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Instalador Windows da Planta Virtual CoreMiner (OPC UA + OPC DA nativos). WiX Toolset 5.0.2.
+  Variáveis (-d): Version, OpcDaDir (saída de native/opcda/build.ps1), MsmX64/MsmX86/SdkMsmX64/SdkMsmX86
+  (merge modules dos OPC Core Components compilados do fonte), AppDir (opcional: dist do PyInstaller).
+  Propriedade REGISTER_COM (padrão 1): 0 = instala os arquivos sem registrar o servidor COM.
+  Nenhuma regra de firewall/DCOM é alterada. Binários SEM assinatura de código (decisão do mantenedor).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="CoreMiner Planta Virtual (OPC UA/DA)" Manufacturer="CoreMiner" Version="$(Version)"
+           UpgradeCode="{A1E5B6C2-5D7E-4C2B-9B53-7D1C6F4E8A10}" Scope="perMachine" InstallerVersion="500"
+           Compressed="yes">
+    <SummaryInformation Description="Planta virtual CoreMiner: servidor OPC UA e OPC DA Classic (PLANTA VIRTUAL / SIMULADO)" />
+    <Launch Condition="Privileged" Message="Requer administrador para registrar o servidor OPC DA (COM). Execute como administrador." />
+    <Launch Condition="VersionNT64" Message="Requer Windows x64." />
+    <MajorUpgrade DowngradeErrorMessage="Uma versão mais nova já está instalada." Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="REGISTER_COM" Value="1" Secure="yes" />
+
+    <StandardDirectory Id="TARGETDIR">
+      <Merge Id="CoreX64" Language="1033" SourceFile="$(MsmX64)" DiskId="1" />
+      <Merge Id="CoreX86" Language="1033" SourceFile="$(MsmX86)" DiskId="1" />
+      <Merge Id="CoreSdkX64" Language="1033" SourceFile="$(SdkMsmX64)" DiskId="1" />
+      <Merge Id="CoreSdkX86" Language="1033" SourceFile="$(SdkMsmX86)" DiskId="1" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="CoreMiner">
+        <Directory Id="OPCDADIR" Name="opcda" />
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="OpcDaFiles" Directory="OPCDADIR">
+      <File Id="OpcDaExeFile" Source="$(OpcDaDir)\CoreMiner.OpcDa.exe" />
+      <File Source="$(OpcDaDir)\CoreMiner.OpcDa.exe.config" />
+      <File Source="$(OpcDaDir)\OPCToolboxNET.dll" />
+      <File Source="$(OpcDaDir)\OTBux64.dll" />
+      <File Source="$(ScriptsDir)\Diagnose-VirtualPlant.ps1" />
+      <File Source="$(ScriptsDir)\Register-DaServer.ps1" />
+    </ComponentGroup>
+
+    <!-- Registro COM por máquina, somente se REGISTER_COM=1; desinstalar remove tudo (rollback). -->
+    <Component Id="ComRegistration" Directory="OPCDADIR" Bitness="always64">
+      <RegistryKey Root="HKCR" Key="CLSID\{BAFB31E8-AAEC-4392-8D10-04F574CC55A3}">
+        <RegistryValue Type="string" Value="CoreMiner Virtual Plant OPC DA Server (PLANTA VIRTUAL / SIMULADO)" KeyPath="yes" />
+        <RegistryValue Name="AppID" Type="string" Value="{BAFB31E8-AAEC-4392-8D10-04F574CC55A3}" />
+        <RegistryKey Key="LocalServer32">
+          <RegistryValue Type="string" Value="&quot;[OPCDADIR]CoreMiner.OpcDa.exe&quot;" />
+        </RegistryKey>
+        <RegistryKey Key="ProgID"><RegistryValue Type="string" Value="CoreMiner.VirtualPlant.DA.1" /></RegistryKey>
+        <RegistryKey Key="VersionIndependentProgID"><RegistryValue Type="string" Value="CoreMiner.VirtualPlant.DA" /></RegistryKey>
+        <RegistryKey Key="OPC"><RegistryKey Key="Vendor"><RegistryValue Type="string" Value="CoreMiner" /></RegistryKey></RegistryKey>
+        <RegistryKey Key="Implemented Categories">
+          <RegistryKey Key="{63D5F432-CFE4-11D1-B2C8-0060083BA1FB}" />
+          <RegistryKey Key="{CC603642-66D7-48F1-B69A-B625E73652D7}" />
+        </RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCR" Key="AppID\{BAFB31E8-AAEC-4392-8D10-04F574CC55A3}">
+        <RegistryValue Type="string" Value="CoreMiner Virtual Plant OPC DA Server" />
+      </RegistryKey>
+      <RegistryKey Root="HKCR" Key="CoreMiner.VirtualPlant.DA.1">
+        <RegistryValue Type="string" Value="CoreMiner Virtual Plant OPC DA Server" />
+        <RegistryKey Key="CLSID"><RegistryValue Type="string" Value="{BAFB31E8-AAEC-4392-8D10-04F574CC55A3}" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCR" Key="CoreMiner.VirtualPlant.DA">
+        <RegistryValue Type="string" Value="CoreMiner Virtual Plant OPC DA Server" />
+        <RegistryKey Key="CLSID"><RegistryValue Type="string" Value="{BAFB31E8-AAEC-4392-8D10-04F574CC55A3}" /></RegistryKey>
+        <RegistryKey Key="CurVer"><RegistryValue Type="string" Value="CoreMiner.VirtualPlant.DA.1" /></RegistryKey>
+      </RegistryKey>
+    </Component>
+
+    <Feature Id="OpcDa" Title="Servidor OPC DA + OPC Core Components" Level="1" AllowAbsent="no" AllowAdvertise="no">
+      <ComponentGroupRef Id="OpcDaFiles" />
+      <MergeRef Id="CoreX64" />
+      <MergeRef Id="CoreX86" />
+      <MergeRef Id="CoreSdkX64" />
+      <MergeRef Id="CoreSdkX86" />
+    </Feature>
+
+    <Feature Id="ComReg" Title="Registro COM do servidor OPC DA (HKCR)" Level="1" AllowAdvertise="no">
+      <Level Value="0" Condition="REGISTER_COM &lt;&gt; &quot;1&quot;" />
+      <ComponentRef Id="ComRegistration" />
+    </Feature>
+
+    <?ifdef AppDir?>
+    <Feature Id="App" Title="CoreMiner Sim (aplicativo)" Level="1" AllowAdvertise="no">
+      <ComponentGroupRef Id="AppFiles" />
+    </Feature>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(AppDir)\**" />
+    </ComponentGroup>
+    <?endif?>
+  </Package>
+</Wix>

@@ -26,6 +26,10 @@ Python, Node e as bibliotecas já vão dentro do instalador e o programa funcion
 
 **Não quer instalar?** Rode direto do código-fonte (veja [Desenvolvimento](#desenvolvimento)).
 
+## Planta Virtual (OPC UA + OPC DA)
+
+Aba **Virtual Plant / Simulação Dinâmica**: o circuito aberto evolui no tempo e é publicado como servidor OPC UA e OPC DA nativos (laboratório local; **PLANTA VIRTUAL / SIMULADO**, não validado com dados industriais reais). Manual: [docs/virtual_plant/MANUAL.md](docs/virtual_plant/MANUAL.md) · exercícios: [EXERCICIOS.md](docs/virtual_plant/EXERCICIOS.md) · decisão: [ADR-004](docs/adr/ADR-004-virtual-plant-dual-opc.md).
+
 ## Desenvolvimento
 
 Requisitos: [uv](https://docs.astral.sh/uv/), Python 3.12 e Node 26.

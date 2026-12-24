@@ -889,6 +889,410 @@
           }
         }
       }
+    },
+    "/api/virtual-plant/status": {
+      "get": {
+        "summary": "Virtual Plant Status",
+        "operationId": "virtual_plant_status_api_virtual_plant_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualPlantStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/virtual-plant/session": {
+      "post": {
+        "summary": "Virtual Plant Start",
+        "operationId": "virtual_plant_start_api_virtual_plant_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VirtualPlantStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualPlantStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/virtual-plant/control": {
+      "post": {
+        "summary": "Virtual Plant Control",
+        "operationId": "virtual_plant_control_api_virtual_plant_control_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VirtualPlantControl"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualPlantStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/virtual-plant/tags": {
+      "get": {
+        "summary": "Virtual Plant Tags",
+        "operationId": "virtual_plant_tags_api_virtual_plant_tags_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "default": "",
+              "title": "Group"
+            }
+          },
+          {
+            "name": "writable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Writable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VirtualPlantTag"
+                  },
+                  "title": "Response Virtual Plant Tags Api Virtual Plant Tags Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/virtual-plant/write": {
+      "post": {
+        "summary": "Virtual Plant Write",
+        "operationId": "virtual_plant_write_api_virtual_plant_write_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VirtualPlantWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualPlantStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/virtual-plant/history": {
+      "get": {
+        "summary": "Virtual Plant History",
+        "operationId": "virtual_plant_history_api_virtual_plant_history_get",
+        "parameters": [
+          {
+            "name": "tags",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 12,
+              "title": "Tags"
+            }
+          },
+          {
+            "name": "points",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1200,
+              "minimum": 1,
+              "default": 600,
+              "title": "Points"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualPlantHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/virtual-plant/writes": {
+      "get": {
+        "summary": "Virtual Plant Writes",
+        "operationId": "virtual_plant_writes_api_virtual_plant_writes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VirtualPlantWriteRecord"
+                  },
+                  "type": "array",
+                  "title": "Response Virtual Plant Writes Api Virtual Plant Writes Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/virtual-plant/export.csv": {
+      "get": {
+        "summary": "Virtual Plant Export",
+        "operationId": "virtual_plant_export_api_virtual_plant_export_csv_get",
+        "parameters": [
+          {
+            "name": "history",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "History"
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 12
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tags"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1653,6 +2057,40 @@
           "target"
         ],
         "title": "ConnectionSpec"
+      },
+      "ControlConfig": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "unit_of_measure": {
+            "type": "string",
+            "title": "Unit Of Measure",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "field",
+          "low",
+          "high"
+        ],
+        "title": "ControlConfig"
       },
       "CycloneDesign": {
         "properties": {
@@ -2538,6 +2976,84 @@
           "params_schema"
         ],
         "title": "EquipmentType"
+      },
+      "EventConfig": {
+        "properties": {
+          "at_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "At S"
+          },
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at_s",
+          "tag",
+          "value"
+        ],
+        "title": "EventConfig"
+      },
+      "FaultConfig": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "bias": {
+            "type": "number",
+            "title": "Bias",
+            "default": 0.0
+          },
+          "drift_per_s": {
+            "type": "number",
+            "title": "Drift Per S",
+            "default": 0.0
+          },
+          "stuck": {
+            "type": "boolean",
+            "title": "Stuck",
+            "default": false
+          },
+          "dropout": {
+            "type": "boolean",
+            "title": "Dropout",
+            "default": false
+          },
+          "noise_abs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Noise Abs",
+            "default": 0.0
+          },
+          "quantum": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Quantum",
+            "default": 0.0
+          },
+          "delay_s": {
+            "type": "number",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Delay S",
+            "default": 0.0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tag"
+        ],
+        "title": "FaultConfig"
       },
       "FeedPreview": {
         "properties": {
@@ -3558,6 +4074,53 @@
         ],
         "title": "RejectedCandidate"
       },
+      "SettingsConfig": {
+        "properties": {
+          "step_s": {
+            "type": "number",
+            "maximum": 60.0,
+            "minimum": 0.1,
+            "title": "Step S",
+            "default": 1.0
+          },
+          "actuator_tau_s": {
+            "type": "number",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Actuator Tau S",
+            "default": 5.0
+          },
+          "sensor_tau_s": {
+            "type": "number",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Sensor Tau S",
+            "default": 2.0
+          },
+          "sensor_noise_relative": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Sensor Noise Relative",
+            "default": 0.01
+          },
+          "disturbance_relative": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Disturbance Relative",
+            "default": 0.0
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": 42
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SettingsConfig"
+      },
       "SheetView": {
         "properties": {
           "sheets": {
@@ -4135,6 +4698,456 @@
           "rank"
         ],
         "title": "VariantResult"
+      },
+      "VirtualPlantConfig": {
+        "properties": {
+          "format_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Format Version",
+            "default": 1
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SettingsConfig",
+            "default": {
+              "step_s": 1.0,
+              "actuator_tau_s": 5.0,
+              "sensor_tau_s": 2.0,
+              "sensor_noise_relative": 0.01,
+              "disturbance_relative": 0.0,
+              "seed": 42
+            }
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/ControlConfig"
+            },
+            "type": "array",
+            "title": "Controls",
+            "default": []
+          },
+          "faults": {
+            "items": {
+              "$ref": "#/components/schemas/FaultConfig"
+            },
+            "type": "array",
+            "title": "Faults",
+            "default": []
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventConfig"
+            },
+            "type": "array",
+            "title": "Events",
+            "default": []
+          },
+          "ua": {
+            "type": "boolean",
+            "title": "Ua",
+            "default": true
+          },
+          "da": {
+            "type": "boolean",
+            "title": "Da",
+            "default": true
+          },
+          "ua_port": {
+            "type": "integer",
+            "maximum": 65535.0,
+            "minimum": 1024.0,
+            "title": "Ua Port",
+            "default": 4840
+          },
+          "speed": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.1,
+            "title": "Speed",
+            "default": 1.0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VirtualPlantConfig",
+        "description": "``format_version`` pr\u00f3prio: n\u00e3o altera o ``Project`` formato 1."
+      },
+      "VirtualPlantControl": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "run",
+              "pause",
+              "step",
+              "reset",
+              "stop"
+            ],
+            "title": "Action"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "minimum": 0.1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "VirtualPlantControl"
+      },
+      "VirtualPlantHistory": {
+        "properties": {
+          "time_s": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Time S"
+          },
+          "series": {
+            "additionalProperties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Series"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_s",
+          "series"
+        ],
+        "title": "VirtualPlantHistory"
+      },
+      "VirtualPlantStart": {
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "config": {
+            "$ref": "#/components/schemas/VirtualPlantConfig",
+            "default": {
+              "format_version": 1,
+              "settings": {
+                "actuator_tau_s": 5.0,
+                "disturbance_relative": 0.0,
+                "seed": 42,
+                "sensor_noise_relative": 0.01,
+                "sensor_tau_s": 2.0,
+                "step_s": 1.0
+              },
+              "controls": [],
+              "faults": [],
+              "events": [],
+              "ua": true,
+              "da": true,
+              "ua_port": 4840,
+              "speed": 1.0
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "project"
+        ],
+        "title": "VirtualPlantStart"
+      },
+      "VirtualPlantState": {
+        "properties": {
+          "ua": {
+            "type": "string",
+            "title": "Ua",
+            "default": "off"
+          },
+          "da": {
+            "type": "string",
+            "title": "Da",
+            "default": "off"
+          }
+        },
+        "type": "object",
+        "title": "VirtualPlantState"
+      },
+      "VirtualPlantStatus": {
+        "properties": {
+          "warning": {
+            "type": "string",
+            "title": "Warning"
+          },
+          "banner": {
+            "type": "string",
+            "title": "Banner"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "state": {
+            "$ref": "#/components/schemas/VirtualPlantState"
+          },
+          "running": {
+            "type": "boolean",
+            "title": "Running",
+            "default": false
+          },
+          "sim_time_s": {
+            "type": "number",
+            "title": "Sim Time S",
+            "default": 0.0
+          },
+          "speed": {
+            "type": "number",
+            "title": "Speed",
+            "default": 1.0
+          },
+          "overruns": {
+            "type": "integer",
+            "title": "Overruns",
+            "default": 0
+          },
+          "max_step_ms": {
+            "type": "number",
+            "title": "Max Step Ms",
+            "default": 0.0
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "protocols": {
+            "type": "string",
+            "title": "Protocols",
+            "default": ""
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision",
+            "default": 0
+          },
+          "ua_endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ua Endpoint"
+          },
+          "ua_namespace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ua Namespace"
+          },
+          "da_progid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Da Progid"
+          },
+          "solver_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Solver Warnings",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "warning",
+          "banner",
+          "active",
+          "state"
+        ],
+        "title": "VirtualPlantStatus"
+      },
+      "VirtualPlantTag": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "writable": {
+            "type": "boolean",
+            "title": "Writable"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "quality": {
+            "type": "string",
+            "title": "Quality"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "sim_time_s": {
+            "type": "number",
+            "title": "Sim Time S"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "ua_nodeid": {
+            "type": "string",
+            "title": "Ua Nodeid"
+          },
+          "da_itemid": {
+            "type": "string",
+            "title": "Da Itemid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "unit",
+          "description",
+          "writable",
+          "low",
+          "high",
+          "value",
+          "quality",
+          "timestamp",
+          "sim_time_s",
+          "group",
+          "ua_nodeid",
+          "da_itemid"
+        ],
+        "title": "VirtualPlantTag"
+      },
+      "VirtualPlantWrite": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "value"
+        ],
+        "title": "VirtualPlantWrite"
+      },
+      "VirtualPlantWriteRecord": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "sim_time_s": {
+            "type": "number",
+            "title": "Sim Time S"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tag",
+          "value",
+          "source",
+          "sim_time_s",
+          "timestamp"
+        ],
+        "title": "VirtualPlantWriteRecord"
       },
       "coreminer__plant__personnel__Position": {
         "properties": {

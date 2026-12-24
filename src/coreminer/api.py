@@ -2,12 +2,13 @@
 
 import base64
 import os
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from importlib.metadata import version
 from typing import Annotated, Any, Literal
 from urllib.parse import urlparse
 
-from fastapi import Body, FastAPI, Query, Request, Response
+from fastapi import Body, FastAPI, HTTPException, Query, Request, Response
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
@@ -39,6 +40,17 @@ from coreminer.user_models import (
     models_dir,
     reload_models,
 )
+from coreminer.virtual_plant.config import VirtualPlantConfig
+from coreminer.virtual_plant.engine import PlantValueError
+from coreminer.virtual_plant.schemas import (
+    VirtualPlantControl,
+    VirtualPlantHistory,
+    VirtualPlantStatus,
+    VirtualPlantTag,
+    VirtualPlantWrite,
+    VirtualPlantWriteRecord,
+)
+from coreminer.virtual_plant.service import SERVICE
 
 _MAX_HTTP_BODY_BYTES = 5_000_000
 _LOCAL_ORIGIN_HOSTS = {"127.0.0.1", "localhost", "::1"}
@@ -58,7 +70,15 @@ def _is_allowed_origin(origin: str) -> bool:
 
 
 init_models_dir_from_env()
-app = FastAPI(title="CoreMiner Sim", version=version("coreminer"))
+
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    SERVICE.shutdown()  # derruba UA, DA e IPC da planta virtual sem processos/portas órfãos
+
+
+app = FastAPI(title="CoreMiner Sim", version=version("coreminer"), lifespan=_lifespan)
 _allowed_hosts = [
     h.strip()
     for h in os.environ.get("COREMINER_ALLOWED_HOSTS", "127.0.0.1,localhost,[::1]").split(",")
@@ -442,4 +462,73 @@ def plant_prompt(fmt: Annotated[Literal["txt", "md"], Query()] = "md") -> Respon
         prompt_text(),
         media_type=f"{media}; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="prompt-atualizacao-custos.{fmt}"'},
+    )
+
+
+# ---- Planta Virtual (simulação dinâmica + OPC UA/DA) — laboratório local, loopback ------------
+class VirtualPlantStart(BaseModel):
+    project: Project
+    config: VirtualPlantConfig = VirtualPlantConfig()
+
+
+@app.get("/api/virtual-plant/status")
+def virtual_plant_status() -> VirtualPlantStatus:
+    return VirtualPlantStatus.model_validate(SERVICE.status())
+
+
+@app.post("/api/virtual-plant/session", responses={400: {"model": SimulationError}})
+def virtual_plant_start(request: VirtualPlantStart) -> VirtualPlantStatus:
+    return VirtualPlantStatus.model_validate(SERVICE.create(request.project, request.config))
+
+
+@app.post("/api/virtual-plant/control", responses={400: {"model": SimulationError}})
+def virtual_plant_control(request: VirtualPlantControl) -> VirtualPlantStatus:
+    return VirtualPlantStatus.model_validate(SERVICE.control(request.action, request.speed))
+
+
+@app.get("/api/virtual-plant/tags", responses={400: {"model": SimulationError}})
+def virtual_plant_tags(
+    q: Annotated[str, Query(max_length=200)] = "",
+    group: Annotated[str, Query(max_length=60)] = "",
+    writable: bool | None = None,
+) -> list[VirtualPlantTag]:
+    return [VirtualPlantTag.model_validate(row) for row in SERVICE.tags(q, group, writable)]
+
+
+@app.post("/api/virtual-plant/write", responses={400: {"model": SimulationError}})
+def virtual_plant_write(request: VirtualPlantWrite) -> VirtualPlantStatus:
+    try:
+        SERVICE.write(request.id, request.value)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except PlantValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return VirtualPlantStatus.model_validate(SERVICE.status())
+
+
+@app.get("/api/virtual-plant/history", responses={400: {"model": SimulationError}})
+def virtual_plant_history(
+    tags: Annotated[list[str], Query(max_length=12)],
+    points: Annotated[int, Query(ge=1, le=1200)] = 600,
+) -> VirtualPlantHistory:
+    return VirtualPlantHistory.model_validate(SERVICE.history(tags, points))
+
+
+@app.get("/api/virtual-plant/writes", responses={400: {"model": SimulationError}})
+def virtual_plant_writes() -> list[VirtualPlantWriteRecord]:
+    return [VirtualPlantWriteRecord.model_validate(r) for r in SERVICE.write_log()]
+
+
+@app.get(
+    "/api/virtual-plant/export.csv",
+    response_class=Response,
+    responses={400: {"model": SimulationError}},
+)
+def virtual_plant_export(
+    history: bool = False, tags: Annotated[list[str] | None, Query(max_length=12)] = None
+) -> Response:
+    return Response(
+        SERVICE.export_csv(history, tags),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="planta-virtual.csv"'},
     )

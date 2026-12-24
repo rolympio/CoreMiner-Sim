@@ -19,3 +19,8 @@ build/
 # Ferramentas locais de auditoria
 .manus/
 
+
+native/opcda/.build/
+native/**/obj/
+native/**/bin/
+installer/virtual-plant/out/

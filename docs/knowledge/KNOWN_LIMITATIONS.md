@@ -62,3 +62,10 @@ package_version: 0.3.0
 4. **Ausência de assinatura digital (Code Signing)** no instalador Windows (`CoreMinerSim-Setup-*.exe`), bloqueado por SmartScreen/EDR corporativo.
 5. **Conflito de licenciamento e versionamento em `6469e75`:** `LICENSE`/`pyproject.toml`/`README.md` declaram `AGPL-3.0-only` mantendo `version = "0.3.0"` (já publicada sob MIT), enquanto `LICENSING.md`/`RELEASE-GATES.md` declaram a transição ainda **bloqueada** (`MIT` vigente até fechamento de IP, SBOM Windows e revisão de dependências).
 6. **Drift documental:** `ARCHITECTURE.md` (raiz), `README.md`, `CLAUDE.md`, `docs/importacao-excel.md`, `central-de-ajuda/README.md` e `coreminer-launch/` apresentam divergências de escopo, versão e licença face ao código atual.
+
+## Planta Virtual (2026-12-24, ADR-004)
+- Dinâmica **quase-estacionária** (sem estoque/transporte); constantes de tempo e ruídos são hipóteses classe D, **não validadas com dados industriais reais**.
+- OPC UA/DA somente em **loopback** (laboratório); exposição em LAN/DCOM remoto foi recusada por código até revisão de segurança do mantenedor.
+- OPC DA: Softing OPC Classic SDK em **fim de vida** desde 2022; OPC Core Components compilados do fonte MIT (EOL), **sem assinatura**; MSI sem assinatura de código; servidor x64 (clientes x64 e x86 testados).
+- A API `AttributeService.write` do asyncua é interna: fixada em 3.0.1 e coberta por teste.
+- Nenhuma certificação OPC foi solicitada; "testado" refere-se aos clientes e versões listadas em `docs/virtual_plant/EVIDENCE.md`.

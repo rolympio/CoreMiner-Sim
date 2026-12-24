@@ -1,0 +1,206 @@
+{
+ "format_version": 1,
+ "name": "Pelotamento em circuito fechado (demonstrativo)",
+ "apertures_um": [
+  19000.0,
+  16000.0,
+  14000.0,
+  12500.0,
+  11000.0,
+  9000.0,
+  8000.0,
+  5000.0,
+  1000.0
+ ],
+ "species": [
+  {
+   "id": "minério",
+   "density_t_m3": 5.0,
+   "fe_percent": null,
+   "sio2_percent": null
+  },
+  {
+   "id": "aglomerante",
+   "density_t_m3": 2.6,
+   "fe_percent": null,
+   "sio2_percent": null
+  }
+ ],
+ "units": [
+  {
+   "id": "retorno",
+   "type": "core.mixer",
+   "params": {},
+   "position": {
+    "x": 560.0,
+    "y": 330.0
+   },
+   "appearance": {
+    "icon": "",
+    "color": "",
+    "flipped": false
+   },
+   "model_version": null,
+   "model_sha256": null
+  },
+  {
+   "id": "alimentador",
+   "type": "core.mixer",
+   "params": {},
+   "position": {
+    "x": 0.0,
+    "y": 60.0
+   },
+   "appearance": {
+    "icon": "",
+    "color": "",
+    "flipped": false
+   },
+   "model_version": null,
+   "model_sha256": null
+  },
+  {
+   "id": "disco",
+   "type": "pelletizing.balling_disc",
+   "params": {
+    "d63_um": 12500,
+    "uniformity": 6
+   },
+   "position": {
+    "x": 280.0,
+    "y": 60.0
+   },
+   "appearance": {
+    "icon": "",
+    "color": "",
+    "flipped": false
+   },
+   "model_version": null,
+   "model_sha256": null
+  },
+  {
+   "id": "peneira",
+   "type": "pelletizing.roller_screen",
+   "params": {
+    "lower_cut_um": 9000,
+    "upper_cut_um": 16000,
+    "sharpness": 10
+   },
+   "position": {
+    "x": 600.0,
+    "y": 60.0
+   },
+   "appearance": {
+    "icon": "",
+    "color": "",
+    "flipped": false
+   },
+   "model_version": null,
+   "model_sha256": null
+  }
+ ],
+ "connections": [
+  {
+   "source": {
+    "unit": "alimentador",
+    "port": "product"
+   },
+   "target": {
+    "unit": "disco",
+    "port": "feed"
+   }
+  },
+  {
+   "source": {
+    "unit": "disco",
+    "port": "green_balls"
+   },
+   "target": {
+    "unit": "peneira",
+    "port": "feed"
+   }
+  },
+  {
+   "source": {
+    "unit": "peneira",
+    "port": "oversize"
+   },
+   "target": {
+    "unit": "retorno",
+    "port": "first"
+   }
+  },
+  {
+   "source": {
+    "unit": "peneira",
+    "port": "undersize"
+   },
+   "target": {
+    "unit": "retorno",
+    "port": "second"
+   }
+  },
+  {
+   "source": {
+    "unit": "retorno",
+    "port": "product"
+   },
+   "target": {
+    "unit": "alimentador",
+    "port": "second"
+   }
+  }
+ ],
+ "feeds": [
+  {
+   "target": {
+    "unit": "alimentador",
+    "port": "first"
+   },
+   "solids_tph": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     99.4,
+     0.6
+    ]
+   ],
+   "water_tph": 9.89
+  }
+ ],
+ "measurements": []
+}

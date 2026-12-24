@@ -408,6 +408,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/virtual-plant/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Virtual Plant Status */
+        get: operations["virtual_plant_status_api_virtual_plant_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/virtual-plant/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Virtual Plant Start */
+        post: operations["virtual_plant_start_api_virtual_plant_session_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/virtual-plant/control": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Virtual Plant Control */
+        post: operations["virtual_plant_control_api_virtual_plant_control_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/virtual-plant/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Virtual Plant Tags */
+        get: operations["virtual_plant_tags_api_virtual_plant_tags_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/virtual-plant/write": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Virtual Plant Write */
+        post: operations["virtual_plant_write_api_virtual_plant_write_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/virtual-plant/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Virtual Plant History */
+        get: operations["virtual_plant_history_api_virtual_plant_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/virtual-plant/writes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Virtual Plant Writes */
+        get: operations["virtual_plant_writes_api_virtual_plant_writes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/virtual-plant/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Virtual Plant Export */
+        get: operations["virtual_plant_export_api_virtual_plant_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -693,6 +829,22 @@ export interface components {
             source: components["schemas"]["PortRef"];
             target: components["schemas"]["PortRef"];
         };
+        /** ControlConfig */
+        ControlConfig: {
+            /** Unit */
+            unit: string;
+            /** Field */
+            field: string;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /**
+             * Unit Of Measure
+             * @default
+             */
+            unit_of_measure: string;
+        };
         /** CycloneDesign */
         CycloneDesign: {
             /** N Units */
@@ -971,6 +1123,55 @@ export interface components {
             };
             /** Sha256 */
             sha256?: string | null;
+        };
+        /** EventConfig */
+        EventConfig: {
+            /** At S */
+            at_s: number;
+            /** Tag */
+            tag: string;
+            /** Value */
+            value: number;
+        };
+        /** FaultConfig */
+        FaultConfig: {
+            /** Tag */
+            tag: string;
+            /**
+             * Bias
+             * @default 0
+             */
+            bias: number;
+            /**
+             * Drift Per S
+             * @default 0
+             */
+            drift_per_s: number;
+            /**
+             * Stuck
+             * @default false
+             */
+            stuck: boolean;
+            /**
+             * Dropout
+             * @default false
+             */
+            dropout: boolean;
+            /**
+             * Noise Abs
+             * @default 0
+             */
+            noise_abs: number;
+            /**
+             * Quantum
+             * @default 0
+             */
+            quantum: number;
+            /**
+             * Delay S
+             * @default 0
+             */
+            delay_s: number;
         };
         /** FeedPreview */
         FeedPreview: {
@@ -1371,6 +1572,39 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** SettingsConfig */
+        SettingsConfig: {
+            /**
+             * Step S
+             * @default 1
+             */
+            step_s: number;
+            /**
+             * Actuator Tau S
+             * @default 5
+             */
+            actuator_tau_s: number;
+            /**
+             * Sensor Tau S
+             * @default 2
+             */
+            sensor_tau_s: number;
+            /**
+             * Sensor Noise Relative
+             * @default 0.01
+             */
+            sensor_noise_relative: number;
+            /**
+             * Disturbance Relative
+             * @default 0
+             */
+            disturbance_relative: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+        };
         /** SheetView */
         SheetView: {
             /** Sheets */
@@ -1570,6 +1804,228 @@ export interface components {
             value: number;
             /** Rank */
             rank: number;
+        };
+        /**
+         * VirtualPlantConfig
+         * @description ``format_version`` próprio: não altera o ``Project`` formato 1.
+         */
+        VirtualPlantConfig: {
+            /**
+             * Format Version
+             * @default 1
+             * @constant
+             */
+            format_version: 1;
+            /**
+             * @default {
+             *       "step_s": 1,
+             *       "actuator_tau_s": 5,
+             *       "sensor_tau_s": 2,
+             *       "sensor_noise_relative": 0.01,
+             *       "disturbance_relative": 0,
+             *       "seed": 42
+             *     }
+             */
+            settings: components["schemas"]["SettingsConfig"];
+            /**
+             * Controls
+             * @default []
+             */
+            controls: components["schemas"]["ControlConfig"][];
+            /**
+             * Faults
+             * @default []
+             */
+            faults: components["schemas"]["FaultConfig"][];
+            /**
+             * Events
+             * @default []
+             */
+            events: components["schemas"]["EventConfig"][];
+            /**
+             * Ua
+             * @default true
+             */
+            ua: boolean;
+            /**
+             * Da
+             * @default true
+             */
+            da: boolean;
+            /**
+             * Ua Port
+             * @default 4840
+             */
+            ua_port: number;
+            /**
+             * Speed
+             * @default 1
+             */
+            speed: number;
+        };
+        /** VirtualPlantControl */
+        VirtualPlantControl: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "run" | "pause" | "step" | "reset" | "stop";
+            /** Speed */
+            speed?: number | null;
+        };
+        /** VirtualPlantHistory */
+        VirtualPlantHistory: {
+            /** Time S */
+            time_s: number[];
+            /** Series */
+            series: {
+                [key: string]: (number | null)[];
+            };
+        };
+        /** VirtualPlantStart */
+        VirtualPlantStart: {
+            project: components["schemas"]["Project"];
+            /**
+             * @default {
+             *       "format_version": 1,
+             *       "settings": {
+             *         "actuator_tau_s": 5,
+             *         "disturbance_relative": 0,
+             *         "seed": 42,
+             *         "sensor_noise_relative": 0.01,
+             *         "sensor_tau_s": 2,
+             *         "step_s": 1
+             *       },
+             *       "controls": [],
+             *       "faults": [],
+             *       "events": [],
+             *       "ua": true,
+             *       "da": true,
+             *       "ua_port": 4840,
+             *       "speed": 1
+             *     }
+             */
+            config: components["schemas"]["VirtualPlantConfig"];
+        };
+        /** VirtualPlantState */
+        VirtualPlantState: {
+            /**
+             * Ua
+             * @default off
+             */
+            ua: string;
+            /**
+             * Da
+             * @default off
+             */
+            da: string;
+        };
+        /** VirtualPlantStatus */
+        VirtualPlantStatus: {
+            /** Warning */
+            warning: string;
+            /** Banner */
+            banner: string;
+            /** Active */
+            active: boolean;
+            state: components["schemas"]["VirtualPlantState"];
+            /**
+             * Running
+             * @default false
+             */
+            running: boolean;
+            /**
+             * Sim Time S
+             * @default 0
+             */
+            sim_time_s: number;
+            /**
+             * Speed
+             * @default 1
+             */
+            speed: number;
+            /**
+             * Overruns
+             * @default 0
+             */
+            overruns: number;
+            /**
+             * Max Step Ms
+             * @default 0
+             */
+            max_step_ms: number;
+            /** Error */
+            error?: string | null;
+            /**
+             * Protocols
+             * @default
+             */
+            protocols: string;
+            /**
+             * Revision
+             * @default 0
+             */
+            revision: number;
+            /** Ua Endpoint */
+            ua_endpoint?: string | null;
+            /** Ua Namespace */
+            ua_namespace?: string | null;
+            /** Da Progid */
+            da_progid?: string | null;
+            /**
+             * Solver Warnings
+             * @default []
+             */
+            solver_warnings: string[];
+        };
+        /** VirtualPlantTag */
+        VirtualPlantTag: {
+            /** Id */
+            id: string;
+            /** Unit */
+            unit: string;
+            /** Description */
+            description: string;
+            /** Writable */
+            writable: boolean;
+            /** Low */
+            low: number | null;
+            /** High */
+            high: number | null;
+            /** Value */
+            value: number | null;
+            /** Quality */
+            quality: string;
+            /** Timestamp */
+            timestamp: string;
+            /** Sim Time S */
+            sim_time_s: number;
+            /** Group */
+            group: string;
+            /** Ua Nodeid */
+            ua_nodeid: string;
+            /** Da Itemid */
+            da_itemid: string;
+        };
+        /** VirtualPlantWrite */
+        VirtualPlantWrite: {
+            /** Id */
+            id: string;
+            /** Value */
+            value: number;
+        };
+        /** VirtualPlantWriteRecord */
+        VirtualPlantWriteRecord: {
+            /** Tag */
+            tag: string;
+            /** Value */
+            value: number;
+            /** Source */
+            source: string;
+            /** Sim Time S */
+            sim_time_s: number;
+            /** Timestamp */
+            timestamp: string;
         };
         /** Position */
         coreminer__plant__personnel__Position: {
@@ -2341,6 +2797,303 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    virtual_plant_status_api_virtual_plant_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VirtualPlantStatus"];
+                };
+            };
+        };
+    };
+    virtual_plant_start_api_virtual_plant_session_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VirtualPlantStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VirtualPlantStatus"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    virtual_plant_control_api_virtual_plant_control_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VirtualPlantControl"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VirtualPlantStatus"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    virtual_plant_tags_api_virtual_plant_tags_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                group?: string;
+                writable?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VirtualPlantTag"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    virtual_plant_write_api_virtual_plant_write_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VirtualPlantWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VirtualPlantStatus"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    virtual_plant_history_api_virtual_plant_history_get: {
+        parameters: {
+            query: {
+                tags: string[];
+                points?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VirtualPlantHistory"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    virtual_plant_writes_api_virtual_plant_writes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VirtualPlantWriteRecord"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
+            };
+        };
+    };
+    virtual_plant_export_api_virtual_plant_export_csv_get: {
+        parameters: {
+            query?: {
+                history?: boolean;
+                tags?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationError"];
+                };
             };
             /** @description Validation Error */
             422: {
