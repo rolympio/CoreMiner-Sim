@@ -26,8 +26,9 @@ async with Client("opc.tcp://127.0.0.1:4840/CoreMiner/VirtualPlant") as c:
     pv, sp = (c.get_node(ua.NodeId(t, ns)) for t in (PV_TAG, SP_TAG))
     while True:
         e = setpoint - await pv.read_value()
-        await sp.write_attribute(ua.AttributeIds.Value,
-                                 ua.DataValue(ua.Variant(u(e), ua.VariantType.Double)))
+        await sp.write_attribute(
+            ua.AttributeIds.Value, ua.DataValue(ua.Variant(u(e), ua.VariantType.Double))
+        )
 ```
 
 ## 3. DA (MATLAB OPC Toolbox / OpenOPC / SCADA)
