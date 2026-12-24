@@ -22,14 +22,10 @@ from asyncua.crypto.permission_rules import UserRole
 from asyncua.server.address_space import AttributeService
 
 from .engine import BAD, PlantValueError, VirtualPlant
+from .protocols import NAMESPACE_URI, endpoint
 
-NAMESPACE_URI = "urn:coreminer:virtual-plant:1"
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 SERVER_NAME = "CoreMiner Virtual Plant (PLANTA VIRTUAL / SIMULADO)"
-
-
-def endpoint(host: str, port: int) -> str:
-    return f"opc.tcp://{host}:{port}/CoreMiner/VirtualPlant"
 
 
 def _status_for_write_error(exc: Exception) -> int:

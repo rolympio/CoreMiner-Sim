@@ -22,7 +22,6 @@ from .engine import VirtualPlant
 from .ipc import IpcServer
 from .runtime import Runtime
 
-DA_PROGID = "CoreMiner.VirtualPlant.DA.1"
 DA_READY = "COREMINER_DA_READY"
 DA_EXE_ENV = "COREMINER_DA_EXE"
 

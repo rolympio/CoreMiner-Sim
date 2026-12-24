@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from threading import Event, Lock, Thread
 from time import monotonic
 from typing import Any
@@ -22,6 +23,7 @@ class Runtime:
         self.speed = speed
         self.running, self._closed = Event(), Event()
         self._worker: Thread | None = None
+        self.on_step: Callable[[], None] | None = None  # amostragem de histórico (UI/CSV)
 
     @property
     def speed(self) -> float:
@@ -50,6 +52,8 @@ class Runtime:
             except RuntimeError:
                 self.running.clear()  # falha do solver: tempo congelado, tags Bad
                 continue
+            if self.on_step is not None:
+                self.on_step()
             duration = monotonic() - started
             self.max_step_ms = max(self.max_step_ms, duration * 1000)
             if duration > period:
@@ -68,6 +72,8 @@ class Runtime:
         if self.running.is_set():
             raise ValueError("Pause antes de avançar um passo")
         self.plant.step()
+        if self.on_step is not None:
+            self.on_step()
 
     def reset(self) -> None:
         self.running.clear()
