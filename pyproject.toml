@@ -99,6 +99,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
 "scripts/smoke_exe.py" = ["S101"]
+"scripts/virtual_plant/*.py" = ["E501", "S603", "S607", "T201"]
 
 [tool.mypy]
 strict = true
@@ -112,8 +113,10 @@ module = [
     "tests.test_virtual_plant_ua",
     "test_virtual_plant_da",
     "tests.test_virtual_plant_da",
+    "pid_demo",
+    "soak",
 ]
-disable_error_code = ["attr-defined", "union-attr"]  # reexports sem tipos do asyncua
+disable_error_code = ["attr-defined", "union-attr", "no-untyped-call"]  # asyncua sem tipos
 
 [[tool.mypy.overrides]]
 module = ["webview"]  # só é instalado no Windows (pywebview)

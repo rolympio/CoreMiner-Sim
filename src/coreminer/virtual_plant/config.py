@@ -38,6 +38,9 @@ class FaultConfig(_Strict):
     drift_per_s: float = 0.0
     stuck: bool = False
     dropout: bool = False
+    noise_abs: Annotated[float, Field(ge=0)] = 0.0
+    quantum: Annotated[float, Field(ge=0)] = 0.0
+    delay_s: Annotated[float, Field(ge=0, le=3600)] = 0.0
 
 
 class EventConfig(_Strict):
@@ -65,8 +68,6 @@ def build_plant(project: Project, config: VirtualPlantConfig) -> VirtualPlant:
         project,
         Settings(**config.settings.model_dump()),
         controls=tuple(ParameterControl(**c.model_dump()) for c in config.controls),
-        faults={
-            f.tag: InstrumentFault(f.bias, f.drift_per_s, f.stuck, f.dropout) for f in config.faults
-        },
+        faults={f.tag: InstrumentFault(**f.model_dump(exclude={"tag"})) for f in config.faults},
         events=tuple(ScheduledWrite(e.at_s, e.tag, e.value) for e in config.events),
     )

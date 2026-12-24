@@ -5,10 +5,20 @@ from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_submodules, copy_metadata
 
+try:  # extra opcional "opc" (servidor OPC UA da Planta Virtual)
+    ASYNCUA = [*collect_submodules("asyncua")]
+except Exception:  # noqa: BLE001
+    ASYNCUA = []
+
 a = Analysis(
     ["scripts/desktop_entry.py"],
     datas=[("web/dist", "web"), *copy_metadata("coreminer")],  # metadados: entry points e versão
-    hiddenimports=[*collect_submodules("coreminer"), *collect_submodules("uvicorn"), "defusedxml"],
+    hiddenimports=[
+        *collect_submodules("coreminer"),
+        *collect_submodules("uvicorn"),
+        *ASYNCUA,
+        "defusedxml",
+    ],
     excludes=["tkinter", "pytest", "mypy"],
 )
 pyz = PYZ(a.pure)

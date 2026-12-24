@@ -105,6 +105,9 @@ class InstrumentFault:
     drift_per_s: float = 0.0
     stuck: bool = False
     dropout: bool = False
+    noise_abs: float = 0.0  # desvio gaussiano absoluto, somado ao relativo global
+    quantum: float = 0.0  # resolução do conversor A/D (0 = sem quantização)
+    delay_s: float = 0.0  # atraso de transporte do sinal medido
 
 
 @dataclass(frozen=True)
@@ -163,6 +166,7 @@ class _Instrument:
     reference: float
     held: float | None = None
     drift: float = 0.0
+    past: deque[tuple[float, float]] = field(default_factory=deque)
 
 
 @dataclass
@@ -248,9 +252,11 @@ class VirtualPlant:
             tag = self._tags.get(event.tag)
             if tag is None or not tag.writable:
                 raise ValueError(f"Evento agendado para tag não gravável: {event.tag}")
-        for key in self._faults:
+        for key, fault in self._faults.items():
             if not key.endswith(".PV"):
                 raise ValueError(f"Falha de instrumento só se aplica a .PV: {key}")
+            if min(fault.noise_abs, fault.quantum, fault.delay_s) < 0:
+                raise ValueError(f"Parâmetros de instrumento negativos: {key}")
         self._publish(self._last_result, initial=True)
 
     def reset(self) -> None:
@@ -324,6 +330,16 @@ class VirtualPlant:
         if not initial:
             measured += self._rng.gauss(0, inst.reference * self.settings.sensor_noise_relative)
             measured += fault.bias + inst.drift
+            if fault.noise_abs:
+                measured += self._rng.gauss(0, fault.noise_abs)
+        if fault.delay_s > 0:
+            now = self._frozen.time_s
+            inst.past.append((now, measured))
+            while len(inst.past) > 1 and inst.past[1][0] <= now - fault.delay_s:
+                inst.past.popleft()
+            measured = inst.past[0][1]
+        if fault.quantum > 0:
+            measured = round(measured / fault.quantum) * fault.quantum
         if fault.stuck:
             inst.held = measured if inst.held is None else inst.held
             measured = inst.held

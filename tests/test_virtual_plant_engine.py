@@ -194,3 +194,32 @@ def test_runtime_clock_pause_step_reset_and_speed() -> None:
             runtime.speed = 11
     finally:
         runtime.stop()
+
+
+def test_instrument_quantization_delay_and_absolute_noise() -> None:
+    truth = "Stream.ciclone.overflow.solids_tph.TRUE"
+    fault = InstrumentFault(quantum=0.5, delay_s=3.0, noise_abs=0.0)
+    plant = VirtualPlant(
+        example_project(), Settings(sensor_noise_relative=0, sensor_tau_s=0), faults={PV: fault}
+    )
+    plant.write(SP, 140)
+    for _ in range(3):
+        plant.step()
+    # com atraso de 3 s o PV ainda mostra o passado; o estado físico já mudou
+    assert val(plant, truth) > val(plant, PV)
+    for _ in range(40):
+        plant.step()
+    pv = val(plant, PV)
+    assert pv / 0.5 == pytest.approx(round(pv / 0.5))  # múltiplo da resolução
+    noisy = VirtualPlant(
+        example_project(),
+        Settings(sensor_noise_relative=0, seed=3),
+        faults={PV: InstrumentFault(noise_abs=2.0)},
+    )
+    reference = VirtualPlant(example_project(), Settings(sensor_noise_relative=0))
+    noisy.step()
+    reference.step()
+    assert val(noisy, PV) != val(reference, PV)
+    assert val(noisy, truth) == val(reference, truth)  # ruído jamais altera o balanço físico
+    with pytest.raises(ValueError, match="negativos"):
+        VirtualPlant(example_project(), faults={PV: InstrumentFault(quantum=-1)})
