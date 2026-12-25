@@ -1,0 +1,12 @@
+PASS namespace registrado ns=2
+PASS leitura SP Good com SourceTimestamp 100
+PASS browse raiz Objects contém CoreMiner 
+PASS escrita legal Good 
+PASS releitura = 130 
+PASS fora de faixa -> BadOutOfRange 
+PASS NaN -> BadOutOfRange 
+PASS tipo errado -> BadTypeMismatch 
+PASS somente leitura -> BadNotWritable 
+PASS valor preservado após recusas 
+PASS subscription recebe variação de ACT após SP 130 [100,105.43807740766054,109.89039861893082]...
+RESUMO 11/11 aprovados
