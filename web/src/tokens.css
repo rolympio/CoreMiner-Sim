@@ -482,7 +482,7 @@ aside {
 }
 .concentration .check {
   display: inline-block;
-  margin-right: var(--space-3);
+  margin-right: var(--space-4);
 }
 .concentration table {
   display: block;
@@ -492,4 +492,40 @@ aside {
 .badge[data-status='no_feasible'] {
   border-color: var(--color-danger);
   color: var(--color-danger);
+}
+
+/* Aba Plant Economics */
+.plant-studio {
+  max-width: 60rem;
+  padding: var(--space-4);
+}
+.plant-studio .form,
+.plant-studio fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.plant-studio label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.plant-studio textarea {
+  width: 100%;
+  font-family: monospace;
+}
+.plant-studio .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+.plant-studio dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem var(--space-4);
+}
+.plant-studio dd {
+  margin: 0;
 }

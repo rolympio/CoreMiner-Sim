@@ -1,0 +1,7 @@
+[
+ {"id":"s01","texto":"Do circuito simulado ao estudo de planta. Abra o exemplo de minério de ferro e vá para a aba Plant Economics. Aqui você informa só o que é seu: nenhum preço vem embutido no programa."},
+ {"id":"s02","texto":"Preencha a vazão nominal de 300 toneladas por hora, igual à alimentação do circuito, 7000 horas efetivas por ano, eficiência do acionamento de 0,95 e a moeda. Se a vazão nominal diferir da alimentação simulada, o estudo avisa."},
+ {"id":"s03","texto":"Em campos adicionais, informe o índice de trabalho de Bond do britador e do moinho. Estes valores são hipóteses didáticas: use os do seu minério."},
+ {"id":"s04","texto":"Clique em Calcular. A energia anual é de 31,75 gigawatts-hora, ou 15,12 quilowatts-hora por tonelada, com demanda simultânea de 4536 quilowatts. O CAPEX aparece como zero, e o britador e o moinho constam como necessitam cotação. Zero aqui é falta de dado, não custo zero."},
+ {"id":"s05","texto":"Baixe a planilha de engenharia, com fórmulas vivas, e copie o prompt da aba 39 para atualizar os preços com outra inteligência artificial. Confira sempre as fontes que ela citar. É uma estimativa conceitual, não um orçamento."}
+]

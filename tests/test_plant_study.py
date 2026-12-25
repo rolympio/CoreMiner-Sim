@@ -167,3 +167,15 @@ def test_bond_fills_power_and_sheet_for_unpublished_mill() -> None:
 def test_bond_unknown_tag_is_refused() -> None:
     with pytest.raises(ValueError, match="inexistente"):
         run_plant_study(request(bond_wi_kwh_t={"fantasma": 10.0}))
+
+
+def test_warns_when_nominal_flow_differs_from_simulated_feed() -> None:
+    from coreminer.plant.demo import didactic_request
+    from coreminer.plant.study import run_plant_study
+
+    ok = run_plant_study(didactic_request())  # alimentação escalada para 500 t/h
+    assert not any("ATENÇÃO" in n for n in ok.notes)
+    body = didactic_request().model_dump(mode="json")
+    body["criteria"]["nominal_tph"]["value"] = 300.0
+    bad = run_plant_study(type(didactic_request()).model_validate(body))
+    assert any("ATENÇÃO" in n for n in bad.notes)

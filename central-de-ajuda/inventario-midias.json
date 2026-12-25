@@ -1448,6 +1448,83 @@
     "direitos": "material próprio"
   },
   {
+    "arquivo": "15-aba.webp",
+    "original": "originais/15/capturas/15-aba.png",
+    "aula": "15",
+    "passo": "Aba Plant Economics aberta com o exemplo de minério de ferro",
+    "instante_s": 8.44,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "15-campos.webp",
+    "original": "originais/15/capturas/15-campos.png",
+    "aula": "15",
+    "passo": "Vazão, horas, eficiência e moeda preenchidas",
+    "instante_s": 24.57,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "15-json.webp",
+    "original": "originais/15/capturas/15-json.png",
+    "aula": "15",
+    "passo": "Índices de trabalho de Bond informados no campo adicional (hipóteses didáticas)",
+    "instante_s": 41.35,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "15-resultado.webp",
+    "original": "originais/15/capturas/15-resultado.png",
+    "aula": "15",
+    "passo": "Energia, demanda e itens que necessitam cotação",
+    "instante_s": 47.29,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "15-prompt-copiado.webp",
+    "original": "originais/15/capturas/15-prompt-copiado.png",
+    "aula": "15",
+    "passo": "Planilha baixada e prompt da aba 39 copiado",
+    "instante_s": 72.08,
+    "resolucao": "1920x1080",
+    "origem": "captura de tela do app em execução (Playwright, Chromium headless, perfil limpo)",
+    "direitos": "material próprio do projeto CoreMiner-Sim"
+  },
+  {
+    "arquivo": "video.mp4",
+    "aula": "15",
+    "passo": "vídeo completo da aula",
+    "resolucao": "1920x1080",
+    "fps": "30/1",
+    "codec": "H.264 + AAC",
+    "duracao_s": 83.8,
+    "origem": "gravação de tela do app em execução (Playwright, Chromium headless, vídeo nativo a 25 fps, recodificado a 30 fps) + narração sintética",
+    "narracao": "ElevenLabs, voz \"Scheila - Serious and Direct\", modelo eleven_multilingual_v2",
+    "original": "originais/15/video/page@431ba1fd11d66e0ebf122acfb15ec006.webm",
+    "direitos": "imagem: material próprio do projeto; voz sintética: licença da conta ElevenLabs do dono (confirmar termos para uso público)"
+  },
+  {
+    "arquivo": "legendas.vtt",
+    "aula": "15",
+    "passo": "legendas WebVTT",
+    "origem": "texto do roteiro com tempos derivados da duração real de cada trecho narrado",
+    "direitos": "material próprio"
+  },
+  {
+    "arquivo": "capa.webp",
+    "aula": "15",
+    "passo": "capa do vídeo",
+    "origem": "quadro extraído do próprio vídeo",
+    "direitos": "material próprio"
+  },
+  {
     "arquivo": "projetos/02-exercicio-0_5.json",
     "aula": "02",
     "passo": "projeto de exercício",
