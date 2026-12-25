@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import ctypes
 import json
 import subprocess
 import time
@@ -73,6 +74,8 @@ def da_read() -> tuple[float | None, str, float]:
 
 
 def main() -> int:
+    # Evita suspensão do host durante o teste (vale só enquanto o processo vive).
+    ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)  # CONTINUOUS|SYSTEM_REQUIRED
     parser = argparse.ArgumentParser()
     parser.add_argument("--minutes", type=float, default=135)
     parser.add_argument("--every", type=float, default=30)

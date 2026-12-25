@@ -23,7 +23,7 @@
 
 ## Soak (UA + DA simultâneos) — **NÃO atingiu o critério**
 
-Alvo: 135 min. `evidence/soak-ua-da.json` mostra 155 amostras, `wall_s`=36 538 (a máquina suspendeu; o relógio monotônico não conta o sono), 27 overruns, 89 amostras ruins.
+Alvo: 135 min. `evidence/soak-ua-da-run1-FALHOU-suspensao.json` mostra 155 amostras, `wall_s`=36 538 (a máquina suspendeu; o relógio monotônico não conta o sono), 27 overruns, 89 amostras ruins.
 - Aos ~36 min de relógio houve um passo de 10,7 s; o servidor DA saiu pelo desligamento por perda de IPC (>3 s, comportamento projetado) e a sessão passou a reportar `da: failed`, **sem reinício automático**. UA permaneceu `ready` até o fim, com leituras de 0,6–17 ms.
 - Leituras DA seguintes vieram de nova ativação COM do próprio cliente do teste, não da sessão; não contam como estabilidade do DA.
 - `python_mb` mede o primeiro python.exe (inexato).
