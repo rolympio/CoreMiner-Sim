@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:09.385
+EP06: novidade da v0.4.0 — Síntese de Circuitos de Concentração (CCDS).
+
+00:00:09.445 --> 00:00:18.830
+Tela real Web UI: espécies, metas de Fe/SiO2, P80 e tecnologias.
+
+00:00:19.240 --> 00:00:29.745
+Novas ferramentas MCP v0.4.0: list_topology_rules e synthesize_circuit.
+
+00:00:29.805 --> 00:00:40.310
+16 regras de topologia avaliadas ao vivo no solver oficial Wegstein.
+
+00:00:40.720 --> 00:00:48.944
+Análise de sensibilidade real via MCP: varredura de d50c no solver.
+
+00:00:49.004 --> 00:00:56.590
+Prompt natural do engenheiro -> execução determinística e rastreável.
+
+00:00:57.000 --> 00:01:05.723
+CCDS v0.4.0: Especificação -> Moagem -> Gramática -> Ranking Oficial.
+
+00:01:05.783 --> 00:01:13.830
+CoreMiner-Sim v0.4.0 — Engenharia Mineral Inteligente.

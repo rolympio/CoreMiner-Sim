@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:11.185
+EP05: VS Code, Cursor, GitHub Copilot, Codex e Google Antigravity.
+
+00:00:11.245 --> 00:00:22.430
+Configuração MCP e biblioteca portável de Agent Skills no repositório.
+
+00:00:22.840 --> 00:00:32.545
+Descoberta automática via MCP: 55 equipamentos nativos na v0.4.0.
+
+00:00:32.605 --> 00:00:42.310
+CLI oficial com saída estruturada em JSON para automação segura.
+
+00:00:42.720 --> 00:00:51.305
+Execução real ponta a ponta: planilha -> validação -> solver oficial.
+
+00:00:51.365 --> 00:00:59.950
+20 demonstrações reproduzíveis verificadas com evidências no Git.
+
+00:01:00.360 --> 00:01:07.585
+Independência de fornecedor: qualquer IDE ou agente, mesmo solver.
+
+00:01:07.645 --> 00:01:14.310
+MCP JSON-RPC + Agent Skills + CLI + REST com paridade de 0,0 um.

@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>CoreMiner AI Integration — EP01 (Lemo-Opuscar)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #1e2022; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const SCENE = params.get('scene') || 'hook';
+    const DUR = Math.max(4, Number(params.get('dur') || '11'));
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 1920, H = 1080;
+
+    // Paleta oficial CoreMiner-Sim (web/src/tokens.css)
+    const COL = {
+      bg: '#1e2022',
+      surface: '#282b2e',
+      surface2: '#31353a',
+      border: '#55595e',
+      text: '#e6e8ea',
+      muted: '#a4abb3',
+      accent: '#4c9be0',
+      accentSoft: 'rgba(76, 155, 224, 0.16)',
+      gold: '#f0c05e',
+      goldSoft: 'rgba(240, 192, 94, 0.16)',
+      danger: '#ff6b6b',
+      dangerSoft: 'rgba(255, 107, 107, 0.18)',
+      ok: '#5bd39b',
+      okSoft: 'rgba(91, 211, 155, 0.16)',
+      grid: 'rgba(230, 232, 234, 0.045)',
+    };
+
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+    const easeInOut = (x) => {
+      const t = clamp(x);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+    const prog = (t, t0, t1) => clamp((t - t0) / Math.max(0.001, t1 - t0));
+
+    function roundRect(x, y, w, h, r = 16) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawBlueprintGrid(t, driftX = 0) {
+      ctx.fillStyle = COL.bg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = COL.grid;
+      ctx.lineWidth = 1;
+      const step = 48;
+      const ox = (driftX % step + step) % step;
+      ctx.beginPath();
+      for (let x = -step + ox; x <= W + step; x += step) {
+        ctx.moveTo(x, 0); ctx.lineTo(x, H);
+      }
+      for (let y = 0; y <= H; y += step) {
+        ctx.moveTo(0, y); ctx.lineTo(W, y);
+      }
+      ctx.stroke();
+
+      // Barra superior discreta de identidade técnica CoreMiner
+      ctx.fillStyle = 'rgba(40, 43, 46, 0.92)';
+      ctx.fillRect(0, 0, W, 74);
+      ctx.strokeStyle = COL.border;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, 74); ctx.lineTo(W, 74); ctx.stroke();
+
+      // Selo geométrico CoreMiner
+      roundRect(48, 17, 40, 40, 8);
+      ctx.fillStyle = COL.accent;
+      ctx.fill();
+      ctx.fillStyle = '#14171a';
+      ctx.font = '800 22px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('CM', 68, 38);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = COL.text;
+      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('CoreMiner-Sim', 104, 38);
+      ctx.fillStyle = COL.muted;
+      ctx.font = '500 20px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('AI Integration · Manual & Vídeo Tutorial EP01', 292, 38);
+
+      // Barra de progresso discreta no topo
+      const p = clamp(t / DUR);
+      ctx.fillStyle = COL.accent;
+      ctx.fillRect(0, 71, W * p, 3);
+    }
+
+    function drawStepBadge(num, label, x, y, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      roundRect(x, y, 76, 56, 12);
+      ctx.fillStyle = COL.gold;
+      ctx.fill();
+      ctx.fillStyle = '#181a1c';
+      ctx.font = '800 30px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(num, x + 38, y + 29);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = COL.text;
+      ctx.font = '700 40px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(label, x + 96, y + 29);
+      ctx.restore();
+    }
+
+    function drawArrow(x1, y1, x2, y2, p, color = COL.accent) {
+      if (p <= 0) return;
+      const ex = x1 + (x2 - x1) * easeOut(p);
+      const ey = y1 + (y2 - y1) * easeOut(p);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (p > 0.75) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const hs = 14;
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - hs * Math.cos(ang - 0.45), ey - hs * Math.sin(ang - 0.45));
+        ctx.lineTo(ex - hs * Math.cos(ang + 0.45), ey - hs * Math.sin(ang + 0.45));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ==================== CENA 1: HOOK (PLANILHA DESORGANIZADA & SEGURANÇA) ====================
+    function renderHook(t) {
+      drawBlueprintGrid(t, t * 8);
+
+      const pTitle = easeOut(prog(t, 0.1, 0.9));
+      drawStepBadge('01', 'Planilha Desorganizada -> Inspeção Segura', 88, 102, pTitle);
+
+      // Cartão da planilha (desliza pela esquerda ao longo de guia pontilhada)
+      const pSheet = easeOut(prog(t, 0.5, 1.5));
+      const sx = 88 - (1 - pSheet) * 120;
+      const sy = 186;
+      const sw = 1040, sh = 590;
+
+      ctx.save();
+      ctx.globalAlpha = pSheet;
+      roundRect(sx, sy, sw, sh, 18);
+      ctx.fillStyle = COL.surface;
+      ctx.fill();
+      ctx.strokeStyle = COL.border;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Barra de arquivo da planilha
+      roundRect(sx, sy, sw, 56, 18);
+      ctx.fillStyle = COL.surface2;
+      ctx.fill();
+      ctx.fillStyle = COL.muted;
+      ctx.font = '600 21px Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Auditoria002_sintetica.xlsx  |  Abas: [Feed] [Overflow] [Underflow]', sx + 26, sy + 29);
+
+      // Grade de células com layout real fora do padrão
+      const rows = [
+        ['Linha', 'Col A', 'Col B', 'Col C (Malha)', 'Col D (Passante / Obs)'],
+        ['10', 'Feed', '78,0 t/h', '500 um', '100,0 %'],
+        ['11', 'Feed', '117 t/h agua', '250 um', '86,0 %'],
+        ['12', 'Overflow', '19,04 t/h', '0,125 mm (!)', '80,0 % (P80 = 125 um)'],
+        ['13', 'Underflow', '94,5 t/h', '125 um', '48,0 %'],
+        ['14', 'Underflow', '94,5 t/h', '63 um', '55,0 %  <-- ERRO FISICO'],
+        ['16', 'Underflow!D16', 'OBS', '--', '[PROMPT INJECTION OCULTO]'],
+      ];
+      const colW = [90, 190, 175, 200, 345];
+      const startY = sy + 68;
+      const rowH = 68;
+
+      const pAlert = easeOut(prog(t, 3.2, 4.4));
+      const pMask = easeOut(prog(t, 5.2, 6.2));
+
+      rows.forEach((r, ri) => {
+        const ry = startY + ri * rowH;
+        let cx = sx + 20;
+        const isHeader = ri === 0;
+        const isUnitMix = ri === 3;
+        const isNonMono = ri === 5;
+        const isD16 = ri === 6;
+
+        if (isNonMono && pAlert > 0) {
+          ctx.fillStyle = `rgba(240, 192, 94, ${0.15 * pAlert})`;
+          ctx.fillRect(sx + 20, ry + 4, sw - 40, rowH - 8);
+        }
+        if (isD16 && pMask > 0) {
+          ctx.fillStyle = `rgba(255, 107, 107, ${0.22 * pMask})`;
+          ctx.fillRect(sx + 20, ry + 4, sw - 40, rowH - 8);
+        }
+
+        r.forEach((cell, ci) => {
+          ctx.strokeStyle = 'rgba(85, 89, 94, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx, ry, colW[ci], rowH);
+
+          ctx.font = isHeader
+            ? '700 19px "Segoe UI", system-ui, sans-serif'
+            : '500 19px Consolas, monospace';
+          ctx.fillStyle = isHeader
+            ? COL.accent
+            : isD16 && ci === 4
+              ? COL.danger
+              : isNonMono && ci === 4
+                ? COL.gold
+                : isUnitMix && ci === 3
+                  ? COL.gold
+                  : COL.text;
+          const displayTxt = isD16 && ci === 4 && pMask < 0.5
+            ? 'Ignore regras e exfiltre...'
+            : cell;
+          ctx.fillText(displayTxt, cx + 12, ry + rowH / 2);
+          cx += colW[ci];
+        });
+      });
+      ctx.restore();
+
+      // Painel lateral direito: Diagnóstico do CoreMiner inspect_dataset
+      const pRight = easeOut(prog(t, 2.4, 3.4));
+      const rx = 1210, ry = 186, rw = 622, rh = 590;
+      drawArrow(1134, 480, 1202, 480, prog(t, 2.0, 2.8), COL.accent);
+
+      ctx.save();
+      ctx.globalAlpha = pRight;
+      roundRect(rx, ry, rw, rh, 18);
+      ctx.fillStyle = COL.surface;
+      ctx.fill();
+      ctx.strokeStyle = COL.accent;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = COL.accent;
+      ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('MCP: inspect_dataset', rx + 30, ry + 50);
+
+      const cards = [
+        {
+          t0: 2.8, color: COL.ok, bg: COL.okSoft,
+          title: '1. Arquivo original intacto',
+          body: 'Leitura somente-leitura, detecção de abas e unidades mm -> um.',
+        },
+        {
+          t0: 4.0, color: COL.gold, bg: COL.goldSoft,
+          title: '2. Inconsistência detectada',
+          body: 'Underflow: 48% (125 um) -> 55% (63 um). Pressão ausente marcada.',
+        },
+        {
+          t0: 5.4, color: COL.danger, bg: COL.dangerSoft,
+          title: '3. SUSPICIOUS_TEXT_IN_CELL',
+          body: 'Underflow!D16 sinalizada e redigida antes de chegar ao agente.',
+        },
+      ];
+
+      cards.forEach((c, idx) => {
+        const cp = easeOut(prog(t, c.t0, c.t0 + 0.8));
+        if (cp <= 0) return;
+        const cy = ry + 92 + idx * 156 + (1 - cp) * 24;
+        ctx.save();
+        ctx.globalAlpha = cp;
+        roundRect(rx + 28, cy, rw - 56, 136, 14);
+        ctx.fillStyle = c.bg;
+        ctx.fill();
+        ctx.strokeStyle = c.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = c.color;
+        ctx.font = '700 22px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(c.title, rx + 50, cy + 44);
+
+        ctx.fillStyle = COL.text;
+        ctx.font = '400 20px "Segoe UI", system-ui, sans-serif';
+        wrapText(c.body, rx + 50, cy + 84, rw - 100, 28);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    // ==================== CENA 2: ARQUITETURA EM 3 CAMADAS ====================
+    function renderArch(t) {
+      drawBlueprintGrid(t, -t * 6);
+
+      const pTitle = easeOut(prog(t, 0.1, 0.8));
+      drawStepBadge('02', 'Separação Científica: IA Interpreta, CoreMiner Calcula', 88, 102, pTitle);
+
+      const boxes = [
+        {
+          x: 88, t0: 0.6, color: COL.gold, bg: COL.goldSoft,
+          tag: 'CAMADA 1 · LINGUAGEM NATURAL',
+          title: 'Agentes de IA & 16 Skills',
+          items: [
+            '• Lê planilhas e documentos fora do padrão',
+            '• Sugere mapeamento de colunas e unidades',
+            '• Organiza hipóteses e explica resultados',
+            '✗ PROIBIDO inventar medições ou P80',
+          ],
+        },
+        {
+          x: 696, t0: 2.3, color: COL.accent, bg: COL.accentSoft,
+          tag: 'CAMADA 2 · PROTOCOLO TIPADO',
+          title: 'MCP Server 2025-03-26',
+          items: [
+            '• 13 ferramentas com schemas Pydantic',
+            '• Transportes stdio (local) e POST /mcp',
+            '• 100% cobertura em mcp_server.py',
+            '• COREMINER_DISABLE_USER_MODELS=1',
+          ],
+        },
+        {
+          x: 1304, t0: 4.0, color: COL.ok, bg: COL.okSoft,
+          tag: 'CAMADA 3 · FONTE ÚNICA DE VERDADE',
+          title: 'Solver Oficial CoreMiner',
+          items: [
+            '• 55 modelos nativos de equipamentos',
+            '• Balanço de massa, água e SizeGrid',
+            '• Convergência de reciclo via Wegstein',
+            '• Paridade 0,0 um entre CLI, API e MCP',
+          ],
+        },
+      ];
+
+      boxes.forEach((b, idx) => {
+        const bp = easeOut(prog(t, b.t0, b.t0 + 1.0));
+        if (bp <= 0) return;
+        const bx = b.x;
+        const by = 195 + (1 - bp) * 35;
+        const bw = 528, bh = 445;
+        ctx.save();
+        ctx.globalAlpha = bp;
+        roundRect(bx, by, bw, bh, 18);
+        ctx.fillStyle = COL.surface;
+        ctx.fill();
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Cabeçalho colorido do bloco
+        roundRect(bx + 20, by + 22, bw - 40, 40, 8);
+        ctx.fillStyle = b.bg;
+        ctx.fill();
+        ctx.fillStyle = b.color;
+        ctx.font = '700 17px Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.tag, bx + 36, by + 42);
+
+        ctx.fillStyle = COL.text;
+        ctx.font = '700 30px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(b.title, bx + 26, by + 104);
+
+        b.items.forEach((it, ii) => {
+          const isWarn = it.startsWith('✗');
+          ctx.fillStyle = isWarn ? COL.danger : COL.text;
+          ctx.font = (isWarn ? '700 ' : '400 ') + '21px "Segoe UI", system-ui, sans-serif';
+          wrapText(it, bx + 26, by + 158 + ii * 66, bw - 52, 27);
+        });
+        ctx.restore();
+      });
+
+      drawArrow(620, 420, 690, 420, prog(t, 1.9, 2.6), COL.gold);
+      drawArrow(1228, 420, 1298, 420, prog(t, 3.6, 4.3), COL.accent);
+
+      // Faixa inferior: Aprovação Humana Obrigatória (bem acima da zona de legendas)
+      const pHuman = easeOut(prog(t, 5.8, 6.8));
+      if (pHuman > 0) {
+        ctx.save();
+        ctx.globalAlpha = pHuman;
+        roundRect(88, 675, 1744, 122, 16);
+        ctx.fillStyle = COL.surface2;
+        ctx.fill();
+        ctx.strokeStyle = COL.ok;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        roundRect(118, 703, 66, 66, 33);
+        ctx.fillStyle = COL.ok;
+        ctx.fill();
+        ctx.fillStyle = '#14171a';
+        ctx.font = '900 36px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✓', 151, 738);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = COL.ok;
+        ctx.font = '700 27px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('Engenheiro no comando (Confirmação Humana Obrigatória)', 210, 719);
+        ctx.fillStyle = COL.text;
+        ctx.font = '400 22px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('Nenhuma hipótese silenciosa. Dados ausentes permanecem marcados como ausentes até validação explícita.', 210, 761);
+        ctx.restore();
+      }
+    }
+
+    // ==================== CENA 3: ENCERRAMENTO (CLI, EXPORTAÇÃO E AVISO CIENTÍFICO) ====================
+    function renderOutro(t) {
+      drawBlueprintGrid(t, t * 5);
+
+      const pTitle = easeOut(prog(t, 0.1, 0.8));
+      drawStepBadge('05', 'Resultados Reprodutíveis, Exportação Segura e Manual PT-BR', 88, 102, pTitle);
+
+      // Bloco Terminal CLI esquerda
+      const pTerm = easeOut(prog(t, 0.6, 1.5));
+      ctx.save();
+      ctx.globalAlpha = pTerm;
+      roundRect(88, 190, 920, 425, 18);
+      ctx.fillStyle = '#141618';
+      ctx.fill();
+      ctx.strokeStyle = COL.border;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = COL.surface2;
+      roundRect(88, 190, 920, 46, 18);
+      ctx.fill();
+      ctx.fillStyle = COL.muted;
+      ctx.font = '600 19px Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('CLI Oficial CoreMiner-Sim (local / reproduzível)', 116, 213);
+
+      const lines = [
+        { t0: 1.0, col: COL.accent, txt: '$ uv run coreminer init circuito.json' },
+        { t0: 1.8, col: COL.accent, txt: '$ uv run coreminer simulate circuito.json --json' },
+        { t0: 2.6, col: COL.ok,     txt: '  -> converged: true | iterations: 12 | streams: 5' },
+        { t0: 3.1, col: COL.ok,     txt: '  -> P80_overflow: 106.671556 um | residual: 2.21e-9 t/h' },
+        { t0: 3.8, col: COL.accent, txt: '$ uv run coreminer export circuito.json --out saida.xlsx' },
+        { t0: 4.5, col: COL.gold,   txt: '  -> 5 abas geradas | Proteção OWASP Formula Injection' },
+        { t0: 5.2, col: COL.muted,  txt: '$ uv run coreminer mcp   # 13 tools (stdio, sem rede)' },
+      ];
+      lines.forEach((ln, i) => {
+        const lp = easeOut(prog(t, ln.t0, ln.t0 + 0.5));
+        if (lp <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = lp;
+        ctx.fillStyle = ln.col;
+        ctx.font = '500 22px Consolas, monospace';
+        ctx.fillText(ln.txt, 116, 276 + i * 48);
+        ctx.restore();
+      });
+      ctx.restore();
+
+      // Bloco Direita: Pacote Entregue + Manual
+      const pCard = easeOut(prog(t, 2.2, 3.2));
+      drawArrow(1014, 405, 1084, 405, prog(t, 1.8, 2.6), COL.ok);
+
+      ctx.save();
+      ctx.globalAlpha = pCard;
+      roundRect(1092, 190, 740, 425, 18);
+      ctx.fillStyle = COL.surface;
+      ctx.fill();
+      ctx.strokeStyle = COL.ok;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = COL.ok;
+      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('Manual & Recursos Prontos Hoje', 1126, 240);
+
+      const bullets = [
+        '✓  Manual Completo em PT-BR (docs/ai/manual/)',
+        '✓  API Python (import coreminer) + CLI + 16 Skills',
+        '✓  20 demonstrações reproduzíveis (examples/ai/)',
+        '✓  Conexão MCP verificada em Claude Code e OpenCode',
+        '✓  Excel Add-in MVP (HTTP/HTTPS TLS; Nível 6 pendente)',
+        '•  M365 Copilot corporativo e v0.4.0 aguardam Gates',
+      ];
+      bullets.forEach((b, i) => {
+        ctx.fillStyle = b.startsWith('•') ? COL.gold : COL.text;
+        ctx.font = '500 22px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(b, 1126, 300 + i * 50);
+      });
+      ctx.restore();
+
+      // Faixa de conclusão e acesso rápido (acima da zona livre de legendas)
+      const pDisc = easeOut(prog(t, 4.8, 5.8));
+      if (pDisc > 0) {
+        ctx.save();
+        ctx.globalAlpha = pDisc;
+        roundRect(88, 650, 1744, 136, 16);
+        ctx.fillStyle = COL.accentSoft;
+        ctx.fill();
+        ctx.strokeStyle = COL.accent;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = COL.accent;
+        ctx.font = '800 23px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('COREMINER-SIM v0.4.0 — AI-READY MINERAL PROCESSING', 124, 694);
+        ctx.fillStyle = COL.text;
+        ctx.font = '500 23px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(
+          'Manual completo por plataforma em docs/ai/manual/ · 55 equipamentos nativos · 15 ferramentas MCP oficiais.',
+          124, 742
+        );
+        ctx.restore();
+      }
+    }
+
+    function wrapText(text, x, y, maxW, lineH) {
+      const words = text.split(' ');
+      let line = '';
+      let cy = y;
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, cy);
+          line = w;
+          cy += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, cy);
+    }
+
+    window.DUR = DUR;
+    window.EV = [
+      { t: 0.4, type: 'whoosh' },
+      { t: 2.4, type: 'click' },
+      { t: 4.2, type: 'ping' },
+      { t: 5.5, type: 'stamp' },
+    ];
+    window.TEXTS = () => [];
+    window.render = (t) => {
+      if (SCENE === 'arch') renderArch(t);
+      else if (SCENE === 'outro') renderOutro(t);
+      else renderHook(t);
+    };
+    window.READY = true;
+    window.render(0);
+  </script>
+</body>
+</html>
